@@ -27,6 +27,10 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 import paho.mqtt.client as mqtt
 import yaml
+from yaml.events import (
+    AliasEvent, MappingEndEvent, MappingStartEvent, ScalarEvent,
+    SequenceEndEvent, SequenceStartEvent,
+)
 
 import profile_engine
 import profile_match
@@ -41,6 +45,8 @@ from time_utils import utc_iso, utcnow
 MAX_YAML_BYTES = 256 * 1024
 MAX_YAML_LINES = 5000
 MAX_DEPTH = 32
+MAX_YAML_NODES = 20000
+MAX_YAML_ALIASES = 100
 MAX_BACKUPS_PER_PROFILE = 20
 MAX_EXPORT_PROFILES = 200
 PROFILE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,127}$")
@@ -115,6 +121,41 @@ def _hash_bytes(data: bytes) -> str:
 
 def _hash_text(text: str) -> str:
     return _hash_bytes(text.encode("utf-8"))
+
+
+def _yaml_structure_error(text: str) -> Optional[str]:
+    """Reject alias bombs and excessive YAML structure before loading it.
+
+    ``safe_load`` does not expand aliases into extra Python objects in most
+    cases, but parsing a huge alias graph can still consume significant memory.
+    Inspect the event stream first so hostile imports fail cheaply.
+    """
+    depth = 0
+    max_depth = 0
+    nodes = 0
+    aliases = 0
+    try:
+        for event in yaml.parse(text, Loader=yaml.SafeLoader):
+            if isinstance(event, (MappingStartEvent, SequenceStartEvent)):
+                depth += 1
+                max_depth = max(max_depth, depth)
+                nodes += 1
+            elif isinstance(event, (MappingEndEvent, SequenceEndEvent)):
+                depth = max(0, depth - 1)
+            elif isinstance(event, ScalarEvent):
+                nodes += 1
+            elif isinstance(event, AliasEvent):
+                aliases += 1
+            if max_depth > MAX_DEPTH:
+                return f"YAML is deeper than {MAX_DEPTH} levels"
+            if nodes > MAX_YAML_NODES:
+                return f"YAML exceeds {MAX_YAML_NODES} nodes"
+            if aliases > MAX_YAML_ALIASES:
+                return f"YAML exceeds {MAX_YAML_ALIASES} aliases"
+    except yaml.YAMLError:
+        # safe_load reports the precise parse error and location.
+        return None
+    return None
 
 
 def _depth(value: Any, current: int = 1) -> int:
@@ -1147,13 +1188,17 @@ class TuningStore:
         elif len(text.splitlines()) > MAX_YAML_LINES:
             errors.append(f"YAML exceeds {MAX_YAML_LINES} lines")
         else:
-            try:
-                data = yaml.safe_load(text)
-            except yaml.YAMLError as error:
-                mark = getattr(error, "problem_mark", None)
-                location = (f"line {mark.line + 1}, column "
-                            f"{mark.column + 1}" if mark else "unknown")
-                errors.append(f"YAML parse error ({location}): {error}")
+            structure_error = _yaml_structure_error(text)
+            if structure_error:
+                errors.append(structure_error)
+            else:
+                try:
+                    data = yaml.safe_load(text)
+                except yaml.YAMLError as error:
+                    mark = getattr(error, "problem_mark", None)
+                    location = (f"line {mark.line + 1}, column "
+                                f"{mark.column + 1}" if mark else "unknown")
+                    errors.append(f"YAML parse error ({location}): {error}")
         if data is not None and not errors:
             if not isinstance(data, dict):
                 errors.append("profile must be a YAML object")

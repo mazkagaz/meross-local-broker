@@ -177,6 +177,13 @@ class TuningStoreTest(unittest.TestCase):
         self.assertFalse(result.valid)
         self.assertIn("does not match", result.errors[0])
 
+    def test_validate_rejects_yaml_alias_bombs(self):
+        aliases = "anchor: &anchor value\n" + "\n".join(
+            f"copy{i}: *anchor" for i in range(1, 102))
+        result = self.store.validate(aliases)
+        self.assertFalse(result.valid)
+        self.assertTrue(any("aliases" in error for error in result.errors))
+
     def test_validate_rejects_unknown_state_namespace(self):
         text = profile_text("test.device").replace(
             "Appliance.Control.ToggleX\n      channel",
