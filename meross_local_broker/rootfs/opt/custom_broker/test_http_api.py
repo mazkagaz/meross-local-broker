@@ -320,9 +320,9 @@ class HttpApiCompatibilityTest(unittest.TestCase):
         dbhelper.associate_user_device(self.user.user_id, mac=mac, uuid=uuid,
                                        device_client_id='client')
 
-        def acl(topic, acc, clientid):
+        def acl(topic, acc, clientid, username=mac):
             response = self.client.post('/_devs_/acl', json={
-                'username': mac, 'topic': topic, 'acc': acc,
+                'username': username, 'topic': topic, 'acc': acc,
                 'clientid': clientid})
             return response.status_code, response.data
 
@@ -335,6 +335,15 @@ class HttpApiCompatibilityTest(unittest.TestCase):
             self.assertEqual(
                 acl(f'/appliance/{uuid}/publish', 2, f'fmware:{uuid}_0'),
                 (200, b'ok'))
+            # The agent account and app accounts are not device accounts.
+            self.assertEqual(
+                acl('/_agent', 2, 'broker', '_agent'), (200, b'ok'))
+            self.assertEqual(
+                acl(f'/app/{self.user_id}/subscribe', 1,
+                    f'app:{self.user_id}', self.user_id), (200, b'ok'))
+        with patch.dict(os.environ, {"RESTRICT_AGENT_WRITES": "maybe"}):
+            self.assertEqual(
+                acl('/_agent', 2, f'fmware:{uuid}_0'), (200, b'ok'))
 
     def test_admin_configuration_is_local_only(self):
         with patch('blueprints.admin.service_manager.restart_service'):
@@ -600,6 +609,20 @@ class HttpApiCompatibilityTest(unittest.TestCase):
                 self.assertEqual(response.status_code, 403)
         self.assertIsNone(
             mqtt_login_rate_limiter.check(f"mqtt:device:{mac}", f"device:{mac}"))
+
+    def test_mqtt_app_login_rate_limit_when_enabled(self):
+        from blueprints.devs import mqtt_login_rate_limiter
+        account = f"mqtt:app:{self.user_id}"
+        with patch.dict(os.environ, {"MQTT_AUTH_RATE_LIMIT": "true"}):
+            for _ in range(5):
+                response = self.client.post('/_devs_/auth', json={
+                    'username': self.user_id,
+                    'password': '0' * 32,
+                    'clientid': f'app:{self.user_id}',
+                })
+                self.assertEqual(response.status_code, 403)
+            self.assertIsNotNone(mqtt_login_rate_limiter.check(
+                account, f"app:{self.user_id}"))
 
     def test_forgotten_device_is_revoked_until_claimed(self):
         from db_helper import dbhelper

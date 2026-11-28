@@ -106,6 +106,38 @@ class BrokerIntegrityModeTest(unittest.TestCase):
     def test_enforce_accepts_valid_signature(self):
         with mock.patch.object(mqtt_integrity, "MODE", "enforce"):
             self.assertTrue(self.check(build_message(self.now)))
+    def test_enforce_rejects_stale_timestamp(self):
+        payload = build_message(
+            self.now - mqtt_integrity.MAX_SKEW_SECONDS - 1)
+        with mock.patch.object(mqtt_integrity, "MODE", "enforce"):
+            self.assertFalse(self.check(payload))
+
+    def test_enforce_rejects_replay(self):
+        payload = build_message(self.now)
+        with mock.patch.object(mqtt_integrity, "MODE", "enforce"):
+            self.assertTrue(self.check(payload))
+            self.assertFalse(self.check(payload))
+
+    def test_enforce_rejects_missing_signature(self):
+        payload = {"header": {"messageId": "missing-sign"}}
+        with mock.patch.object(mqtt_integrity, "MODE", "enforce"):
+            self.assertFalse(self.check(payload))
+
+    def test_enforce_rejects_unknown_device(self):
+        self.db.find_user_owner_by_device_uuid = lambda uuid: None
+        with mock.patch.object(mqtt_integrity, "MODE", "enforce"):
+            self.assertFalse(self.check(build_message(self.now)))
+
+    def test_enforce_rejects_missing_device_key(self):
+        self.db.find_user_owner_by_device_uuid = lambda uuid: SimpleNamespace(
+            mqtt_key="")
+        with mock.patch.object(mqtt_integrity, "MODE", "enforce"):
+            self.assertFalse(self.check(build_message(self.now)))
+
+    def test_enforce_accepts_millisecond_timestamp(self):
+        payload = build_message(self.now * 1000)
+        with mock.patch.object(mqtt_integrity, "MODE", "enforce"):
+            self.assertTrue(self.check(payload))
 
 
 if __name__ == "__main__":

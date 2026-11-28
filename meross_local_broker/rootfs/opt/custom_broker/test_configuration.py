@@ -1,0 +1,34 @@
+# Modified or added for the MRS100 fork of ha-meross-local-broker (2026-11).
+"""Tests for the experimental broker options and their UI warnings."""
+
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[3]
+CONFIG = ROOT / "config.yaml"
+TRANSLATIONS = ROOT / "translations"
+
+
+def load_yaml(path):
+    with path.open(encoding="utf-8") as handle:
+        return yaml.safe_load(handle)
+
+
+def test_experimental_options_are_disabled_by_default():
+    config = load_yaml(CONFIG)
+    assert config["options"]["mqtt_integrity_enforce"] is False
+    assert config["options"]["restrict_agent_writes"] is False
+    assert config["schema"]["mqtt_integrity_enforce"] == "bool"
+    assert config["schema"]["restrict_agent_writes"] == "bool"
+
+
+def test_translations_warn_about_experimental_options():
+    for language in ("en.yaml", "fr.yaml"):
+        configuration = load_yaml(TRANSLATIONS / language)["configuration"]
+        for key in ("mqtt_integrity_enforce", "restrict_agent_writes"):
+            entry = configuration[key]
+            text = f"{entry['name']} {entry['description']}".lower()
+            assert "test" in text
+            assert "maintainer" in text
+            assert "appareil" in text or "device" in text
