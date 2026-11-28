@@ -326,6 +326,9 @@ class HttpApiCompatibilityTest(unittest.TestCase):
                 'clientid': clientid})
             return response.status_code, response.data
 
+        with patch.dict(os.environ, {"RESTRICT_AGENT_WRITES": "false"}):
+            self.assertEqual(
+                acl('/_agent', 2, f'fmware:{uuid}_0'), (200, b'ok'))
         with patch.dict(os.environ, {"RESTRICT_AGENT_WRITES": "true"}):
             self.assertEqual(
                 acl('/_agent', 2, f'fmware:{uuid}_0'), (403, b'ko'))
