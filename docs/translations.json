@@ -4,14 +4,14 @@
     {
       "source": "README.fr.md",
       "translation": "README.md",
-      "source_sha256": "e5767e005e10e03e98a00962a62a091bec346a70d6e688fe308d9f3851e0c93d",
-      "translation_sha256": "dc23e969ac6b4d6879c08183034572f9bb585c6112dcb120c9366d7c1b1b9ece"
+      "source_sha256": "89b004fa66a9eccf18f126e0e68d96e6eed3761a8c79a21458bc6b85c59b1c0d",
+      "translation_sha256": "1b30e738c4d3713fd4e29b09568c233984c6f308262f01168e06e06ba68d2a9e"
     },
     {
       "source": "meross_local_broker/DOCS.fr.md",
       "translation": "meross_local_broker/DOCS.md",
-      "source_sha256": "1ea701f26a8a742cd836fed761f66638751452678ca509f2b975accb10af7c6b",
-      "translation_sha256": "3f673a60c1bb9dcce128b3a884ac9684b4b697826502cec49d4bb24b1a2d6a1d"
+      "source_sha256": "338209201ef1f70d54c8790b94c8fda014e297e01fe13fa8cf509580d9b3578c",
+      "translation_sha256": "9836e7e5b0bdc017d98527d544294f06511e8d23ae714cdd2b7fdcb2dff86f1a"
     },
     {
       "source": "docs/guides/DEVICE-TUNING.fr.md",

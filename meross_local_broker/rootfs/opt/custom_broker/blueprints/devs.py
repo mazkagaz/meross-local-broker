@@ -103,6 +103,12 @@ def _agent_topic_allowed(topic: str, can_read: bool, can_write: bool) -> bool:
     return False
 
 
+def _restrict_agent_writes() -> bool:
+    return os.getenv("RESTRICT_AGENT_WRITES", "false").strip().lower() in {
+        "1", "true", "yes", "on"
+    }
+
+
 def _device_topic_allowed(username: str, clientid: str, topic: str,
                           can_read: bool, can_write: bool) -> bool:
     match = _CLIENTID_DEVICE_OR_APP_RE.fullmatch(clientid or '')
@@ -115,7 +121,9 @@ def _device_topic_allowed(username: str, clientid: str, topic: str,
     if can_read and topic == f'/appliance/{device_uuid}/subscribe':
         return True
     if can_write:
-        if topic in (f'/appliance/{device_uuid}/publish', '/_agent'):
+        if topic == f'/appliance/{device_uuid}/publish':
+            return True
+        if topic == '/_agent' and not _restrict_agent_writes():
             return True
         # Devices answer commands on the app response topic carried in the
         # request "from" header. Restrict that write to the owner's topics.

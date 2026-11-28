@@ -2,8 +2,12 @@
 # Upstream: https://github.com/albertogeniola/ha-meross-local-broker (Apache-2.0).
 """Tests for device MQTT signature, freshness and replay checks."""
 from hashlib import md5
+import time
 import unittest
+from types import SimpleNamespace
+from unittest import mock
 
+import broker_agent
 import mqtt_integrity
 
 DEVICE_UUID = "deviceuuid"
@@ -72,6 +76,68 @@ class DeviceMessageIntegrityTest(unittest.TestCase):
     def test_warning_is_rate_limited(self):
         self.assertTrue(mqtt_integrity.should_log(DEVICE_UUID, "invalid_signature"))
         self.assertFalse(mqtt_integrity.should_log(DEVICE_UUID, "invalid_signature"))
+
+
+class BrokerIntegrityModeTest(unittest.TestCase):
+    def setUp(self):
+        mqtt_integrity.reset_cache()
+        self.broker = broker_agent.Broker(
+            hostname="localhost", port=2001, username="u", password="p",
+            cert_ca=None, enable_bridging=False, device_timezone=None)
+        self.db = SimpleNamespace(
+            find_user_owner_by_device_uuid=lambda uuid: SimpleNamespace(
+                mqtt_key=DEVICE_KEY))
+        self.now = int(time.time())
+        self.invalid = build_message(self.now, signature="0" * 32)
+
+    def check(self, payload):
+        with mock.patch.object(broker_agent, "dbhelper", self.db):
+            return self.broker._check_device_message_integrity(
+                DEVICE_UUID, payload)
+
+    def test_observe_accepts_invalid_signature(self):
+        with mock.patch.object(mqtt_integrity, "MODE", "observe"):
+            self.assertTrue(self.check(self.invalid))
+
+    def test_enforce_rejects_invalid_signature(self):
+        with mock.patch.object(mqtt_integrity, "MODE", "enforce"):
+            self.assertFalse(self.check(self.invalid))
+
+    def test_enforce_accepts_valid_signature(self):
+        with mock.patch.object(mqtt_integrity, "MODE", "enforce"):
+            self.assertTrue(self.check(build_message(self.now)))
+    def test_enforce_rejects_stale_timestamp(self):
+        payload = build_message(
+            self.now - mqtt_integrity.MAX_SKEW_SECONDS - 1)
+        with mock.patch.object(mqtt_integrity, "MODE", "enforce"):
+            self.assertFalse(self.check(payload))
+
+    def test_enforce_rejects_replay(self):
+        payload = build_message(self.now)
+        with mock.patch.object(mqtt_integrity, "MODE", "enforce"):
+            self.assertTrue(self.check(payload))
+            self.assertFalse(self.check(payload))
+
+    def test_enforce_rejects_missing_signature(self):
+        payload = {"header": {"messageId": "missing-sign"}}
+        with mock.patch.object(mqtt_integrity, "MODE", "enforce"):
+            self.assertFalse(self.check(payload))
+
+    def test_enforce_rejects_unknown_device(self):
+        self.db.find_user_owner_by_device_uuid = lambda uuid: None
+        with mock.patch.object(mqtt_integrity, "MODE", "enforce"):
+            self.assertFalse(self.check(build_message(self.now)))
+
+    def test_enforce_rejects_missing_device_key(self):
+        self.db.find_user_owner_by_device_uuid = lambda uuid: SimpleNamespace(
+            mqtt_key="")
+        with mock.patch.object(mqtt_integrity, "MODE", "enforce"):
+            self.assertFalse(self.check(build_message(self.now)))
+
+    def test_enforce_accepts_millisecond_timestamp(self):
+        payload = build_message(self.now * 1000)
+        with mock.patch.object(mqtt_integrity, "MODE", "enforce"):
+            self.assertTrue(self.check(payload))
 
 
 if __name__ == "__main__":
