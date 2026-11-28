@@ -31,6 +31,34 @@ function lan_ipv4_addresses {
     python3 /opt/custom_broker/supervisor_network.py 2>/dev/null || true
 }
 
+function option_is_true {
+    local name=$1
+    local value
+    value=$(get_option "$name" "false")
+    case "${value,,}" in
+        1|true|yes|on) return 0 ;;
+        *) return 1 ;;
+    esac
+}
+
+function resolve_bool_option {
+    local name=$1
+    if option_is_true "$name"; then
+        echo "true"
+    else
+        echo "false"
+    fi
+}
+
+function resolve_mqtt_integrity_mode {
+    local mode
+    mode=$(get_option 'mqtt_integrity_mode' 'observe')
+    if option_is_true 'mqtt_integrity_enforce'; then
+        mode=enforce
+    fi
+    echo "$mode"
+}
+
 function get_option {
     local parameter_name=$1
     local default_value=$2
