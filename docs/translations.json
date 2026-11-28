@@ -4,8 +4,8 @@
     {
       "source": "README.fr.md",
       "translation": "README.md",
-      "source_sha256": "7074036aa39ed9f80b58e44feec6ccc0c9eab72569bb581af7810c760da8aaac",
-      "translation_sha256": "223d1a35ccbdd173cfba54c649f0f5aadb4dcda3ecc2b47bcbeed9ed5d8ff5a3"
+      "source_sha256": "89b004fa66a9eccf18f126e0e68d96e6eed3761a8c79a21458bc6b85c59b1c0d",
+      "translation_sha256": "1b30e738c4d3713fd4e29b09568c233984c6f308262f01168e06e06ba68d2a9e"
     },
     {
       "source": "meross_local_broker/DOCS.fr.md",
