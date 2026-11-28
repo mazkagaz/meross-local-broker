@@ -31,8 +31,8 @@ validation.
 - **Export**: YAML for one profile or ZIP (overrides or effective catalog) with
   a manifest.
 
-Server limits: 256 KB and 5000 lines per profile, depth 32; import 2 MB and 200
-profiles. Files are written with fsync and restricted permissions.
+Server limits: 256 KB and 5000 lines per profile, depth 32, 100 aliases
+and 20000 nodes; import 2 MB and 200 profiles. Files are written with fsync and restricted permissions.
 
 ## Devices tab
 

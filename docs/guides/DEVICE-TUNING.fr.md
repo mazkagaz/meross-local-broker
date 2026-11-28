@@ -33,8 +33,8 @@ n’est jamais modifié : seules les surcharges sous `/data/device_profiles` son
 - **Export** : YAML d’un profil ou ZIP (surcharges ou catalogue effectif) avec
   manifeste.
 
-Limites serveur : 256 Ko et 5000 lignes par profil, profondeur 32 ; import
-2 Mo et 200 profils. Les fichiers sont écrits avec fsync et permissions
+Limites serveur : 256 Ko et 5000 lignes par profil, profondeur 32, 100 alias
+et 20000 nœuds ; import 2 Mo et 200 profils. Les fichiers sont écrits avec fsync et permissions
 restreintes.
 
 ## Onglet Appareils
