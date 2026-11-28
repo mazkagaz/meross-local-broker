@@ -68,6 +68,12 @@ n'est publié : `debug_mode` ne fait qu'activer les journaux détaillés.
   répétés pour les comptes custom et app. Les connexions d'appareils
   (`fmware:`) en sont toujours exemptées, pour qu'une ancienne clé ne puisse
   pas bloquer une prise.
+- **`mqtt_integrity_enforce`** (`false`, expérimental) : mêmes contrôles
+  d'intégrité que `enforce`, sous forme de toggle. Test uniquement : peut faire
+  disparaître des appareils ou les rendre injoignables.
+- **`restrict_agent_writes`** (`false`, expérimental) : bloque les écritures
+  des appareils sur `/_agent`. Test uniquement : certains firmwares peuvent en
+  dépendre.
 
 Chaque appareil MQTT est limité à ses propres topics
 (`/appliance/<uuid>/publish` et `/appliance/<uuid>/subscribe`) ; un compte

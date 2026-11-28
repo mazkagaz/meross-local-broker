@@ -314,6 +314,25 @@ class HttpApiCompatibilityTest(unittest.TestCase):
         self.assertEqual(acl('_agent', '/_nat_/test-id', 1, 'broker'),
                          (200, b'ok'))
 
+    def test_restrict_agent_writes_blocks_only_devices(self):
+        from db_helper import dbhelper
+        mac, uuid = 'AA:BB:CC:DD:EE:11', 'restrictagentuuid'
+        dbhelper.associate_user_device(self.user.user_id, mac=mac, uuid=uuid,
+                                       device_client_id='client')
+
+        def acl(topic, acc, clientid):
+            response = self.client.post('/_devs_/acl', json={
+                'username': mac, 'topic': topic, 'acc': acc,
+                'clientid': clientid})
+            return response.status_code, response.data
+
+        with patch.dict(os.environ, {"RESTRICT_AGENT_WRITES": "true"}):
+            self.assertEqual(
+                acl('/_agent', 2, f'fmware:{uuid}_0'), (403, b'ko'))
+            self.assertEqual(
+                acl(f'/appliance/{uuid}/publish', 2, f'fmware:{uuid}_0'),
+                (200, b'ok'))
+
     def test_admin_configuration_is_local_only(self):
         with patch('blueprints.admin.service_manager.restart_service'):
             response = self.client.put('/_admin_/configuration', json={

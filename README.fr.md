@@ -259,14 +259,20 @@ Avec l'intégration **3.1.0 ou plus récente** :
 Les options se règlent dans **Paramètres → Applications → Meross Local Broker →
 Configuration**. Le détail figure dans [DOCS.md](meross_local_broker/DOCS.md).
 
-| Option                 | Défaut    | Rôle                                                      |
-| ---------------------- | --------- | --------------------------------------------------------- |
-| `advertise`            | `true`    | publication mDNS du broker et de l'API HTTPS              |
-| `debug_mode`           | `false`   | journaux détaillés                                        |
-| `device_timezone`      | vide      | fuseau (+ DST) poussé aux appareils ; vide = fuseau HA    |
-| `mqtt_integrity_mode`  | `observe` | contrôle signature/fraîcheur/anti-rejeu des publications  |
-| `mqtt_auth_rate_limit` | `false`   | limite les échecs MQTT custom/app ; appareils exemptés    |
-| `reinit_db`            | `false`   | efface compte local et appareils au démarrage (dépannage) |
+| Option                   | Défaut    | Rôle                                                       |
+| ------------------------ | --------- | ---------------------------------------------------------- |
+| `advertise`              | `true`    | publication mDNS du broker et de l'API HTTPS               |
+| `debug_mode`             | `false`   | journaux détaillés                                         |
+| `device_timezone`        | vide      | fuseau (+ DST) poussé aux appareils ; vide = fuseau HA     |
+| `mqtt_integrity_mode`    | `observe` | contrôle signature/fraîcheur/anti-rejeu des publications   |
+| `mqtt_auth_rate_limit`   | `false`   | limite les échecs MQTT custom/app ; appareils exemptés     |
+| `mqtt_integrity_enforce` | `false`   | **expérimental** ; rejette les publications MQTT invalides |
+| `restrict_agent_writes`  | `false`   | **expérimental** ; bloque les writes appareil `/_agent`    |
+| `reinit_db`              | `false`   | efface compte local et appareils au démarrage (dépannage)  |
+
+Les deux options `expérimental` sont réservées aux tests : elles peuvent faire
+disparaître des appareils ou les rendre injoignables. Ne les activez que si le
+maintainer vous demande explicitement de tester.
 
 ## Profils d'appareils (mode avancé)
 

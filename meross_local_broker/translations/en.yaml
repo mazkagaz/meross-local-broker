@@ -26,3 +26,16 @@ configuration:
       replays. "observe" logs mismatches and keeps processing messages;
       "enforce" rejects invalid ones. Keep "observe" until device logs are
       clean, then switch to "enforce".
+  mqtt_integrity_enforce:
+    name: "EXPERIMENTAL — Enforce MQTT integrity"
+    description: >-
+      TEST ONLY. Rejects device messages with a missing/invalid signature,
+      stale timestamp or replay. This can make devices disappear or become
+      unreachable. Enable only when the maintainer explicitly asks you to test
+      it.
+  restrict_agent_writes:
+    name: "EXPERIMENTAL — Block device writes to /_agent"
+    description: >-
+      TEST ONLY. Prevents devices from publishing to the shared /_agent topic.
+      Some firmware may rely on it and lose contact or profile metadata.
+      Enable only when the maintainer explicitly asks you to test it.

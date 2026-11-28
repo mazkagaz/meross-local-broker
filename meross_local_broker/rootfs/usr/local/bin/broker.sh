@@ -18,6 +18,9 @@ fi
 
 # MQTT message integrity: observe logs mismatches, enforce drops them.
 MQTT_INTEGRITY_MODE=$(get_option 'mqtt_integrity_mode' 'observe')
+if [[ $(get_option 'mqtt_integrity_enforce' 'false') == "true" ]]; then
+  MQTT_INTEGRITY_MODE=enforce
+fi
 export MQTT_INTEGRITY_MODE
 
 # Generate a random password for agent user

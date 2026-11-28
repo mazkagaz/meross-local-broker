@@ -8,6 +8,9 @@ export PYTHONPATH=/opt/custom_broker${PYTHONPATH:+:$PYTHONPATH}
 # MQTT account rate limiting (custom/app only; devices are always exempt).
 MQTT_AUTH_RATE_LIMIT=$(get_option 'mqtt_auth_rate_limit' 'false')
 export MQTT_AUTH_RATE_LIMIT
+# Experimental: deny devices direct writes to /_agent.
+RESTRICT_AGENT_WRITES=$(get_option 'restrict_agent_writes' 'false')
+export RESTRICT_AGENT_WRITES
 
 DEBUG_MODE=$(get_option 'debug_mode' 'false')
 if [[ $DEBUG_MODE == "true" ]]; then
