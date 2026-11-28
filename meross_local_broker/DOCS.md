@@ -65,6 +65,11 @@ only enables detailed logs.
 - **`mqtt_auth_rate_limit`** (`false`): rate-limits repeated MQTT login
   failures for custom and app accounts. Device connections (`fmware:`) are
   always exempt so a plug cannot be locked out by a stale key.
+- **`mqtt_integrity_enforce`** (`false`, experimental): same integrity checks
+  as `enforce`, exposed as a toggle. Test only: can make devices disappear or
+  become unreachable.
+- **`restrict_agent_writes`** (`false`, experimental): blocks devices from
+  writing to `/_agent`. Test only: some firmware may rely on it.
 
 Each MQTT device is limited to its own topics
 (`/appliance/<uuid>/publish` and `/appliance/<uuid>/subscribe`); an app account
