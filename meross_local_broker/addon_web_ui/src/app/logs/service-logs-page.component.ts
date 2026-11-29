@@ -158,10 +158,15 @@ interface LogLine {
         box-sizing: border-box;
       }
 
+      :host {
+        color: var(--primary-text-color, #212121);
+      }
+
       .header {
         display: flex;
         align-items: center;
         gap: 8px;
+        color: var(--primary-text-color, #212121);
       }
 
       .title {
@@ -171,6 +176,25 @@ interface LogLine {
 
       .tabs {
         margin-bottom: 4px;
+      }
+
+      .tabs ::ng-deep .mdc-tab__text-label {
+        color: var(--primary-text-color, #212121) !important;
+        opacity: 1;
+      }
+
+      .tabs ::ng-deep .mdc-tab--active .mdc-tab__text-label {
+        color: var(--primary-color, #3f51b5) !important;
+      }
+
+      .toolbar button {
+        color: var(--primary-text-color, #212121);
+      }
+
+      .toolbar ::ng-deep .mat-mdc-form-field {
+        --mdc-outlined-text-field-label-text-color: var(--secondary-text-color, #727272);
+        --mdc-outlined-text-field-input-text-color: var(--primary-text-color, #212121);
+        --mdc-outlined-text-field-outline-color: var(--divider-color, #ddd);
       }
 
       .toolbar {

@@ -101,7 +101,7 @@
 }
 
 .meta {
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--secondary-text-color, #727272);
   font-size: 12px;
 }
 
@@ -223,7 +223,7 @@
   align-items: center;
   gap: 12px;
   padding: 8px 0;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid var(--divider-color, #ddd);
 }
 
 .command-label {
@@ -266,7 +266,7 @@
 
 .empty {
   padding: 24px;
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--secondary-text-color, #727272);
 }
 
 // The broker runs inside the Home Assistant ingress, where the Material tab
