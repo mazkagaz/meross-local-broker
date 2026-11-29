@@ -79,6 +79,34 @@ class TuningApiTest(unittest.TestCase):
         return self.store.get_profile(profile_id)["bundled_yaml"] + \
             "# tuning\n"
 
+    def test_raw_frame_endpoint(self):
+        device = SimpleNamespace(
+            uuid=DEVICE_UUID, device_type="mrs100", sub_type="eu",
+            fmware_version="1", hdware_version="1", channels=[],
+            owner_user=SimpleNamespace(user_id=1, mqtt_key="k"),
+            child_subdevices=[], local_ip="127.0.0.1",
+            domain="localhost", online_status=OnlineStatus.ONLINE)
+        self.store._devices = lambda: [device]
+        self.store._probe = FakeProbe(result={
+            "ok": True, "method": "GETACK", "payload": {}})
+        response = self.client.post(
+            f"/_admin_/tuning/devices/{DEVICE_UUID}/raw",
+            json={
+                "namespace": "Appliance.RollerShutter.Config",
+                "method": "GET",
+                "payload": {"config": [{"channel": 0}]},
+            })
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.get_json()["raw"])
+        self.assertEqual(self.store._probe.sends[0][1], "GET")
+        self.assertEqual(self.store._probe.sends[0][2],
+                         "Appliance.RollerShutter.Config")
+
+        response = self.client.post(
+            f"/_admin_/tuning/devices/{DEVICE_UUID}/raw",
+            json={"namespace": "bad namespace", "method": "GET", "payload": {}})
+        self.assertEqual(response.status_code, 400)
+
     def test_admin_api_rejects_requests_without_local_auth(self):
         client = self.app.test_client()
         response = client.get('/_admin_/profiles')

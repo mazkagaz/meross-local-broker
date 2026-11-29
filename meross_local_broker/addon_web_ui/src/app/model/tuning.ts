@@ -169,6 +169,10 @@ export interface TuningReadResult {
   profile_id: string;
 }
 
+export interface TuningRawFrameResult extends TuningReadResult {
+  raw: boolean;
+}
+
 export interface TuningAbilityResult {
   uuid: string;
   count: number;

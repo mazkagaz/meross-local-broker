@@ -19,6 +19,7 @@ import {
   TuningPreviewResult,
   TuningProfileDetail,
   TuningProfileSummary,
+  TuningRawFrameResult,
   TuningReadResult,
   TuningValidation,
 } from '@app/model/tuning';
@@ -76,6 +77,14 @@ export class TuningComponent implements OnInit, OnDestroy {
   readTimeoutMs = 6000;
   readResult: TuningReadResult | null = null;
   readError = '';
+  rawNamespace = 'Appliance.System.All';
+  rawMethod = 'GET';
+  rawPayload = '{}';
+  rawTimeoutMs = 6000;
+  rawConfirm = false;
+  rawBusy = false;
+  rawResult: TuningRawFrameResult | null = null;
+  rawError = '';
 
   commandCatalog: TuningCommandCatalog | null = null;
   commands: TuningCommand[] = [];
@@ -416,6 +425,9 @@ export class TuningComponent implements OnInit, OnDestroy {
     this.previewError = '';
     this.readResult = null;
     this.readError = '';
+    this.rawResult = null;
+    this.rawError = '';
+    this.rawBusy = false;
     this.subscriptions.add(
       this.tuning.deviceState(uuid).subscribe(
         (state) => {
@@ -625,6 +637,41 @@ export class TuningComponent implements OnInit, OnDestroy {
         .subscribe(
           (result) => (this.readResult = result),
           (error) => (this.readError = tuningErrorMessage(error))
+        )
+    );
+  }
+
+  sendRawFrame(): void {
+    if (!this.selectedDeviceUuid || this.rawBusy) {
+      return;
+    }
+    this.rawError = '';
+    this.rawResult = null;
+    let payload: unknown;
+    try {
+      payload = JSON.parse(this.rawPayload || '{}');
+    } catch {
+      this.rawError = 'Payload must be valid JSON.';
+      return;
+    }
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      this.rawError = 'Payload must be a JSON object.';
+      return;
+    }
+    this.rawBusy = true;
+    this.subscriptions.add(
+      this.tuning
+        .rawFrame(this.selectedDeviceUuid, {
+          namespace: this.rawNamespace,
+          method: this.rawMethod,
+          payload,
+          timeout_ms: Number(this.rawTimeoutMs) || 6000,
+          confirm: this.rawConfirm,
+        })
+        .pipe(finalize(() => (this.rawBusy = false)))
+        .subscribe(
+          (result) => (this.rawResult = result),
+          (error) => (this.rawError = tuningErrorMessage(error))
         )
     );
   }

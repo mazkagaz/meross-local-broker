@@ -545,6 +545,47 @@ class TuningStoreTest(unittest.TestCase):
         finally:
             self.store._busy_devices.discard(UUID)
 
+    def test_raw_frame_bypasses_the_profile_catalog(self):
+        self._install_mrs100()
+        probe = FakeProbe(result={
+            "ok": True, "namespace": "Appliance.RollerShutter.Config",
+            "method": "GETACK",
+            "payload": {"config": [{"channel": 0, "signalOpen": 22200}]}})
+        self.store._probe = probe
+        clock = SimpleNamespace(now=100.0)
+        self.store._clock = lambda: clock.now
+
+        result = self.store.raw_frame(
+            UUID,
+            namespace="Appliance.RollerShutter.Config",
+            method="GET",
+            payload={"config": [{"channel": 0}]},
+        )
+        self.assertTrue(result["ok"])
+        self.assertTrue(result["raw"])
+        self.assertEqual(probe.sends, [(
+            UUID, "GET", "Appliance.RollerShutter.Config",
+            {"config": [{"channel": 0}]}, 6.0)])
+        entry = self.store.audit_entries()[0]
+        self.assertEqual(entry["action"], "device.raw")
+        self.assertEqual(entry["namespace"], "Appliance.RollerShutter.Config")
+
+    def test_raw_frame_validates_target_method_and_payload(self):
+        self._install_mrs100()
+        self.store._probe = FakeProbe()
+        with self.assertRaises(TuningError):
+            self.store.raw_frame(UUID, "bad namespace", "GET", {})
+        with self.assertRaises(TuningError):
+            self.store.raw_frame(UUID, "Appliance.Test", "bad method!", {})
+        with self.assertRaises(TuningError):
+            self.store.raw_frame(UUID, "Appliance.Test", "GET", [])
+        with self.assertRaises(TuningConflict):
+            self.store.raw_frame(
+                UUID, "Appliance.System.Factory", "SET", {})
+        self._install_mrs100(online=False)
+        with self.assertRaises(TuningConflict):
+            self.store.raw_frame(UUID, "Appliance.Test", "GET", {})
+
     def test_read_device_returns_typed_values(self):
         self._install_mrs100()
         self.store._probe = FakeProbe(result={

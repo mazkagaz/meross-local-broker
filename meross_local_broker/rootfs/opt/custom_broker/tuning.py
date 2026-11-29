@@ -60,6 +60,14 @@ READ_COOLDOWN_DEFAULT = 2.0
 COMMAND_COOLDOWN_DEFAULT = 1.0
 COMMAND_TOKEN_TTL = 60.0
 MAX_SIMULATION_CHANNEL = 64
+MAX_RAW_PAYLOAD_BYTES = 64 * 1024
+RAW_METHOD_RE = re.compile(r"^[A-Za-z][A-Za-z0-9]{0,15}$")
+RAW_NAMESPACE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+DANGEROUS_RAW_NAMESPACES = (
+    "Appliance.System.Factory",
+    "Appliance.Config.Key",
+    "Appliance.Config.Wifi",
+)
 SYSTEM_ALL = "Appliance.System.All"
 SYSTEM_ABILITY = "Appliance.System.Ability"
 
@@ -327,6 +335,8 @@ class TuningStore:
         self._read_timeout = float(read_timeout)
         self._last_read: Dict[str, float] = {}
         self._read_lock = threading.Lock()
+        self._last_raw: Dict[str, float] = {}
+        self._raw_lock = threading.Lock()
         self._command_cooldown = float(command_cooldown)
         self._command_token_ttl = float(command_token_ttl)
         self._command_tokens: Dict[str, Dict[str, Any]] = {}
@@ -710,6 +720,60 @@ class TuningStore:
             if any(str(item).strip().lower() == wanted for item in types):
                 return template
         return None
+
+    def raw_frame(self, uuid: str, namespace: Any, method: Any,
+                  payload: Any = None, timeout: Optional[float] = None,
+                  confirm: bool = False, actor: str = "unknown") -> Dict[str, Any]:
+        """Send an arbitrary namespace/method/payload to one paired device."""
+        device = self._device(uuid)
+        if device is None:
+            raise TuningNotFound(f"unknown device {uuid}")
+        if device.online_status != OnlineStatus.ONLINE:
+            raise TuningConflict("device is offline")
+        owner = getattr(device, "owner_user", None)
+        if owner is None:
+            raise TuningConflict("device has no owner account")
+
+        if not isinstance(namespace, str) or not RAW_NAMESPACE_RE.fullmatch(namespace):
+            raise TuningError("invalid namespace")
+        if not isinstance(method, str) or not RAW_METHOD_RE.fullmatch(method):
+            raise TuningError("invalid method")
+        method = method.upper()
+        if payload is None:
+            payload = {}
+        if not isinstance(payload, dict):
+            raise TuningError("payload must be an object")
+        encoded = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+        if len(encoded) > MAX_RAW_PAYLOAD_BYTES:
+            raise TuningError("payload is too large")
+        dangerous = namespace in DANGEROUS_RAW_NAMESPACES or any(
+            namespace.startswith(prefix + ".") for prefix in DANGEROUS_RAW_NAMESPACES)
+        if dangerous and not confirm:
+            raise TuningConflict(
+                "dangerous namespace requires explicit confirmation")
+
+        timeout = self._clamp_timeout(timeout)
+        now = self._clock()
+        with self._raw_lock:
+            last = self._last_raw.get(uuid)
+            if last is not None and now - last < self._read_cooldown:
+                raise TuningRateLimited(
+                    "wait before sending another raw frame",
+                    self._read_cooldown - (now - last))
+            self._last_raw[uuid] = now
+        result = self._probe_client().send(
+            uuid, owner, method, namespace, payload, timeout)
+        result["raw"] = True
+        self._audit({
+            "action": "device.raw",
+            "device_uuid": uuid,
+            "actor": actor,
+            "namespace": namespace,
+            "method": method,
+            "payload_bytes": len(encoded),
+            "ok": bool(result.get("ok")),
+        })
+        return result
 
     def read_device(self, uuid: str, namespace: Optional[str] = None,
                     payload: Any = None,
