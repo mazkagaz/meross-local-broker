@@ -22,7 +22,9 @@
 - **Profils MSS**
   - suppression du `GET`/`GETACK` ToggleX qui redémarrait les MSS310 ;
   - commandes ON/OFF avec `togglex` objet ;
-  - échelles MSS310 corrigées et entité énergie kWh.
+  - échelles MSS310 corrigées et entité énergie kWh ;
+  - prise **MSS110** validée en firmware **2.2.4** (issue #31) : SET
+    `togglex` objet, PUSH tableau, aucun GET ni SETACK.
 - **Web UI**
   - onglets Tuning/Logs lisibles sur thème sombre.
 - Tests : **262 passed**, 1 skipped, 27 subtests ; lint des profils à 0
