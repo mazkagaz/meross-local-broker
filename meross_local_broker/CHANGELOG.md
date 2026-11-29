@@ -1,3 +1,19 @@
+## 1.7.2
+
+- **Capture**
+  - export d'une session active : arrêt automatique avec raison `export` ;
+  - `Download ZIP` désactivé pendant la capture et pendant Stop ;
+  - Start/Draft désactivés pendant une capture ;
+  - option **All MQTT topics** pour capturer les messages app, device et `_agent`
+    vus par le broker agent ;
+  - scope `device` ou `all` enregistré dans `session.json`.
+- **Diagnostic**
+  - logs `topic`, `namespace`, `method` et `messageId` pour `/_agent` et
+    `Electricity` ;
+  - logs des frames capturées et des frames ignorées.
+- Tests Python, Angular et E2E.
+- Aucun changement de profil, d'API ou d'intégration.
+
 ## 1.7.1
 
 - **MSS310 — mesures corrigées**
