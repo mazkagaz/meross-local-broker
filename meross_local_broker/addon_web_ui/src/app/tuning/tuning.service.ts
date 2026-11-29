@@ -172,10 +172,15 @@ export class TuningService {
     return this.http.get<TuningCaptureStatus>(this.base + '/tuning/capture/status');
   }
 
-  captureStart(uuid: string, type: string | null, durationS: number = 300): Observable<TuningCaptureStatus> {
+  captureStart(
+    uuid: string,
+    type: string | null,
+    durationS: number = 300,
+    scope: string = 'device'
+  ): Observable<TuningCaptureStatus> {
     return this.http.post<TuningCaptureStatus>(
       this.base + '/tuning/capture/start',
-      { uuid, type, duration_s: durationS },
+      { uuid, type, duration_s: durationS, scope },
       { headers: this.jsonHeaders() }
     );
   }

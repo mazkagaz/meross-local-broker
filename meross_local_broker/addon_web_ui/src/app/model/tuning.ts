@@ -241,6 +241,7 @@ export interface TuningCaptureStatus {
   frames?: number;
   bytes?: number;
   reason?: string | null;
+  scope?: string;
   started_at?: number;
   stopped_at?: number | null;
 }

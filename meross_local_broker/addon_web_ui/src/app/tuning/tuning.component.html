@@ -247,6 +247,12 @@ Modified or added for the MRS100 fork of ha-meross-local-broker (2026-11).
           @if (selectedDeviceUuid) {
           <div class="stack">
             <div class="meta">Capture: {{ captureState() }}</div>
+            <mat-checkbox
+              [(ngModel)]="captureAllTopics"
+              [disabled]="captureActionInProgress || (capture && capture.active)"
+            >
+              All MQTT topics (diagnostic; every topic, sanitized)
+            </mat-checkbox>
             <div class="actions">
               <button
                 mat-stroked-button

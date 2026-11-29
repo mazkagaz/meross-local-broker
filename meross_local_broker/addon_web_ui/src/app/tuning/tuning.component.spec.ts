@@ -317,6 +317,14 @@ describe('TuningComponent', () => {
     expect(component.selectedProfileId).toBeNull();
   });
 
+  it('passes the all-topics scope to the capture API', () => {
+    component.selectedDeviceUuid = 'device-1';
+    component.captureAllTopics = true;
+    service.captureStart.and.returnValue(of({}));
+    component.startCapture();
+    expect(service.captureStart).toHaveBeenCalledWith('device-1', component.captureType || null, 300, 'all');
+  });
+
   it('downloads a stopped capture archive', () => {
     const download = { blob: new Blob(['zip']), filename: 'capture.zip' };
     component.capture = {

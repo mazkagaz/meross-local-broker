@@ -245,6 +245,30 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual(metadata["reason"], "export")
         self.assertFalse(self.manager.status()["active"])
 
+    def test_all_scope_records_messages_for_any_topic(self):
+        self.manager.start({"uuid": UUID, "type": "mrs100"}, scope="all")
+        frame_payload = payload("Appliance.Control.Electricity", "GETACK",
+                                {"electricity": {"channel": 0, "power": 3}})
+        self.manager.record_message("/appliance/another-device/publish",
+                                    frame_payload)
+        frames = self.frames()
+        self.assertEqual(1, len(frames))
+        self.assertEqual("rx", frames[0]["dir"])
+        self.assertEqual("Appliance.Control.Electricity",
+                         frames[0]["namespace"])
+
+    def test_device_scope_ignores_all_message_recorder(self):
+        frame_payload = payload("Appliance.Control.Electricity", "GETACK", {})
+        self.manager.record_message("/appliance/another-device/publish",
+                                    frame_payload)
+        self.assertEqual([], self.frames())
+
+    def test_session_metadata_carries_scope(self):
+        self.manager.start({"uuid": UUID, "type": "mrs100"}, scope="all")
+        metadata = json.loads(
+            (Path(self.manager.session.directory) / "session.json").read_text())
+        self.assertEqual("all", metadata["scope"])
+
 
 if __name__ == "__main__":
     unittest.main()

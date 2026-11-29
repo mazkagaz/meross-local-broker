@@ -61,6 +61,7 @@ export class TuningComponent implements OnInit, OnDestroy {
   deviceState: TuningDeviceState | null = null;
   capture: TuningCaptureStatus | null = null;
   captureActionInProgress = false;
+  captureAllTopics = false;
   captureType = '';
 
   simNamespace = '';
@@ -454,7 +455,7 @@ export class TuningComponent implements OnInit, OnDestroy {
     this.captureActionInProgress = true;
     this.subscriptions.add(
       this.tuning
-        .captureStart(this.selectedDeviceUuid, this.captureType || null)
+        .captureStart(this.selectedDeviceUuid, this.captureType || null, 300, this.captureAllTopics ? 'all' : 'device')
         .pipe(finalize(() => (this.captureActionInProgress = false)))
         .subscribe(
           (status) => {
