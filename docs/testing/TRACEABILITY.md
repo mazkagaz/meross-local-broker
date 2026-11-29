@@ -14,6 +14,7 @@ vérifications matérielles restent manuelles.
 | BRK-API-001    | Contrats API versionnés et fixtures                       | `contracts/`, `blueprints/device.py`              | `test_http_api.py`                                                                             | F6         |
 | BRK-PROF-002   | Multiprises : template par canal et sélection indexée     | `device_profiles/mss425.yaml`                     | `test_profile_lint.py` (catalogue) ; moteur côté intégration                                   | F3, F6     |
 | BRK-ROLL-001   | Cache volet, position/état/config/calibration             | `broker_agent.py`, `db_helper.py`, profils MRS100 | `test_mrs100_roller_shutter.py`                                                                | F3, F6     |
+| BRK-MSS110-001 | Prise MSS110 : SET objet, PUSH tableau, état et bouton    | `device_profiles/mss.yaml`                        | `test_mss110_capture.py`                                                                       | F3, F6     |
 | BRK-MQTT-001   | Routage MQTT, ACK, ACL, anti-rejeu, fraîcheur             | `broker_agent.py`, `mqtt_integrity.py`            | `test_broker_agent_forwarding.py`, `test_broker_agent_disconnect.py`, `test_mqtt_integrity.py` | F4, F5, F7 |
 | BRK-UNBIND-001 | Oubli, révocation MAC, publication Unbind                 | `broker_agent.py`, `blueprints/device.py`         | `test_broker_agent_unbind.py`                                                                  | F7         |
 | BRK-CAP-001    | Capture bornée, assainissement, brouillon                 | `capture.py`, `blueprints/admin.py`               | `test_capture.py`                                                                              | F6         |
@@ -38,14 +39,15 @@ vérifications matérielles restent manuelles.
 | Intégrité MQTT                          | `test_mqtt_integrity.py`                                  |
 | Redaction des journaux                  | `test_log_redaction.py`                                   |
 | Roller shutter MRS100                   | `test_mrs100_roller_shutter.py`                           |
+| Prise MSS110                            | `test_mss110_capture.py`                                  |
 | Réseau Supervisor                       | `test_supervisor_network.py`                              |
 | API HTTP et contrats                    | `test_http_api.py`                                        |
 
 ## Couverture non automatisée
 
-| Élément                  | Moyen de validation                   |
-| ------------------------ | ------------------------------------- |
-| Interface web Angular    | build CI + checklist manuelle         |
-| Volets sur matériel réel | checklist P0 de `FUNCTIONAL-TESTS.md` |
-| Autres familles Meross   | catalogue D2b + retours terrain       |
-| Compatibilité HA/pairer  | scénarios F1/F8                       |
+| Élément                  | Moyen de validation                                                   |
+| ------------------------ | --------------------------------------------------------------------- |
+| Interface web Angular    | build CI + checklist manuelle                                         |
+| Volets sur matériel réel | checklist P0 de `FUNCTIONAL-TESTS.md`                                 |
+| Autres familles Meross   | catalogue D2b + retours terrain ; MSS110 validée sur matériel (2.2.4) |
+| Compatibilité HA/pairer  | scénarios F1/F8                                                       |

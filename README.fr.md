@@ -29,9 +29,10 @@ Appareil Meross ──MQTT/TLS──> add-on Meross Local Broker ──API/MQTT�
 ## Compatibilité
 
 Le broker fonctionne avec les appareils Meross qui acceptent un broker local.
-Le **MRS100** (volet roulant) sert de référence de validation ; toutes les
-autres familles du catalogue (multiprises, capteurs, garage, purificateur,
-MST, compteurs, MSXH0, HP110, MTS9, thermostats…) attendent des testeurs sur
+Le **MRS100** (volet roulant) sert de référence de validation. La prise
+**MSS110** est validée en firmware **2.2.4** (issue #31). Toutes les autres
+familles du catalogue (multiprises, capteurs, garage, purificateur, MST,
+compteurs, MSXH0, HP110, MTS9, thermostats…) attendent des testeurs sur
 matériel réel. Ouvrez une
 [issue](https://github.com/mazkagaz/meross-local-broker/issues) en précisant le
 modèle, le firmware et les fonctions qui marchent ou non. Les demandes
@@ -39,11 +40,11 @@ d'intégration spécifiques sont bienvenues.
 
 ## Compatibilité des versions
 
-| Brique                         | Version minimale | Remarques                                                           |
-| ------------------------------ | ---------------- | ------------------------------------------------------------------- |
-| Broker                         | 1.7.0            | Durcissement sécurité ; MSL610 final ; **1.5.0+** pour HA Container |
-| Intégration Meross Local Cloud | 4.0.7            | moteur profils 2.6 ; MSL610 final                                   |
-| Meross Local Pairer            | 2.1.1            | découverte et appairage HTTPS uniquement                            |
+| Brique                         | Version minimale | Remarques                                                                            |
+| ------------------------------ | ---------------- | ------------------------------------------------------------------------------------ |
+| Broker                         | 1.7.0            | Durcissement sécurité ; MSS110 validée ; MSL610 final ; **1.5.0+** pour HA Container |
+| Intégration Meross Local Cloud | 4.0.7            | moteur profils 2.6 ; MSL610 final                                                    |
+| Meross Local Pairer            | 2.1.1            | découverte et appairage HTTPS uniquement                                             |
 
 ## Ports
 

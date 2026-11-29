@@ -105,6 +105,7 @@ réussissent. Les rapports JUnit sont archivés.
 ## Known validation gaps
 
 - Every family needs field testers; the MRS100 is only the reference device.
+  The MSS110 is validated on firmware 2.2.4 (issue #31).
   Report the model, firmware and working functions.
 - Multi-channel cover devices: channel 0 is the primary target.
 - `mqtt_integrity_mode` stays in `observe` until device logs are clean; then

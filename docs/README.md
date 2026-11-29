@@ -3,7 +3,7 @@
 ## Organisation
 
 - `architecture/` — vue système, décisions structurantes et diagrammes.
-- `specs/` — documents normatifs : profils, API, capture, MRS100.
+- `specs/` — documents normatifs : profils, API, capture, MRS100, MSS110.
 - `design/` — plans de lots, archives de conception et guides d’implémentation.
 - `testing/` — stratégie, scénarios fonctionnels et matrice de traçabilité.
 - `operations/` — build, publication et procédures d’exploitation.
@@ -26,6 +26,7 @@ pour les formats et les contrats.
 - [Contrats API](specs/API-CONTRACTS.md)
 - [Format de capture](specs/CAPTURE-FORMAT.md)
 - [Volets MRS100](specs/MRS100.md)
+- [Prise MSS110](specs/MSS110.md)
 
 ### Conception
 
