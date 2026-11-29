@@ -1,3 +1,14 @@
+# Notes de version — 1.7.5
+
+## 1.7.5 — Raw frame pour le diagnostic
+
+- envoi libre d’un namespace, d’une méthode et d’un payload JSON vers un appareil ;
+- confirmation pour les namespaces destructifs ;
+- cooldown, timeout, taille bornée et audit ;
+- capture MQTT compatible ;
+- tests API, Angular et Docker E2E ;
+- aucun changement d’API publique.
+
 # Notes de version — 1.7.4
 
 ## 1.7.4 — configuration MRS100 fiable

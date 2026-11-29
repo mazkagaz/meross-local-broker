@@ -1,3 +1,14 @@
+## 1.7.5
+
+- **Tuning**
+  - nouvelle carte **Raw frame** : namespace, méthode et payload JSON libres ;
+  - endpoint `POST /_admin_/tuning/devices/<uuid>/raw` ;
+  - confirmation explicite pour `System.Factory`, `Config.Key` et `Config.Wifi` ;
+  - cooldown, timeout, limite de payload et audit ;
+  - les trames restent visibles dans la capture All MQTT topics.
+- Tests API, Angular et Docker E2E.
+- Aucun changement d'API publique.
+
 ## 1.7.4
 
 - **MRS100**
