@@ -30,9 +30,12 @@ payloads:
       electricity:
         type: object
         fields:
-          current: { type: number, unit: A, scale: 0.001 }
-          voltage: { type: number, unit: V, scale: 0.1 }
-          power: { type: number, unit: W, scale: 0.001 }
+          # Scales inferred from the tester values:
+          # 2218 -> 221.8 V, 34.00 -> 0.34 A, 3196 -> 31.96 W.
+          # Confirm against a raw Electricity capture before release.
+          current: { type: number, unit: A, scale: 0.00001 }
+          voltage: { type: number, unit: V, scale: 0.01 }
+          power: { type: number, unit: W, scale: 0.00001 }
           consumption: { type: number, unit: "kWh", scale: 0.001 }
 entities:
   - key: switch
@@ -87,3 +90,15 @@ entities:
       namespace: Appliance.Control.Electricity
       channel: $channel
       fields: { value: electricity.current }
+
+  - key: consumption
+    platform: sensor
+    channel: 0
+    name: "Energy"
+    legacy_classifiers: [consumption, kWh]
+    unit: kWh
+    device_class: energy
+    state:
+      namespace: Appliance.Control.Electricity
+      channel: $channel
+      fields: { value: electricity.consumption }
