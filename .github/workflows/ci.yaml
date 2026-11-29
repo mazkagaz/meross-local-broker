@@ -23,8 +23,46 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code == 'true' || github.event_name == 'workflow_dispatch' }}
+      docs: ${{ steps.filter.outputs.docs == 'true' || github.event_name == 'workflow_dispatch' }}
+      image: ${{ steps.filter.outputs.image == 'true' || github.event_name == 'workflow_dispatch' }}
+      webui: ${{ steps.filter.outputs.webui == 'true' || github.event_name == 'workflow_dispatch' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            code:
+              - 'meross_local_broker/rootfs/**'
+              - 'meross_local_broker/Dockerfile'
+              - 'meross_local_broker/config.yaml'
+              - 'meross_local_broker/run.sh'
+              - 'meross_local_broker/addon_web_ui/**'
+              - 'tests/**'
+              - 'tools/**'
+            webui:
+              - 'meross_local_broker/addon_web_ui/**'
+            image:
+              - 'meross_local_broker/rootfs/**'
+              - 'meross_local_broker/Dockerfile'
+              - 'meross_local_broker/config.yaml'
+              - 'meross_local_broker/addon_web_ui/**'
+            docs:
+              - '**.md'
+              - 'docs/**'
+              - 'branding/**'
+
   tests:
     name: Tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -88,6 +126,8 @@ jobs:
 
   addon_lint:
     name: Lint
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -183,6 +223,8 @@ jobs:
 
   webui:
     name: Web UI
+    needs: changes
+    if: needs.changes.outputs.webui == 'true' || needs.changes.outputs.image == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -220,7 +262,8 @@ jobs:
 
   image:
     name: Image
-    needs: webui
+    needs: [changes, webui]
+    if: needs.changes.outputs.image == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -254,6 +297,17 @@ jobs:
           path: ${{ runner.temp }}/broker-image.tar.gz
           if-no-files-found: error
 
+  docs:
+    name: Docs
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check documentation translations
+        run: python3 tools/check_docs_translations.py
+
   feature_tests:
     name: Feature tests
     runs-on: ubuntu-latest
@@ -282,6 +336,7 @@ jobs:
   gate:
     name: CI
     needs:
+      - changes
       - tests
       - feature_tests
       - addon_lint
@@ -290,12 +345,31 @@ jobs:
       - supervisor
       - webui
       - image
+      - docs
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Require every job to succeed
+      - name: Require every selected job to succeed
         run: |
-          if ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}; then
-            echo "One or more CI jobs did not succeed."
+          for result in \
+            "${{ needs.changes.result }}" \
+            "${{ needs.tests.result }}" \
+            "${{ needs.feature_tests.result }}" \
+            "${{ needs.addon_lint.result }}" \
+            "${{ needs.standalone.result }}" \
+            "${{ needs.e2e.result }}" \
+            "${{ needs.supervisor.result }}" \
+            "${{ needs.webui.result }}" \
+            "${{ needs.image.result }}" \
+            "${{ needs.docs.result }}"; do
+            case "$result" in
+              success|skipped) ;;
+              *) echo "CI job result: $result" >&2; exit 1 ;;
+            esac
+          done
+
+          if [ "${{ needs.changes.result }}" != "success" ] || \
+             [ "${{ needs.feature_tests.result }}" != "success" ]; then
+            echo "The change selector or feature gate did not run." >&2
             exit 1
           fi
