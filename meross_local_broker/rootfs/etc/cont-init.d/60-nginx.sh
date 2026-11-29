@@ -50,7 +50,10 @@ sed -i "s/%%ingress_port%%/${ingress_port}/g" /etc/nginx/ingress.conf
 sed -i "s#%%whitelisted_inbound_cidr%%#${admin_cidr}#g" /etc/nginx/ingress.conf
 bashio::log.info "HTTPS listener enabled on port 2004."
 
-# Prepare log dir
-mkdir -p /var/log/nginx
+# Prepare log and worker temp dirs. With `user www-data`, proxy requests need
+# temp paths writable by the worker; otherwise admin API calls return 500/empty.
+mkdir -p /var/log/nginx /var/lib/nginx/body /var/lib/nginx/proxy \
+    /var/lib/nginx/fastcgi /var/lib/nginx/uwsgi /var/lib/nginx/scgi
+chown -R www-data:www-data /var/lib/nginx
 chown nobody:nogroup /var/log/nginx
 chmod 02755 /var/log/nginx

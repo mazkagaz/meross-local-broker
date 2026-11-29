@@ -21,6 +21,16 @@ from tuning import (
 )
 
 tuning_blueprint = Blueprint("tuning", __name__)
+_ADMIN_AUTH_HEADER = "X-Admin-Auth"
+_ADMIN_AUTH_VALUE = "local-ingress"
+
+
+@tuning_blueprint.before_request
+def _check_admin_auth():
+    if request.headers.get(_ADMIN_AUTH_HEADER) != _ADMIN_AUTH_VALUE:
+        return jsonify({"error": "admin authentication required"}), 403
+    return None
+
 
 MAX_IMPORT_BYTES = 2_000_000
 MAX_IMPORT_ENTRIES = 200

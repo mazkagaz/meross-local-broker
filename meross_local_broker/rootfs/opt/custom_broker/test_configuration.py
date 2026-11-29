@@ -32,3 +32,26 @@ def test_translations_warn_about_experimental_options():
             assert "test" in text
             assert "maintainer" in text
             assert "appareil" in text or "device" in text
+
+
+def test_admin_and_service_hardening_files():
+    nginx = (ROOT / "rootfs/etc/nginx/ingress.conf").read_text(encoding="utf-8")
+    assert "user www-data;" in nginx
+    assert "proxy_set_header X-Admin-Auth local-ingress;" in nginx
+    for service in ROOT.glob("rootfs/etc/services.d/*/down-signal"):
+        assert service.read_text(encoding="utf-8").strip() == "TERM"
+
+
+def test_nginx_worker_temp_paths_are_prepared():
+    init = (ROOT / "rootfs/etc/cont-init.d/60-nginx.sh").read_text(
+        encoding="utf-8")
+    assert "/var/lib/nginx/proxy" in init
+    assert "chown -R www-data:www-data /var/lib/nginx" in init
+
+
+def test_mosquitto_auth_plugin_is_reachable_after_privilege_drop():
+    conf = (ROOT / "rootfs/etc/mosquitto/mosquitto.conf").read_text(
+        encoding="utf-8")
+    dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    assert "auth_plugin /etc/mosquitto/go-auth.so" in conf
+    assert "chmod o+x /etc /etc/mosquitto" in dockerfile

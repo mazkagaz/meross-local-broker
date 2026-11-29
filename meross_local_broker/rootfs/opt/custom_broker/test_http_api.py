@@ -21,7 +21,8 @@ def assert_contract(name, data):
 
 
 class HttpApiCompatibilityTest(unittest.TestCase):
-    INGRESS = {'X-Ingress-Path': '/api/hassio_ingress/test'}
+    INGRESS = {'X-Ingress-Path': '/api/hassio_ingress/test',
+               'X-Admin-Auth': 'local-ingress'}
 
     @classmethod
     def setUpClass(cls):
@@ -58,6 +59,7 @@ class HttpApiCompatibilityTest(unittest.TestCase):
         self.user_id = str(self.user.user_id)
         self.mqtt_key = self.user.mqtt_key
         self.client = self.app.test_client()
+        self.client.environ_base['HTTP_X_ADMIN_AUTH'] = 'local-ingress'
         from rate_limit import login_rate_limiter
         login_rate_limiter.reset()
         from blueprints.devs import mqtt_login_rate_limiter
@@ -344,6 +346,12 @@ class HttpApiCompatibilityTest(unittest.TestCase):
         with patch.dict(os.environ, {"RESTRICT_AGENT_WRITES": "maybe"}):
             self.assertEqual(
                 acl('/_agent', 2, f'fmware:{uuid}_0'), (200, b'ok'))
+
+    def test_admin_api_rejects_requests_without_local_auth(self):
+        client = self.app.test_client()
+        for path in ('/_admin_/devices', '/_admin_/services'):
+            response = client.get(path)
+            self.assertEqual(response.status_code, 403)
 
     def test_admin_configuration_is_local_only(self):
         with patch('blueprints.admin.service_manager.restart_service'):

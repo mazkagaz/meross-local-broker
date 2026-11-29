@@ -1,2 +1,3 @@
 #!/usr/bin/with-contenv sh
-exec logutil-service /var/log/broker
+mkdir -p /var/log/broker
+exec s6-log -b /var/log/broker

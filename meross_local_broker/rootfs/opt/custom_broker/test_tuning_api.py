@@ -73,10 +73,16 @@ class TuningApiTest(unittest.TestCase):
         self.app = Flask(__name__)
         self.app.register_blueprint(blueprint, url_prefix="/_admin_")
         self.client = self.app.test_client()
+        self.client.environ_base['HTTP_X_ADMIN_AUTH'] = 'local-ingress'
 
     def _yaml(self, profile_id="meross.mod"):
         return self.store.get_profile(profile_id)["bundled_yaml"] + \
             "# tuning\n"
+
+    def test_admin_api_rejects_requests_without_local_auth(self):
+        client = self.app.test_client()
+        response = client.get('/_admin_/profiles')
+        self.assertEqual(response.status_code, 403)
 
     def test_inventory_and_profile_detail(self):
         response = self.client.get("/_admin_/profiles")

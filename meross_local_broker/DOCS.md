@@ -75,6 +75,11 @@ Each MQTT device is limited to its own topics
 (`/appliance/<uuid>/publish` and `/appliance/<uuid>/subscribe`); an app account
 can only publish to the devices it owns.
 
+The admin/tuning API is only reachable through nginx. nginx injects
+`X-Admin-Auth: local-ingress` and the Python API rejects requests without it,
+including direct loopback calls. nginx workers run as `www-data`; services stop
+their processes with `TERM`.
+
 ## `device_timezone` option
 
 IANA timezone (for example `Europe/Paris`) sent to devices with daylight-saving
