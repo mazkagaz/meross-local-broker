@@ -44,8 +44,9 @@ class FakeProbe:
         self.calls.append((uuid, namespace, payload, timeout))
         return self._invoke()
 
-    def send(self, uuid, user, method, namespace, payload, timeout):
+    def send(self, uuid, user, method, namespace, payload, timeout, **kwargs):
         self.sends.append((uuid, method, namespace, payload, timeout))
+        self.last_kwargs = kwargs
         return self._invoke()
 
 
@@ -569,6 +570,24 @@ class TuningStoreTest(unittest.TestCase):
         entry = self.store.audit_entries()[0]
         self.assertEqual(entry["action"], "device.raw")
         self.assertEqual(entry["namespace"], "Appliance.RollerShutter.Config")
+
+    def test_raw_frame_can_override_from_to_and_header(self):
+        self._install_mrs100()
+        probe = FakeProbe()
+        self.store._probe = probe
+        self.store.raw_frame(
+            UUID, "Appliance.System.All", "GET", {},
+            from_topic="/_agent",
+            to_topic="/appliance/%s/subscribe" % UUID,
+            extra_header={"triggerSrc": "App"},
+        )
+        self.assertEqual(probe.sends[0][2], "Appliance.System.All")
+        self.assertEqual(probe.last_kwargs["from_topic"], "/_agent")
+        self.assertEqual(
+            probe.last_kwargs["to_topic"],
+            "/appliance/%s/subscribe" % UUID)
+        self.assertEqual(probe.last_kwargs["extra_header"],
+                         {"triggerSrc": "App"})
 
     def test_raw_frame_validates_target_method_and_payload(self):
         self._install_mrs100()

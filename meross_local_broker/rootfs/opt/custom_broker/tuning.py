@@ -204,13 +204,19 @@ class MqttProbe:
 
     def send(self, device_uuid: str, user: Any, method: str,
              namespace: str, payload: Optional[Dict[str, Any]] = None,
-             timeout: float = READ_TIMEOUT_DEFAULT) -> Dict[str, Any]:
+             timeout: float = READ_TIMEOUT_DEFAULT,
+             from_topic: Optional[str] = None,
+             to_topic: Optional[str] = None,
+             extra_header: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         user_id = str(user.user_id)
         suffix = secrets.token_hex(4)
-        response_topic = f"/app/{user_id}-tuning{suffix}/subscribe"
+        generated_topic = f"/app/{user_id}-tuning{suffix}/subscribe"
+        response_topic = from_topic or generated_topic
+        target_topic = to_topic or f"/appliance/{device_uuid}/subscribe"
         message, message_id = _build_mqtt_message(
             method=method, namespace=namespace, payload=payload or {},
-            dev_key=user.mqtt_key, header_from=response_topic)
+            dev_key=user.mqtt_key, header_from=response_topic,
+            extra_header=extra_header)
         password = md5(f"{user_id}{user.mqtt_key}".encode()).hexdigest()
 
         client = mqtt.Client(
@@ -262,9 +268,14 @@ class MqttProbe:
             if not connected.wait(self.connect_timeout):
                 raise TuningUnavailable(
                     "the local MQTT broker did not accept the connection")
-            client.subscribe(response_topic, qos=1)
-            client.publish(f"/appliance/{device_uuid}/subscribe",
-                           message, qos=1)
+            subscriptions = [(response_topic, 1)]
+            if from_topic is not None:
+                subscriptions.append((f"/app/{user_id}/subscribe", 1))
+            if len(subscriptions) == 1:
+                client.subscribe(response_topic, qos=1)
+            else:
+                client.subscribe(subscriptions)
+            client.publish(target_topic, message, qos=1)
             if not answered.wait(timeout):
                 raise TuningTimeout(
                     f"device did not answer within {timeout:g}s")
@@ -723,7 +734,9 @@ class TuningStore:
 
     def raw_frame(self, uuid: str, namespace: Any, method: Any,
                   payload: Any = None, timeout: Optional[float] = None,
-                  confirm: bool = False, actor: str = "unknown") -> Dict[str, Any]:
+                  confirm: bool = False, actor: str = "unknown",
+                  from_topic: Any = None, to_topic: Any = None,
+                  extra_header: Any = None) -> Dict[str, Any]:
         """Send an arbitrary namespace/method/payload to one paired device."""
         device = self._device(uuid)
         if device is None:
@@ -748,6 +761,18 @@ class TuningStore:
             raise TuningError("payload is too large")
         dangerous = namespace in DANGEROUS_RAW_NAMESPACES or any(
             namespace.startswith(prefix + ".") for prefix in DANGEROUS_RAW_NAMESPACES)
+        for label, value in (("from", from_topic), ("to", to_topic)):
+            if value is not None and (
+                    not isinstance(value, str)
+                    or not value.startswith("/")
+                    or len(value) > 256):
+                raise TuningError(f"invalid {label} topic")
+        if extra_header is None:
+            extra_header = {}
+        if not isinstance(extra_header, dict):
+            raise TuningError("header must be an object")
+        if len(json.dumps(extra_header)) > 8192:
+            raise TuningError("header is too large")
         if dangerous and not confirm:
             raise TuningConflict(
                 "dangerous namespace requires explicit confirmation")
@@ -762,7 +787,9 @@ class TuningStore:
                     self._read_cooldown - (now - last))
             self._last_raw[uuid] = now
         result = self._probe_client().send(
-            uuid, owner, method, namespace, payload, timeout)
+            uuid, owner, method, namespace, payload, timeout,
+            from_topic=from_topic, to_topic=to_topic,
+            extra_header=extra_header)
         result["raw"] = True
         self._audit({
             "action": "device.raw",
@@ -771,6 +798,8 @@ class TuningStore:
             "namespace": namespace,
             "method": method,
             "payload_bytes": len(encoded),
+            "from": from_topic,
+            "to": to_topic,
             "ok": bool(result.get("ok")),
         })
         return result

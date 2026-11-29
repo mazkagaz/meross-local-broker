@@ -60,10 +60,11 @@ restreintes.
   Le brouillon est un point de départ (`draft.<type>`) à compléter et valider
   avant application.
 
-- **Raw frame** : envoi libre d’un namespace, d’une méthode et d’un payload
-  JSON vers l’appareil sélectionné, sans passer par le catalogue du profil.
-  Cooldown, timeout et taille bornés ; audit ; confirmation explicite pour
-  `System.Factory`, `Config.Key` et `Config.Wifi`.
+- **Raw frame** (onglet **Advanced**) : envoi libre d’un namespace, d’une
+  méthode, d’un payload JSON, d’un `from`, d’un `to` et d’un en-tête
+  supplémentaire vers l’appareil sélectionné, sans passer par le catalogue du
+  profil. Cooldown, timeout et taille bornés ; audit ; confirmation explicite
+  pour `System.Factory`, `Config.Key` et `Config.Wifi`.
 
 ## Onglet Audit
 

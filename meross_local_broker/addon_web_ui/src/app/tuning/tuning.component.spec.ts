@@ -453,4 +453,35 @@ describe('TuningComponent', () => {
     expect(service.importFile).toHaveBeenCalledWith(file, false);
     expect(component.importPreview).toBeNull();
   });
+
+  it('sends a raw frame with from, to, header and payload', () => {
+    component.selectedDeviceUuid = 'd1';
+    component.rawNamespace = 'Appliance.RollerShutter.Config';
+    component.rawMethod = 'GET';
+    component.rawFrom = '/_agent';
+    component.rawTo = '/appliance/d1/subscribe';
+    component.rawHeader = '{"triggerSrc":"App"}';
+    component.rawPayload = '{"config":[{"channel":0}]}';
+    component.rawTimeoutMs = 3000;
+    component.rawConfirm = true;
+    component.sendRawFrame();
+    expect(service.rawFrame).toHaveBeenCalledWith('d1', {
+      namespace: 'Appliance.RollerShutter.Config',
+      method: 'GET',
+      payload: { config: [{ channel: 0 }] },
+      header: { triggerSrc: 'App' },
+      timeout_ms: 3000,
+      confirm: true,
+      from: '/_agent',
+      to: '/appliance/d1/subscribe',
+    });
+  });
+
+  it('rejects invalid raw frame JSON before calling the API', () => {
+    component.selectedDeviceUuid = 'd1';
+    component.rawPayload = '{not json';
+    component.sendRawFrame();
+    expect(service.rawFrame).not.toHaveBeenCalled();
+    expect(component.rawError).toContain('valid JSON');
+  });
 });
