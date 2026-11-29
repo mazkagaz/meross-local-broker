@@ -9,12 +9,18 @@ on:
     paths-ignore:
       - "**.md"
       - "docs/**"
+      - "tests/**"
+      - "tools/**"
+      - ".github/workflows/ci.yaml"
   pull_request:
     branches:
       - main
     paths-ignore:
       - "**.md"
       - "docs/**"
+      - "tests/**"
+      - "tools/**"
+      - ".github/workflows/ci.yaml"
 
 permissions:
   contents: read
