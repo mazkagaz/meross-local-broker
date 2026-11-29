@@ -74,9 +74,13 @@ for _ in $(seq 1 60); do
 done
 curl -kfsS https://127.0.0.1:2004/ca.crt >/dev/null
 
-ACCOUNT=$(curl -fsS -X PUT http://127.0.0.1:2003/_admin_/configuration \
+if ! ACCOUNT=$(curl -fsS -X PUT http://127.0.0.1:2003/_admin_/configuration \
     -H 'Content-Type: application/json' \
-    -d '{"email":"local-user","password":"secret"}')
+    -d '{"email":"local-user","password":"secret"}'); then
+    echo "admin configuration request failed" >&2
+    docker logs "$BROKER" 2>&1 | tail -120 >&2
+    exit 1
+fi
 echo "$ACCOUNT" > "$WORK/account.json"
 USER_ID=$(echo "$ACCOUNT" | jq -r '.userId')
 MQTT_KEY=$(echo "$ACCOUNT" | jq -r '.mqttKey')
