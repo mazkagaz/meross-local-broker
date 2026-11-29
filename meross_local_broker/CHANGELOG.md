@@ -1,3 +1,19 @@
+## 1.7.1
+
+- **MSS310 — mesures corrigées**
+  - les échelles sont maintenant appliquées dans `state.fields`, là où le
+    runtime les utilise ;
+  - tension brute `2218` → **221,8 V** (`0,1`) ;
+  - courant brut `34` → **0,034 A** (`0,001`) ;
+  - puissance brute `3177` → **3,177 W** (`0,001`) ;
+  - profil `meross.mss310` version **2026.11.1**.
+- **Énergie** : l'entité `consumption` est conservée ; la MSS310 est
+  officiellement une prise avec mesure d'énergie, mais aucune trame de
+  consommation réelle n'a encore été capturée.
+- **Tests** : valeurs réelles de l'issue #45 rejouées (charge branchée et
+  débranchée) ; **270 passed**, 1 skipped, 27 subtests ; lint profils 0 erreur.
+- Aucun changement d'intégration, de paireur ou d'API.
+
 ## 1.7.0
 
 - **Sécurité et robustesse MQTT**

@@ -1,3 +1,17 @@
+# Notes de version — 1.7.1
+
+## 1.7.1 — mesures MSS310 corrigées
+
+- tension : `2218` → **221,8 V** ;
+- courant : `34` → **0,034 A** ;
+- puissance : `3177` → **3,177 W** ;
+- profil `meross.mss310` **2026.11.1** ;
+- échelles appliquées au runtime, pas seulement déclarées dans le schéma ;
+- entité énergie conservée : la MSS310 est officiellement une prise avec
+  mesure d'énergie, mais aucune trame de consommation n'a encore été capturée ;
+- tests : **270 passed**, 1 skipped, 27 subtests ; lint profils 0 erreur.
+- Aucun changement d'intégration, de paireur ou d'API.
+
 # Notes de version — 1.7.0
 
 ## 1.7.0 — sécurité, capture et profils MSS
