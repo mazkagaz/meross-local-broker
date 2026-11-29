@@ -99,10 +99,10 @@ if grep -qi "unbound variable\|No such file or directory" "$LOG"; then
 fi
 
 # nginx workers must not run as root.
-if ! docker top "$NAME" -o user,args 2>/dev/null \
+if ! docker top "$NAME" 2>/dev/null \
     | grep -qE '^www-data[[:space:]].*nginx: worker'; then
     echo "nginx worker is not running as www-data:" >&2
-    docker top "$NAME" -o user,args >&2 || true
+    docker top "$NAME" >&2 || true
     exit 1
 fi
 

@@ -40,3 +40,10 @@ def test_admin_and_service_hardening_files():
     assert "proxy_set_header X-Admin-Auth local-ingress;" in nginx
     for service in ROOT.glob("rootfs/etc/services.d/*/down-signal"):
         assert service.read_text(encoding="utf-8").strip() == "TERM"
+
+
+def test_nginx_worker_temp_paths_are_prepared():
+    init = (ROOT / "rootfs/etc/cont-init.d/60-nginx.sh").read_text(
+        encoding="utf-8")
+    assert "/var/lib/nginx/proxy" in init
+    assert "chown -R www-data:www-data /var/lib/nginx" in init
