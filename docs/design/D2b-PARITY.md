@@ -67,23 +67,23 @@ MS600 poussé) restent à confirmer sur matériel.
 
 ## Couverture restante (meross_lan local-MQTT)
 
-| Famille                     | État                                                   |
-| --------------------------- | ------------------------------------------------------ |
-| Prises/switchs mono-canal   | porté (`mss`, `mss310`, `mss5`)                        |
-| Multiprises (mss425/msp844) | porté : sélection par canal, entités dynamiques        |
-| Éclairages                  | porté (`msl`, `msl120`, `msl320*`)                     |
-| Volets                      | porté (`mrs`, `mrs100`)                                |
-| Hubs                        | MS100/MS130/MTS100/MS200/MS400/GS559 portés            |
-| Capteurs                    | MS600 porté (push) ; MS200/MS400 via hub               |
-| Thermostats                 | MTS200/MTS300/MTS9 + MTS100 portés                     |
-| Ventilateurs                | porté (`mfc`)                                          |
-| Diffuseurs/humidificateurs  | porté (`mod`, `msxh0`)                                 |
-| Purificateurs (map100)      | porté : fan + `FilterMaintenance`                      |
-| Garages (msg/rsg)           | porté : State objet ou liste, cover ouvrir/fermer      |
-| Sprinklers MST              | MST100 porté ; MST200 : une vanne (canaux non validés) |
-| Compteurs d'énergie         | porté (`em`, `em06`, par canal)                        |
-| HP110                       | alimentation + lumière ; média MP3 hors périmètre      |
-| Capteur hub GS559 (fumée)   | porté : alarme/défaut/silencieux via `on_values`       |
+| Famille                     | État                                                                  |
+| --------------------------- | --------------------------------------------------------------------- |
+| Prises/switchs mono-canal   | porté (`mss`, `mss310`, `mss5`) ; **MSS110 validée** (firmware 2.2.4) |
+| Multiprises (mss425/msp844) | porté : sélection par canal, entités dynamiques                       |
+| Éclairages                  | porté (`msl`, `msl120`, `msl320*`)                                    |
+| Volets                      | porté (`mrs`, `mrs100`)                                               |
+| Hubs                        | MS100/MS130/MTS100/MS200/MS400/GS559 portés                           |
+| Capteurs                    | MS600 porté (push) ; MS200/MS400 via hub                              |
+| Thermostats                 | MTS200/MTS300/MTS9 + MTS100 portés                                    |
+| Ventilateurs                | porté (`mfc`)                                                         |
+| Diffuseurs/humidificateurs  | porté (`mod`, `msxh0`)                                                |
+| Purificateurs (map100)      | porté : fan + `FilterMaintenance`                                     |
+| Garages (msg/rsg)           | porté : State objet ou liste, cover ouvrir/fermer                     |
+| Sprinklers MST              | MST100 porté ; MST200 : une vanne (canaux non validés)                |
+| Compteurs d'énergie         | porté (`em`, `em06`, par canal)                                       |
+| HP110                       | alimentation + lumière ; média MP3 hors périmètre                     |
+| Capteur hub GS559 (fumée)   | porté : alarme/défaut/silencieux via `on_values`                      |
 
 Gaps identifiés pour la suite :
 

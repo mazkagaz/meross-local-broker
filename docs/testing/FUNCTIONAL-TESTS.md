@@ -72,6 +72,7 @@ Chaque scénario note son harnais : **Auto** (CI), **Semi** (banc + script),
 | F3.8  | Thermostat                      | mode off/heat, consigne, températures normalisées | H2 Auto + H3 |
 | F3.9  | Ventilateur / diffuseur         | pourcentage, diffusion on/off                     | H2 Auto + H3 |
 | F3.10 | Hub MS100/MS130/MTS100          | temp/humidité/voltage, climate, commandes `$id`   | H2 Auto + H3 |
+| F3.11 | MSS110 ToggleX                  | SET `togglex` objet, PUSH tableau, aucun GET      | H2 Auto + H3 |
 
 ## F4 — Scheduler et polling (H2 Auto)
 
