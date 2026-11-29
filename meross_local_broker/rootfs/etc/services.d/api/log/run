@@ -1,2 +1,5 @@
 #!/usr/bin/with-contenv sh
+mkdir -p /var/log/api
+chown nobody:nogroup /var/log/api
+chmod 02755 /var/log/api
 exec logutil-service /var/log/api

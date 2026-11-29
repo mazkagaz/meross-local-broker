@@ -151,6 +151,12 @@ WORKDIR /
 COPY rootfs /
 COPY --chown=mosquitto:mosquitto --chmod=0755 rootfs/etc/mosquitto/certs /etc/mosquitto/
 
+# s6-log drops to nobody before creating its service log directory. Bake the
+# directories into the image so the first service start does not race cont-init.
+RUN mkdir -p /var/log/api /var/log/broker /var/log/mosquitto /var/log/nginx \
+  && chown nobody:nogroup /var/log/api /var/log/broker /var/log/mosquitto /var/log/nginx \
+  && chmod 02755 /var/log/api /var/log/broker /var/log/mosquitto /var/log/nginx
+
 # Fail the local build with a clear message when the Web UI was not built.
 # CI and the Builder build it first; a bare checkout does not contain it.
 RUN if [ ! -f /var/www/index.html ] || [ ! -f /var/www/assets/env.js ]; then \

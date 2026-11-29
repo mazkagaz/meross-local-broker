@@ -1,2 +1,5 @@
 #!/usr/bin/with-contenv sh
+mkdir -p /var/log/nginx
+chown nobody:nogroup /var/log/nginx
+chmod 02755 /var/log/nginx
 exec logutil-service /var/log/nginx
