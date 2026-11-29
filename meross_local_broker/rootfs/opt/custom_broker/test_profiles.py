@@ -162,9 +162,9 @@ class ProfileCatalogTest(unittest.TestCase):
         catalog = ProfileCatalog(str(PROFILES))
         fields = catalog.profiles["meross.mss310"]["payloads"][
             "Appliance.Control.Electricity"]["fields"]["electricity"]["fields"]
-        self.assertEqual(fields["voltage"]["scale"], 0.01)
-        self.assertEqual(fields["current"]["scale"], 0.00001)
-        self.assertEqual(fields["power"]["scale"], 0.00001)
+        self.assertEqual(fields["voltage"]["scale"], 0.1)
+        self.assertEqual(fields["current"]["scale"], 0.001)
+        self.assertEqual(fields["power"]["scale"], 0.001)
         self.assertEqual(fields["voltage"]["unit"], "V")
         self.assertEqual(fields["current"]["unit"], "A")
         self.assertEqual(fields["power"]["unit"], "W")
