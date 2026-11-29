@@ -385,6 +385,16 @@ class Broker:
             set_adjust = getattr(dbhelper, 'set_roller_shutter_adjust', None)
             if set_adjust is not None:
                 set_adjust(device_uuid=device_uuid, payload=payload.get('payload', {}) or {})
+        elif namespace == _ROLLER_SHUTTER_CONFIG_NS and method in ('GETACK', 'PUSH'):
+            # Calibration publishes the resulting timings. Persist them so the
+            # broker cache and the integration number entities stay fresh.
+            config = (payload.get('payload', {}) or {}).get('config')
+            entries = config if isinstance(config, list) else [config] if isinstance(config, dict) else []
+            set_config = getattr(dbhelper, 'set_roller_shutter_config', None)
+            if set_config is not None:
+                for entry in entries:
+                    if isinstance(entry, dict):
+                        set_config(device_uuid=device_uuid, config=entry)
 
         # Forward the device publication to the app channel. Cloud-compatible
         # clients wait for command ACKs on the "from" topic carried in the

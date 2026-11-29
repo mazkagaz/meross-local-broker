@@ -1,11 +1,15 @@
 """Golden-frame test for the MRS100 Config PUSH observed after calibration."""
 from __future__ import annotations
 
+import json
 import unittest
+from unittest import mock
 
+import broker_agent
 import profile_engine
 from profiles import ProfileCatalog
 from test_profiles import PROFILES
+from test_mrs100_roller_shutter import DEVICE_UUID, FakeDbHelper, make_broker
 
 
 class Mrs100ConfigPushTest(unittest.TestCase):
@@ -54,6 +58,36 @@ class Mrs100ConfigPushTest(unittest.TestCase):
             runtime.entities["close_duration"].values["value"], 20.6)
         self.assertEqual(
             runtime.entities["position"].values["value"], 100)
+
+
+class Mrs100ConfigPushPersistenceTest(unittest.TestCase):
+    def test_config_push_is_persisted(self):
+        db = FakeDbHelper()
+        broker = make_broker()
+        payload = {
+            "header": {
+                "namespace": "Appliance.RollerShutter.Config",
+                "method": "PUSH",
+                "from": f"/appliance/{DEVICE_UUID}/publish",
+            },
+            "payload": {"config": [{
+                "channel": 0,
+                "autoAdjust": 1,
+                "lmTime": 1795981751,
+                "signalOpen": 22200,
+                "signalClose": 20900,
+            }]},
+        }
+        with mock.patch.object(broker_agent, "dbhelper", db):
+            broker._handle_device_publication(
+                DEVICE_UUID,
+                f"/appliance/{DEVICE_UUID}/publish",
+                payload,
+            )
+
+        self.assertEqual(db.configs[0]["signalOpen"], 22200)
+        self.assertEqual(db.configs[0]["signalClose"], 20900)
+        self.assertEqual(db.configs[0]["autoAdjust"], 1)
 
 
 if __name__ == "__main__":
