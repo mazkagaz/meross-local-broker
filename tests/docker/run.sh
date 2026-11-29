@@ -74,13 +74,19 @@ for _ in $(seq 1 60); do
 done
 curl -kfsS https://127.0.0.1:2004/ca.crt >/dev/null
 
-# Let the nginx worker finish its first request cycle before the admin call.
-sleep 3
-
-if ! ACCOUNT=$(curl -fsS --retry 5 --retry-connrefused --retry-all-errors \
-    --max-time 10 -X PUT http://127.0.0.1:2003/_admin_/configuration \
-    -H 'Content-Type: application/json' \
-    -d '{"email":"local-user","password":"secret"}'); then
+# Let nginx/API finish their startup sequence. Retrying curl for five
+# seconds is too short when s6 is still bringing up the services.
+ACCOUNT=""
+for _ in $(seq 1 30); do
+    if ACCOUNT=$(curl -fsS --max-time 10 \
+        -X PUT http://127.0.0.1:2003/_admin_/configuration \
+        -H 'Content-Type: application/json' \
+        -d '{"email":"local-user","password":"secret"}'); then
+        break
+    fi
+    sleep 2
+done
+if [[ -z "$ACCOUNT" ]]; then
     echo "admin configuration request failed" >&2
     docker logs "$BROKER" 2>&1 | tail -120 >&2
     exit 1
