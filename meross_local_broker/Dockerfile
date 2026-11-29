@@ -130,6 +130,8 @@ RUN mkdir -p /tmp/go \
   && make CFLAGS="-I/usr/local/include -fPIC" LDFLAGS="-shared -Wl,-unresolved-symbols=ignore-all" \
   && cp /tmp/mosquitto-go-auth/pw /usr/share/mosquitto/pw \
   && cp /tmp/mosquitto-go-auth/go-auth.so /usr/share/mosquitto/go-auth.so \
+  && cp /tmp/mosquitto-go-auth/go-auth.so /etc/mosquitto/go-auth.so \
+  && chmod 644 /etc/mosquitto/go-auth.so \
   && chmod +x /usr/share/mosquitto/pw \
   && addgroup --system mosquitto \
   && adduser --system --no-create-home --disabled-login --group mosquitto \
@@ -153,6 +155,10 @@ COPY --chown=mosquitto:mosquitto --chmod=0755 rootfs/etc/mosquitto/certs /etc/mo
 
 # s6-log drops to nobody before creating its service log directory. Bake the
 # directories into the image so the first service start does not race cont-init.
+# The base image keeps /etc with mode 2770. mosquitto drops privileges before
+# loading go-auth, so it needs traverse permission to reach the plugin.
+RUN chmod o+x /etc /etc/mosquitto
+
 RUN mkdir -p /var/log/api /var/log/broker /var/log/mosquitto /var/log/nginx \
   && chown nobody:nogroup /var/log/api /var/log/broker /var/log/mosquitto /var/log/nginx \
   && chmod 02755 /var/log/api /var/log/broker /var/log/mosquitto /var/log/nginx

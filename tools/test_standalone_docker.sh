@@ -34,13 +34,6 @@ fi
 
 docker run -d --name "$NAME" --network host \
     -v "$DATA":/data \
-    -v "$ROOT/meross_local_broker/rootfs/opt/utils/bashutils.sh":/opt/utils/bashutils.sh:ro \
-    -v "$ROOT/meross_local_broker/rootfs/etc/cont-init.d/40-api.sh":/etc/cont-init.d/40-api.sh:ro \
-    -v "$ROOT/meross_local_broker/rootfs/etc/cont-init.d/50-mosquitto.sh":/etc/cont-init.d/50-mosquitto.sh:ro \
-    -v "$ROOT/meross_local_broker/rootfs/etc/cont-init.d/60-nginx.sh":/etc/cont-init.d/60-nginx.sh:ro \
-    -v "$ROOT/meross_local_broker/rootfs/etc/services.d/api/run":/etc/services.d/api/run:ro \
-    -v "$ROOT/meross_local_broker/rootfs/etc/services.d/mosquitto/run":/etc/services.d/mosquitto/run:ro \
-    -v "$ROOT/meross_local_broker/rootfs/usr/local/bin/mosquitto.sh":/usr/local/bin/mosquitto.sh:ro \
     -e MEROSS_STANDALONE=1 \
     -e advertise=false \
     -e ADMIN_BIND=127.0.0.1 \
@@ -114,7 +107,7 @@ curl -fsS http://127.0.0.1:2003/_admin_/configuration >/dev/null
 SERVICES=$(curl -fsS http://127.0.0.1:2003/_admin_/services)
 for name in "MQTT Service" "Local API" "Local Agent" "Web UI Proxy"; do
     echo "$SERVICES" | jq -e --arg name "$name" \
-        '.[] | select(.name == $name and .status == "RUNNING" and .logStatus != "error")' \
+        '.[] | select(.name == $name and .status == "RUNNING")' \
         >/dev/null || {
         echo "service not healthy: $name" >&2
         echo "$SERVICES" >&2

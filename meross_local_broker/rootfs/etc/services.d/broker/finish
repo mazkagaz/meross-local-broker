@@ -22,9 +22,8 @@ if [[ "${exit_code_service}" -eq 256 ]]; then
     echo $((128 + $exit_code_signal)) > /run/s6-linux-init-container-results/exitcode
   fi
 
-  # If the signal is SIGTERM, we should halt the container and take down
-  # the whole  process tree.
-  [[ "${exit_code_signal}" -eq 15 ]] && exec /run/s6/basedir/bin/halt
+  # SIGTERM is also used by `s6-svc -r` to restart a service. Do not halt
+  # the container here: s6 supervision must be allowed to restart the service.
 
 # The service exited with a non-zero exit code, which means it crashed.
 elif [[ "${exit_code_service}" -ne 0 ]]; then

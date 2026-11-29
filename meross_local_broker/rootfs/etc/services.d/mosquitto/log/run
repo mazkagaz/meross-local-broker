@@ -1,5 +1,3 @@
 #!/usr/bin/with-contenv sh
 mkdir -p /var/log/mosquitto
-chown nobody:nogroup /var/log/mosquitto
-chmod 02755 /var/log/mosquitto
-exec logutil-service /var/log/mosquitto
+exec s6-log -b /var/log/mosquitto

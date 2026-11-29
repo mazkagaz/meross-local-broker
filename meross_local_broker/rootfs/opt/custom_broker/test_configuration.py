@@ -47,3 +47,11 @@ def test_nginx_worker_temp_paths_are_prepared():
         encoding="utf-8")
     assert "/var/lib/nginx/proxy" in init
     assert "chown -R www-data:www-data /var/lib/nginx" in init
+
+
+def test_mosquitto_auth_plugin_is_reachable_after_privilege_drop():
+    conf = (ROOT / "rootfs/etc/mosquitto/mosquitto.conf").read_text(
+        encoding="utf-8")
+    dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    assert "auth_plugin /etc/mosquitto/go-auth.so" in conf
+    assert "chmod o+x /etc /etc/mosquitto" in dockerfile

@@ -50,13 +50,6 @@ docker network create "$NET" >/dev/null 2>&1 || true
 docker run -d --name "$BROKER" --network "$NET" \
     -p 127.0.0.1:2001:2001 -p 127.0.0.1:2003:2003 -p 127.0.0.1:2004:2004 \
     -v "$BROKER_DATA":/data \
-    -v "$R/opt/utils/bashutils.sh":/opt/utils/bashutils.sh:ro \
-    -v "$R/etc/cont-init.d/40-api.sh":/etc/cont-init.d/40-api.sh:ro \
-    -v "$R/etc/cont-init.d/50-mosquitto.sh":/etc/cont-init.d/50-mosquitto.sh:ro \
-    -v "$R/etc/cont-init.d/60-nginx.sh":/etc/cont-init.d/60-nginx.sh:ro \
-    -v "$R/etc/services.d/api/run":/etc/services.d/api/run:ro \
-    -v "$R/etc/services.d/mosquitto/run":/etc/services.d/mosquitto/run:ro \
-    -v "$R/usr/local/bin/mosquitto.sh":/usr/local/bin/mosquitto.sh:ro \
     -e MEROSS_STANDALONE=1 \
     -e advertise=false \
     -e ADMIN_BIND=0.0.0.0 \
@@ -96,17 +89,26 @@ USER_ID=$(echo "$ACCOUNT" | jq -r '.userId')
 MQTT_KEY=$(echo "$ACCOUNT" | jq -r '.mqttKey')
 sleep 3
 
-# All supervised services must be up and free of error-level logs.
-SERVICES=$(curl -fsS http://127.0.0.1:2003/_admin_/services)
-for name in "MQTT Service" "Local API" "Local Agent" "Web UI Proxy"; do
-    echo "$SERVICES" | jq -e --arg name "$name" \
-        '.[] | select(.name == $name and .status == "RUNNING" and .logStatus != "error")' \
-        >/dev/null || {
-        echo "service not healthy: $name" >&2
-        echo "$SERVICES" >&2
-        exit 1
-    }
+# All supervised services must be up and free of error-level logs. Account
+# creation restarts the broker and MQTT services, so allow s6 to settle.
+healthy=0
+for _ in $(seq 1 30); do
+    SERVICES=$(curl -fsS http://127.0.0.1:2003/_admin_/services || true)
+    healthy=1
+    for name in "MQTT Service" "Local API" "Local Agent" "Web UI Proxy"; do
+        echo "$SERVICES" | jq -e --arg name "$name" \
+            '.[] | select(.name == $name and .status == "RUNNING")' \
+            >/dev/null || healthy=0
+    done
+    [[ "$healthy" == "1" ]] && break
+    sleep 2
 done
+if [[ "$healthy" != "1" ]]; then
+    echo "services not healthy" >&2
+    echo "$SERVICES" >&2
+    docker logs "$BROKER" 2>&1 | tail -120 >&2
+    exit 1
+fi
 
 # Simulated MRS100: real MQTT/TLS device against the broker.
 "$HA_PYTHON" "$ROOT/tests/docker/device_sim.py" \

@@ -1,5 +1,3 @@
 #!/usr/bin/with-contenv sh
 mkdir -p /var/log/broker
-chown nobody:nogroup /var/log/broker
-chmod 02755 /var/log/broker
-exec logutil-service /var/log/broker
+exec s6-log -b /var/log/broker
