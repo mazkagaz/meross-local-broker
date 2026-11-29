@@ -74,7 +74,11 @@ for _ in $(seq 1 60); do
 done
 curl -kfsS https://127.0.0.1:2004/ca.crt >/dev/null
 
-if ! ACCOUNT=$(curl -fsS -X PUT http://127.0.0.1:2003/_admin_/configuration \
+# Let the nginx worker finish its first request cycle before the admin call.
+sleep 3
+
+if ! ACCOUNT=$(curl -fsS --retry 5 --retry-connrefused --retry-all-errors \
+    --max-time 10 -X PUT http://127.0.0.1:2003/_admin_/configuration \
     -H 'Content-Type: application/json' \
     -d '{"email":"local-user","password":"secret"}'); then
     echo "admin configuration request failed" >&2
