@@ -40,6 +40,7 @@ jobs:
         with:
           filters: |
             code:
+              - '.github/**'
               - 'meross_local_broker/rootfs/**'
               - 'meross_local_broker/Dockerfile'
               - 'meross_local_broker/config.yaml'
