@@ -714,7 +714,23 @@ class Broker:
                       device_uuid, reason, mqtt_integrity.MODE)
         return not mqtt_integrity.enforced()
 
+    def _log_mqtt_route(self, topic: str, payload: bytes) -> None:
+        """Expose the exact topic and namespace for the diagnostic period."""
+        header = {}
+        try:
+            data = json.loads(payload)
+            if isinstance(data, dict) and isinstance(data.get("header"), dict):
+                header = data["header"]
+        except (TypeError, ValueError):
+            pass
+        namespace = header.get("namespace")
+        method = header.get("method")
+        if topic == AGENT_TOPIC or namespace == "Appliance.Control.Electricity":
+            l.info("MQTT route topic=%s namespace=%s method=%s messageId=%s",
+                   topic, namespace, method, header.get("messageId"))
+
     def _handle_message(self, topic: str, payload: bytes):
+        self._log_mqtt_route(topic, payload)
         try:
             # Handling DISCONNECTION control messages
             disconnection_match = DISCONNECTION_TOPIC_RE.match(topic)

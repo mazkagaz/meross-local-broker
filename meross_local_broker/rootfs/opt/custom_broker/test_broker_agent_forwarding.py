@@ -90,5 +90,23 @@ class RememberAppResponseTest(unittest.TestCase):
         self.assertNotIn("m2", broker._app_response_topics)
 
 
+class DiagnosticRouteTest(unittest.TestCase):
+    def test_diagnostic_route_logs_topic_and_namespace(self):
+        import json
+        broker = broker_agent.Broker(
+            hostname="localhost", port=2001, username="u", password="p",
+            cert_ca=None, enable_bridging=False, device_timezone=None)
+        with self.assertLogs("broker_agent", level="INFO") as captured:
+            broker._log_mqtt_route(
+                "/_agent",
+                json.dumps({"header": {
+                    "namespace": "Appliance.Control.Electricity",
+                    "method": "GETACK"}}).encode())
+        messages = "\n".join(captured.output)
+        self.assertIn("topic=/_agent", messages)
+        self.assertIn("Appliance.Control.Electricity", messages)
+
+
 if __name__ == "__main__":
     unittest.main()
+
