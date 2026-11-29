@@ -1,3 +1,33 @@
+## 1.7.0
+
+- **Sécurité et robustesse MQTT**
+  - rate limiting optionnel des connexions MQTT `custom` et `app`, désactivé
+    par défaut ; les appareils `fmware:` sont toujours exemptés ;
+  - login legacy réparé : l'upgrade utilise le secret MD5 effectif ;
+  - redaction des tracebacks et de `stack_info` ;
+  - cache du catalogue de profils signé par révision ;
+  - activation optionnelle et expérimentale de l'intégrité MQTT stricte et
+    du blocage des écritures appareil vers `/_agent`.
+- **Capture**
+  - header MQTT sanitisé dans `frames.jsonl` : `sign` et `messageId`
+    supprimés, UUID redacté.
+- **Admin et services**
+  - auth de l'admin via l'en-tête `X-Admin-Auth` injecté par nginx ;
+  - workers nginx en `www-data` ;
+  - arrêt des services via `TERM`, sans confondre un redémarrage s6 avec un
+    arrêt du conteneur ;
+  - répertoires de logs et plugin Mosquitto accessibles après perte de
+    privilèges ;
+  - bornes YAML : 100 alias et 20 000 nœuds maximum.
+- **Profils MSS**
+  - suppression du `GET`/`GETACK` ToggleX qui redémarrait les MSS310 ;
+  - commandes ON/OFF avec `togglex` objet ;
+  - échelles MSS310 corrigées et entité énergie kWh.
+- **Web UI**
+  - onglets Tuning/Logs lisibles sur thème sombre.
+- Tests : **262 passed**, 1 skipped, 27 subtests ; lint des profils à 0
+  erreur ; CI, Builder, Standalone, Supervisor et E2E Docker validés.
+
 ## 1.6.3
 
 - Réponse aux notifications `Appliance.System.Clock` **PUSH** : si l’heure

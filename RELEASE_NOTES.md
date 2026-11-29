@@ -1,3 +1,27 @@
+# Notes de version — 1.7.0
+
+## 1.7.0 — sécurité, capture et profils MSS
+
+- **MQTT**
+  - rate limiting optionnel des comptes `custom`/`app`, appareils exemptés ;
+  - login legacy corrigé, redaction des tracebacks et cache de signature ;
+  - options expérimentales `mqtt_integrity_enforce` et `restrict_agent_writes`,
+    désactivées par défaut et à activer uniquement sur demande de test.
+- **Capture**
+  - header sanitisé dans les captures : UUID redacté, `sign` et `messageId`
+    supprimés.
+- **Admin**
+  - les endpoints admin/tuning exigent l'en-tête injecté par nginx ;
+  - workers nginx en `www-data` ;
+  - arrêt TERM propre et journaux s6 fiables.
+- **Profils MSS**
+  - plus de GET ToggleX qui redémarre les MSS310 ;
+  - commandes ON/OFF en `togglex` objet ;
+  - échelles de mesure MSS310 corrigées, énergie kWh exposée.
+- **Web UI** : onglets Tuning/Logs lisibles en thème sombre.
+- **Limites YAML** : 100 alias, 20 000 nœuds, profondeur 32.
+- Tests : **262 passed**, 1 skipped, 27 subtests ; lint profils 0 erreur.
+
 # Notes de version — 1.6.3
 
 ## 1.6.3 — synchronisation de l’horloge des appareils
