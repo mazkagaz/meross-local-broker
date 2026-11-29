@@ -233,6 +233,36 @@ Modified or added for the MRS100 fork of ha-meross-local-broker (2026-11).
       <div class="tab-body">
         <mat-card class="list-card">
           <mat-card-title>Devices</mat-card-title>
+          <div class="stack">
+            <div class="meta">Diagnostic capture — all MQTT topics</div>
+            <div class="actions">
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="captureActionInProgress || (capture && capture.active)"
+                (click)="startDiagnosticCapture()"
+              >
+                Start diagnostic capture
+              </button>
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="captureActionInProgress || !capture || !capture.active"
+                (click)="stopCapture()"
+              >
+                Stop
+              </button>
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="captureActionInProgress || !capture || !capture.session_id || capture.active"
+                (click)="downloadCapture()"
+              >
+                Download ZIP
+              </button>
+            </div>
+            <div class="meta">Capture: {{ captureState() }}</div>
+          </div>
           <mat-nav-list>
             @for (device of devices; track device) {
             <a mat-list-item (click)="selectDevice(device.uuid)" [class.selected]="device.uuid === selectedDeviceUuid">
@@ -247,12 +277,6 @@ Modified or added for the MRS100 fork of ha-meross-local-broker (2026-11).
           @if (selectedDeviceUuid) {
           <div class="stack">
             <div class="meta">Capture: {{ captureState() }}</div>
-            <mat-checkbox
-              [(ngModel)]="captureAllTopics"
-              [disabled]="captureActionInProgress || (capture && capture.active)"
-            >
-              All MQTT topics (diagnostic; every topic, sanitized)
-            </mat-checkbox>
             <div class="actions">
               <button
                 mat-stroked-button

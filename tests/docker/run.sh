@@ -131,7 +131,7 @@ fi
 # An export must never leave an active capture in the ZIP; the API auto-stops
 # it even if the UI races Stop and Download.
 CAPTURE_ZIP="$WORK/capture.zip"
-curl -fsS -X POST http://127.0.0.1:2003/_admin_/tuning/capture/start     -H 'Content-Type: application/json'     -d '{"uuid":"e2e-capture-device","type":"mrs100"}' >/dev/null
+curl -fsS -X POST http://127.0.0.1:2003/_admin_/tuning/capture/start     -H 'Content-Type: application/json'     -d '{"type":"mrs100","scope":"all"}' >/dev/null
 curl -fsS http://127.0.0.1:2003/_admin_/tuning/capture/export -o "$CAPTURE_ZIP"
 python3 - "$CAPTURE_ZIP" <<'PYCHECK'
 import json
@@ -141,6 +141,7 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     metadata = json.loads(archive.read("session.json"))
 assert metadata.get("stopped_at") is not None, metadata
 assert metadata.get("reason") == "export", metadata
+assert metadata.get("scope") == "all", metadata
 PYCHECK
 
 # Simulated MRS100: real MQTT/TLS device against the broker.

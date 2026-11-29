@@ -321,7 +321,9 @@ class CaptureManager:
     def start(self, device: Dict[str, Any], duration_s: int = DEFAULT_DURATION_S,
               max_bytes: int = DEFAULT_MAX_BYTES,
               scope: str = "device") -> Dict[str, Any]:
-        if str(device.get("uuid") or "") == "":
+        if scope not in ("device", "all"):
+            raise ValueError("Invalid capture scope")
+        if scope == "device" and str(device.get("uuid") or "") == "":
             raise ValueError("Missing device uuid")
         current = self._refresh()
         if current is not None and current.active():
@@ -353,20 +355,22 @@ class CaptureManager:
         session = self._refresh()
         return session.status() if session is not None else None
 
-    def record_message(self, topic: str, payload: Dict[str, Any]) -> None:
+    def record_message(self, topic: str, payload: Dict[str, Any],
+                       direction: Optional[str] = None) -> None:
         """Record any MQTT message for an opt-in all-topic diagnostic session."""
         try:
             session = self._refresh()
             if session is None or not session.active() or session.scope != "all":
                 return
-            if topic.startswith("/appliance/") and topic.endswith("/publish"):
-                direction = "rx"
-            elif topic.startswith("/appliance/"):
-                direction = "tx"
-            elif topic == "/_agent":
-                direction = "agent"
-            else:
-                direction = "internal"
+            if direction is None:
+                if topic.startswith("/appliance/") and topic.endswith("/publish"):
+                    direction = "rx"
+                elif topic.startswith("/appliance/"):
+                    direction = "tx"
+                elif topic == "/_agent":
+                    direction = "agent"
+                else:
+                    direction = "internal"
             _LOG.info("Capture all frame topic=%s namespace=%s direction=%s",
                       topic, _frame_namespace(payload), direction)
             session.record(direction, topic, payload)

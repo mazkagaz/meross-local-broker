@@ -317,12 +317,11 @@ describe('TuningComponent', () => {
     expect(component.selectedProfileId).toBeNull();
   });
 
-  it('passes the all-topics scope to the capture API', () => {
-    component.selectedDeviceUuid = 'device-1';
-    component.captureAllTopics = true;
+  it('starts a diagnostic capture without a selected device', () => {
+    component.captureType = 'mrs100';
     service.captureStart.and.returnValue(of({}));
-    component.startCapture();
-    expect(service.captureStart).toHaveBeenCalledWith('device-1', component.captureType || null, 300, 'all');
+    component.startDiagnosticCapture();
+    expect(service.captureStart).toHaveBeenCalledWith(null, 'mrs100', 300, 'all');
   });
 
   it('downloads a stopped capture archive', () => {
