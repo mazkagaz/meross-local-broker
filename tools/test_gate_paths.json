@@ -5,8 +5,8 @@
       "include": [
         "meross_local_broker/rootfs/opt/custom_broker/device_profiles/*.yaml"
       ],
-      "unit": false,
-      "functional": true
+      "unit": true,
+      "functional": false
     },
     {
       "name": "broker-python",

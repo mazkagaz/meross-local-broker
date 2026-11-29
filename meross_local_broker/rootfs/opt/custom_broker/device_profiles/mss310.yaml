@@ -1,7 +1,7 @@
 schema_version: 1
 profile:
   id: meross.mss310
-  version: "2026.11.0"
+  version: "2026.11.1"
   requires_engine: ">=1.1"
   description: "Prise connectée avec mesure de consommation."
 match:
@@ -30,12 +30,13 @@ payloads:
       electricity:
         type: object
         fields:
-          # Scales inferred from the tester values:
-          # 2218 -> 221.8 V, 34.00 -> 0.34 A, 3196 -> 31.96 W.
-          # Confirm against a raw Electricity capture before release.
-          current: { type: number, unit: A, scale: 0.00001 }
-          voltage: { type: number, unit: V, scale: 0.01 }
-          power: { type: number, unit: W, scale: 0.00001 }
+          # Raw values from the test capture of 2026-11-29:
+          # 2218 -> 221.8 V, 34 -> 0.034 A, 3177 -> 3.177 W.
+          current: { type: number, unit: A, scale: 0.001 }
+          voltage: { type: number, unit: V, scale: 0.1 }
+          power: { type: number, unit: W, scale: 0.001 }
+          # The MSS310 is officially sold as an energy monitor. Keep the
+          # historical energy entity; no raw consumption frame was captured.
           consumption: { type: number, unit: "kWh", scale: 0.001 }
 entities:
   - key: switch
@@ -65,7 +66,7 @@ entities:
     state:
       namespace: Appliance.Control.Electricity
       channel: $channel
-      fields: { value: electricity.power }
+      fields: { value: { path: electricity.power, scale: 0.001 } }
 
   - key: voltage
     platform: sensor
@@ -77,7 +78,7 @@ entities:
     state:
       namespace: Appliance.Control.Electricity
       channel: $channel
-      fields: { value: electricity.voltage }
+      fields: { value: { path: electricity.voltage, scale: 0.1 } }
 
   - key: current
     platform: sensor
@@ -89,7 +90,7 @@ entities:
     state:
       namespace: Appliance.Control.Electricity
       channel: $channel
-      fields: { value: electricity.current }
+      fields: { value: { path: electricity.current, scale: 0.001 } }
 
   - key: consumption
     platform: sensor
@@ -101,4 +102,4 @@ entities:
     state:
       namespace: Appliance.Control.Electricity
       channel: $channel
-      fields: { value: electricity.consumption }
+      fields: { value: { path: electricity.consumption, scale: 0.001 } }
