@@ -219,6 +219,19 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual(recorder.status()["session_id"],
                          status["session_id"])
 
+    def test_record_logs_electricity_topic_and_namespace(self):
+        payload_data = payload(
+            "Appliance.Control.Electricity", "GETACK",
+            {"electricity": {"channel": 0, "power": 3}})
+        with self.assertLogs("capture", level="INFO") as captured:
+            self.manager.record(UUID, "rx", f"/appliance/{UUID}/publish",
+                                 payload_data)
+        messages = "\n".join(captured.output)
+        self.assertIn("/appliance/", messages)
+        self.assertNotIn(UUID, messages)
+        self.assertIn("Appliance.Control.Electricity", messages)
+        self.assertIn("direction=rx", messages)
+
 
 if __name__ == "__main__":
     unittest.main()

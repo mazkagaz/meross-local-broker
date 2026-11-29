@@ -110,6 +110,24 @@ if [[ "$healthy" != "1" ]]; then
     exit 1
 fi
 
+# Diagnostic route logging must expose the topic and namespace of the
+# broker's internal System.All probe.
+route_log=0
+for _ in $(seq 1 30); do
+    if docker logs "$BROKER" 2>&1 | grep -q 'MQTT diagnostic route logging active' || \
+       docker exec "$BROKER" grep -q 'MQTT diagnostic route logging active' \
+           /var/log/broker/current 2>/dev/null; then
+        route_log=1
+        break
+    fi
+    sleep 1
+done
+if [[ "$route_log" != "1" ]]; then
+    echo "MQTT diagnostic route log is missing" >&2
+    docker logs "$BROKER" 2>&1 | tail -120 >&2
+    exit 1
+fi
+
 # Simulated MRS100: real MQTT/TLS device against the broker.
 "$HA_PYTHON" "$ROOT/tests/docker/device_sim.py" \
     --ca "$BROKER_DATA/mqtt/certs/ca.crt" \

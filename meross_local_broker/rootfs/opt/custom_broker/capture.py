@@ -96,6 +96,11 @@ def _sanitize(value: Any) -> Any:
     return value
 
 
+def _frame_namespace(payload: Any) -> Any:
+    header = payload.get("header") if isinstance(payload, dict) else None
+    return header.get("namespace") if isinstance(header, dict) else None
+
+
 def sanitize(value: Any) -> Any:
     """Public wrapper for callers that return device data to the admin UI."""
     return _sanitize(value)
@@ -346,10 +351,16 @@ class CaptureManager:
         try:
             session = self._refresh()
             if session is None or not session.active():
+                _LOG.info("Capture skipped topic=%s namespace=%s direction=%s: no active session",
+                          topic, _frame_namespace(payload), direction)
                 return
             if session.device_tag and \
                     _device_tag(str(device_uuid)) != session.device_tag:
+                _LOG.info("Capture skipped topic=%s namespace=%s direction=%s: device tag mismatch",
+                          topic, _frame_namespace(payload), direction)
                 return
+            _LOG.info("Capture frame topic=%s namespace=%s direction=%s",
+                      topic, _frame_namespace(payload), direction)
             session.record(direction, topic, payload)
         except Exception as ex:  # noqa: BLE001 - capture is best effort
             _LOG.debug("Capture record failed: %s", ex)
