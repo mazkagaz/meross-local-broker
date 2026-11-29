@@ -383,6 +383,11 @@ class CaptureManager:
         session = self._refresh()
         if session is None:
             raise ValueError("No capture session")
+        # The UI disables Download while a capture is active, but the API is
+        # also a public boundary: never emit a ZIP whose metadata still says
+        # the session is running.
+        if session.active():
+            session.stop("export")
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as bundle:
             bundle.writestr(

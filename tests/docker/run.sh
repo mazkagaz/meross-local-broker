@@ -128,6 +128,21 @@ if [[ "$route_log" != "1" ]]; then
     exit 1
 fi
 
+# An export must never leave an active capture in the ZIP; the API auto-stops
+# it even if the UI races Stop and Download.
+CAPTURE_ZIP="$WORK/capture.zip"
+curl -fsS -X POST http://127.0.0.1:2003/tuning/capture/start     -H 'Content-Type: application/json'     -d '{"uuid":"e2e-capture-device","type":"mrs100"}' >/dev/null
+curl -fsS http://127.0.0.1:2003/tuning/capture/export -o "$CAPTURE_ZIP"
+python3 - "$CAPTURE_ZIP" <<'PYCHECK'
+import json
+import sys
+import zipfile
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    metadata = json.loads(archive.read("session.json"))
+assert metadata.get("stopped_at") is not None, metadata
+assert metadata.get("reason") == "export", metadata
+PYCHECK
+
 # Simulated MRS100: real MQTT/TLS device against the broker.
 "$HA_PYTHON" "$ROOT/tests/docker/device_sim.py" \
     --ca "$BROKER_DATA/mqtt/certs/ca.crt" \

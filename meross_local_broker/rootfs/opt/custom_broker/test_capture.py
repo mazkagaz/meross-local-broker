@@ -232,6 +232,19 @@ class CaptureTest(unittest.TestCase):
         self.assertIn("Appliance.Control.Electricity", messages)
         self.assertIn("direction=rx", messages)
 
+    def test_export_stops_an_active_session(self):
+        self.manager.record(UUID, "rx", "topic",
+                            payload("Appliance.Test", "PUSH", {"value": 1}))
+        self.assertTrue(self.manager.status()["active"])
+
+        _, content = self.manager.export_zip()
+
+        with zipfile.ZipFile(io.BytesIO(content)) as archive:
+            metadata = json.loads(archive.read("session.json"))
+        self.assertIsNotNone(metadata["stopped_at"])
+        self.assertEqual(metadata["reason"], "export")
+        self.assertFalse(self.manager.status()["active"])
+
 
 if __name__ == "__main__":
     unittest.main()
