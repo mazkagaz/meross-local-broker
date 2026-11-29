@@ -84,3 +84,14 @@ entities:
       namespace: Appliance.Control.Electricity
       channel: $channel
       fields: { value: electricity.current }
+
+  - key: consumption
+    platform: sensor
+    channel: 0
+    name: "Energy"
+    unit: kWh
+    device_class: energy
+    state:
+      namespace: Appliance.Control.Electricity
+      channel: $channel
+      fields: { value: electricity.consumption }
