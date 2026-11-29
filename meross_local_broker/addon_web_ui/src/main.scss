@@ -33,3 +33,9 @@
 // Alternatively, you can import and @include the theme mixins for each component
 // that you are using.
 @include mat.all-component-themes($app-theme);
+
+// Home Assistant ingress can apply a dark theme while the Angular Material
+// app theme stays light. Keep text outside cards/toolbars readable.
+body {
+  color: var(--primary-text-color, #212121);
+}
