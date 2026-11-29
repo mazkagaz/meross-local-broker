@@ -158,6 +158,22 @@ class ProfileCatalogTest(unittest.TestCase):
                 payload = entity["commands"][command]["payload"]
                 self.assertIsInstance(payload["togglex"], dict)
 
+    def test_mss310_measurement_scales_units_and_energy_entity(self):
+        catalog = ProfileCatalog(str(PROFILES))
+        fields = catalog.profiles["meross.mss310"]["payloads"][
+            "Appliance.Control.Electricity"]["fields"]["electricity"]["fields"]
+        self.assertEqual(fields["voltage"]["scale"], 0.01)
+        self.assertEqual(fields["current"]["scale"], 0.00001)
+        self.assertEqual(fields["power"]["scale"], 0.00001)
+        self.assertEqual(fields["voltage"]["unit"], "V")
+        self.assertEqual(fields["current"]["unit"], "A")
+        self.assertEqual(fields["power"]["unit"], "W")
+        energy = next(
+            item for item in catalog.profiles["meross.mss310"]["entities"]
+            if item["key"] == "consumption")
+        self.assertEqual(energy["unit"], "kWh")
+        self.assertEqual(energy["device_class"], "energy")
+
     def test_invalid_profile_is_excluded_without_breaking_catalog(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
