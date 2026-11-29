@@ -1,3 +1,14 @@
+# Notes de version — 1.7.6
+
+## 1.7.6 — enveloppe MQTT complète dans Raw frame
+
+- onglet **Advanced** dédié ;
+- champs `namespace`, `method`, `from`, `to`, `header`, payload et timeout ;
+- test des GET avec origine `/_agent` ;
+- abonnement au canal push utilisateur pour les réponses agent ;
+- tests API, Angular et E2E ;
+- aucun changement d'API publique.
+
 # Notes de version — 1.7.5
 
 ## 1.7.5 — Raw frame pour le diagnostic

@@ -1,3 +1,13 @@
+## 1.7.6
+
+- **Tuning**
+  - Raw frame déplacé dans un onglet **Advanced** ;
+  - champs `from`, `to` et en-tête JSON supplémentaires ;
+  - envoi possible avec une origine `/_agent` ;
+  - abonnement au canal push utilisateur pour les réponses agent ;
+  - tests API, Angular et E2E.
+- Aucun changement d'API publique.
+
 ## 1.7.5
 
 - **Tuning**
