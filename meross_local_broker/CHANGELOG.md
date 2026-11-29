@@ -1,3 +1,16 @@
+## 1.7.4
+
+- **MRS100**
+  - `Appliance.RollerShutter.Config` est désormais déclaré
+    `SET`/`SETACK`/`PUSH` : le firmware ne répond pas aux GET et publie sa
+    configuration après calibration ;
+  - les `Config PUSH` device sont persistés dans le cache broker
+    `/v1/Device/rollerShutterConfig` ;
+  - suppression du polling Config inutile.
+- Profil `mrs100` **2026.11.5**.
+- Tests unitaires et E2E sur les trames de calibration réelles.
+- Aucun changement d'API publique.
+
 ## 1.7.3
 
 - **Diagnostic capture**

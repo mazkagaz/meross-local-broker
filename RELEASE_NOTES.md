@@ -1,3 +1,14 @@
+# Notes de version — 1.7.4
+
+## 1.7.4 — configuration MRS100 fiable
+
+- `Appliance.RollerShutter.Config` passe en `SET`/`SETACK`/`PUSH` ;
+- le scheduler ne sonde plus Config ;
+- les `Config PUSH` de calibration sont persistés dans le cache broker ;
+- les entités de durée restent à jour après calibration ;
+- tests unitaires et E2E sur les trames réelles ;
+- aucun changement d'API publique.
+
 # Notes de version — 1.7.3
 
 ## 1.7.3 — diagnostic de capture complet
