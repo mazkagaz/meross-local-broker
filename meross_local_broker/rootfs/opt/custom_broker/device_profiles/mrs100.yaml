@@ -1,7 +1,7 @@
 schema_version: 2
 profile:
   id: meross.mrs100
-  version: "2026.11.4"
+  version: "2026.11.5"
   requires_engine: ">=2.2"
   description: "Volet roulant MRS100 : position, durées persistées, calibration."
 match:
@@ -25,7 +25,9 @@ payloads:
       channel: { type: integer }
       position: { type: integer, unit: "%" }
   Appliance.RollerShutter.Config:
-    methods: [GETACK, SET, SETACK]
+    # This firmware publishes the configuration as a PUSH (notably after
+    # calibration); it does not answer Config GET requests.
+    methods: [SET, SETACK, PUSH]
     fields:
       channel: { type: integer }
       signalOpen: { type: integer, unit: "ms" }
