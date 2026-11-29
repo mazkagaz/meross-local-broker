@@ -317,13 +317,38 @@ describe('TuningComponent', () => {
     expect(component.selectedProfileId).toBeNull();
   });
 
-  it('downloads the capture archive', () => {
+  it('passes the all-topics scope to the capture API', () => {
+    component.selectedDeviceUuid = 'device-1';
+    component.captureAllTopics = true;
+    service.captureStart.and.returnValue(of({}));
+    component.startCapture();
+    expect(service.captureStart).toHaveBeenCalledWith('device-1', component.captureType || null, 300, 'all');
+  });
+
+  it('downloads a stopped capture archive', () => {
     const download = { blob: new Blob(['zip']), filename: 'capture.zip' };
+    component.capture = {
+      session_id: 'session-1',
+      active: false,
+      frames: 1,
+      bytes: 10,
+    } as any;
     service.captureExport.and.returnValue(of(download));
     spyOn<any>(component, 'saveDownload');
     component.downloadCapture();
     expect(service.captureExport).toHaveBeenCalled();
     expect((component as any).saveDownload).toHaveBeenCalledWith(download);
+  });
+
+  it('refuses to download an active capture', () => {
+    component.capture = {
+      session_id: 'session-1',
+      active: true,
+      frames: 1,
+      bytes: 10,
+    } as any;
+    component.downloadCapture();
+    expect(service.captureExport).not.toHaveBeenCalled();
   });
 
   it('posts a simulation with the parsed payload', () => {

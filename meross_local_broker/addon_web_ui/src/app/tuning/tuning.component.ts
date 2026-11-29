@@ -4,7 +4,7 @@ import { Clipboard } from '@angular/cdk/clipboard';
 import { MatDialog as MatDialog } from '@angular/material/dialog';
 import { MatSnackBar as MatSnackBar } from '@angular/material/snack-bar';
 import { of, Subject, Subscription } from 'rxjs';
-import { catchError, debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
+import { catchError, debounceTime, distinctUntilChanged, finalize, switchMap } from 'rxjs/operators';
 
 import {
   TuningAuditEntry,
@@ -60,6 +60,8 @@ export class TuningComponent implements OnInit, OnDestroy {
   selectedDeviceUuid: string | null = null;
   deviceState: TuningDeviceState | null = null;
   capture: TuningCaptureStatus | null = null;
+  captureActionInProgress = false;
+  captureAllTopics = false;
   captureType = '';
 
   simNamespace = '';
@@ -447,29 +449,40 @@ export class TuningComponent implements OnInit, OnDestroy {
   }
 
   startCapture(): void {
-    if (!this.selectedDeviceUuid) {
+    if (!this.selectedDeviceUuid || this.captureActionInProgress) {
       return;
     }
+    this.captureActionInProgress = true;
     this.subscriptions.add(
-      this.tuning.captureStart(this.selectedDeviceUuid, this.captureType || null).subscribe(
-        (status) => {
-          this.capture = status;
-          this.snackBar.open('Capture started.', 'Dismiss', { duration: 3000 });
-        },
-        (error) => this.fail(error, 'Capture')
-      )
+      this.tuning
+        .captureStart(this.selectedDeviceUuid, this.captureType || null, 300, this.captureAllTopics ? 'all' : 'device')
+        .pipe(finalize(() => (this.captureActionInProgress = false)))
+        .subscribe(
+          (status) => {
+            this.capture = status;
+            this.snackBar.open('Capture started.', 'Dismiss', { duration: 3000 });
+          },
+          (error) => this.fail(error, 'Capture')
+        )
     );
   }
 
   stopCapture(): void {
+    if (this.captureActionInProgress) {
+      return;
+    }
+    this.captureActionInProgress = true;
     this.subscriptions.add(
-      this.tuning.captureStop().subscribe(
-        (status) => {
-          this.capture = status;
-          this.snackBar.open('Capture stopped.', 'Dismiss', { duration: 3000 });
-        },
-        (error) => this.fail(error, 'Capture')
-      )
+      this.tuning
+        .captureStop()
+        .pipe(finalize(() => (this.captureActionInProgress = false)))
+        .subscribe(
+          (status) => {
+            this.capture = status;
+            this.snackBar.open('Capture stopped.', 'Dismiss', { duration: 3000 });
+          },
+          (error) => this.fail(error, 'Capture')
+        )
     );
   }
 
@@ -499,6 +512,10 @@ export class TuningComponent implements OnInit, OnDestroy {
   }
 
   downloadCapture(): void {
+    if (!this.capture || !this.capture.session_id || this.capture.active || this.captureActionInProgress) {
+      this.snackBar.open('Stop the capture before downloading.', 'Dismiss', { duration: 3000 });
+      return;
+    }
     this.subscriptions.add(
       this.tuning.captureExport().subscribe(
         (download) => this.saveDownload(download),

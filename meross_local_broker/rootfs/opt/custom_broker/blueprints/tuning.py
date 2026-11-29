@@ -346,7 +346,8 @@ def capture_start():
              "firmware": body.get("firmware"),
              "abilities": body.get("abilities") or []},
             duration_s=body.get("duration_s", 300),
-            max_bytes=body.get("max_bytes", 2_000_000))
+            max_bytes=body.get("max_bytes", 2_000_000),
+            scope=body.get("scope", "device"))
     except (TypeError, ValueError) as error:
         return _error(TuningError(str(error)))
     return jsonify(status)

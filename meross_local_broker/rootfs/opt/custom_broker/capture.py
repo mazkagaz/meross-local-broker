@@ -135,7 +135,7 @@ class CaptureSession:
 
     def __init__(self, directory: str, device: Dict[str, Any],
                  duration_s: int, max_bytes: int, session_id: str,
-                 clock=time.time) -> None:
+                 clock=time.time, scope: str = "device") -> None:
         self.directory = directory
         self.clock = clock
         self.session_id = session_id
@@ -156,9 +156,11 @@ class CaptureSession:
             "started_at": self.started_at,
             "deadline": self.deadline,
             "max_bytes": self.max_bytes,
+            "scope": scope if scope in ("device", "all") else "device",
             "stopped_at": None,
             "reason": None,
         }
+        self.scope = self.metadata["scope"]
         os.makedirs(self.directory, mode=0o700, exist_ok=True)
         os.chmod(self.directory, 0o700)
         self.metadata_path = os.path.join(directory, "session.json")
@@ -188,6 +190,9 @@ class CaptureSession:
         session.stopped_at = (
             float(stopped_at) if stopped_at is not None else None)
         session.reason = metadata.get("reason")
+        session.scope = str(metadata.get("scope") or "device")
+        if session.scope not in ("device", "all"):
+            session.scope = "device"
         session.metadata = metadata
         session.device_tag = str(metadata.get("device_tag") or "")
         session.metadata_path = path
@@ -314,7 +319,8 @@ class CaptureManager:
         return session
 
     def start(self, device: Dict[str, Any], duration_s: int = DEFAULT_DURATION_S,
-              max_bytes: int = DEFAULT_MAX_BYTES) -> Dict[str, Any]:
+              max_bytes: int = DEFAULT_MAX_BYTES,
+              scope: str = "device") -> Dict[str, Any]:
         if str(device.get("uuid") or "") == "":
             raise ValueError("Missing device uuid")
         current = self._refresh()
@@ -329,7 +335,8 @@ class CaptureManager:
             max(1, min(int(duration_s), 3600)),
             max(1024, min(int(max_bytes), 20_000_000)),
             session_id=session_id,
-            clock=self.clock)
+            clock=self.clock,
+            scope=scope)
         _write_control(self.directory, self.session, force=True)
         _LOG.info("Capture %s started for %s", self.session.session_id,
                   device.get("type"))
@@ -346,6 +353,26 @@ class CaptureManager:
         session = self._refresh()
         return session.status() if session is not None else None
 
+    def record_message(self, topic: str, payload: Dict[str, Any]) -> None:
+        """Record any MQTT message for an opt-in all-topic diagnostic session."""
+        try:
+            session = self._refresh()
+            if session is None or not session.active() or session.scope != "all":
+                return
+            if topic.startswith("/appliance/") and topic.endswith("/publish"):
+                direction = "rx"
+            elif topic.startswith("/appliance/"):
+                direction = "tx"
+            elif topic == "/_agent":
+                direction = "agent"
+            else:
+                direction = "internal"
+            _LOG.info("Capture all frame topic=%s namespace=%s direction=%s",
+                      topic, _frame_namespace(payload), direction)
+            session.record(direction, topic, payload)
+        except Exception as ex:  # noqa: BLE001 - capture is best effort
+            _LOG.debug("Capture message failed: %s", ex)
+
     def record(self, device_uuid: str, direction: str, topic: str,
                payload: Dict[str, Any]) -> None:
         try:
@@ -353,6 +380,8 @@ class CaptureManager:
             if session is None or not session.active():
                 _LOG.info("Capture skipped topic=%s namespace=%s direction=%s: no active session",
                           topic, _frame_namespace(payload), direction)
+                return
+            if session.scope == "all":
                 return
             if session.device_tag and \
                     _device_tag(str(device_uuid)) != session.device_tag:
@@ -383,6 +412,11 @@ class CaptureManager:
         session = self._refresh()
         if session is None:
             raise ValueError("No capture session")
+        # The UI disables Download while a capture is active, but the API is
+        # also a public boundary: never emit a ZIP whose metadata still says
+        # the session is running.
+        if session.active():
+            session.stop("export")
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as bundle:
             bundle.writestr(

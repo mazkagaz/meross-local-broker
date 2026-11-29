@@ -733,6 +733,12 @@ class Broker:
     def _handle_message(self, topic: str, payload: bytes):
         self._log_mqtt_route(topic, payload)
         try:
+            parsed = json.loads(payload)
+            if isinstance(parsed, dict):
+                get_capture_manager().record_message(topic, parsed)
+        except (TypeError, ValueError):
+            pass
+        try:
             # Handling DISCONNECTION control messages
             disconnection_match = DISCONNECTION_TOPIC_RE.match(topic)
             if disconnection_match is not None:

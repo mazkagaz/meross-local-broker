@@ -247,16 +247,41 @@ Modified or added for the MRS100 fork of ha-meross-local-broker (2026-11).
           @if (selectedDeviceUuid) {
           <div class="stack">
             <div class="meta">Capture: {{ captureState() }}</div>
+            <mat-checkbox
+              [(ngModel)]="captureAllTopics"
+              [disabled]="captureActionInProgress || (capture && capture.active)"
+            >
+              All MQTT topics (diagnostic; every topic, sanitized)
+            </mat-checkbox>
             <div class="actions">
-              <button mat-stroked-button type="button" (click)="startCapture()">Start capture</button>
-              <button mat-stroked-button type="button" [disabled]="!capture || !capture.active" (click)="stopCapture()">
-                Stop
-              </button>
-              <button mat-stroked-button type="button" (click)="draftCapture()">Draft into editor</button>
               <button
                 mat-stroked-button
                 type="button"
-                [disabled]="!capture || !capture.session_id"
+                [disabled]="captureActionInProgress || (capture && capture.active)"
+                (click)="startCapture()"
+              >
+                Start capture
+              </button>
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="captureActionInProgress || !capture || !capture.active"
+                (click)="stopCapture()"
+              >
+                Stop
+              </button>
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="captureActionInProgress || (capture && capture.active)"
+                (click)="draftCapture()"
+              >
+                Draft into editor
+              </button>
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="captureActionInProgress || !capture || !capture.session_id || capture.active"
                 (click)="downloadCapture()"
               >
                 Download ZIP
