@@ -148,6 +148,16 @@ class ProfileCatalogTest(unittest.TestCase):
         )
         self.assertEqual(result.profile.id, "meross.mss")
 
+    def test_mss_toggle_commands_use_an_object(self):
+        catalog = ProfileCatalog(str(PROFILES))
+        for profile_id in ("meross.mss", "meross.mss310"):
+            entity = next(
+                item for item in catalog.profiles[profile_id]["entities"]
+                if item["key"] == "switch")
+            for command in ("turn_on", "turn_off"):
+                payload = entity["commands"][command]["payload"]
+                self.assertIsInstance(payload["togglex"], dict)
+
     def test_invalid_profile_is_excluded_without_breaking_catalog(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
