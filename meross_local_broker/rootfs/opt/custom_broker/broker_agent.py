@@ -185,6 +185,7 @@ class Broker:
                 time.sleep(1)
 
     def _on_connect(self, client, userdata, rc, other):
+        l.info("MQTT diagnostic route logging active (topic/namespace)")
         l.debug("Connected to broker, rc=%s", str(rc))
         self.c.subscribe(
             [(NAT_TOPIC, 2), (APPLIANCE_MESSAGE_TOPICS, 2), (DISCONNECTION_TOPIC, 2), (APPLIANCE_SUBSCRIBE_TOPIC, 2),
