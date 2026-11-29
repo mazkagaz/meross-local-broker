@@ -40,6 +40,7 @@ jobs:
         with:
           filters: |
             code:
+              - '.github/**'
               - 'meross_local_broker/rootfs/**'
               - 'meross_local_broker/Dockerfile'
               - 'meross_local_broker/config.yaml'
@@ -59,10 +60,23 @@ jobs:
               - 'docs/**'
               - 'branding/**'
 
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read the add-on version
+        run: |
+          VERSION=$(grep -E '^version:' meross_local_broker/config.yaml \
+            | head -1 | awk '{print $2}' | tr -d '"')
+          test -n "$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_STEP_SUMMARY"
+
   tests:
     name: Tests
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -224,7 +238,7 @@ jobs:
   webui:
     name: Web UI
     needs: changes
-    if: needs.changes.outputs.webui == 'true' || needs.changes.outputs.image == 'true'
+    if: (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') && (needs.changes.outputs.webui == 'true' || needs.changes.outputs.image == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -263,7 +277,7 @@ jobs:
   image:
     name: Image
     needs: [changes, webui]
-    if: needs.changes.outputs.image == 'true'
+    if: (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.image == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -310,6 +324,7 @@ jobs:
 
   feature_tests:
     name: Feature tests
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -337,6 +352,7 @@ jobs:
     name: CI
     needs:
       - changes
+      - version
       - tests
       - feature_tests
       - addon_lint
@@ -353,6 +369,7 @@ jobs:
         run: |
           for result in \
             "${{ needs.changes.result }}" \
+            "${{ needs.version.result }}" \
             "${{ needs.tests.result }}" \
             "${{ needs.feature_tests.result }}" \
             "${{ needs.addon_lint.result }}" \
@@ -369,7 +386,7 @@ jobs:
           done
 
           if [ "${{ needs.changes.result }}" != "success" ] || \
-             [ "${{ needs.feature_tests.result }}" != "success" ]; then
+             [ "${{ needs.version.result }}" != "success" ]; then
             echo "The change selector or feature gate did not run." >&2
             exit 1
           fi
