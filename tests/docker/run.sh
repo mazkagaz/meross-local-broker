@@ -114,7 +114,9 @@ fi
 # broker's internal System.All probe.
 route_log=0
 for _ in $(seq 1 30); do
-    if docker logs "$BROKER" 2>&1 | grep -q 'MQTT route topic=/_agent'; then
+    if docker logs "$BROKER" 2>&1 | grep -q 'MQTT route topic=/_agent' || \
+       docker exec "$BROKER" grep -q 'MQTT route topic=/_agent' \
+           /var/log/broker/current 2>/dev/null; then
         route_log=1
         break
     fi
