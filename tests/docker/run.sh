@@ -214,6 +214,16 @@ echo "$DEVICES" | grep -q '"id":"meross.mrs100"' \
 echo "$DEVICES" | grep -q '"onlineStatus":1' \
     || { echo "device is not online: $DEVICES" >&2; exit 1; }
 
+# Raw frames bypass the profile catalog: the simulator must answer an
+# arbitrary GET with an indexed payload.
+RAW=$(curl -fsS -X POST \
+    "http://127.0.0.1:2003/_admin_/tuning/devices/90000000000000000000000000000001/raw" \
+    -H 'Content-Type: application/json' \
+    -d '{"namespace":"Appliance.RollerShutter.Config","method":"GET",
+         "payload":{"config":[{"channel":0}]},"timeout_ms":3000}')
+echo "$RAW" | jq -e '.ok == true and .raw == true' >/dev/null \
+    || { echo "raw frame endpoint failed: $RAW" >&2; exit 1; }
+
 curl -fsS http://127.0.0.1:2003/_admin_/events?limit=20 \
     | grep -q "logged in via Meross Local API"
 echo "docker e2e: OK"

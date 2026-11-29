@@ -56,6 +56,11 @@ and 20000 nodes; import 2 MB and 200 profiles. Files are written with fsync and 
   already sanitized — so a capture can be shared. The draft is a starting point
   (`draft.<type>`) to complete and validate before applying.
 
+- **Raw frame**: sends an arbitrary namespace, method and JSON payload to the
+  selected device without the profile catalog. Cooldown, timeout and size are
+  bounded; the action is audited; `System.Factory`, `Config.Key` and
+  `Config.Wifi` require explicit confirmation.
+
 ## Audit tab
 
 Action log: Home Assistant actor, date, action, profile, revision, before/after

@@ -136,6 +136,7 @@ describe('TuningComponent', () => {
       'deviceState',
       'preview',
       'readDevice',
+      'rawFrame',
       'deviceCommands',
       'executeCommand',
       'refreshAbility',
@@ -182,6 +183,7 @@ describe('TuningComponent', () => {
     service.deviceState.and.returnValue(of(DEVICE_STATE as any));
     service.preview.and.returnValue(of({} as any));
     service.readDevice.and.returnValue(of({} as any));
+    service.rawFrame.and.returnValue(of({ raw: true, ok: true } as any));
     service.deviceCommands.and.returnValue(
       of({
         uuid: 'd1',

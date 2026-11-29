@@ -60,6 +60,11 @@ restreintes.
   Le brouillon est un point de départ (`draft.<type>`) à compléter et valider
   avant application.
 
+- **Raw frame** : envoi libre d’un namespace, d’une méthode et d’un payload
+  JSON vers l’appareil sélectionné, sans passer par le catalogue du profil.
+  Cooldown, timeout et taille bornés ; audit ; confirmation explicite pour
+  `System.Factory`, `Config.Key` et `Config.Wifi`.
+
 ## Onglet Audit
 
 Journal des actions : acteur Home Assistant, date, action, profil, révision,

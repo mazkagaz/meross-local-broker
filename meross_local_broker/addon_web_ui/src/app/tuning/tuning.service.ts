@@ -18,6 +18,7 @@ import {
   TuningPreviewResult,
   TuningProfileDetail,
   TuningProfileList,
+  TuningRawFrameResult,
   TuningReadResult,
   TuningSaveResult,
   TuningValidation,
@@ -142,6 +143,14 @@ export class TuningService {
     return this.http.post<TuningReadResult>(this.base + '/tuning/devices/' + encodeURIComponent(uuid) + '/read', body, {
       headers: this.jsonHeaders(),
     });
+  }
+
+  rawFrame(uuid: string, body: unknown): Observable<TuningRawFrameResult> {
+    return this.http.post<TuningRawFrameResult>(
+      this.base + '/tuning/devices/' + encodeURIComponent(uuid) + '/raw',
+      body,
+      { headers: this.jsonHeaders() }
+    );
   }
 
   refreshAbility(uuid: string): Observable<TuningAbilityResult> {

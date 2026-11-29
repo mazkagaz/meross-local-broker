@@ -293,6 +293,31 @@ def read_device(uuid: str):
         return _error(error)
 
 
+@tuning_blueprint.route("/tuning/devices/<uuid>/raw", methods=["POST"])
+def raw_frame(uuid: str):
+    body = request.get_json(silent=True) or {}
+    if not isinstance(body, dict):
+        return _error(TuningError("body must be an object"))
+    timeout = None
+    if body.get("timeout_ms") is not None:
+        try:
+            timeout = float(body["timeout_ms"]) / 1000.0
+        except (TypeError, ValueError):
+            return _error(TuningError("timeout_ms must be a number"))
+    try:
+        return jsonify(get_tuning_store().raw_frame(
+            uuid,
+            namespace=body.get("namespace"),
+            method=body.get("method"),
+            payload=body.get("payload"),
+            timeout=timeout,
+            confirm=body.get("confirm") is True,
+            actor=_actor(),
+        ))
+    except TuningError as error:
+        return _error(error)
+
+
 @tuning_blueprint.route("/tuning/devices/<uuid>/commands", methods=["GET"])
 def device_commands(uuid: str):
     try:

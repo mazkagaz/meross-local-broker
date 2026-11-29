@@ -518,6 +518,37 @@ Modified or added for the MRS100 fork of ha-meross-local-broker (2026-11).
             <pre class="json">{{ readResult | json }}</pre>
             }
           </mat-card>
+          <mat-card>
+            <mat-card-title>Raw frame</mat-card-title>
+            <p class="meta">Sends an arbitrary namespace, method and payload to the selected device.</p>
+            <div class="form-grid">
+              <mat-form-field appearance="outline">
+                <mat-label>Namespace</mat-label>
+                <input matInput [(ngModel)]="rawNamespace" />
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Method</mat-label>
+                <input matInput [(ngModel)]="rawMethod" />
+              </mat-form-field>
+              <mat-form-field appearance="outline" class="wide">
+                <mat-label>Payload (JSON)</mat-label>
+                <textarea matInput rows="6" [(ngModel)]="rawPayload"></textarea>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Timeout (ms)</mat-label>
+                <input matInput type="number" [(ngModel)]="rawTimeoutMs" />
+              </mat-form-field>
+            </div>
+            <mat-checkbox [(ngModel)]="rawConfirm">Confirm dangerous namespace</mat-checkbox>
+            <button mat-raised-button color="primary" type="button" [disabled]="rawBusy" (click)="sendRawFrame()">
+              Send raw frame
+            </button>
+            @if (rawError) {
+            <p class="error-text">{{ rawError }}</p>
+            } @if (rawResult) {
+            <pre class="json">{{ rawResult | json }}</pre>
+            }
+          </mat-card>
         </div>
         } @if (!deviceState) {
         <div class="empty">Select a device to inspect its profile, cached values, frames and live reads.</div>
