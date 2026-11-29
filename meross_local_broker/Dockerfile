@@ -130,6 +130,7 @@ RUN mkdir -p /tmp/go \
   && make CFLAGS="-I/usr/local/include -fPIC" LDFLAGS="-shared -Wl,-unresolved-symbols=ignore-all" \
   && cp /tmp/mosquitto-go-auth/pw /usr/share/mosquitto/pw \
   && cp /tmp/mosquitto-go-auth/go-auth.so /usr/share/mosquitto/go-auth.so \
+  && mkdir -p /etc/mosquitto \
   && cp /tmp/mosquitto-go-auth/go-auth.so /etc/mosquitto/go-auth.so \
   && chmod 644 /etc/mosquitto/go-auth.so \
   && chmod +x /usr/share/mosquitto/pw \
