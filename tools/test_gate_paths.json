@@ -1,0 +1,50 @@
+{
+  "rules": [
+    {
+      "name": "broker-profile",
+      "include": [
+        "meross_local_broker/rootfs/opt/custom_broker/device_profiles/*.yaml"
+      ],
+      "unit": false,
+      "functional": true
+    },
+    {
+      "name": "broker-python",
+      "include": ["meross_local_broker/rootfs/opt/custom_broker/*"],
+      "exclude": [
+        "meross_local_broker/rootfs/opt/custom_broker/test_*.py",
+        "meross_local_broker/rootfs/opt/custom_broker/__pycache__/*"
+      ],
+      "unit": true,
+      "functional": true
+    },
+    {
+      "name": "broker-webui",
+      "include": ["meross_local_broker/addon_web_ui/src/*"],
+      "exclude": ["meross_local_broker/addon_web_ui/src/*.spec.ts"],
+      "unit": true,
+      "functional": true
+    },
+    {
+      "name": "broker-infra",
+      "include": [
+        "meross_local_broker/rootfs/etc/*",
+        "meross_local_broker/rootfs/usr/local/bin/*",
+        "meross_local_broker/Dockerfile"
+      ],
+      "unit": false,
+      "functional": true
+    }
+  ],
+  "unit_tests": {
+    "include": ["meross_local_broker/rootfs/opt/custom_broker/test_*.py"]
+  },
+  "functional_tests": {
+    "include": [
+      "tests/docker/*",
+      "tests/supervisor/*",
+      "tools/test_standalone_docker.sh",
+      "tools/test_image_startup.sh"
+    ]
+  }
+}
