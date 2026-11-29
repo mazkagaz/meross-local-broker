@@ -313,6 +313,9 @@ def raw_frame(uuid: str):
             timeout=timeout,
             confirm=body.get("confirm") is True,
             actor=_actor(),
+            from_topic=body.get("from"),
+            to_topic=body.get("to"),
+            extra_header=body.get("header"),
         ))
     except TuningError as error:
         return _error(error)

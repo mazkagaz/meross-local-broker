@@ -220,6 +220,9 @@ RAW=$(curl -fsS -X POST \
     "http://127.0.0.1:2003/_admin_/tuning/devices/90000000000000000000000000000001/raw" \
     -H 'Content-Type: application/json' \
     -d '{"namespace":"Appliance.RollerShutter.Config","method":"GET",
+         "from":"/app/1-e2e/subscribe",
+         "to":"/appliance/90000000000000000000000000000001/subscribe",
+         "header":{"triggerSrc":"App"},
          "payload":{"config":[{"channel":0}]},"timeout_ms":3000}')
 echo "$RAW" | jq -e '.ok == true and .raw == true' >/dev/null \
     || { echo "raw frame endpoint failed: $RAW" >&2; exit 1; }

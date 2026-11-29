@@ -79,6 +79,9 @@ export class TuningComponent implements OnInit, OnDestroy {
   readError = '';
   rawNamespace = 'Appliance.System.All';
   rawMethod = 'GET';
+  rawFrom = '';
+  rawTo = '';
+  rawHeader = '{}';
   rawPayload = '{}';
   rawTimeoutMs = 6000;
   rawConfirm = false;
@@ -648,26 +651,40 @@ export class TuningComponent implements OnInit, OnDestroy {
     this.rawError = '';
     this.rawResult = null;
     let payload: unknown;
+    let header: unknown;
     try {
       payload = JSON.parse(this.rawPayload || '{}');
+      header = JSON.parse(this.rawHeader || '{}');
     } catch {
-      this.rawError = 'Payload must be valid JSON.';
+      this.rawError = 'Payload and header must be valid JSON.';
       return;
     }
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
       this.rawError = 'Payload must be a JSON object.';
       return;
     }
+    if (!header || typeof header !== 'object' || Array.isArray(header)) {
+      this.rawError = 'Header must be a JSON object.';
+      return;
+    }
     this.rawBusy = true;
+    const body: { [key: string]: unknown } = {
+      namespace: this.rawNamespace,
+      method: this.rawMethod,
+      payload,
+      header,
+      timeout_ms: Number(this.rawTimeoutMs) || 6000,
+      confirm: this.rawConfirm,
+    };
+    if (this.rawFrom.trim()) {
+      body['from'] = this.rawFrom.trim();
+    }
+    if (this.rawTo.trim()) {
+      body['to'] = this.rawTo.trim();
+    }
     this.subscriptions.add(
       this.tuning
-        .rawFrame(this.selectedDeviceUuid, {
-          namespace: this.rawNamespace,
-          method: this.rawMethod,
-          payload,
-          timeout_ms: Number(this.rawTimeoutMs) || 6000,
-          confirm: this.rawConfirm,
-        })
+        .rawFrame(this.selectedDeviceUuid, body)
         .pipe(finalize(() => (this.rawBusy = false)))
         .subscribe(
           (result) => (this.rawResult = result),

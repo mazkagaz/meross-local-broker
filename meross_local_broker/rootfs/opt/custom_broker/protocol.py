@@ -6,7 +6,9 @@ import time
 from hashlib import md5
 
 
-def _build_mqtt_message(method: str, namespace: str, payload: dict, dev_key: str, header_from: str = '/_agent'):
+def _build_mqtt_message(method: str, namespace: str, payload: dict, dev_key: str,
+                        header_from: str = '/_agent',
+                        extra_header: dict | None = None):
     # Generate a random 16 byte string
     randomstring = ''.join(random.SystemRandom().choice(
         string.ascii_uppercase + string.digits) for _ in range(16))
@@ -37,5 +39,7 @@ def _build_mqtt_message(method: str, namespace: str, payload: dict, dev_key: str
             },
         "payload": payload
     }
+    if extra_header:
+        data["header"].update(extra_header)
     strdata = json.dumps(data)
     return strdata.encode("utf-8"), message_id

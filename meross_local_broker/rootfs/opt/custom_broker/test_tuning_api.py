@@ -39,8 +39,9 @@ class FakeProbe:
         return self._invoke(
             {"ok": True, "method": "GETACK", "payload": {}})
 
-    def send(self, uuid, user, method, namespace, payload, timeout):
+    def send(self, uuid, user, method, namespace, payload, timeout, **kwargs):
         self.sends.append((uuid, method, namespace, payload, timeout))
+        self.last_kwargs = kwargs
         return self._invoke(
             {"ok": True, "method": "SETACK", "payload": {}})
 

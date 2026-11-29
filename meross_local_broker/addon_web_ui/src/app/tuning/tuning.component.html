@@ -518,42 +518,66 @@ Modified or added for the MRS100 fork of ha-meross-local-broker (2026-11).
             <pre class="json">{{ readResult | json }}</pre>
             }
           </mat-card>
-          <mat-card>
-            <mat-card-title>Raw frame</mat-card-title>
-            <p class="meta">Sends an arbitrary namespace, method and payload to the selected device.</p>
-            <div class="form-grid">
-              <mat-form-field appearance="outline">
-                <mat-label>Namespace</mat-label>
-                <input matInput [(ngModel)]="rawNamespace" />
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Method</mat-label>
-                <input matInput [(ngModel)]="rawMethod" />
-              </mat-form-field>
-              <mat-form-field appearance="outline" class="wide">
-                <mat-label>Payload (JSON)</mat-label>
-                <textarea matInput rows="6" [(ngModel)]="rawPayload"></textarea>
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Timeout (ms)</mat-label>
-                <input matInput type="number" [(ngModel)]="rawTimeoutMs" />
-              </mat-form-field>
-            </div>
-            <mat-checkbox [(ngModel)]="rawConfirm">Confirm dangerous namespace</mat-checkbox>
-            <button mat-raised-button color="primary" type="button" [disabled]="rawBusy" (click)="sendRawFrame()">
-              Send raw frame
-            </button>
-            @if (rawError) {
-            <p class="error-text">{{ rawError }}</p>
-            } @if (rawResult) {
-            <pre class="json">{{ rawResult | json }}</pre>
-            }
-          </mat-card>
         </div>
         } @if (!deviceState) {
         <div class="empty">Select a device to inspect its profile, cached values, frames and live reads.</div>
         }
       </div>
+    </mat-tab>
+
+    <mat-tab label="Advanced">
+      @if (selectedDeviceUuid) {
+      <mat-card>
+        <mat-card-title>Raw frame — advanced</mat-card-title>
+        <p class="meta">
+          Full control over the MQTT envelope. The frame is sent through the selected device account and is captured by
+          All MQTT topics.
+        </p>
+        <div class="form-grid">
+          <mat-form-field appearance="outline" class="wide">
+            <mat-label>Namespace</mat-label>
+            <input matInput [(ngModel)]="rawNamespace" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Method</mat-label>
+            <input matInput [(ngModel)]="rawMethod" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="wide">
+            <mat-label>From (optional, default generated app response topic)</mat-label>
+            <input matInput [(ngModel)]="rawFrom" placeholder="/_agent or /app/.../subscribe" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="wide">
+            <mat-label>To (optional, default /appliance/&lt;uuid&gt;/subscribe)</mat-label>
+            <input matInput [(ngModel)]="rawTo" placeholder="/appliance/.../subscribe" />
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="wide">
+            <mat-label>Extra header (JSON)</mat-label>
+            <textarea matInput rows="3" [(ngModel)]="rawHeader"></textarea>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="wide">
+            <mat-label>Payload (JSON)</mat-label>
+            <textarea matInput rows="6" [(ngModel)]="rawPayload"></textarea>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Timeout (ms)</mat-label>
+            <input matInput type="number" [(ngModel)]="rawTimeoutMs" />
+          </mat-form-field>
+        </div>
+        <mat-checkbox [(ngModel)]="rawConfirm">Confirm dangerous namespace</mat-checkbox>
+        <div class="actions">
+          <button mat-raised-button color="primary" type="button" [disabled]="rawBusy" (click)="sendRawFrame()">
+            Send raw frame
+          </button>
+        </div>
+        @if (rawError) {
+        <p class="error-text">{{ rawError }}</p>
+        } @if (rawResult) {
+        <pre class="json">{{ rawResult | json }}</pre>
+        }
+      </mat-card>
+      } @if (!selectedDeviceUuid) {
+      <div class="empty">Select a device first.</div>
+      }
     </mat-tab>
 
     <mat-tab label="Audit">
