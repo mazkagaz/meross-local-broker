@@ -1,3 +1,19 @@
+## 1.7.3
+
+- **Diagnostic capture**
+  - carte globale « Diagnostic capture — all MQTT topics » sans sélection de
+    device ;
+  - capture des réponses device forwardées vers les topics `/app/...` ;
+  - compteur de frames rafraîchi chaque seconde pendant la capture ;
+  - affichage d'attente avant la première frame ;
+  - Start/Draft/Download désactivés pendant une capture, Stop pendant une
+    transition.
+- **Capture**
+  - export d'une session active arrêté automatiquement avec raison `export` ;
+  - scope `device` ou `all` dans `session.json`.
+- Tests Python, Angular et E2E.
+- Aucun changement de profil, d'API publique ou d'intégration.
+
 ## 1.7.2
 
 - **Capture**
