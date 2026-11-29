@@ -155,6 +155,8 @@ class Simulator:
                       self._body("Appliance.System.All"), agent=True)
         self._publish("Appliance.System.Ability", "GETACK",
                       self._body("Appliance.System.Ability"), agent=True)
+        # Calibration result: this is a device publication, not a GET reply.
+        self._publish(CONFIG, "PUSH", self._body(CONFIG))
 
     def _on_message(self, client, userdata, message) -> None:
         try:

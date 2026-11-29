@@ -155,6 +155,21 @@ kill -0 "$DEVICE_PID" 2>/dev/null || {
     echo "device simulator exited" >&2
     exit 1
 }
+# The simulator publishes a calibration Config PUSH. It must reach the
+# broker cache, proving device-side Config reports are persisted.
+config_stored=0
+for _ in $(seq 1 30); do
+    if docker logs "$BROKER" 2>&1 | grep -q 'Stored roller-shutter config' ||        docker exec "$BROKER" grep -q 'Stored roller-shutter config'            /var/log/broker/current 2>/dev/null; then
+        config_stored=1
+        break
+    fi
+    sleep 1
+done
+if [[ "$config_stored" != "1" ]]; then
+    echo "calibration Config PUSH was not persisted" >&2
+    docker logs "$BROKER" 2>&1 | tail -80 >&2
+    exit 1
+fi
 
 docker run -d --name "$HA" --network "container:$BROKER" \
     -v "$HA_CONFIG":/config "$HA_IMAGE" >/dev/null
