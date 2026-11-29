@@ -98,4 +98,31 @@ if grep -qi "unbound variable\|No such file or directory" "$LOG"; then
     exit 1
 fi
 
+# nginx workers must not run as root.
+if ! docker top "$NAME" -o user,args 2>/dev/null \
+    | grep -qE '^www-data[[:space:]].*nginx: worker'; then
+    echo "nginx worker is not running as www-data:" >&2
+    docker top "$NAME" -o user,args >&2 || true
+    exit 1
+fi
+
+# Admin API works through the nginx ingress header, but direct loopback access
+# without the header must be refused.
+curl -fsS http://127.0.0.1:2003/_admin_/configuration >/dev/null
+code=$(curl -s -o /dev/null -w '%{http_code}' \
+    http://127.0.0.1:2002/_admin_/configuration || true)
+if [[ "$code" != "403" ]]; then
+    echo "direct admin API returned HTTP $code instead of 403" >&2
+    exit 1
+fi
+
+# TERM must stop the container cleanly.
+docker stop -t 30 "$NAME" >/dev/null
+exit_code=$(docker inspect -f '{{.State.ExitCode}}' "$NAME")
+if [[ "$exit_code" != "0" && "$exit_code" != "143" ]]; then
+    echo "container exit code after docker stop: $exit_code" >&2
+    docker logs "$NAME" 2>&1 | tail -80 >&2
+    exit 1
+fi
+
 echo "standalone smoke test: OK"
