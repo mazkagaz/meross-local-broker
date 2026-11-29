@@ -26,6 +26,19 @@ from datetime import datetime, timezone
 
 admin_blueprint = Blueprint('admin', __name__)
 _LOGGER = get_logger(__name__)
+_ADMIN_AUTH_HEADER = "X-Admin-Auth"
+_ADMIN_AUTH_VALUE = "local-ingress"
+
+
+def _require_admin_auth():
+    if request.headers.get(_ADMIN_AUTH_HEADER) != _ADMIN_AUTH_VALUE:
+        return jsonify({"error": "admin authentication required"}), 403
+    return None
+
+
+@admin_blueprint.before_request
+def _check_admin_auth():
+    return _require_admin_auth()
 
 
 def _serialized_devices(devices) -> List[Dict]:

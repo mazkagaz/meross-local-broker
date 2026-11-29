@@ -32,3 +32,11 @@ def test_translations_warn_about_experimental_options():
             assert "test" in text
             assert "maintainer" in text
             assert "appareil" in text or "device" in text
+
+
+def test_admin_and_service_hardening_files():
+    nginx = (ROOT / "rootfs/etc/nginx/ingress.conf").read_text(encoding="utf-8")
+    assert "user www-data;" in nginx
+    assert "proxy_set_header X-Admin-Auth local-ingress;" in nginx
+    for service in ROOT.glob("rootfs/etc/services.d/*/down-signal"):
+        assert service.read_text(encoding="utf-8").strip() == "TERM"
