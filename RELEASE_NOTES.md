@@ -1,3 +1,16 @@
+# Notes de version — 1.7.3
+
+## 1.7.3 — diagnostic de capture complet
+
+- diagnostic **All MQTT topics** accessible sans sélectionner un appareil ;
+- les réponses device forwardées vers `/app/...` sont capturées ;
+- compteur de frames actualisé chaque seconde ;
+- message d'attente avant la première trame ;
+- Stop avant Download garanti ;
+- Start/Draft/Download désactivés pendant une capture.
+- Tests Python, Angular et E2E.
+- Aucun changement de profil, d'API publique ou d'intégration.
+
 # Notes de version — 1.7.2
 
 ## 1.7.2 — capture fiable et diagnostic MQTT

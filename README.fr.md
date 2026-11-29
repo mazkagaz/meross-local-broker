@@ -42,7 +42,7 @@ d'intégration spécifiques sont bienvenues.
 
 | Brique                         | Version minimale | Remarques                                                                           |
 | ------------------------------ | ---------------- | ----------------------------------------------------------------------------------- |
-| Broker                         | 1.7.2            | Diagnostic capture ; mesures MSS310 ; MSS110 validée ; **1.5.0+** pour HA Container |
+| Broker                         | 1.7.3            | Diagnostic capture ; mesures MSS310 ; MSS110 validée ; **1.5.0+** pour HA Container |
 | Intégration Meross Local Cloud | 4.0.7            | moteur profils 2.6 ; MSL610 final                                                   |
 | Meross Local Pairer            | 2.1.1            | découverte et appairage HTTPS uniquement                                            |
 
