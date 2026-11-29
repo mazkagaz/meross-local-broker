@@ -1,3 +1,17 @@
+# Notes de version — 1.7.2
+
+## 1.7.2 — capture fiable et diagnostic MQTT
+
+- une capture active est arrêtée avant l'export : le ZIP contient toujours
+  `stopped_at` ;
+- les boutons Start/Draft/Download sont désactivés pendant une capture ;
+- Stop est désactivé pendant une transition ;
+- option **All MQTT topics** pour les diagnostics : messages app, device et
+  `_agent`, frames sanitisées et bornées ;
+- logs de diagnostic `topic`/`namespace`/`method`/`messageId` ;
+- tests Python, Angular et E2E.
+- Aucun changement de profil, d'API ou d'intégration.
+
 # Notes de version — 1.7.1
 
 ## 1.7.1 — mesures MSS310 corrigées
