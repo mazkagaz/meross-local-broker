@@ -13,7 +13,8 @@
       "include": ["meross_local_broker/rootfs/opt/custom_broker/*"],
       "exclude": [
         "meross_local_broker/rootfs/opt/custom_broker/test_*.py",
-        "meross_local_broker/rootfs/opt/custom_broker/__pycache__/*"
+        "meross_local_broker/rootfs/opt/custom_broker/__pycache__/*",
+        "meross_local_broker/rootfs/opt/custom_broker/test_data/*"
       ],
       "unit": true,
       "functional": true
