@@ -61,7 +61,6 @@ export class TuningComponent implements OnInit, OnDestroy {
   deviceState: TuningDeviceState | null = null;
   capture: TuningCaptureStatus | null = null;
   captureActionInProgress = false;
-  captureAllTopics = false;
   captureType = '';
 
   simNamespace = '';
@@ -91,6 +90,8 @@ export class TuningComponent implements OnInit, OnDestroy {
   private subscriptions = new Subscription();
   private validationInput = new Subject<ValidationInput>();
   private pollTimer: ReturnType<typeof setInterval> | null = null;
+  private capturePollTimer: ReturnType<typeof setInterval> | null = null;
+  private captureRefreshInFlight = false;
 
   constructor(
     private tuning: TuningService,
@@ -128,6 +129,7 @@ export class TuningComponent implements OnInit, OnDestroy {
       clearInterval(this.pollTimer);
       this.pollTimer = null;
     }
+    this.stopCapturePolling();
     this.subscriptions.unsubscribe();
   }
 
@@ -440,26 +442,66 @@ export class TuningComponent implements OnInit, OnDestroy {
   }
 
   refreshCapture(): void {
+    if (this.captureRefreshInFlight) {
+      return;
+    }
+    this.captureRefreshInFlight = true;
     this.subscriptions.add(
-      this.tuning.captureStatus().subscribe(
-        (status) => (this.capture = status),
-        (error) => this.fail(error, 'Capture')
-      )
+      this.tuning
+        .captureStatus()
+        .pipe(finalize(() => (this.captureRefreshInFlight = false)))
+        .subscribe(
+          (status) => {
+            this.capture = status;
+            if (status.active) {
+              this.startCapturePolling();
+            } else {
+              this.stopCapturePolling();
+            }
+          },
+          (error) => this.fail(error, 'Capture')
+        )
     );
   }
 
+  private startCapturePolling(): void {
+    if (this.capturePollTimer !== null) {
+      return;
+    }
+    this.capturePollTimer = setInterval(() => this.zone.run(() => this.refreshCapture()), 1000);
+  }
+
+  private stopCapturePolling(): void {
+    if (this.capturePollTimer !== null) {
+      clearInterval(this.capturePollTimer);
+      this.capturePollTimer = null;
+    }
+  }
+
+  startDiagnosticCapture(): void {
+    this.startCaptureWithScope(null, 'all');
+  }
+
   startCapture(): void {
-    if (!this.selectedDeviceUuid || this.captureActionInProgress) {
+    if (!this.selectedDeviceUuid) {
+      return;
+    }
+    this.startCaptureWithScope(this.selectedDeviceUuid, 'device');
+  }
+
+  private startCaptureWithScope(uuid: string | null, scope: string): void {
+    if (this.captureActionInProgress) {
       return;
     }
     this.captureActionInProgress = true;
     this.subscriptions.add(
       this.tuning
-        .captureStart(this.selectedDeviceUuid, this.captureType || null, 300, this.captureAllTopics ? 'all' : 'device')
+        .captureStart(uuid, this.captureType || null, 300, scope)
         .pipe(finalize(() => (this.captureActionInProgress = false)))
         .subscribe(
           (status) => {
             this.capture = status;
+            this.startCapturePolling();
             this.snackBar.open('Capture started.', 'Dismiss', { duration: 3000 });
           },
           (error) => this.fail(error, 'Capture')
@@ -479,6 +521,7 @@ export class TuningComponent implements OnInit, OnDestroy {
         .subscribe(
           (status) => {
             this.capture = status;
+            this.stopCapturePolling();
             this.snackBar.open('Capture stopped.', 'Dismiss', { duration: 3000 });
           },
           (error) => this.fail(error, 'Capture')
@@ -709,7 +752,7 @@ export class TuningComponent implements OnInit, OnDestroy {
       return 'idle';
     }
     if (this.capture.active) {
-      return `active, ${this.capture.frames} frame(s)`;
+      return this.capture.frames ? `active — ${this.capture.frames} frame(s)` : 'active — waiting for first frame';
     }
     return `stopped (${this.capture.reason || 'user'}), ${this.capture.frames} frame(s)`;
   }

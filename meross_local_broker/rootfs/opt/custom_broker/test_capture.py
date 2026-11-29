@@ -269,6 +269,21 @@ class CaptureTest(unittest.TestCase):
             (Path(self.manager.session.directory) / "session.json").read_text())
         self.assertEqual("all", metadata["scope"])
 
+    def test_all_scope_can_start_without_a_device(self):
+        status = self.manager.start({}, scope="all")
+        self.assertTrue(status["active"])
+        self.assertEqual("all", self.manager.session.scope)
+
+    def test_record_message_keeps_the_app_direction(self):
+        self.manager.start({}, scope="all")
+        self.manager.record_message(
+            "/app/1-app/subscribe",
+            payload("Appliance.Control.Electricity", "GETACK", {}),
+            direction="app")
+        frame = self.frames()[0]
+        self.assertEqual("app", frame["dir"])
+        self.assertTrue(frame["topic"].startswith("/app/"))
+
 
 if __name__ == "__main__":
     unittest.main()

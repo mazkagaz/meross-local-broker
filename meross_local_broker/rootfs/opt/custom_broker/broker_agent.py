@@ -402,6 +402,8 @@ class Broker:
         l.debug("Forwarding device %s %s %s to %s", device_uuid,
                 header.get("method"), header.get("namespace"), topics)
         for topic in topics:
+            get_capture_manager().record_message(
+                topic, payload, direction="app")
             self.c.publish(topic=topic, payload=json.dumps(payload))
 
         # In case there is a bridged remote connection, forward the event to the remote broker as well
