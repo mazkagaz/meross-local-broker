@@ -109,6 +109,18 @@ fi
 # Admin API works through the nginx ingress header, but direct loopback access
 # without the header must be refused.
 curl -fsS http://127.0.0.1:2003/_admin_/configuration >/dev/null
+
+# Every supervised service must be up, with no error-level log status.
+SERVICES=$(curl -fsS http://127.0.0.1:2003/_admin_/services)
+for name in "MQTT Service" "Local API" "Local Agent" "Web UI Proxy"; do
+    echo "$SERVICES" | jq -e --arg name "$name" \
+        '.[] | select(.name == $name and .status == "RUNNING" and .logStatus != "error")' \
+        >/dev/null || {
+        echo "service not healthy: $name" >&2
+        echo "$SERVICES" >&2
+        exit 1
+    }
+done
 code=$(curl -s -o /dev/null -w '%{http_code}' \
     http://127.0.0.1:2002/_admin_/configuration || true)
 if [[ "$code" != "403" ]]; then

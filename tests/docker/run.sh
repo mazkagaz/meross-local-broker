@@ -82,6 +82,18 @@ USER_ID=$(echo "$ACCOUNT" | jq -r '.userId')
 MQTT_KEY=$(echo "$ACCOUNT" | jq -r '.mqttKey')
 sleep 3
 
+# All supervised services must be up and free of error-level logs.
+SERVICES=$(curl -fsS http://127.0.0.1:2003/_admin_/services)
+for name in "MQTT Service" "Local API" "Local Agent" "Web UI Proxy"; do
+    echo "$SERVICES" | jq -e --arg name "$name" \
+        '.[] | select(.name == $name and .status == "RUNNING" and .logStatus != "error")' \
+        >/dev/null || {
+        echo "service not healthy: $name" >&2
+        echo "$SERVICES" >&2
+        exit 1
+    }
+done
+
 # Simulated MRS100: real MQTT/TLS device against the broker.
 "$HA_PYTHON" "$ROOT/tests/docker/device_sim.py" \
     --ca "$BROKER_DATA/mqtt/certs/ca.crt" \
