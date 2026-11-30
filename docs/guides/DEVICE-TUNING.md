@@ -43,6 +43,9 @@ and 20000 nodes; import 2 MB and 200 profiles. Files are written with fsync and 
   and audit;
 - compact sticky **Capture** panel on the left: state, frame count,
   start/stop and ZIP download. One panel for the whole tab.
+- **Capture all MQTT topics (#)** option: raw capture of every topic.
+  Warning: the ZIP may contain tokens, identifiers, secrets and traffic from
+  every account; never publish it.
 
 ## Advanced capture tab
 

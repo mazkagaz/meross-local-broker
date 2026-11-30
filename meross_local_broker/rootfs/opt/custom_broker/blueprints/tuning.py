@@ -366,7 +366,7 @@ def capture_status():
 def capture_start():
     body = request.get_json(silent=True) or {}
     uuid = body.get("uuid") if isinstance(body, dict) else None
-    if not uuid and body.get("scope", "device") != "all":
+    if not uuid and body.get("scope", "device") not in ("all", "wildcard"):
         return _error(TuningError("missing device uuid"))
     try:
         status = get_capture_manager().start(

@@ -156,7 +156,7 @@ class CaptureSession:
             "started_at": self.started_at,
             "deadline": self.deadline,
             "max_bytes": self.max_bytes,
-            "scope": scope if scope in ("device", "all") else "device",
+            "scope": scope if scope in ("device", "all", "wildcard") else "device",
             "stopped_at": None,
             "reason": None,
         }
@@ -191,7 +191,7 @@ class CaptureSession:
             float(stopped_at) if stopped_at is not None else None)
         session.reason = metadata.get("reason")
         session.scope = str(metadata.get("scope") or "device")
-        if session.scope not in ("device", "all"):
+        if session.scope not in ("device", "all", "wildcard"):
             session.scope = "device"
         session.metadata = metadata
         session.device_tag = str(metadata.get("device_tag") or "")
@@ -321,7 +321,7 @@ class CaptureManager:
     def start(self, device: Dict[str, Any], duration_s: int = DEFAULT_DURATION_S,
               max_bytes: int = DEFAULT_MAX_BYTES,
               scope: str = "device") -> Dict[str, Any]:
-        if scope not in ("device", "all"):
+        if scope not in ("device", "all", "wildcard"):
             raise ValueError("Invalid capture scope")
         if scope == "device" and str(device.get("uuid") or "") == "":
             raise ValueError("Missing device uuid")
@@ -360,7 +360,8 @@ class CaptureManager:
         """Record any MQTT message for an opt-in all-topic diagnostic session."""
         try:
             session = self._refresh()
-            if session is None or not session.active() or session.scope != "all":
+            if session is None or not session.active() or session.scope not in (
+                    "all", "wildcard"):
                 return
             if direction is None:
                 if topic.startswith("/appliance/") and topic.endswith("/publish"):
@@ -385,7 +386,7 @@ class CaptureManager:
                 _LOG.info("Capture skipped topic=%s namespace=%s direction=%s: no active session",
                           topic, _frame_namespace(payload), direction)
                 return
-            if session.scope == "all":
+            if session.scope in ("all", "wildcard"):
                 return
             if session.device_tag and \
                     _device_tag(str(device_uuid)) != session.device_tag:

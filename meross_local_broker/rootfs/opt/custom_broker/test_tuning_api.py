@@ -482,6 +482,14 @@ class TuningApiTest(unittest.TestCase):
         response = self.client.post("/_admin_/tuning/capture/stop")
         self.assertFalse(response.get_json()["active"])
 
+        response = self.client.post(
+            "/_admin_/tuning/capture/start",
+            json={"type": "mrs100", "scope": "wildcard"})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.get_json()["active"])
+        self.assertEqual(manager.session.scope, "wildcard")
+        self.client.post("/_admin_/tuning/capture/stop")
+
     def test_capture_export_without_a_session(self):
         manager = CaptureManager(str(Path(self.temporary.name) / "empty"))
         patcher = patch.object(

@@ -80,7 +80,7 @@ def capture_status():
 def capture_start():
     body = request.get_json(force=True, silent=True) or {}
     uuid = body.get("uuid")
-    if not uuid and body.get("scope", "device") != "all":
+    if not uuid and body.get("scope", "device") not in ("all", "wildcard"):
         raise BadRequestError("Missing device uuid")
     try:
         status = get_capture_manager().start(

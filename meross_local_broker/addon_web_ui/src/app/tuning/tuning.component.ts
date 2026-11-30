@@ -62,6 +62,7 @@ export class TuningComponent implements OnInit, OnDestroy {
   deviceState: TuningDeviceState | null = null;
   capture: TuningCaptureStatus | null = null;
   captureActionInProgress = false;
+  captureWildcard = false;
   captureType = '';
 
   simNamespace = '';
@@ -500,14 +501,14 @@ export class TuningComponent implements OnInit, OnDestroy {
   }
 
   startDiagnosticCapture(): void {
-    this.startCaptureWithScope(null, 'all');
+    this.startCaptureWithScope(null, this.captureWildcard ? 'wildcard' : 'all');
   }
 
   startCapture(): void {
     if (!this.selectedDeviceUuid) {
       return;
     }
-    this.startCaptureWithScope(this.selectedDeviceUuid, 'device');
+    this.startCaptureWithScope(this.selectedDeviceUuid, this.captureWildcard ? 'wildcard' : 'device');
   }
 
   private startCaptureWithScope(uuid: string | null, scope: string): void {

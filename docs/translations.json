@@ -16,8 +16,8 @@
     {
       "source": "docs/guides/DEVICE-TUNING.fr.md",
       "translation": "docs/guides/DEVICE-TUNING.md",
-      "source_sha256": "6c9691c8ab3c1a76a0e06e06e0a4e6317c136dbdc6cbaf97cd5831db285316b9",
-      "translation_sha256": "b1c10764bbf34affa98f2623cad9bd28a0191aff5837504cfd5d539b6758f80f"
+      "source_sha256": "ce56bca93ede194815a9cea96159e7e4f1022a4d74ad2825b4892b6b7dc07666",
+      "translation_sha256": "7a97642d195915366ea010108f9231d951232fa58e19fbb7c6c345cc335fbe0a"
     },
     {
       "source": "docs/guides/OVERRIDE-MRS100-MOVEMENT.fr.md",

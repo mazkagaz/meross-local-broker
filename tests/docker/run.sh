@@ -215,10 +215,11 @@ echo "$DEVICES" | grep -q '"onlineStatus":1' \
     || { echo "device is not online: $DEVICES" >&2; exit 1; }
 
 # The probe's own request and response must be present in the capture,
-# even when the broker agent path is not involved.
+# even when the broker agent path is not involved. Wildcard mode is the
+# opt-in `#` subscription.
 curl -fsS -X POST http://127.0.0.1:2003/_admin_/tuning/capture/start \
     -H 'Content-Type: application/json' \
-    -d '{"type":"mrs100","scope":"all"}' >/dev/null
+    -d '{"type":"mrs100","scope":"wildcard"}' >/dev/null
 
 # Raw frames bypass the profile catalog: the simulator must answer an
 # arbitrary GET with an indexed payload.

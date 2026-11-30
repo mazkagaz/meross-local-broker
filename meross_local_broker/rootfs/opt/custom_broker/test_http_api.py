@@ -313,6 +313,9 @@ class HttpApiCompatibilityTest(unittest.TestCase):
                          (200, b'ok'))
         self.assertEqual(acl('_agent', f'/appliance/{uuid}/publish', 1, 'broker'),
                          (200, b'ok'))
+        self.assertEqual(acl('_agent', '#', 1, 'broker'), (200, b'ok'))
+        self.assertEqual(acl('_agent', '/custom/topic', 1, 'broker'),
+                         (200, b'ok'))
         self.assertEqual(acl('_agent', '/_nat_/test-id', 1, 'broker'),
                          (200, b'ok'))
 

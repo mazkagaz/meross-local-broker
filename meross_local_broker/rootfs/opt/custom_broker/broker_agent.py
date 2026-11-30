@@ -189,7 +189,7 @@ class Broker:
         l.debug("Connected to broker, rc=%s", str(rc))
         self.c.subscribe(
             [(NAT_TOPIC, 2), (APPLIANCE_MESSAGE_TOPICS, 2), (DISCONNECTION_TOPIC, 2), (APPLIANCE_SUBSCRIBE_TOPIC, 2),
-             (AGENT_TOPIC, 2)])
+             (AGENT_TOPIC, 2), ("#", 0)])
 
     def _on_subscribe(self, client, userdata, mid, granted_qos):
         l.debug("Subscribed to relevant topics")
