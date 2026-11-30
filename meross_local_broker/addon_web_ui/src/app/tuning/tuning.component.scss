@@ -286,13 +286,20 @@
   gap: 16px;
   padding: 16px 4px;
   align-items: flex-start;
+  overflow: visible;
 }
 
 .capture-panel {
   position: sticky;
-  top: 16px;
+  top: 80px;
+  align-self: flex-start;
   flex: 0 0 240px;
   width: 240px;
+}
+
+:host ::ng-deep .mat-mdc-tab-body-content,
+:host ::ng-deep .mat-mdc-tab-body-wrapper {
+  overflow: visible;
 }
 
 .capture-content {
@@ -331,6 +338,7 @@
 
   .capture-panel {
     position: static;
+    top: auto;
     width: 100%;
     flex-basis: auto;
   }
