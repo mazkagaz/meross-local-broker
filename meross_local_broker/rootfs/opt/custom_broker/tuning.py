@@ -220,7 +220,7 @@ class MqttProbe:
         try:
             request_data = json.loads(message)
             get_capture_manager().record_message(
-                target_topic, request_data, direction="probe-tx")
+                target_topic, request_data, direction="tx")
         except (TypeError, ValueError):
             pass
         password = md5(f"{user_id}{user.mqtt_key}".encode()).hexdigest()
@@ -249,8 +249,7 @@ class MqttProbe:
                 return
             if isinstance(data, dict):
                 received_topic = getattr(message, "topic", response_topic)
-                get_capture_manager().record_message(
-                    received_topic, data, direction="probe-rx")
+                get_capture_manager().record_message(received_topic, data)
             header = (data.get("header")
                       if isinstance(data, dict) else None)
             if not isinstance(header, dict):
