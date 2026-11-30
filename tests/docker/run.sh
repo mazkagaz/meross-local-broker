@@ -227,6 +227,7 @@ RAW=$(curl -fsS -X POST \
 echo "$RAW" | jq -e '.ok == true and .raw == true' >/dev/null \
     || { echo "raw frame endpoint failed: $RAW" >&2; exit 1; }
 
+sleep 3
 RAW_AGENT=$(curl -fsS -X POST \
     "http://127.0.0.1:2003/_admin_/tuning/devices/90000000000000000000000000000001/raw" \
     -H 'Content-Type: application/json' \
