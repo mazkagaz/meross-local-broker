@@ -88,7 +88,16 @@ interface LogLine {
             matTooltip="Download full log"
             aria-label="Download full log"
           >
-            <mat-icon>download</mat-icon>
+            <mat-icon>file_download</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="downloadRedactedLogs()"
+            matTooltip="Download redacted log"
+            aria-label="Download redacted log"
+          >
+            <mat-icon>masks</mat-icon>
           </button>
 
           <mat-form-field class="search" appearance="outline">
@@ -345,13 +354,27 @@ export class ServiceLogsPageComponent implements OnInit, OnDestroy {
   }
 
   downloadLogs(): void {
-    const lines = this.latestLines.map((raw) => this.cleanLine(raw));
+    this.saveLogs(this.latestLines, '');
+  }
+
+  downloadRedactedLogs(): void {
+    const service = this.services[this.selectedIndex];
+    if (!service) {
+      return;
+    }
+    this.store.fetchServiceLogs(service.name, true).subscribe((lines) => {
+      this.saveLogs(lines, '-redacted');
+    });
+  }
+
+  private saveLogs(rawLines: string[], suffix: string): void {
+    const lines = rawLines.map((raw) => this.cleanLine(raw));
     const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const name = (this.services[this.selectedIndex]?.name || 'logs').replace(/[^a-z0-9._-]+/gi, '_');
     const link = document.createElement('a');
     link.href = url;
-    link.download = `${name}.log`;
+    link.download = `${name}${suffix}.log`;
     link.click();
     URL.revokeObjectURL(url);
   }

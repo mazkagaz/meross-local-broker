@@ -21,6 +21,7 @@ from setup import setup_account
 from profiles import get_catalog, reload_catalog
 import profile_match
 from capture import get_capture_manager
+from log_redaction import redact_text
 from datetime import datetime, timezone
 
 
@@ -211,8 +212,14 @@ def execute_service_command(service_name: str, command: str):
 
 @admin_blueprint.route('/services/<service_name>/log', methods=['GET'])
 def get_service_log(service_name: str):
-    """ Returns the log of the given service """
-    return jsonify(service_manager.get_log(service_name))
+    """ Returns the log of the given service.
+
+    ``?redacted=1`` applies the same pseudonymization as broker log capture.
+    """
+    lines = service_manager.get_log(service_name)
+    if request.args.get('redacted', '').lower() in ('1', 'true', 'yes'):
+        lines = [redact_text(line) for line in lines]
+    return jsonify(lines)
 
 
 @admin_blueprint.route('/configuration', methods=['GET'])
