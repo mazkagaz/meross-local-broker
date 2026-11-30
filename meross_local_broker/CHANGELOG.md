@@ -1,3 +1,15 @@
+## 1.7.8
+
+- **Capture**
+  - mode opt-in **Capture all MQTT topics (#)** ;
+  - abonnement temporaire au broker via `#`, enregistrement de tous les
+    topics pendant la session ;
+  - avertissement explicite sur les données potentiellement sensibles ;
+  - instrumentation du probe Raw (`probe-tx`, `probe-rx`) ;
+  - réponses `from=/_agent` visibles dans la capture.
+- Tests unitaires, Angular et E2E.
+- Aucun changement d'API publique.
+
 ## 1.7.7
 
 - **Tuning**
