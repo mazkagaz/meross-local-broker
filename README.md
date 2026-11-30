@@ -40,7 +40,7 @@ families are welcome.
 
 | Component                      | Minimum version | Notes                                                                                                                                   |
 | ------------------------------ | --------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Broker                         | 1.7.12          | UI/log fixes; unified capture; MRS100 backlight; MRS100 Config PUSH; MSS310 measurements; MSS110 validated; **1.5.0+** for HA Container |
+| Broker                         | 1.7.13          | Compact logs; unified capture; MRS100 backlight; MRS100 Config PUSH; MSS310 measurements; MSS110 validated; **1.5.0+** for HA Container |
 | Meross Local Cloud integration | 4.0.8           | profile engine 2.6; MSL610 final                                                                                                        |
 | Meross Local Pairer            | 2.1.1           | HTTPS discovery and pairing only                                                                                                        |
 

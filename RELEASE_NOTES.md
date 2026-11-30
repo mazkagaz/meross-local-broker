@@ -1,3 +1,13 @@
+# Notes de version — 1.7.13
+
+## 1.7.13 — présentation des logs
+
+- logs compacts sur les quatre onglets ;
+- whitespace du template Angular neutralisé ;
+- bouton de copie par ligne retiré ;
+- tests Angular et E2E ;
+- aucun changement d’API publique.
+
 # Notes de version — 1.7.12
 
 ## 1.7.12 — logs du broker
