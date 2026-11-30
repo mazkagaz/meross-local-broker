@@ -1,3 +1,13 @@
+## 1.7.13
+
+- **Web UI**
+  - lignes de logs compactes sur les quatre onglets ;
+  - suppression des blancs générés par le whitespace du template Angular ;
+  - suppression du bouton de copie par ligne inutilisable ;
+  - toolbar de logs resserrée.
+- Tests Angular exécutés dans Chrome et tests E2E.
+- Aucun changement d'API publique.
+
 ## 1.7.12
 
 - **Web UI**
