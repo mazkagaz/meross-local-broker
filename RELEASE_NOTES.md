@@ -1,3 +1,13 @@
+# Notes de version — 1.7.14
+
+## 1.7.14 — téléchargement redacted
+
+- icône du téléchargement brut corrigée ;
+- nouveau téléchargement redacted avec icône masque ;
+- redaction des UUID, utilisateurs, IP, e-mails et secrets ;
+- affichage et téléchargement brut inchangés ;
+- tests API, Angular et E2E.
+
 # Notes de version — 1.7.13
 
 ## 1.7.13 — présentation des logs

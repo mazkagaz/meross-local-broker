@@ -1,3 +1,12 @@
+## 1.7.14
+
+- **Web UI**
+  - icône de téléchargement brut corrigée (`file_download`) ;
+  - nouveau bouton « Download redacted log » avec icône `masks` ;
+  - téléchargement redacted via `?redacted=1` ;
+  - l’affichage et le téléchargement brut restent inchangés.
+- Tests API, Angular et E2E.
+
 ## 1.7.13
 
 - **Web UI**
