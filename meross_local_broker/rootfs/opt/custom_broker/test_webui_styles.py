@@ -16,6 +16,8 @@ class WebUiStyleTest(unittest.TestCase):
         self.assertIn("physicalLines", source)
         self.assertNotIn("line-copy", source)
         self.assertIn("line-height: 1.35;", source)
+        self.assertIn(".line-text", source)
+        self.assertIn("white-space: pre;", source)
         self.assertIn("split(/\\r\\n|\\r|\\n/)", source)
         self.assertNotIn("u001b\\[[0-9;]*m", source)
 

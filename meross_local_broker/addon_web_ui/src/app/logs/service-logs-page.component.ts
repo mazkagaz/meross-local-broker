@@ -233,13 +233,16 @@ interface LogLine {
 
       .log-line {
         line-height: 1.35;
-        white-space: pre;
         min-height: 0;
         margin: 0;
         padding: 0;
       }
 
-      .logs.wrap .log-line {
+      .line-text {
+        white-space: pre;
+      }
+
+      .logs.wrap .line-text {
         white-space: pre-wrap;
         word-break: break-word;
       }
