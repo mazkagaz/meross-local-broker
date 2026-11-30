@@ -46,6 +46,12 @@ cp -a "$CLOUD_ROOT/custom_components/meross_local_cloud" \
 printf 'default_config:\nhomeassistant:\n  name: Test\nlogger:\n  default: warning\n  logs:\n    custom_components.meross_local_cloud: debug\n' \
     > "$HA_CONFIG/configuration.yaml"
 
+# Web UI shell: the fixed header must stay above scrolling content and the
+# tuning capture panel must remain sticky below it.
+grep -q 'z-index: 100;' "$ROOT/meross_local_broker/addon_web_ui/src/app/shell/header/header.component.scss"
+grep -q 'position: sticky;' "$ROOT/meross_local_broker/addon_web_ui/src/app/tuning/tuning.component.scss"
+grep -q 'top: 80px;' "$ROOT/meross_local_broker/addon_web_ui/src/app/tuning/tuning.component.scss"
+
 docker network create "$NET" >/dev/null 2>&1 || true
 docker run -d --name "$BROKER" --network "$NET" \
     -p 127.0.0.1:2001:2001 -p 127.0.0.1:2003:2003 -p 127.0.0.1:2004:2004 \

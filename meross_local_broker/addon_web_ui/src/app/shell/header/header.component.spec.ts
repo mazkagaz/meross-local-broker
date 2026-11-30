@@ -29,4 +29,11 @@ describe('HeaderComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('keeps the fixed header above page content', () => {
+    const toolbar = fixture.nativeElement.querySelector('.navbar') as HTMLElement;
+    const style = getComputedStyle(toolbar);
+    expect(style.position).toBe('fixed');
+    expect(Number(style.zIndex)).toBeGreaterThanOrEqual(100);
+  });
 });

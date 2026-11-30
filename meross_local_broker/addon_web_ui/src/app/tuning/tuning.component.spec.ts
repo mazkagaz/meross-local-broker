@@ -516,4 +516,14 @@ describe('TuningComponent', () => {
     expect(service.rawFrame).not.toHaveBeenCalled();
     expect(component.rawError).toContain('valid JSON');
   });
+
+  it('keeps the capture panel sticky below the header', () => {
+    component.tabIndex = 1;
+    fixture.detectChanges();
+    const panel = fixture.nativeElement.querySelector('.capture-panel') as HTMLElement;
+    expect(panel).not.toBeNull();
+    const style = getComputedStyle(panel);
+    expect(style.position).toBe('sticky');
+    expect(style.top).toBe('80px');
+  });
 });
