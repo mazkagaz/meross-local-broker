@@ -69,9 +69,8 @@ class SharedProfileEngineTest(unittest.TestCase):
 
         self.assertEqual(runtime.dispatch(
             "Appliance.RollerShutter.Adjust", "PUSH",
-            {"adjust": [{"channel": 0, "status": 2}]}), 1)
-        self.assertEqual(
-            runtime.entities["calibration_status"].values["value"], 2)
+            {"adjust": [{"channel": 0, "status": 2}]}), 0)
+        self.assertNotIn("calibration_status", runtime.entities)
 
         self.assertEqual(runtime.dispatch(
             "Appliance.RollerShutter.State", "PUSH",
