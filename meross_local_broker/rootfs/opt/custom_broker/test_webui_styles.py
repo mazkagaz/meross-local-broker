@@ -11,6 +11,12 @@ class WebUiStyleTest(unittest.TestCase):
         css = (WEB / "shell" / "header" / "header.component.scss").read_text()
         self.assertIn("z-index: 100;", css)
 
+    def test_logs_flatten_empty_lines_and_hide_line_copy(self):
+        source = (WEB / "logs" / "service-logs-page.component.ts").read_text()
+        self.assertIn("physicalLines", source)
+        self.assertNotIn("line-copy", source)
+        self.assertIn("line-height: 1.35;", source)
+
     def test_capture_panel_is_sticky_below_header(self):
         css = (WEB / "tuning" / "tuning.component.scss").read_text()
         self.assertIn("position: sticky;", css)

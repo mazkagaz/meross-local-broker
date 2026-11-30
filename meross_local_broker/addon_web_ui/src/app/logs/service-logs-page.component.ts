@@ -130,17 +130,6 @@ interface LogLine {
               <span [class.match]="segment.match">{{ segment.text }}</span>
               }
             </span>
-            <button
-              mat-icon-button
-              class="line-copy"
-              type="button"
-              [cdkCopyToClipboard]="line.text"
-              (cdkCopyToClipboardCopied)="onLineCopied($event)"
-              matTooltip="Copy this line"
-              aria-label="Copy this line"
-            >
-              <mat-icon>content_copy</mat-icon>
-            </button>
           </div>
           } @if (logLines.length === 0) {
           <div class="empty">No matching log lines.</div>
@@ -201,7 +190,7 @@ interface LogLine {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 4px 8px;
+        gap: 2px 6px;
         padding: 0 8px 4px;
       }
 
@@ -210,11 +199,11 @@ interface LogLine {
       }
 
       .search {
-        width: 220px;
+        width: 180px;
       }
 
       .level {
-        width: 120px;
+        width: 110px;
       }
 
       .counter,
@@ -243,11 +232,11 @@ interface LogLine {
       }
 
       .log-line {
-        position: relative;
-        line-height: 1.45;
+        line-height: 1.35;
         white-space: pre;
-        padding-right: 28px;
-        min-height: 18px;
+        min-height: 0;
+        margin: 0;
+        padding: 0;
       }
 
       .logs.wrap .log-line {
@@ -266,20 +255,6 @@ interface LogLine {
       .match {
         background: var(--mark-color, rgba(255, 214, 0, 0.35));
         border-radius: 2px;
-      }
-
-      .line-copy {
-        position: absolute;
-        right: 0;
-        top: -6px;
-        opacity: 0;
-        transform: scale(0.65);
-        transition: opacity 120ms ease-in-out;
-      }
-
-      .log-line:hover .line-copy,
-      .line-copy:focus {
-        opacity: 1;
       }
 
       .empty {
@@ -359,7 +334,7 @@ export class ServiceLogsPageComponent implements OnInit, OnDestroy {
   }
 
   downloadLogs(): void {
-    const lines = this.latestLines.map((raw) => this.cleanLine(raw));
+    const lines = this.physicalLines(this.latestLines);
     const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const name = (this.services[this.selectedIndex]?.name || 'logs').replace(/[^a-z0-9._-]+/gi, '_');
@@ -373,12 +348,6 @@ export class ServiceLogsPageComponent implements OnInit, OnDestroy {
   onCopied(copied: boolean): void {
     if (copied) {
       this.snackBar.open('Logs copied to clipboard.', 'ok', { duration: 2000 });
-    }
-  }
-
-  onLineCopied(copied: boolean): void {
-    if (copied) {
-      this.snackBar.open('Line copied to clipboard.', 'ok', { duration: 1500 });
     }
   }
 
@@ -419,7 +388,7 @@ export class ServiceLogsPageComponent implements OnInit, OnDestroy {
       (!element || element.scrollHeight - element.scrollTop - element.clientHeight < 40);
 
     const search = this.searchText.trim().toLowerCase();
-    const allLines = this.latestLines.map((raw) => this.toLogLine(raw));
+    const allLines = this.physicalLines(this.latestLines).map((raw) => this.toLogLine(raw));
     this.totalCount = allLines.length;
     this.logLines = allLines
       .filter((line) => this.levelFilter === 'all' || line.level === this.levelFilter)
@@ -457,6 +426,19 @@ export class ServiceLogsPageComponent implements OnInit, OnDestroy {
       from = at + search.length;
     }
     return segments.length > 0 ? segments : [{ text, match: false }];
+  }
+
+  private physicalLines(lines: string[]): string[] {
+    const result: string[] = [];
+    for (const raw of lines) {
+      for (const part of raw.split(/\r?\n/)) {
+        if (!part.trim()) {
+          continue;
+        }
+        result.push(part);
+      }
+    }
+    return result;
   }
 
   private toLogLine(raw: string): LogLine {
