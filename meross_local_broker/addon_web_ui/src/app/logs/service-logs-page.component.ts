@@ -125,11 +125,13 @@ interface LogLine {
         <div class="logs" [class.wrap]="wrap" #logsContainer>
           @for (line of logLines; track line) {
           <div class="log-line" [class.warning]="line.severity === 'warning'" [class.error]="line.severity === 'error'">
-            <span class="line-text">
-              @for (segment of line.segments; track segment) {
-              <span [class.match]="segment.match">{{ segment.text }}</span>
-              }
-            </span>
+            <span class="line-text"
+              >@for (segment of line.segments; track segment) {<span
+                [class.match]="segment.match"
+                [textContent]="segment.text"
+              ></span
+              >}</span
+            >
           </div>
           } @if (logLines.length === 0) {
           <div class="empty">No matching log lines.</div>
@@ -233,13 +235,22 @@ interface LogLine {
 
       .log-line {
         line-height: 1.35;
-        white-space: pre;
+        white-space: normal;
         min-height: 0;
         margin: 0;
         padding: 0;
       }
 
-      .logs.wrap .log-line {
+      .line-text {
+        font-size: 0;
+      }
+
+      .line-text > span {
+        font-size: 12px;
+        white-space: pre;
+      }
+
+      .logs.wrap .line-text > span {
         white-space: pre-wrap;
         word-break: break-word;
       }
@@ -334,7 +345,7 @@ export class ServiceLogsPageComponent implements OnInit, OnDestroy {
   }
 
   downloadLogs(): void {
-    const lines = this.physicalLines(this.latestLines);
+    const lines = this.latestLines.map((raw) => this.cleanLine(raw));
     const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const name = (this.services[this.selectedIndex]?.name || 'logs').replace(/[^a-z0-9._-]+/gi, '_');
@@ -388,7 +399,7 @@ export class ServiceLogsPageComponent implements OnInit, OnDestroy {
       (!element || element.scrollHeight - element.scrollTop - element.clientHeight < 40);
 
     const search = this.searchText.trim().toLowerCase();
-    const allLines = this.physicalLines(this.latestLines).map((raw) => this.toLogLine(raw));
+    const allLines = this.latestLines.map((raw) => this.toLogLine(raw));
     this.totalCount = allLines.length;
     this.logLines = allLines
       .filter((line) => this.levelFilter === 'all' || line.level === this.levelFilter)
@@ -426,20 +437,6 @@ export class ServiceLogsPageComponent implements OnInit, OnDestroy {
       from = at + search.length;
     }
     return segments.length > 0 ? segments : [{ text, match: false }];
-  }
-
-  private physicalLines(lines: string[]): string[] {
-    const result: string[] = [];
-    for (const raw of lines) {
-      for (const part of raw.split(/\r\n|\r|\n/)) {
-        const cleaned = this.cleanLine(part);
-        if (!cleaned.trim()) {
-          continue;
-        }
-        result.push(cleaned);
-      }
-    }
-    return result;
   }
 
   private toLogLine(raw: string): LogLine {

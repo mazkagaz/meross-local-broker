@@ -11,13 +11,14 @@ class WebUiStyleTest(unittest.TestCase):
         css = (WEB / "shell" / "header" / "header.component.scss").read_text()
         self.assertIn("z-index: 100;", css)
 
-    def test_logs_flatten_empty_lines_and_hide_line_copy(self):
+    def test_logs_ignore_template_whitespace(self):
         source = (WEB / "logs" / "service-logs-page.component.ts").read_text()
-        self.assertIn("physicalLines", source)
+        self.assertIn('[textContent]="segment.text"', source)
+        self.assertIn(".line-text > span", source)
+        self.assertIn("white-space: normal;", source)
+        self.assertNotIn("physicalLines", source)
         self.assertNotIn("line-copy", source)
-        self.assertIn("line-height: 1.35;", source)
-        self.assertIn("split(/\\r\\n|\\r|\\n/)", source)
-        self.assertNotIn("u001b\\[[0-9;]*m", source)
+
 
     def test_capture_panel_is_sticky_below_header(self):
         css = (WEB / "tuning" / "tuning.component.scss").read_text()

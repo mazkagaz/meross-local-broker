@@ -51,9 +51,7 @@ printf 'default_config:\nhomeassistant:\n  name: Test\nlogger:\n  default: warni
 grep -q 'z-index: 100;' "$ROOT/meross_local_broker/addon_web_ui/src/app/shell/header/header.component.scss"
 grep -q 'position: sticky;' "$ROOT/meross_local_broker/addon_web_ui/src/app/tuning/tuning.component.scss"
 grep -q 'top: 80px;' "$ROOT/meross_local_broker/addon_web_ui/src/app/tuning/tuning.component.scss"
-grep -q 'physicalLines' "$ROOT/meross_local_broker/addon_web_ui/src/app/logs/service-logs-page.component.ts"
-! grep -q 'line-copy' "$ROOT/meross_local_broker/addon_web_ui/src/app/logs/service-logs-page.component.ts"
-grep -q 'split(/\\r\\n|\\r|\\n/)' "$ROOT/meross_local_broker/addon_web_ui/src/app/logs/service-logs-page.component.ts"
+grep -q '\[textContent\]="segment.text"' "$ROOT/meross_local_broker/addon_web_ui/src/app/logs/service-logs-page.component.ts"
 
 docker network create "$NET" >/dev/null 2>&1 || true
 docker run -d --name "$BROKER" --network "$NET" \
