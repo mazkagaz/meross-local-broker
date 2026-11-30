@@ -29,7 +29,7 @@ from typing import Any, Dict, Optional
 import yaml
 
 from logger import get_logger
-from log_redaction import redact_text
+from log_redaction import redact_text, redact_user_id
 
 _LOG = get_logger(__name__)
 
@@ -88,6 +88,11 @@ def _sanitize(value: Any) -> Any:
         for key, item in value.items():
             if isinstance(key, str) and key.lower() in _SECRET_KEYS:
                 continue
+            if isinstance(key, str) and key.lower() in ("userid", "user_id") \
+                    and isinstance(item, (int, str)) \
+                    and not isinstance(item, bool):
+                result[key] = redact_user_id(item)
+                continue
             result[key] = _sanitize(item)
         return result
     if isinstance(value, list):
@@ -116,6 +121,32 @@ def _is_known_topic(topic: str) -> bool:
         or topic.startswith("/_nat_/")
         or topic == "$SYS/client-disconnections"
     )
+
+
+_EXPORT_UUID_RE = re.compile(r"\b[0-9A-Za-z]{32}\b")
+_EXPORT_MAC_RE = re.compile(r"\b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b")
+_EXPORT_IP_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+_EXPORT_EMAIL_RE = re.compile(
+    r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
+_EXPORT_SECRET_RE = re.compile(
+    r'(?i)"(?:sign|key|token|mqttkey|password|wifipassword|ssid|bindid)"\s*:')
+
+
+def scan_export_text(text: str) -> list[str]:
+    """Return categories of raw sensitive values still present in an export."""
+    findings = []
+    if _EXPORT_UUID_RE.search(text):
+        findings.append("uuid")
+    if _EXPORT_MAC_RE.search(text):
+        findings.append("mac")
+    if any(value not in {"127.0.0.1", "0.0.0.0", "255.255.255.255"}
+           for value in _EXPORT_IP_RE.findall(text)):
+        findings.append("ip")
+    if _EXPORT_EMAIL_RE.search(text):
+        findings.append("email")
+    if _EXPORT_SECRET_RE.search(text):
+        findings.append("secret-key")
+    return findings
 
 
 def _device_tag(device_uuid: str) -> str:
@@ -464,11 +495,29 @@ class CaptureManager:
         # the session is running.
         if session.active():
             session.stop("export")
+        frames_data = self._read_frames(session) or b""
+        draft_data = b""
+        draft_path = os.path.join(session.directory, "draft.yaml")
+        try:
+            with open(draft_path, "rb") as handle:
+                draft_data = handle.read()
+        except OSError:
+            pass
+        scan_text = (
+            json.dumps(session.metadata) + "\n" +
+            frames_data.decode("utf-8", "replace") + "\n" +
+            draft_data.decode("utf-8", "replace")
+        )
+        findings = scan_export_text(scan_text)
+        if findings:
+            raise ValueError(
+                "capture contains unsanitized export data: "
+                + ", ".join(sorted(findings)))
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as bundle:
             bundle.writestr(
                 "session.json", json.dumps(session.metadata, indent=1))
-            bundle.writestr("frames.jsonl", self._read_frames(session) or b"")
+            bundle.writestr("frames.jsonl", frames_data)
             draft_path = os.path.join(session.directory, "draft.yaml")
             if not os.path.exists(draft_path):
                 device = session.metadata.get("device")

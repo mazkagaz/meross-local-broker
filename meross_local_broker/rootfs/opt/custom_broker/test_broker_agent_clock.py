@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import broker_agent
 
-DEVICE_UUID = "20072954362882251h5448e1e927d636"
+DEVICE_UUID = "mss110test00000000000000000000h2"
 DEVICE_KEY = "0123456789abcdef0123456789abcdef"
 
 

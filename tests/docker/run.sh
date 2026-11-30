@@ -250,14 +250,18 @@ import json
 import sys
 import zipfile
 with zipfile.ZipFile(sys.argv[1]) as archive:
-    frames = [json.loads(line) for line in
-              archive.read("frames.jsonl").decode().splitlines() if line]
+    frames_text = archive.read("frames.jsonl").decode()
+    frames = [json.loads(line) for line in frames_text.splitlines()
+              if line]
 directions = {frame["dir"] for frame in frames}
 assert "tx" in directions, directions
 assert "app" in directions, directions
 assert any(frame["namespace"] in (
     "Appliance.RollerShutter.Config", "Appliance.System.All")
     for frame in frames), frames
+assert "90000000000000000000000000000001" not in frames_text
+assert "/app/1/" not in frames_text
+assert "/app/1-" not in frames_text
 PYCHECK
 
 curl -fsS http://127.0.0.1:2003/_admin_/events?limit=20 \
