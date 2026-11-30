@@ -50,14 +50,22 @@ class Mrs100ConfigPushTest(unittest.TestCase):
         runtime.dispatch("Appliance.RollerShutter.Position", "PUSH",
                          {"position": [{"channel": 0, "position": 100}]})
 
-        self.assertEqual(
-            runtime.entities["calibration_status"].values["value"], 0)
+        self.assertNotIn("calibration_status", runtime.entities)
         self.assertEqual(
             runtime.entities["open_duration"].values["value"], 21.6)
         self.assertEqual(
             runtime.entities["close_duration"].values["value"], 20.6)
         self.assertEqual(
             runtime.entities["position"].values["value"], 100)
+
+    def test_backlight_entities_are_declared_without_zero_level(self):
+        self.assertIn("backlight", self.compiled.entities)
+        self.assertIn("backlight_level", self.compiled.entities)
+        level = self.compiled.entities["backlight_level"]
+        self.assertEqual(level.min_value, 1)
+        self.assertEqual(level.max_value, 100)
+        self.assertEqual(level.mode, "slider")
+        self.assertNotIn("stop_calibration", self.compiled.entities)
 
 
 class Mrs100ConfigPushPersistenceTest(unittest.TestCase):
