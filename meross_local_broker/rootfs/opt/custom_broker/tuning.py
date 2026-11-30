@@ -34,7 +34,7 @@ from yaml.events import (
 
 import profile_engine
 import profile_match
-from capture import sanitize
+from capture import get_capture_manager, sanitize
 from compat import OnlineStatus
 from db_helper import dbhelper
 from profile_lint import DEFAULT_SCHEMA, lint_documents, load_schema
@@ -217,6 +217,12 @@ class MqttProbe:
             method=method, namespace=namespace, payload=payload or {},
             dev_key=user.mqtt_key, header_from=response_topic,
             extra_header=extra_header)
+        try:
+            request_data = json.loads(message)
+            get_capture_manager().record_message(
+                target_topic, request_data, direction="probe-tx")
+        except (TypeError, ValueError):
+            pass
         password = md5(f"{user_id}{user.mqtt_key}".encode()).hexdigest()
 
         client = mqtt.Client(
@@ -241,6 +247,10 @@ class MqttProbe:
                 data = json.loads(message.payload)
             except (TypeError, ValueError):
                 return
+            if isinstance(data, dict):
+                received_topic = getattr(message, "topic", response_topic)
+                get_capture_manager().record_message(
+                    received_topic, data, direction="probe-rx")
             header = (data.get("header")
                       if isinstance(data, dict) else None)
             if not isinstance(header, dict):
