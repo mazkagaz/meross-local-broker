@@ -284,6 +284,15 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual("app", frame["dir"])
         self.assertTrue(frame["topic"].startswith("/app/"))
 
+    def test_wildcard_scope_records_an_arbitrary_topic(self):
+        manager = self.manager
+        manager.start({}, scope="wildcard")
+        manager.record_message(
+            "/custom/arbitrary", payload("Appliance.Test.Custom", "PUSH", {}))
+        frame = self.frames()[0]
+        self.assertEqual(frame["topic"], "/custom/arbitrary")
+        self.assertEqual(frame["dir"], "internal")
+
 
 if __name__ == "__main__":
     unittest.main()

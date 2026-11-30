@@ -89,8 +89,14 @@ def _accepted_topics(acc: int):
 def _agent_topic_allowed(topic: str, can_read: bool, can_write: bool) -> bool:
     if can_read and (
             topic in _AGENT_READ_TOPICS
+            or topic == "#"
+            or topic.startswith("/")
+            or topic.startswith("$SYS/")
             or _APPLIANCE_DELIVERY_RE.fullmatch(topic)
             or _NAT_DELIVERY_RE.fullmatch(topic)):
+        # The broker agent is a trusted internal component. Broad read access
+        # is required for the opt-in wildcard capture; it records nothing
+        # unless a wildcard session is explicitly active.
         return True
     if can_write:
         if topic == '/_agent' or topic.startswith('/_nat_/'):

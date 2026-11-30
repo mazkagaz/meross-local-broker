@@ -45,6 +45,9 @@ restreintes.
   (`$channel`, `$value`), avec confirmation à usage unique, cooldown et audit ;
 - panneau **Capture** compact et sticky à gauche : état, compteur de frames,
   démarrage/arrêt et téléchargement ZIP. Un seul panneau pour tout l’onglet.
+- option **Capture all MQTT topics (#)** : capture brute de tous les topics.
+  Avertissement : le ZIP peut contenir des jetons, identifiants, secrets et
+  le trafic de tous les comptes ; ne jamais le publier.
 
 ## Onglet Advanced capture
 

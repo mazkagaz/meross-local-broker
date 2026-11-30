@@ -261,6 +261,13 @@ Modified or added for the MRS100 fork of ha-meross-local-broker (2026-11).
               Download ZIP
             </button>
           </div>
+          <mat-checkbox [(ngModel)]="captureWildcard">Capture all MQTT topics (#)</mat-checkbox>
+          @if (captureWildcard) {
+          <p class="error-text">
+            Warning: this ZIP can contain credentials, tokens, identifiers and traffic from every account. Do not
+            publish it.
+          </p>
+          }
         </mat-card>
 
         <div class="capture-content">
@@ -450,6 +457,13 @@ Modified or added for the MRS100 fork of ha-meross-local-broker (2026-11).
               Send frame
             </button>
           </div>
+          <mat-checkbox [(ngModel)]="captureWildcard">Capture all MQTT topics (#)</mat-checkbox>
+          @if (captureWildcard) {
+          <p class="error-text">
+            Warning: this ZIP can contain credentials, tokens, identifiers and traffic from every account. Do not
+            publish it.
+          </p>
+          }
         </mat-card>
 
         <div class="capture-content">

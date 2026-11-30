@@ -320,6 +320,13 @@ describe('TuningComponent', () => {
     expect(component.selectedProfileId).toBeNull();
   });
 
+  it('starts a wildcard capture when the sensitive option is enabled', () => {
+    component.captureWildcard = true;
+    service.captureStart.and.returnValue(of({}));
+    component.startDiagnosticCapture();
+    expect(service.captureStart).toHaveBeenCalledWith(null, component.captureType || null, 300, 'wildcard');
+  });
+
   it('starts a diagnostic capture without a selected device', () => {
     component.captureType = 'mrs100';
     service.captureStart.and.returnValue(of({}));
