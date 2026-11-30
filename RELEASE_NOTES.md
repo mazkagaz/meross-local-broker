@@ -1,3 +1,15 @@
+# Notes de version — 1.7.9
+
+## 1.7.9 — capture unifiée et dédupliquée
+
+- un seul jeu de directions : `rx`, `tx`, `app`, `agent` ;
+- publications device explicitement enregistrées ;
+- doublons supprimés entre broker agent, forward app et probe ;
+- `all` reste limité aux topics connus ;
+- `wildcard` capture les topics arbitraires ;
+- tests unitaires et E2E ;
+- aucun changement d’API publique.
+
 # Notes de version — 1.7.8
 
 ## 1.7.8 — capture complète et probe Raw visible

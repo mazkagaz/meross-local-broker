@@ -1,3 +1,16 @@
+## 1.7.9
+
+- **Capture**
+  - points de capture unifiés ;
+  - frames `rx` explicites pour les publications device ;
+  - sujets `/app/...` classés `app` ;
+  - déduplication par message, topic, namespace et méthode ;
+  - mode `all` limité aux routes connues ;
+  - mode `wildcard` seul autorisé à capter les topics arbitraires ;
+  - probe Raw fusionné dans les directions standard.
+- Tests unitaires et E2E.
+- Aucun changement d'API publique.
+
 ## 1.7.8
 
 - **Capture**
