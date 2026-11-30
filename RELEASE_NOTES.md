@@ -1,3 +1,16 @@
+# Notes de version — 1.7.7
+
+## 1.7.7 — interface de capture clarifiée
+
+- **Simple capture** : appareil, commandes du profil et panneau de capture unique ;
+- **Advanced capture** : onglet autonome, menus repliés, JSON final éditable ;
+- panneau de capture compact et sticky à gauche dans les deux onglets ;
+- `To` mis à jour automatiquement avec le device ;
+- onglet **Audit** supprimé ;
+- réponses Raw `from=/_agent` visibles par le probe ;
+- tests API, Angular et E2E ;
+- aucun changement d’API publique.
+
 # Notes de version — 1.7.6
 
 ## 1.7.6 — enveloppe MQTT complète dans Raw frame

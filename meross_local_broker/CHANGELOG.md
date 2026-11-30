@@ -1,3 +1,16 @@
+## 1.7.7
+
+- **Tuning**
+  - onglet **Devices** renommé **Simple capture** ;
+  - onglet **Advanced capture** autonome, avec sélecteur d’appareil ;
+  - panneaux de capture compacts et sticky à gauche, un par onglet ;
+  - trame JSON finale éditable, prioritaire sur les menus ;
+  - `To` renseigné automatiquement à partir du device ;
+  - onglet **Audit** supprimé ;
+  - réponses Raw `from=/_agent` redirigées vers le canal app.
+- Tests API, Angular et E2E.
+- Aucun changement d'API publique.
+
 ## 1.7.6
 
 - **Tuning**
