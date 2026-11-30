@@ -258,6 +258,10 @@ assert "app" in directions, directions
 assert any(frame["namespace"] in (
     "Appliance.RollerShutter.Config", "Appliance.System.All")
     for frame in frames), frames
+text = archive.read("frames.jsonl").decode()
+assert "90000000000000000000000000000001" not in text
+assert "/app/1/" not in text
+assert "/app/1-" not in text
 PYCHECK
 
 curl -fsS http://127.0.0.1:2003/_admin_/events?limit=20 \

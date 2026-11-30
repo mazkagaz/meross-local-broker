@@ -15,11 +15,14 @@ import os
 import re
 import secrets
 
-_UUID_RE = re.compile(r"\b[0-9a-fA-F]{32}\b")
+# Meross UUIDs are 32 alphanumeric characters and are not always hex
+# (some firmwares use letters such as 'h').
+_UUID_RE = re.compile(r"\b[0-9A-Za-z]{32}\b")
 _MAC_RE = re.compile(r"\b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b")
 _IPV4_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 _EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
-_APP_TOPIC_RE = re.compile(r"(/app/\d+)-([A-Za-z0-9]+)(/subscribe)")
+_APP_TOPIC_RE = re.compile(r"(/app/)(\d+)-([A-Za-z0-9]+)(/subscribe)")
+_APP_USER_TOPIC_RE = re.compile(r"(/app/)(\d+)(?=/|-)")
 _JSON_SECRET_RE = re.compile(
     r'(?i)("(?:sign|key|token|mqttkey|password)"\s*:\s*)"[^"]*"')
 _BASIC_RE = re.compile(r"(?i)(Basic\s+)[A-Za-z0-9_\-]+")
@@ -64,8 +67,12 @@ class Redactor:
         text = _JSON_SECRET_RE.sub(r'\1"***"', text)
         text = _BASIC_RE.sub(r"\1***", text)
         text = _APP_TOPIC_RE.sub(
-            lambda m: f"{m.group(1)}-{self._alias('app', m.group(2))}"
-                      f"{m.group(3)}", text)
+            lambda m: f"{m.group(1)}user-{self._alias('user', m.group(2))}"
+                      f"-{self._alias('app', m.group(3))}{m.group(4)}",
+            text)
+        text = _APP_USER_TOPIC_RE.sub(
+            lambda m: f"{m.group(1)}user-{self._alias('user', m.group(2))}",
+            text)
         text = _MAC_RE.sub(lambda m: self._alias("mac", m.group(0)), text)
         text = _IPV4_RE.sub(self._redact_ip, text)
         text = _EMAIL_RE.sub(lambda m: self._alias("user", m.group(0)), text)
@@ -115,6 +122,11 @@ def install_filter(logger: logging.Logger) -> None:
 def redact_text(text: str) -> str:
     """Redact identifiers and secrets from a string."""
     return _REDACTOR.redact(text)
+
+
+def redact_user_id(value) -> str:
+    """Pseudonymize a numeric Meross user id for payload fields."""
+    return _REDACTOR._alias("user", str(value))
 
 
 def install_handlers(handlers) -> None:

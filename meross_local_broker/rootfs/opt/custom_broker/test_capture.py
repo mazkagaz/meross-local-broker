@@ -308,6 +308,32 @@ class CaptureTest(unittest.TestCase):
             "/custom/arbitrary", frame, direction="rx")
         self.assertEqual(1, len(self.frames()))
 
+    def test_meross_uuid_and_user_id_are_redacted(self):
+        meross_uuid = "mss310test00000000000000000000h1"
+        self.manager.start({"uuid": meross_uuid, "type": "mss310"},
+                           scope="all")
+        self.manager.record_message(
+            f"/appliance/{meross_uuid}/publish",
+            payload("Appliance.Control.ToggleX", "PUSH",
+                    {"userId": 1, "togglex": []}))
+        raw = json.dumps(self.frames())
+        self.assertNotIn(meross_uuid, raw)
+        self.assertNotIn('"userId": 1', raw)
+        self.assertIn("/appliance/uuid-", raw)
+        self.assertIn("user-", raw)
+
+    def test_export_refuses_unsanitized_identifiers(self):
+        raw_line = json.dumps({
+            "topic": "/appliance/mss310test00000000000000000000h1/publish",
+            "header": {"namespace": "Appliance.Test", "method": "PUSH"},
+            "payload": {},
+        })
+        with open(Path(self.manager.session.directory) / "frames.jsonl",
+                  "a", encoding="utf-8") as handle:
+            handle.write(raw_line + "\n")
+        with self.assertRaises(ValueError):
+            self.manager.export_zip()
+
 
 if __name__ == "__main__":
     unittest.main()

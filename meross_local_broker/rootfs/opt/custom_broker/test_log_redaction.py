@@ -12,6 +12,7 @@ import unittest
 from log_redaction import RedactionFilter, Redactor
 
 UUID = "24042648935315700804c7ae03aa3c11"
+MEROSS_UUID = "mss310test00000000000000000000h1"
 MAC = "AA:BB:CC:DD:EE:FF"
 IP = "192.168.1.25"
 
@@ -31,6 +32,17 @@ class LogRedactionTest(unittest.TestCase):
             self.assertNotIn(value, first)
         self.assertIn("uuid-", first)
         self.assertIn("app-", first)
+
+    def test_redacts_meross_uuid_and_user_id(self):
+        redactor = Redactor(b"secret")
+        text = (
+            f"device {MEROSS_UUID} topic /appliance/{MEROSS_UUID}/publish "
+            f"user /app/1/subscribe app /app/1-abcdef123456/subscribe")
+        result = redactor.redact(text)
+        self.assertNotIn(MEROSS_UUID, result)
+        self.assertNotIn("/app/1/", result)
+        self.assertIn("uuid-", result)
+        self.assertIn("user-", result)
 
     def test_loopback_is_kept(self):
         redactor = Redactor(b"secret")
