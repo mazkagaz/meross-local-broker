@@ -431,11 +431,12 @@ export class ServiceLogsPageComponent implements OnInit, OnDestroy {
   private physicalLines(lines: string[]): string[] {
     const result: string[] = [];
     for (const raw of lines) {
-      for (const part of raw.split(/\r?\n/)) {
-        if (!part.trim()) {
+      for (const part of raw.split(/\r\n|\r|\n/)) {
+        const cleaned = this.cleanLine(part);
+        if (!cleaned.trim()) {
           continue;
         }
-        result.push(part);
+        result.push(cleaned);
       }
     }
     return result;
@@ -456,6 +457,6 @@ export class ServiceLogsPageComponent implements OnInit, OnDestroy {
   }
 
   private cleanLine(raw: string): string {
-    return raw.replace(/\u001b\[[0-9;]*m/g, '').replace(/[\r\n]+$/, '');
+    return raw.replace(/\x1B\[[0-?]*[ -/]*[@-~]/g, '').replace(/[\r\n]+$/, '');
   }
 }

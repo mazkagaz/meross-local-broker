@@ -16,6 +16,8 @@ class WebUiStyleTest(unittest.TestCase):
         self.assertIn("physicalLines", source)
         self.assertNotIn("line-copy", source)
         self.assertIn("line-height: 1.35;", source)
+        self.assertIn("split(/\\r\\n|\\r|\\n/)", source)
+        self.assertNotIn("u001b\\[[0-9;]*m", source)
 
     def test_capture_panel_is_sticky_below_header(self):
         css = (WEB / "tuning" / "tuning.component.scss").read_text()
