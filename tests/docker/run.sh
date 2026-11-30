@@ -227,6 +227,14 @@ RAW=$(curl -fsS -X POST \
 echo "$RAW" | jq -e '.ok == true and .raw == true' >/dev/null \
     || { echo "raw frame endpoint failed: $RAW" >&2; exit 1; }
 
+RAW_AGENT=$(curl -fsS -X POST \
+    "http://127.0.0.1:2003/_admin_/tuning/devices/90000000000000000000000000000001/raw" \
+    -H 'Content-Type: application/json' \
+    -d '{"namespace":"Appliance.System.All","method":"GET",
+         "from":"/_agent","timeout_ms":3000}')
+echo "$RAW_AGENT" | jq -e '.ok == true and .raw == true' >/dev/null \
+    || { echo "agent-origin raw frame failed: $RAW_AGENT" >&2; exit 1; }
+
 curl -fsS http://127.0.0.1:2003/_admin_/events?limit=20 \
     | grep -q "logged in via Meross Local API"
 echo "docker e2e: OK"
