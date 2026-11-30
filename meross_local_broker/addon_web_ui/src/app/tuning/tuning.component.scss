@@ -279,3 +279,59 @@
 :host ::ng-deep .mat-mdc-tab.mdc-tab--active .mdc-tab__text-label {
   color: var(--primary-color, #3f51b5) !important;
 }
+
+.capture-layout {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  padding: 16px 4px;
+  align-items: flex-start;
+}
+
+.capture-panel {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 240px;
+  width: 240px;
+}
+
+.capture-content {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.capture-content > mat-card {
+  margin-top: 16px;
+}
+
+.advanced-menu {
+  margin-bottom: 8px;
+}
+
+.advanced-value {
+  font-family: monospace;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.advanced-json {
+  min-height: 220px;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+@media (max-width: 959px) {
+  .capture-layout {
+    flex-direction: column;
+  }
+
+  .capture-panel {
+    position: static;
+    width: 100%;
+    flex-basis: auto;
+  }
+}

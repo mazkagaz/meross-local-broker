@@ -3,6 +3,7 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { FormsModule } from '@angular/forms';
+import { MaterialModule } from '@app/material.module';
 import { MatDialog as MatDialog } from '@angular/material/dialog';
 import { MatSnackBar as MatSnackBar } from '@angular/material/snack-bar';
 import { of, throwError } from 'rxjs';
@@ -204,7 +205,7 @@ describe('TuningComponent', () => {
 
     TestBed.configureTestingModule({
       declarations: [TuningComponent],
-      imports: [FormsModule],
+      imports: [FormsModule, MaterialModule],
       providers: [
         { provide: TuningService, useValue: service },
         { provide: MatDialog, useValue: dialog },
@@ -454,8 +455,8 @@ describe('TuningComponent', () => {
     expect(component.importPreview).toBeNull();
   });
 
-  it('sends a raw frame with from, to, header and payload', () => {
-    component.selectedDeviceUuid = 'd1';
+  it('builds the advanced frame from menus and sends the JSON', () => {
+    component.rawDeviceUuid = 'd1';
     component.rawNamespace = 'Appliance.RollerShutter.Config';
     component.rawMethod = 'GET';
     component.rawFrom = '/_agent';
@@ -464,22 +465,46 @@ describe('TuningComponent', () => {
     component.rawPayload = '{"config":[{"channel":0}]}';
     component.rawTimeoutMs = 3000;
     component.rawConfirm = true;
+    component.syncAdvancedFrame();
     component.sendRawFrame();
     expect(service.rawFrame).toHaveBeenCalledWith('d1', {
       namespace: 'Appliance.RollerShutter.Config',
       method: 'GET',
       payload: { config: [{ channel: 0 }] },
-      header: { triggerSrc: 'App' },
+      header: { triggerSrc: 'App', from: '/_agent' },
       timeout_ms: 3000,
       confirm: true,
-      from: '/_agent',
       to: '/appliance/d1/subscribe',
     });
   });
 
+  it('lets the editable JSON override the menus', () => {
+    component.rawDeviceUuid = 'd1';
+    component.advancedFrame = JSON.stringify({
+      to: '/custom/to',
+      header: {
+        namespace: 'Appliance.System.Debug',
+        method: 'GET',
+        from: '/_agent',
+        triggerSrc: 'Manual',
+      },
+      payload: { manual: true },
+    });
+    component.sendRawFrame();
+    expect(service.rawFrame).toHaveBeenCalledWith('d1', {
+      namespace: 'Appliance.System.Debug',
+      method: 'GET',
+      payload: { manual: true },
+      header: { from: '/_agent', triggerSrc: 'Manual' },
+      timeout_ms: 6000,
+      confirm: false,
+      to: '/custom/to',
+    });
+  });
+
   it('rejects invalid raw frame JSON before calling the API', () => {
-    component.selectedDeviceUuid = 'd1';
-    component.rawPayload = '{not json';
+    component.rawDeviceUuid = 'd1';
+    component.advancedFrame = '{not json';
     component.sendRawFrame();
     expect(service.rawFrame).not.toHaveBeenCalled();
     expect(component.rawError).toContain('valid JSON');

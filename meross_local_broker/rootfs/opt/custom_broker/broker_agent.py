@@ -502,6 +502,12 @@ class Broker:
         namespace = payload.get('header', {}).get('namespace', None)
         method = payload.get('header', {}).get('method', None)
         from_appliance = payload.get('header', {}).get('from', None)
+        header = payload.get('header') or {}
+        message_id = header.get('messageId')
+        target = self._app_response_topics.pop(message_id, None) if message_id else None
+        if target is not None:
+            get_capture_manager().record_message(target, payload, direction="app")
+            self.c.publish(topic=target, payload=json.dumps(payload))
 
         if namespace == 'Appliance.System.All' and method == 'GETACK':
             # Retrieve appliance uuid
@@ -649,7 +655,12 @@ class Broker:
         owner = dbhelper.find_user_owner_by_device_uuid(device_uuid)
         if owner is None:
             return
-        target = _owner_app_topic(owner.user_id, header.get('from'))
+        origin = header.get('from')
+        target = _owner_app_topic(owner.user_id, origin)
+        if target is None and origin == '/_agent':
+            # Raw diagnostic frames can use the agent identity; the device
+            # answers on /_agent, so expose that reply on the user push topic.
+            target = f"/app/{owner.user_id}/subscribe"
         if target is not None:
             self._app_response_topics[message_id] = target
             l.debug("Tracking response topic for message %s (device %s): %s",

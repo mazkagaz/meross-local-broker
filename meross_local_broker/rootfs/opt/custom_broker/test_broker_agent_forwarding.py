@@ -73,6 +73,20 @@ class RememberAppResponseTest(unittest.TestCase):
         self.assertEqual(
             broker._app_response_topics["m1"], "/app/1-abc123/subscribe")
 
+    def test_agent_origin_uses_the_user_push_topic(self):
+        broker = broker_agent.Broker(
+            hostname="localhost", port=2001, username="u", password="p",
+            cert_ca=None, enable_bridging=False, device_timezone=None)
+        db = SimpleNamespace(
+            find_user_owner_by_device_uuid=lambda uuid: SimpleNamespace(
+                user_id=1))
+        with mock.patch.object(broker_agent, "dbhelper", db):
+            broker._remember_app_response(
+                "uuid", request("/_agent", message_id="m2"))
+
+        self.assertEqual(
+            broker._app_response_topics["m2"], "/app/1/subscribe")
+
     def test_ignores_a_foreign_or_missing_topic(self):
         broker = broker_agent.Broker(
             hostname="localhost", port=2001, username="u", password="p",
@@ -83,10 +97,29 @@ class RememberAppResponseTest(unittest.TestCase):
         with mock.patch.object(broker_agent, "dbhelper", db):
             broker._remember_app_response(
                 "uuid", request("/app/2-abc123/subscribe", message_id="m1"))
-            broker._remember_app_response(
-                "uuid", request("/_agent", message_id="m2"))
 
         self.assertNotIn("m1", broker._app_response_topics)
+
+
+class AgentResponseForwardTest(unittest.TestCase):
+    def test_agent_response_is_forwarded_to_the_user_topic(self):
+        broker = broker_agent.Broker(
+            hostname="localhost", port=2001, username="u", password="p",
+            cert_ca=None, enable_bridging=False, device_timezone=None)
+        published = []
+        broker.c = SimpleNamespace(
+            publish=lambda topic, payload: published.append((topic, payload)))
+        broker._app_response_topics["m2"] = "/app/1/subscribe"
+        with mock.patch.object(
+                broker_agent, "get_capture_manager",
+                lambda: SimpleNamespace(record_message=lambda *a, **k: None)):
+            broker._handle_message_to_agent(
+                "/_agent",
+                {"header": {"namespace": "Appliance.RollerShutter.State",
+                            "method": "GETACK", "messageId": "m2",
+                            "from": "/appliance/uuid/publish"},
+                 "payload": {}})
+        self.assertEqual(published[0][0], "/app/1/subscribe")
         self.assertNotIn("m2", broker._app_response_topics)
 
 
