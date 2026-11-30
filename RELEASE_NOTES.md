@@ -1,3 +1,15 @@
+# Notes de version — 1.7.8
+
+## 1.7.8 — capture complète et probe Raw visible
+
+- option **Capture all MQTT topics (#)** ;
+- capture des topics arbitraires pendant une session dédiée ;
+- trames `probe-tx` et `probe-rx` dans le ZIP ;
+- réponses Raw `from=/_agent` visibles ;
+- avertissement sur les tokens, identifiants et secrets contenus dans le ZIP ;
+- tests API, Angular et E2E ;
+- aucun changement d’API publique.
+
 # Notes de version — 1.7.7
 
 ## 1.7.7 — interface de capture clarifiée
