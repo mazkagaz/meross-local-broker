@@ -229,95 +229,61 @@ Modified or added for the MRS100 fork of ha-meross-local-broker (2026-11).
       </div>
     </mat-tab>
 
-    <mat-tab label="Devices">
-      <div class="tab-body">
-        <mat-card class="list-card">
-          <mat-card-title>Devices</mat-card-title>
-          <div class="stack">
-            <div class="meta">Diagnostic capture — all MQTT topics</div>
-            <div class="actions">
-              <button
-                mat-stroked-button
-                type="button"
-                [disabled]="captureActionInProgress || (capture && capture.active)"
-                (click)="startDiagnosticCapture()"
-              >
-                Start diagnostic capture
-              </button>
-              <button
-                mat-stroked-button
-                type="button"
-                [disabled]="captureActionInProgress || !capture || !capture.active"
-                (click)="stopCapture()"
-              >
-                Stop
-              </button>
-              <button
-                mat-stroked-button
-                type="button"
-                [disabled]="captureActionInProgress || !capture || !capture.session_id || capture.active"
-                (click)="downloadCapture()"
-              >
-                Download ZIP
-              </button>
-            </div>
-            <div class="meta">Capture: {{ captureState() }}</div>
+    <mat-tab label="Simple capture">
+      <div class="capture-layout">
+        <mat-card class="capture-panel">
+          <mat-card-title>Capture</mat-card-title>
+          <div class="meta">{{ captureState() }}</div>
+          <div class="meta">Selected device: {{ selectedDeviceUuid || 'none' }}</div>
+          <div class="actions">
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="!selectedDeviceUuid || captureActionInProgress || (capture && capture.active)"
+              (click)="startCapture()"
+            >
+              Start capture
+            </button>
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="captureActionInProgress || !capture || !capture.active"
+              (click)="stopCapture()"
+            >
+              Stop
+            </button>
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="captureActionInProgress || !capture || !capture.session_id || capture.active"
+              (click)="downloadCapture()"
+            >
+              Download ZIP
+            </button>
           </div>
-          <mat-nav-list>
-            @for (device of devices; track device) {
-            <a mat-list-item (click)="selectDevice(device.uuid)" [class.selected]="device.uuid === selectedDeviceUuid">
-              <span mat-line>{{ device.name || device.uuid }}</span>
-              <span mat-line class="meta">
-                {{ device.type }} · {{ device.online || 'unknown' }} · {{ device.profile || 'no profile' }}
-              </span>
-            </a>
-            }
-          </mat-nav-list>
-          <mat-divider></mat-divider>
-          @if (selectedDeviceUuid) {
-          <div class="stack">
-            <div class="meta">Capture: {{ captureState() }}</div>
-            <div class="actions">
-              <button
-                mat-stroked-button
-                type="button"
-                [disabled]="captureActionInProgress || (capture && capture.active)"
-                (click)="startCapture()"
-              >
-                Start capture
-              </button>
-              <button
-                mat-stroked-button
-                type="button"
-                [disabled]="captureActionInProgress || !capture || !capture.active"
-                (click)="stopCapture()"
-              >
-                Stop
-              </button>
-              <button
-                mat-stroked-button
-                type="button"
-                [disabled]="captureActionInProgress || (capture && capture.active)"
-                (click)="draftCapture()"
-              >
-                Draft into editor
-              </button>
-              <button
-                mat-stroked-button
-                type="button"
-                [disabled]="captureActionInProgress || !capture || !capture.session_id || capture.active"
-                (click)="downloadCapture()"
-              >
-                Download ZIP
-              </button>
-            </div>
-          </div>
-          }
         </mat-card>
 
-        @if (deviceState) {
-        <div class="device-column">
-          <mat-card class="summary-card">
+        <div class="capture-content">
+          <mat-card>
+            <mat-card-title>Devices</mat-card-title>
+            <mat-nav-list>
+              @for (device of devices; track device) {
+              <a
+                mat-list-item
+                (click)="selectDevice(device.uuid)"
+                [class.selected]="device.uuid === selectedDeviceUuid"
+              >
+                <span mat-line>{{ device.name || device.uuid }}</span>
+                <span mat-line class="meta">
+                  {{ device.type }} · {{ device.online || 'unknown' }} · {{ device.profile || 'no profile' }}
+                </span>
+              </a>
+              }
+            </mat-nav-list>
+          </mat-card>
+
+          @if (deviceState) {
+          <mat-card>
             <mat-card-title>{{ deviceState.device.name || deviceState.device.uuid }}</mat-card-title>
             <mat-card-subtitle>
               {{ deviceState.device.type }} · {{ deviceState.device.online || 'unknown' }} · last seen
@@ -375,29 +341,6 @@ Modified or added for the MRS100 fork of ha-meross-local-broker (2026-11).
               <tr mat-header-row *matHeaderRowDef="entityColumns"></tr>
               <tr mat-row *matRowDef="let row; columns: entityColumns"></tr>
             </table>
-            <mat-expansion-panel>
-              <mat-expansion-panel-header>
-                <mat-panel-title>Polling plan ({{ deviceState.polling.length }})</mat-panel-title>
-              </mat-expansion-panel-header>
-              @for (row of deviceState.polling; track row) {
-              <div class="meta">
-                {{ row.namespace }} · {{ row.scope }} · {{ row.methods.join(', ') }} · {{ row.strategy }} ·
-                {{ row.period_s }}s
-              </div>
-              }
-            </mat-expansion-panel>
-            <mat-expansion-panel>
-              <mat-expansion-panel-header>
-                <mat-panel-title>Cache (roller shutter)</mat-panel-title>
-              </mat-expansion-panel-header>
-              <pre class="json">{{ deviceState.cache | json }}</pre>
-            </mat-expansion-panel>
-            <mat-expansion-panel>
-              <mat-expansion-panel-header>
-                <mat-panel-title>Ability</mat-panel-title>
-              </mat-expansion-panel-header>
-              <pre class="json">{{ deviceState.ability | json }}</pre>
-            </mat-expansion-panel>
           </mat-card>
           <mat-card>
             <mat-card-title>Commands ({{ commands.length }})</mat-card-title>
@@ -460,160 +403,193 @@ Modified or added for the MRS100 fork of ha-meross-local-broker (2026-11).
             </div>
             }
           </mat-card>
-          <mat-card>
-            <mat-card-title>Simulate a frame</mat-card-title>
-            <div class="form-grid">
-              <mat-form-field appearance="outline">
-                <mat-label>Namespace</mat-label>
-                <input matInput [(ngModel)]="simNamespace" />
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Method</mat-label>
-                <mat-select [(ngModel)]="simMethod">
-                  <mat-option value="PUSH">PUSH</mat-option>
-                  <mat-option value="GETACK">GETACK</mat-option>
-                  <mat-option value="SETACK">SETACK</mat-option>
-                </mat-select>
-              </mat-form-field>
-              <mat-form-field appearance="outline" class="wide">
-                <mat-label>Payload (JSON)</mat-label>
-                <textarea matInput rows="6" [(ngModel)]="simPayload"></textarea>
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Channels (optional)</mat-label>
-                <input matInput [(ngModel)]="simChannels" placeholder="0, 1" />
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Subdevice id (optional)</mat-label>
-                <input matInput [(ngModel)]="simSubdeviceId" />
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Subdevice type (optional)</mat-label>
-                <input matInput [(ngModel)]="simSubdeviceType" />
-              </mat-form-field>
-            </div>
-            <button mat-raised-button color="primary" type="button" (click)="preview()">Preview</button>
-            @if (previewError) {
-            <p class="error-text">{{ previewError }}</p>
-            } @if (previewResult) {
-            <pre class="json">{{ previewResult | json }}</pre>
-            }
-          </mat-card>
-          <mat-card>
-            <mat-card-title>Live read (read-only)</mat-card-title>
-            <div class="form-grid">
-              <mat-form-field appearance="outline">
-                <mat-label>Namespace</mat-label>
-                <input matInput [(ngModel)]="readNamespace" />
-              </mat-form-field>
-              <mat-form-field appearance="outline">
-                <mat-label>Timeout (ms)</mat-label>
-                <input matInput type="number" [(ngModel)]="readTimeoutMs" />
-              </mat-form-field>
-            </div>
-            <button mat-raised-button color="primary" type="button" (click)="readNow()">Send GET</button>
-            @if (readError) {
-            <p class="error-text">{{ readError }}</p>
-            } @if (readResult) {
-            <pre class="json">{{ readResult | json }}</pre>
-            }
-          </mat-card>
+          } @if (!deviceState) {
+          <div class="empty">Select a device to inspect its profile and commands.</div>
+          }
         </div>
-        } @if (!deviceState) {
-        <div class="empty">Select a device to inspect its profile, cached values, frames and live reads.</div>
-        }
       </div>
     </mat-tab>
 
-    <mat-tab label="Advanced">
-      @if (selectedDeviceUuid) {
-      <mat-card>
-        <mat-card-title>Raw frame — advanced</mat-card-title>
-        <p class="meta">
-          Full control over the MQTT envelope. The frame is sent through the selected device account and is captured by
-          All MQTT topics.
-        </p>
-        <div class="form-grid">
-          <mat-form-field appearance="outline" class="wide">
-            <mat-label>Namespace</mat-label>
-            <input matInput [(ngModel)]="rawNamespace" />
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Method</mat-label>
-            <input matInput [(ngModel)]="rawMethod" />
-          </mat-form-field>
-          <mat-form-field appearance="outline" class="wide">
-            <mat-label>From (optional, default generated app response topic)</mat-label>
-            <input matInput [(ngModel)]="rawFrom" placeholder="/_agent or /app/.../subscribe" />
-          </mat-form-field>
-          <mat-form-field appearance="outline" class="wide">
-            <mat-label>To (optional, default /appliance/&lt;uuid&gt;/subscribe)</mat-label>
-            <input matInput [(ngModel)]="rawTo" placeholder="/appliance/.../subscribe" />
-          </mat-form-field>
-          <mat-form-field appearance="outline" class="wide">
-            <mat-label>Extra header (JSON)</mat-label>
-            <textarea matInput rows="3" [(ngModel)]="rawHeader"></textarea>
-          </mat-form-field>
-          <mat-form-field appearance="outline" class="wide">
-            <mat-label>Payload (JSON)</mat-label>
-            <textarea matInput rows="6" [(ngModel)]="rawPayload"></textarea>
-          </mat-form-field>
-          <mat-form-field appearance="outline">
-            <mat-label>Timeout (ms)</mat-label>
-            <input matInput type="number" [(ngModel)]="rawTimeoutMs" />
-          </mat-form-field>
-        </div>
-        <mat-checkbox [(ngModel)]="rawConfirm">Confirm dangerous namespace</mat-checkbox>
-        <div class="actions">
-          <button mat-raised-button color="primary" type="button" [disabled]="rawBusy" (click)="sendRawFrame()">
-            Send raw frame
-          </button>
-        </div>
-        @if (rawError) {
-        <p class="error-text">{{ rawError }}</p>
-        } @if (rawResult) {
-        <pre class="json">{{ rawResult | json }}</pre>
-        }
-      </mat-card>
-      } @if (!selectedDeviceUuid) {
-      <div class="empty">Select a device first.</div>
-      }
-    </mat-tab>
+    <mat-tab label="Advanced capture">
+      <div class="capture-layout">
+        <mat-card class="capture-panel">
+          <mat-card-title>Capture</mat-card-title>
+          <div class="meta">{{ captureState() }}</div>
+          <div class="actions">
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="captureActionInProgress || (capture && capture.active)"
+              (click)="startDiagnosticCapture()"
+            >
+              Start capture
+            </button>
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="captureActionInProgress || !capture || !capture.active"
+              (click)="stopCapture()"
+            >
+              Stop
+            </button>
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="captureActionInProgress || !capture || !capture.session_id || capture.active"
+              (click)="downloadCapture()"
+            >
+              Download ZIP
+            </button>
+            <button
+              mat-raised-button
+              color="primary"
+              type="button"
+              [disabled]="!rawDeviceUuid || rawBusy"
+              (click)="sendRawFrame()"
+            >
+              Send frame
+            </button>
+          </div>
+        </mat-card>
 
-    <mat-tab label="Audit">
-      <mat-card>
-        <mat-card-title>Audit</mat-card-title>
-        <div class="actions">
-          <button mat-stroked-button type="button" (click)="loadAudit()">Refresh</button>
+        <div class="capture-content">
+          <mat-card>
+            <mat-card-title>Frame builder</mat-card-title>
+            <mat-accordion multi>
+              <mat-expansion-panel class="advanced-menu">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>Device</mat-panel-title>
+                  <mat-panel-description class="advanced-value">{{ rawDeviceUuid || 'none' }}</mat-panel-description>
+                </mat-expansion-panel-header>
+                <mat-form-field appearance="outline" class="filter-field">
+                  <mat-label>Target device</mat-label>
+                  <mat-select [ngModel]="rawDeviceUuid" (ngModelChange)="selectRawDevice($event)">
+                    @for (device of devices; track device) {
+                    <mat-option [value]="device.uuid">{{ device.name || device.uuid }} · {{ device.type }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              </mat-expansion-panel>
+
+              <mat-expansion-panel class="advanced-menu">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>Namespace</mat-panel-title>
+                  <mat-panel-description class="advanced-value">{{ rawNamespace }}</mat-panel-description>
+                </mat-expansion-panel-header>
+                <mat-form-field appearance="outline" class="filter-field">
+                  <mat-label>Namespace</mat-label>
+                  <input matInput [(ngModel)]="rawNamespace" (ngModelChange)="syncAdvancedFrame()" />
+                </mat-form-field>
+              </mat-expansion-panel>
+
+              <mat-expansion-panel class="advanced-menu">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>Method</mat-panel-title>
+                  <mat-panel-description class="advanced-value">{{ rawMethod }}</mat-panel-description>
+                </mat-expansion-panel-header>
+                <mat-form-field appearance="outline" class="filter-field">
+                  <mat-label>Method</mat-label>
+                  <mat-select [(ngModel)]="rawMethod" (ngModelChange)="syncAdvancedFrame()">
+                    <mat-option value="GET">GET</mat-option>
+                    <mat-option value="SET">SET</mat-option>
+                    <mat-option value="GETACK">GETACK</mat-option>
+                    <mat-option value="SETACK">SETACK</mat-option>
+                    <mat-option value="PUSH">PUSH</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </mat-expansion-panel>
+
+              <mat-expansion-panel class="advanced-menu">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>From</mat-panel-title>
+                  <mat-panel-description class="advanced-value">{{
+                    rawFrom || 'generated app topic'
+                  }}</mat-panel-description>
+                </mat-expansion-panel-header>
+                <mat-form-field appearance="outline" class="filter-field">
+                  <mat-label>From</mat-label>
+                  <input
+                    matInput
+                    [(ngModel)]="rawFrom"
+                    (ngModelChange)="syncAdvancedFrame()"
+                    placeholder="/_agent or /app/.../subscribe"
+                  />
+                </mat-form-field>
+              </mat-expansion-panel>
+
+              <mat-expansion-panel class="advanced-menu">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>To</mat-panel-title>
+                  <mat-panel-description class="advanced-value">{{
+                    rawTo || 'device subscribe topic'
+                  }}</mat-panel-description>
+                </mat-expansion-panel-header>
+                <mat-form-field appearance="outline" class="filter-field">
+                  <mat-label>To</mat-label>
+                  <input matInput [(ngModel)]="rawTo" (ngModelChange)="syncAdvancedFrame()" />
+                </mat-form-field>
+              </mat-expansion-panel>
+
+              <mat-expansion-panel class="advanced-menu">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>Header</mat-panel-title>
+                  <mat-panel-description class="advanced-value">{{ rawHeader }}</mat-panel-description>
+                </mat-expansion-panel-header>
+                <mat-form-field appearance="outline" class="filter-field">
+                  <mat-label>Header JSON</mat-label>
+                  <textarea matInput rows="3" [(ngModel)]="rawHeader" (ngModelChange)="syncAdvancedFrame()"></textarea>
+                </mat-form-field>
+              </mat-expansion-panel>
+
+              <mat-expansion-panel class="advanced-menu">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>Payload</mat-panel-title>
+                  <mat-panel-description class="advanced-value">{{ rawPayload }}</mat-panel-description>
+                </mat-expansion-panel-header>
+                <mat-form-field appearance="outline" class="filter-field">
+                  <mat-label>Payload JSON</mat-label>
+                  <textarea matInput rows="6" [(ngModel)]="rawPayload" (ngModelChange)="syncAdvancedFrame()"></textarea>
+                </mat-form-field>
+              </mat-expansion-panel>
+
+              <mat-expansion-panel class="advanced-menu">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>Timeout</mat-panel-title>
+                  <mat-panel-description class="advanced-value">{{ rawTimeoutMs }} ms</mat-panel-description>
+                </mat-expansion-panel-header>
+                <mat-form-field appearance="outline" class="filter-field">
+                  <mat-label>Timeout (ms)</mat-label>
+                  <input matInput type="number" [(ngModel)]="rawTimeoutMs" />
+                </mat-form-field>
+              </mat-expansion-panel>
+
+              <mat-expansion-panel class="advanced-menu">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>Options</mat-panel-title>
+                  <mat-panel-description class="advanced-value">{{
+                    rawConfirm ? 'dangerous namespace confirmed' : 'confirmation off'
+                  }}</mat-panel-description>
+                </mat-expansion-panel-header>
+                <mat-checkbox [(ngModel)]="rawConfirm">Confirm dangerous namespace</mat-checkbox>
+              </mat-expansion-panel>
+            </mat-accordion>
+          </mat-card>
+
+          <mat-card>
+            <mat-card-title>Frame JSON (editable)</mat-card-title>
+            <p class="meta">The menus prefill this frame; the JSON below is what Send frame actually sends.</p>
+            <mat-form-field appearance="outline" class="full-width">
+              <textarea matInput class="advanced-json" rows="14" [(ngModel)]="advancedFrame"></textarea>
+            </mat-form-field>
+          </mat-card>
+
+          @if (rawError) {
+          <p class="error-text">{{ rawError }}</p>
+          } @if (rawResult) {
+          <pre class="json">{{ rawResult | json }}</pre>
+          }
         </div>
-        <table mat-table [dataSource]="auditEntries" class="full-width">
-          <ng-container matColumnDef="at">
-            <th mat-header-cell *matHeaderCellDef>Date</th>
-            <td mat-cell *matCellDef="let row">{{ row.at }}</td>
-          </ng-container>
-          <ng-container matColumnDef="action">
-            <th mat-header-cell *matHeaderCellDef>Action</th>
-            <td mat-cell *matCellDef="let row">{{ row.action }}</td>
-          </ng-container>
-          <ng-container matColumnDef="profile">
-            <th mat-header-cell *matHeaderCellDef>Profile</th>
-            <td mat-cell *matCellDef="let row">{{ row.profile_id || '' }}</td>
-          </ng-container>
-          <ng-container matColumnDef="actor">
-            <th mat-header-cell *matHeaderCellDef>Actor</th>
-            <td mat-cell *matCellDef="let row">{{ row.actor || '' }}</td>
-          </ng-container>
-          <ng-container matColumnDef="revision">
-            <th mat-header-cell *matHeaderCellDef>Revision</th>
-            <td mat-cell *matCellDef="let row">{{ row.revision || '' }}</td>
-          </ng-container>
-          <tr mat-header-row *matHeaderRowDef="['at', 'action', 'profile', 'actor', 'revision']"></tr>
-          <tr mat-row *matRowDef="let row; columns: ['at', 'action', 'profile', 'actor', 'revision']"></tr>
-        </table>
-        @if (!auditEntries.length) {
-        <p class="meta">No audit entries.</p>
-        }
-      </mat-card>
+      </div>
     </mat-tab>
   </mat-tab-group>
 </div>

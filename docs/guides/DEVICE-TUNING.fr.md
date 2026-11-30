@@ -37,40 +37,29 @@ Limites serveur : 256 Ko et 5000 lignes par profil, profondeur 32, 100 alias
 et 20000 nœuds ; import 2 Mo et 200 profils. Les fichiers sont écrits avec fsync et permissions
 restreintes.
 
-## Onglet Appareils
+## Onglet Simple capture
 
-- Descripteur, profil associé (source et hash), entités attendues, plan de
-  polling, document de capacité et cache volet (`status`, `config`, `adjust`).
-- **Simulate a frame** : rejoue une trame `GETACK`, `SETACK` ou `PUSH` dans le
-  moteur partagé sans rien envoyer à l’appareil. Les canaux peuvent être
-  déduits du payload ; un sous-appareil peut être ciblé par id et type.
-- **Live read** : GET signé en lecture seule, limité aux namespaces déclarés
-  par le profil (plus `Appliance.System.All`). Cooldown par appareil, timeout
-  borné ; la réponse est assainie et les valeurs typées sont extraites.
-- **Commands** : commandes déclarées par le profil, générées par substitution
-  des canaux et valeurs (`$channel`, `$value`) — jamais de payload brut.
-  Chaque envoi exige une confirmation à usage unique (jeton de 60 s lié à
-  l’appareil et à la commande), un appareil en ligne, une seule commande à la
-  fois et un cooldown. L’action est auditée avec un snapshot avant/après.
-- **Capture** : démarrer/arrêter une session pour l’appareil sélectionné, puis
-  injecter le brouillon YAML dans l’éditeur. Seules les trames de cet appareil
-  sont conservées, y compris les PUSH déclenchés à l’interrupteur ; durée et
-  taille sont bornées. **Download ZIP** exporte `session.json`,
-  `frames.jsonl` et le brouillon — déjà assainis — pour partager une capture.
-  Le brouillon est un point de départ (`draft.<type>`) à compléter et valider
-  avant application.
+- sélection de l’appareil et affichage de son descripteur, de son profil, de
+  ses entités et de ses commandes déclarées ;
+- **Commands** : commandes générées par substitution des canaux et valeurs
+  (`$channel`, `$value`), avec confirmation à usage unique, cooldown et audit ;
+- panneau **Capture** compact et sticky à gauche : état, compteur de frames,
+  démarrage/arrêt et téléchargement ZIP. Un seul panneau pour tout l’onglet.
 
-- **Raw frame** (onglet **Advanced**) : envoi libre d’un namespace, d’une
-  méthode, d’un payload JSON, d’un `from`, d’un `to` et d’un en-tête
-  supplémentaire vers l’appareil sélectionné, sans passer par le catalogue du
-  profil. Cooldown, timeout et taille bornés ; audit ; confirmation explicite
-  pour `System.Factory`, `Config.Key` et `Config.Wifi`.
+## Onglet Advanced capture
 
-## Onglet Audit
+Onglet autonome, sans dépendance avec Simple capture.
 
-Journal des actions : acteur Home Assistant, date, action, profil, révision,
-hash avant/après, et pour les commandes le résultat et les snapshots. L’API
-accepte `?profile_id=` et `?device_uuid=` pour filtrer.
+- panneau **Capture** compact et sticky à gauche : démarrer, arrêter,
+  télécharger le ZIP et envoyer la trame ;
+- menus repliés pour `Device`, `Namespace`, `Method`, `From`, `To`, `Header`,
+  `Payload`, `Timeout` et `Options` ;
+- le choix du device renseigne automatiquement `To` avec
+  `/appliance/<uuid>/subscribe` ;
+- la trame JSON complète est affichée et éditable en bas de l’onglet : les
+  menus la pré-remplissent, puis le JSON final est celui envoyé ;
+- cooldown, timeout et taille bornés ; confirmation explicite pour
+  `System.Factory`, `Config.Key` et `Config.Wifi` ; audit.
 
 ## Codes d’erreur utiles
 

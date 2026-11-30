@@ -77,12 +77,14 @@ export class TuningComponent implements OnInit, OnDestroy {
   readTimeoutMs = 6000;
   readResult: TuningReadResult | null = null;
   readError = '';
+  rawDeviceUuid: string | null = null;
   rawNamespace = 'Appliance.System.All';
   rawMethod = 'GET';
   rawFrom = '';
   rawTo = '';
   rawHeader = '{}';
   rawPayload = '{}';
+  advancedFrame = '';
   rawTimeoutMs = 6000;
   rawConfirm = false;
   rawBusy = false;
@@ -131,6 +133,7 @@ export class TuningComponent implements OnInit, OnDestroy {
     );
     this.loadAll();
     this.refreshCapture();
+    this.selectRawDevice(null);
     this.zone.runOutsideAngular(() => {
       this.pollTimer = setInterval(() => this.zone.run(() => this.pollInventory()), 20000);
     });
@@ -174,6 +177,9 @@ export class TuningComponent implements OnInit, OnDestroy {
         (devices) => {
           this.devices = devices;
           this.syncSelectedDeviceProfile();
+          if (!this.rawDeviceUuid && devices.length) {
+            this.selectRawDevice(devices[0].uuid);
+          }
         },
         (error) => this.fail(error, 'Devices')
       )
@@ -644,47 +650,85 @@ export class TuningComponent implements OnInit, OnDestroy {
     );
   }
 
+  selectRawDevice(uuid: string | null): void {
+    this.rawDeviceUuid = uuid;
+    if (uuid) {
+      this.rawTo = `/appliance/${uuid}/subscribe`;
+    }
+    this.syncAdvancedFrame();
+  }
+
+  syncAdvancedFrame(): void {
+    let header: { [key: string]: unknown } = {};
+    let payload: unknown = {};
+    try {
+      const parsedHeader = JSON.parse(this.rawHeader || '{}');
+      if (parsedHeader && typeof parsedHeader === 'object' && !Array.isArray(parsedHeader)) {
+        header = { ...parsedHeader };
+      }
+      payload = JSON.parse(this.rawPayload || '{}');
+    } catch {
+      this.advancedFrame = '';
+      return;
+    }
+    header['namespace'] = this.rawNamespace;
+    header['method'] = this.rawMethod;
+    if (this.rawFrom.trim()) {
+      header['from'] = this.rawFrom.trim();
+    } else {
+      delete header['from'];
+    }
+    this.advancedFrame = JSON.stringify({ to: this.rawTo || undefined, header, payload }, null, 2);
+  }
+
   sendRawFrame(): void {
-    if (!this.selectedDeviceUuid || this.rawBusy) {
+    if (!this.rawDeviceUuid || this.rawBusy) {
       return;
     }
     this.rawError = '';
     this.rawResult = null;
-    let payload: unknown;
-    let header: unknown;
+    let frame: any;
     try {
-      payload = JSON.parse(this.rawPayload || '{}');
-      header = JSON.parse(this.rawHeader || '{}');
+      frame = JSON.parse(this.advancedFrame || '{}');
     } catch {
-      this.rawError = 'Payload and header must be valid JSON.';
+      this.rawError = 'Frame must be valid JSON.';
+      return;
+    }
+    if (!frame || typeof frame !== 'object' || Array.isArray(frame)) {
+      this.rawError = 'Frame must be a JSON object.';
+      return;
+    }
+    const header = frame.header;
+    const payload = frame.payload;
+    if (!header || typeof header !== 'object' || Array.isArray(header)) {
+      this.rawError = 'Frame header must be a JSON object.';
+      return;
+    }
+    if (typeof header.namespace !== 'string' || typeof header.method !== 'string') {
+      this.rawError = 'Frame header requires namespace and method.';
       return;
     }
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
-      this.rawError = 'Payload must be a JSON object.';
+      this.rawError = 'Frame payload must be a JSON object.';
       return;
     }
-    if (!header || typeof header !== 'object' || Array.isArray(header)) {
-      this.rawError = 'Header must be a JSON object.';
-      return;
-    }
-    this.rawBusy = true;
     const body: { [key: string]: unknown } = {
-      namespace: this.rawNamespace,
-      method: this.rawMethod,
+      namespace: header.namespace,
+      method: header.method,
       payload,
-      header,
+      header: { ...header },
       timeout_ms: Number(this.rawTimeoutMs) || 6000,
       confirm: this.rawConfirm,
     };
-    if (this.rawFrom.trim()) {
-      body['from'] = this.rawFrom.trim();
+    delete (body['header'] as { [key: string]: unknown })['namespace'];
+    delete (body['header'] as { [key: string]: unknown })['method'];
+    if (frame.to) {
+      body['to'] = frame.to;
     }
-    if (this.rawTo.trim()) {
-      body['to'] = this.rawTo.trim();
-    }
+    this.rawBusy = true;
     this.subscriptions.add(
       this.tuning
-        .rawFrame(this.selectedDeviceUuid, body)
+        .rawFrame(this.rawDeviceUuid, body)
         .pipe(finalize(() => (this.rawBusy = false)))
         .subscribe(
           (result) => (this.rawResult = result),
