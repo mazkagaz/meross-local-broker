@@ -1,3 +1,15 @@
+# Notes de version — 1.7.11
+
+## 1.7.11 — corrections d’interface
+
+- header fixe au-dessus du contenu ;
+- panneau de capture sticky sous le header ;
+- logs du broker compactés sans lignes vides ;
+- bouton de copie par ligne retiré ;
+- toolbar de logs plus compacte ;
+- tests unitaires et E2E ;
+- aucun changement d’API publique.
+
 # Notes de version — 1.7.10
 
 ## 1.7.10 — rétroéclairage et nettoyage MRS100

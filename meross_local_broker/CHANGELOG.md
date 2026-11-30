@@ -1,3 +1,15 @@
+## 1.7.11
+
+- **Web UI**
+  - header fixe maintenu au-dessus du contenu ;
+  - panneau de capture sticky sous le header ;
+  - onglets Material compatibles avec le sticky ;
+  - logs compactés : lignes multilignes découpées et lignes vides supprimées ;
+  - bouton de copie par ligne inutilisable supprimé ;
+  - toolbar de logs resserrée.
+- Tests de styles unitaires et E2E.
+- Aucun changement d'API publique.
+
 ## 1.7.10
 
 - **MRS100**
