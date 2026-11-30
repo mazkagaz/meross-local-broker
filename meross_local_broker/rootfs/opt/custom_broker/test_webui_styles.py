@@ -14,6 +14,9 @@ class WebUiStyleTest(unittest.TestCase):
     def test_logs_ignore_template_whitespace(self):
         source = (WEB / "logs" / "service-logs-page.component.ts").read_text()
         self.assertIn('[textContent]="segment.text"', source)
+        self.assertIn('<mat-icon>file_download</mat-icon>', source)
+        self.assertIn('<mat-icon>masks</mat-icon>', source)
+        self.assertIn('downloadRedactedLogs', source)
         self.assertIn(".line-text > span", source)
         self.assertIn("white-space: normal;", source)
         self.assertNotIn("physicalLines", source)

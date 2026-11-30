@@ -799,6 +799,26 @@ class HttpApiCompatibilityTest(unittest.TestCase):
         self.database.init_db()
         self.assertEqual(self.sign_in().get_json()['apiStatus'], 0)
 
+    def test_service_log_redaction_query(self):
+        raw = [
+            "device mss310test00000000000000000000h1 topic /app/12345/subscribe\n",
+            "ip 192.168.1.25 mail user@example.com\n",
+            'payload {"sign":"0123456789abcdef"}\n',
+        ]
+        with patch('blueprints.admin.service_manager.get_log', return_value=raw):
+            plain = self.client.get('/_admin_/services/MQTT%20Service/log')
+            redacted = self.client.get('/_admin_/services/MQTT%20Service/log?redacted=1')
+        self.assertEqual(plain.get_json(), raw)
+        self.assertEqual(redacted.status_code, 200)
+        output = ''.join(redacted.get_json())
+        self.assertNotIn('mss310test00000000000000000000h1', output)
+        self.assertNotIn('/app/12345/', output)
+        self.assertNotIn('192.168.1.25', output)
+        self.assertNotIn('user@example.com', output)
+        self.assertNotIn('0123456789abcdef', output)
+        self.assertIn('uuid-', output)
+        self.assertIn('user-', output)
+
 
 if __name__ == '__main__':
     unittest.main()
