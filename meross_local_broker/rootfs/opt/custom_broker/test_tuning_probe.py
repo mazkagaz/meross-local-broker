@@ -86,6 +86,14 @@ class FakeClient:
         self.stopped = True
 
 
+class FakeCapture:
+    def __init__(self):
+        self.frames = []
+
+    def record_message(self, topic, payload, direction=None):
+        self.frames.append((topic, payload, direction))
+
+
 class MqttProbeTest(unittest.TestCase):
     def setUp(self):
         FakeClient.instances = []
@@ -96,7 +104,9 @@ class MqttProbeTest(unittest.TestCase):
         FakeClient.response_method = "GETACK"
         FakeClient.response_payload = {
             "position": [{"channel": 0, "position": 42}]}
+        self.capture = FakeCapture()
         patchers = [
+            patch("tuning.get_capture_manager", lambda: self.capture),
             patch("tuning.mqtt.Client", FakeClient),
             patch("tuning.ssl.create_default_context",
                   lambda cafile=None: SimpleNamespace(
@@ -139,6 +149,19 @@ class MqttProbeTest(unittest.TestCase):
         self.assertNotIn("messageId", result["header"])
         self.assertTrue(client.disconnected)
         self.assertTrue(client.stopped)
+
+    def test_probe_records_request_and_response_in_the_capture(self):
+        self.probe.read(
+            UUID, USER, "Appliance.RollerShutter.Position", {}, 2)
+        directions = [frame[2] for frame in self.capture.frames]
+        self.assertIn("probe-tx", directions)
+        self.assertIn("probe-rx", directions)
+        self.assertEqual(self.capture.frames[0][0],
+                         f"/appliance/{UUID}/subscribe")
+        self.assertEqual(self.capture.frames[0][1]["header"]["namespace"],
+                         "Appliance.RollerShutter.Position")
+        self.assertEqual(self.capture.frames[1][1]["header"]["method"],
+                         "GETACK")
 
     def test_send_uses_the_requested_method(self):
         payload = {"position": [{"channel": 0, "position": 42}]}

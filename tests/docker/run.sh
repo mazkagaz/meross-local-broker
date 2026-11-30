@@ -214,6 +214,12 @@ echo "$DEVICES" | grep -q '"id":"meross.mrs100"' \
 echo "$DEVICES" | grep -q '"onlineStatus":1' \
     || { echo "device is not online: $DEVICES" >&2; exit 1; }
 
+# The probe's own request and response must be present in the capture,
+# even when the broker agent path is not involved.
+curl -fsS -X POST http://127.0.0.1:2003/_admin_/tuning/capture/start \
+    -H 'Content-Type: application/json' \
+    -d '{"type":"mrs100","scope":"all"}' >/dev/null
+
 # Raw frames bypass the profile catalog: the simulator must answer an
 # arbitrary GET with an indexed payload.
 RAW=$(curl -fsS -X POST \
@@ -235,6 +241,23 @@ RAW_AGENT=$(curl -fsS -X POST \
          "from":"/_agent","timeout_ms":3000}')
 echo "$RAW_AGENT" | jq -e '.ok == true and .raw == true' >/dev/null \
     || { echo "agent-origin raw frame failed: $RAW_AGENT" >&2; exit 1; }
+
+RAW_CAPTURE="$WORK/raw-capture.zip"
+curl -fsS http://127.0.0.1:2003/_admin_/tuning/capture/export -o "$RAW_CAPTURE"
+python3 - "$RAW_CAPTURE" <<'PYCHECK'
+import json
+import sys
+import zipfile
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    frames = [json.loads(line) for line in
+              archive.read("frames.jsonl").decode().splitlines() if line]
+directions = {frame["dir"] for frame in frames}
+assert "probe-tx" in directions, directions
+assert "probe-rx" in directions, directions
+assert any(frame["namespace"] in (
+    "Appliance.RollerShutter.Config", "Appliance.System.All")
+    for frame in frames), frames
+PYCHECK
 
 curl -fsS http://127.0.0.1:2003/_admin_/events?limit=20 \
     | grep -q "logged in via Meross Local API"
