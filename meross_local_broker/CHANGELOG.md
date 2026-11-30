@@ -1,3 +1,16 @@
+## 1.7.10
+
+- **MRS100**
+  - rétroéclairage exposé via `Appliance.Control.Light` ;
+  - entité `switch.backlight` ;
+  - entité `number.backlight_level` bornée 1–100 ;
+  - mapping `stoppedBy` pour les attributs de mouvement ;
+  - suppression de `stop_calibration` : la commande n’a aucun effet ;
+  - suppression de `calibration_status` : statut stale après quelques heures ;
+  - profil `mrs100` **2026.11.6**.
+- Tests profils mis à jour.
+- Aucun changement d'API publique.
+
 ## 1.7.9
 
 - **Capture**
