@@ -1,3 +1,15 @@
+# Notes de version — 1.7.10
+
+## 1.7.10 — rétroéclairage et nettoyage MRS100
+
+- `switch.backlight` et `number.backlight_level` 1–100 ;
+- namespace `Appliance.Control.Light` sans GET ;
+- `stoppedBy` transmis pour le mouvement ;
+- suppression de `stop_calibration` ;
+- suppression de `calibration_status` ;
+- profil `mrs100` 2026.11.6 ;
+- aucun changement d’API publique.
+
 # Notes de version — 1.7.9
 
 ## 1.7.9 — capture unifiée et dédupliquée
