@@ -1,3 +1,12 @@
+## 1.7.12
+
+- **Web UI**
+  - suppression des lignes de logs composées uniquement de codes ANSI ;
+  - prise en charge des retours chariot seuls dans les logs ;
+  - logs du broker compactés.
+- Tests de styles unitaires et E2E.
+- Aucun changement d'API publique.
+
 ## 1.7.11
 
 - **Web UI**

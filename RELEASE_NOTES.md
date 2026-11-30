@@ -1,3 +1,13 @@
+# Notes de version — 1.7.12
+
+## 1.7.12 — logs du broker
+
+- suppression des lignes ANSI vides ;
+- support des retours chariot seuls ;
+- présentation compacte des logs ;
+- tests unitaires et E2E ;
+- aucun changement d’API publique.
+
 # Notes de version — 1.7.11
 
 ## 1.7.11 — corrections d’interface
