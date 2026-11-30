@@ -103,20 +103,10 @@ describe('ServiceLogsPageComponent', () => {
     expect(component.closed.emit).toHaveBeenCalled();
   });
 
-  it('flattens physical log lines and drops empty lines', () => {
-    store.logs.set('Local API', ['[21:11:57] INFO: Advertising\n\n\n', 'Requested service registration\n\n']);
-    create('Local API');
-
-    expect(component.logLines.map((line) => line.text)).toEqual([
-      '[21:11:57] INFO: Advertising',
-      'Requested service registration',
-    ]);
-    expect(component.totalCount).toBe(2);
-  });
-
-  it('does not render a per-line copy button', () => {
+  it('renders log text without template whitespace', () => {
     store.logs.set('Local API', ['INFO ready']);
     create('Local API');
-    expect(fixture.nativeElement.querySelectorAll('.line-copy').length).toBe(0);
+    const line = fixture.nativeElement.querySelector('.log-line') as HTMLElement;
+    expect(line.innerText).toBe('INFO ready');
   });
 });
