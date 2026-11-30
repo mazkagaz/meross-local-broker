@@ -328,7 +328,11 @@ class Broker:
         return thread
 
     def _handle_device_publication(self, device_uuid: str, topic: str, payload: dict):
+        # Keep the device-scope recorder and also emit an explicit rx frame for
+        # the unified all/wildcard modes. The capture layer deduplicates it
+        # against the central hook.
         get_capture_manager().record(device_uuid, "rx", topic, payload)
+        get_capture_manager().record_message(topic, payload, direction="rx")
         # If the message comes from a known device, update its online status
         dbhelper.update_device_status(device_uuid=device_uuid, status=OnlineStatus.ONLINE)
         self._maybe_request_ability(device_uuid)

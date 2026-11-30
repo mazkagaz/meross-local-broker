@@ -91,6 +91,8 @@ class FakeCapture:
         self.frames = []
 
     def record_message(self, topic, payload, direction=None):
+        if direction is None:
+            direction = "app" if topic.startswith("/app/") else "internal"
         self.frames.append((topic, payload, direction))
 
 
@@ -154,8 +156,8 @@ class MqttProbeTest(unittest.TestCase):
         self.probe.read(
             UUID, USER, "Appliance.RollerShutter.Position", {}, 2)
         directions = [frame[2] for frame in self.capture.frames]
-        self.assertIn("probe-tx", directions)
-        self.assertIn("probe-rx", directions)
+        self.assertIn("tx", directions)
+        self.assertIn("app", directions)
         self.assertEqual(self.capture.frames[0][0],
                          f"/appliance/{UUID}/subscribe")
         self.assertEqual(self.capture.frames[0][1]["header"]["namespace"],

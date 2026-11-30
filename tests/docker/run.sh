@@ -253,8 +253,8 @@ with zipfile.ZipFile(sys.argv[1]) as archive:
     frames = [json.loads(line) for line in
               archive.read("frames.jsonl").decode().splitlines() if line]
 directions = {frame["dir"] for frame in frames}
-assert "probe-tx" in directions, directions
-assert "probe-rx" in directions, directions
+assert "tx" in directions, directions
+assert "app" in directions, directions
 assert any(frame["namespace"] in (
     "Appliance.RollerShutter.Config", "Appliance.System.All")
     for frame in frames), frames

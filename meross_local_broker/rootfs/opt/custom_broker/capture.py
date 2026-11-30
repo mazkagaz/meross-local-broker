@@ -18,6 +18,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import fcntl
 import os
 import re
 import secrets
@@ -104,6 +105,17 @@ def _frame_namespace(payload: Any) -> Any:
 def sanitize(value: Any) -> Any:
     """Public wrapper for callers that return device data to the admin UI."""
     return _sanitize(value)
+
+
+def _is_known_topic(topic: str) -> bool:
+    """Topics captured by the ordinary non-wildcard diagnostic mode."""
+    return (
+        topic.startswith("/appliance/")
+        or topic.startswith("/app/")
+        or topic == "/_agent"
+        or topic.startswith("/_nat_/")
+        or topic == "$SYS/client-disconnections"
+    )
 
 
 def _device_tag(device_uuid: str) -> str:
@@ -234,6 +246,12 @@ class CaptureSession:
         header = payload.get("header") if isinstance(payload, dict) else None
         header = header if isinstance(header, dict) else {}
         safe_header = _sanitize(header)
+        message_id = header.get("messageId")
+        dedupe = None
+        if message_id:
+            dedupe = hashlib.sha256(
+                f"{message_id}\0{topic}\0{header.get('namespace')}\0"
+                f"{header.get('method')}".encode("utf-8")).hexdigest()[:16]
         frame = {
             "ts": round(now - self.started_at, 3),
             "dir": direction,
@@ -244,13 +262,33 @@ class CaptureSession:
             "payload": _sanitize(payload.get("payload")
                                  if isinstance(payload, dict) else None),
         }
+        if dedupe:
+            frame["dedupe"] = dedupe
         line = json.dumps(frame, separators=(",", ":"))
         if self._size() + len(line) > self.max_bytes or \
                 self._frames >= MAX_FRAMES:
             self.stop("size")
             return
-        with open(self.frames_path, "a", encoding="utf-8") as handle:
-            handle.write(line + "\n")
+        # Several capture taps can observe the same publish (central hook,
+        # device publication, app forward, probe). Keep one copy per
+        # message/topic even across processes. The redacted header drops
+        # messageId, so compare the derived dedupe fingerprint instead.
+        with open(self.frames_path, "a+", encoding="utf-8") as handle:
+            fcntl.flock(handle, fcntl.LOCK_EX)
+            try:
+                if dedupe:
+                    handle.seek(0)
+                    for existing in handle:
+                        try:
+                            previous = json.loads(existing)
+                        except (TypeError, ValueError):
+                            continue
+                        if previous.get("dedupe") == dedupe:
+                            return
+                handle.write(line + "\n")
+                handle.flush()
+            finally:
+                fcntl.flock(handle, fcntl.LOCK_UN)
         os.chmod(self.frames_path, 0o600)
         self._frames += 1
 
@@ -363,6 +401,8 @@ class CaptureManager:
             if session is None or not session.active() or session.scope not in (
                     "all", "wildcard"):
                 return
+            if session.scope == "all" and not _is_known_topic(topic):
+                return
             if direction is None:
                 if topic.startswith("/appliance/") and topic.endswith("/publish"):
                     direction = "rx"
@@ -370,6 +410,8 @@ class CaptureManager:
                     direction = "tx"
                 elif topic == "/_agent":
                     direction = "agent"
+                elif topic.startswith("/app/"):
+                    direction = "app"
                 else:
                     direction = "internal"
             _LOG.info("Capture all frame topic=%s namespace=%s direction=%s",

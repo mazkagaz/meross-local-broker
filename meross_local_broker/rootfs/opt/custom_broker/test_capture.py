@@ -293,6 +293,21 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual(frame["topic"], "/custom/arbitrary")
         self.assertEqual(frame["dir"], "internal")
 
+    def test_all_scope_ignores_unknown_topics(self):
+        self.manager.start({}, scope="all")
+        self.manager.record_message(
+            "/custom/arbitrary", payload("Appliance.Test.Custom", "PUSH", {}))
+        self.assertEqual([], self.frames())
+
+    def test_duplicate_message_topic_is_recorded_once(self):
+        self.manager.start({}, scope="wildcard")
+        frame = payload("Appliance.Test.Custom", "PUSH", {})
+        self.manager.record_message("/custom/arbitrary", frame)
+        self.manager.record_message("/custom/arbitrary", frame)
+        self.manager.record_message(
+            "/custom/arbitrary", frame, direction="rx")
+        self.assertEqual(1, len(self.frames()))
+
 
 if __name__ == "__main__":
     unittest.main()
