@@ -125,9 +125,10 @@ describe('ServiceLogsPageComponent', () => {
     expect(fixture.nativeElement.querySelector('[aria-label="Download full log"] mat-icon').textContent).toBe(
       'file_download'
     );
-    expect(fixture.nativeElement.querySelector('[aria-label="Download redacted log"] mat-icon').textContent).toBe(
-      'masks'
-    );
+    const mask = fixture.nativeElement.querySelector('[aria-label="Download redacted log"] svg.redacted-icon');
+    expect(mask).not.toBeNull();
+    expect(mask.querySelector('path').getAttribute('d')).toContain('M312-240');
+    expect(fixture.nativeElement.querySelector('[aria-label="Download redacted log"] mat-icon')).toBeNull();
   });
 
   it('requests redacted logs when downloading the redacted version', () => {

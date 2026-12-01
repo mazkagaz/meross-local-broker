@@ -53,7 +53,7 @@ grep -q 'position: sticky;' "$ROOT/meross_local_broker/addon_web_ui/src/app/tuni
 grep -q 'top: 80px;' "$ROOT/meross_local_broker/addon_web_ui/src/app/tuning/tuning.component.scss"
 grep -q '\[textContent\]="segment.text"' "$ROOT/meross_local_broker/addon_web_ui/src/app/logs/service-logs-page.component.ts"
 grep -q '<mat-icon>file_download</mat-icon>' "$ROOT/meross_local_broker/addon_web_ui/src/app/logs/service-logs-page.component.ts"
-grep -q '<mat-icon>masks</mat-icon>' "$ROOT/meross_local_broker/addon_web_ui/src/app/logs/service-logs-page.component.ts"
+grep -q 'class="redacted-icon"' "$ROOT/meross_local_broker/addon_web_ui/src/app/logs/service-logs-page.component.ts"
 grep -q 'downloadRedactedLogs' "$ROOT/meross_local_broker/addon_web_ui/src/app/logs/service-logs-page.component.ts"
 grep -q "redacted=1" "$ROOT/meross_local_broker/addon_web_ui/src/app/services/admin.ts"
 
