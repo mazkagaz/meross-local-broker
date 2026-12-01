@@ -205,6 +205,24 @@ if echo "$REDACTED_LOG" | grep -q '90000000000000000000000000000001'; then
     exit 1
 fi
 
+# The simulated device must receive the session replies used by newer
+# Meross firmware (Bind SETACK, Clock PUSH, ConsumptionConfig PUSH).
+session_reply=0
+for _ in $(seq 1 30); do
+    if grep -q 'session Appliance.Control.Bind SETACK CloudControl' "$DEVICE_LOG" 2>/dev/null \
+        && grep -q 'session Appliance.System.Clock PUSH CloudControl' "$DEVICE_LOG" 2>/dev/null \
+        && grep -q 'session Appliance.Control.ConsumptionConfig PUSH CloudControl' "$DEVICE_LOG" 2>/dev/null; then
+        session_reply=1
+        break
+    fi
+    sleep 1
+done
+if [[ "$session_reply" != "1" ]]; then
+    echo "session warm-up replies missing" >&2
+    cat "$DEVICE_LOG" >&2 || true
+    exit 1
+fi
+
 docker run -d --name "$HA" --network "container:$BROKER" \
     -v "$HA_CONFIG":/config "$HA_IMAGE" >/dev/null
 

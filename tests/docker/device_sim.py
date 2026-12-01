@@ -51,7 +51,8 @@ class Simulator:
         return f"/appliance/{self.args.uuid}/subscribe"
 
     def _message(self, namespace: str, method: str, payload: dict,
-                 message_id: str | None = None) -> bytes:
+                 message_id: str | None = None,
+                 trigger_src: str = "Device") -> bytes:
         if message_id is None:
             message_id = _md5("".join(
                 random.choice(string.ascii_uppercase + string.digits)
@@ -67,16 +68,18 @@ class Simulator:
                 "payloadVersion": 1,
                 "sign": sign,
                 "timestamp": timestamp,
-                "triggerSrc": "Device",
+                "triggerSrc": trigger_src,
             },
             "payload": payload,
         }).encode("utf8")
 
     def _publish(self, namespace: str, method: str, payload: dict,
-                 agent: bool = False, message_id: str | None = None) -> None:
+                 agent: bool = False, message_id: str | None = None,
+                 trigger_src: str = "Device") -> None:
         topic = "/_agent" if agent else self.publish_topic
         self.client.publish(topic, self._message(
-            namespace, method, payload, message_id=message_id))
+            namespace, method, payload, message_id=message_id,
+            trigger_src=trigger_src))
 
     def _body(self, namespace: str) -> dict:
         if namespace == "Appliance.System.Ability":
@@ -155,6 +158,16 @@ class Simulator:
                       self._body("Appliance.System.All"), agent=True)
         self._publish("Appliance.System.Ability", "GETACK",
                       self._body("Appliance.System.Ability"), agent=True)
+        # Session warm-up sequence used by newer Meross firmwares.
+        self._publish("Appliance.Control.Bind", "SET",
+                      {"bind": {"bindTime": int(time.time())}},
+                      trigger_src="DevBoot")
+        self._publish("Appliance.System.Clock", "PUSH",
+                      {"clock": {"timestamp": 5}}, trigger_src="DevBoot")
+        self._publish("Appliance.Control.ConsumptionConfig", "PUSH",
+                      {"config": {"voltageRatio": 188,
+                                  "electricityRatio": 102}},
+                      trigger_src="DevBoot")
         # Calibration result: this is a device publication, not a GET reply.
         self._publish(CONFIG, "PUSH", self._body(CONFIG))
 
@@ -171,6 +184,12 @@ class Simulator:
             return
 
         print(f"{method} {namespace}", flush=True)
+        if namespace in ("Appliance.Control.Bind",
+                         "Appliance.System.Clock",
+                         "Appliance.Control.ConsumptionConfig") and \
+                header.get("triggerSrc") == "CloudControl":
+            print(f"session {namespace} {method} CloudControl", flush=True)
+            return
         sender = header.get("from", "")
         request_id = header.get("messageId")
         response_to_agent = sender.startswith("/_agent")
