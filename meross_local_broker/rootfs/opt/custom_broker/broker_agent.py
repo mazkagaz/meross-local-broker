@@ -362,16 +362,18 @@ class Broker:
             for d in payload.get('payload').get('bind'):
                 dbhelper.unbind_subdevice(subdevice_id=d.get('id'))
 
-        # Some devices require the broker to acknowledge their binding message in order to complete the process.
-        if payload.get('header', {}).get('namespace', {}) == 'Appliance.Control.Bind' \
-            and payload.get('header', {}).get('method', {}) == 'SET':
-            bind_ack, message_id = _build_mqtt_message(method='SETACK', namespace='Appliance.Control.Bind', header_from='/cloud/hook/subscribe', payload={}, dev_key=user.mqtt_key)
-            self.c.publish(topic=f"/appliance/{device_uuid}/subscribe", payload=bind_ack)
-
         # Cache the ability document. Besides being useful metadata for the app,
         # it lets us create the roller-shutter channel before System.All arrives.
         namespace = payload.get('header', {}).get('namespace', {})
         method = payload.get('header', {}).get('method', {})
+
+        # Some devices require the broker to acknowledge their binding message in order to complete the process.
+        if namespace == 'Appliance.Control.Bind' and method == 'SET':
+            self._reply_to_bind(device_uuid, payload, user)
+
+        # Newer MSS firmwares also expect their session configuration PUSH to be acknowledged.
+        if namespace == 'Appliance.Control.ConsumptionConfig' and method == 'PUSH':
+            self._reply_to_consumption_config(device_uuid, payload)
         if namespace == 'Appliance.System.Ability' and method == 'GETACK':
             self._store_device_ability(device_uuid, payload)
 
@@ -479,6 +481,38 @@ class Broker:
                 device_uuid=device_uuid, channel_id=0)
         return True
 
+    @staticmethod
+    def _session_reply(message: dict, payload: dict) -> bytes:
+        """Reply with the incoming header, as the Meross session layer does."""
+        header = dict((message.get('header') or {}))
+        header['triggerSrc'] = 'CloudControl'
+        return json.dumps({'header': header, 'payload': payload}).encode('utf-8')
+
+    def _reply_to_bind(self, device_uuid: str, payload: dict, user) -> bool:
+        """Acknowledge the device registration with its original message id."""
+        header = payload.get('header') or {}
+        message_id = header.get('messageId')
+        if not isinstance(message_id, str) or not message_id:
+            l.warning("Ignoring Bind SET without a valid messageId from %s", device_uuid)
+            return False
+        msg, _ = _build_mqtt_message(
+            method='SETACK', namespace='Appliance.Control.Bind', payload={},
+            dev_key=user.mqtt_key,
+            header_from=f"/appliance/{device_uuid}/publish",
+            message_id=message_id, trigger_src='CloudControl')
+        self.c.publish(topic=f"/appliance/{device_uuid}/subscribe", payload=msg)
+        l.info("Acknowledged Bind SET for device %s", device_uuid)
+        return True
+
+    def _reply_to_consumption_config(self, device_uuid: str, payload: dict) -> bool:
+        """Acknowledge the session configuration PUSH with the same payload."""
+        if payload.get('header', {}).get('method') != 'PUSH':
+            return False
+        msg = self._session_reply(payload, payload.get('payload') or {})
+        self.c.publish(topic=f"/appliance/{device_uuid}/subscribe", payload=msg)
+        l.info("Replied to ConsumptionConfig PUSH for device %s", device_uuid)
+        return True
+
     def _reply_to_clock_push(self, device_uuid: str, payload: dict,
                              user) -> bool:
         """Reply to a boot-relative Clock PUSH with the current epoch time."""
@@ -493,9 +527,8 @@ class Broker:
             l.debug("Clock for device %s is already current (%s)", device_uuid,
                     timestamp)
             return False
-        msg, _ = _build_mqtt_message(
-            method='PUSH', namespace=_CLOCK_NAMESPACE,
-            payload={'clock': {'timestamp': now}}, dev_key=user.mqtt_key)
+        msg = self._session_reply(
+            payload, {'clock': {'timestamp': now}})
         self.c.publish(topic=f"/appliance/{device_uuid}/subscribe", payload=msg)
         l.info("Replied to Clock PUSH for device %s (device=%s, now=%s)",
                device_uuid, timestamp, now)
