@@ -146,10 +146,21 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
+
+      # panel_admin is intentionally explicit in config.yaml so the broker does
+      # not depend on the Supervisor default. The upstream linter rejects any
+      # value equal to the current default, so lint a copy without that one
+      # line; test_access_config.py still enforces its presence in the source.
+      - name: Prepare add-on lint copy
+        run: |
+          rm -rf .lint-addon
+          cp -a meross_local_broker .lint-addon
+          sed -i '/^panel_admin: true$/d' .lint-addon/config.yaml
+
       - name: Run Home Assistant Add-on Lint
         uses: frenck/action-addon-linter@v2.21.2
         with:
-          path: "./meross_local_broker"
+          path: "./.lint-addon"
 
   standalone:
     name: Standalone

@@ -20,6 +20,7 @@ ingress_port: 2003
 startup: services
 panel_icon: mdi:power-socket-us
 panel_title: Meross Local Broker
+panel_admin: true
 host_dbus: true
 hassio_api: true
 homeassistant: "1.0.0"

@@ -56,6 +56,7 @@ ports_description:
 ingress: true
 ingress_port: 2003
 panel_icon: mdi:power-socket-us
+panel_admin: true
 host_dbus: false
 hassio_api: true
 options:
