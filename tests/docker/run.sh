@@ -56,6 +56,16 @@ grep -q '<mat-icon>file_download</mat-icon>' "$ROOT/meross_local_broker/addon_we
 grep -q 'class="redacted-icon"' "$ROOT/meross_local_broker/addon_web_ui/src/app/logs/service-logs-page.component.ts"
 grep -q 'downloadRedactedLogs' "$ROOT/meross_local_broker/addon_web_ui/src/app/logs/service-logs-page.component.ts"
 grep -q "redacted=1" "$ROOT/meross_local_broker/addon_web_ui/src/app/services/admin.ts"
+grep -q '^panel_admin: true$' "$ROOT/meross_local_broker/config.yaml"
+python3 - "$ROOT/meross_local_broker/rootfs/etc/nginx/ingress.conf" <<'EOF'
+import sys
+from pathlib import Path
+nginx = Path(sys.argv[1]).read_text()
+server = nginx.split("listen 2004 ssl", 1)[1]
+root = server.split("location / {", 1)[1].split("}", 1)[0]
+assert "allow %%whitelisted_inbound_cidr%%;" in root
+assert "deny all;" in root
+EOF
 
 docker network create "$NET" >/dev/null 2>&1 || true
 docker run -d --name "$BROKER" --network "$NET" \

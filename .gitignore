@@ -104,6 +104,9 @@ venv.bak/
 
 # mypy
 .mypy_cache/
+
+# Generated Web UI build output
+meross_local_broker/rootfs/var/
 /.idea/
 .local_debug/data/database.db
 .local_debug/data/mqtt/certs/ca.crt
