@@ -1,3 +1,13 @@
+# Notes de version — 1.7.16
+
+## 1.7.16 — séquence de session MQTT
+
+- réponse de session `Bind` avec `CloudControl` ;
+- réponse `Clock PUSH` basée sur le header entrant ;
+- acquittement `ConsumptionConfig PUSH` ;
+- meilleure compatibilité avec les firmwares récents ;
+- tests unitaires et E2E.
+
 # Notes de version — 1.7.15
 
 ## 1.7.15 — accès, logs et confidentialité

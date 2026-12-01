@@ -1,3 +1,12 @@
+## 1.7.16
+
+- **Broker MQTT**
+  - réponse à `Appliance.Control.Bind / SET` avec le `messageId` entrant et `CloudControl` ;
+  - réponse au `Clock PUSH` en réutilisant le header entrant ;
+  - acquittement du `ConsumptionConfig PUSH` avec le même payload.
+- Compatibilité renforcée avec les firmwares Meross récents.
+- Tests unitaires et E2E.
+
 ## 1.7.15
 
 - **Sécurité et administration**
