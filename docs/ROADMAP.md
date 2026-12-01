@@ -16,7 +16,8 @@ Cette section est une synthèse. L’historique exhaustif reste dans le changelo
 - logs admin avec identifiants bruts et secrets masqués ;
 - téléchargement redacted ;
 - séquence de session MQTT `Bind` / `Clock` / `ConsumptionConfig` ;
-- durcissement des accès au broker et releases jusqu’à **1.7.16**.
+- durcissement des accès au broker et releases jusqu’à **1.7.16** ;
+- Web UI sous Angular 22.3 et Node 24.
 
 Voir [le changelog](../meross_local_broker/CHANGELOG.md) et les [releases](https://github.com/mazkagaz/meross-local-broker/releases).
 
