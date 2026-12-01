@@ -228,7 +228,8 @@ class CaptureTest(unittest.TestCase):
                                  payload_data)
         messages = "\n".join(captured.output)
         self.assertIn("/appliance/", messages)
-        self.assertNotIn(UUID, messages)
+        # Source log lines keep device identifiers for the admin UI.
+        self.assertIn(UUID, messages)
         self.assertIn("Appliance.Control.Electricity", messages)
         self.assertIn("direction=rx", messages)
 

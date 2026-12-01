@@ -70,6 +70,29 @@ class LogRedactionTest(unittest.TestCase):
         self.assertNotIn(UUID, record.msg)
         self.assertNotIn(IP, str(record.args))
 
+    def test_source_logs_keep_identifiers_but_mask_secrets(self):
+        redactor = Redactor(b"secret")
+        text = (
+            f"device {UUID} mac {MAC} ip {IP} mail user@example.com "
+            f"topic /app/1-abcdef123456/subscribe "
+            f'payload {{"messageId":"{UUID}","sign":"0123456789abcdef"}}')
+        result = redactor.redact(text, identifiers=False)
+        self.assertIn(UUID, result)
+        self.assertIn(MAC, result)
+        self.assertIn(IP, result)
+        self.assertIn("user@example.com", result)
+        self.assertIn("/app/1-abcdef123456/", result)
+        self.assertNotIn("0123456789abcdef", result)
+        self.assertIn('"sign":"***"', result)
+
+    def test_source_filter_applies_identifier_mode(self):
+        record = logging.LogRecord(
+            "broker_agent", logging.INFO, __file__, 1,
+            "device %s at %s", (UUID, IP), None)
+        RedactionFilter(Redactor(b"secret"), identifiers=False).filter(record)
+        self.assertIn(UUID, record.args[0])
+        self.assertIn(IP, record.args[1])
+
 
 if __name__ == "__main__":
     unittest.main()

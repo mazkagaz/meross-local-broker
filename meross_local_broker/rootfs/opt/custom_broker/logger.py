@@ -11,13 +11,15 @@ from log_redaction import install_filter, install_handlers
 _LEVEL = getattr(logging, os.environ.get("LOG_LEVEL", "INFO").upper(), logging.INFO)
 
 logging.basicConfig(format='%(levelname)s:%(message)s', level=_LEVEL, stream=sys.stdout)
-install_handlers(logging.getLogger().handlers)
+# The admin UI must retain UUID/user/IP/email identifiers; only secrets are
+# masked in the source logs. Redacted exports still apply the full rules.
+install_handlers(logging.getLogger().handlers, identifiers=False)
 
 
 def get_logger(name: str):
     """Returns the a logger for the specific name and creates a new one if not available yet"""
     logger = logging.getLogger(name)
-    install_filter(logger)
+    install_filter(logger, identifiers=False)
     return logger
 
 
