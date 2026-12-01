@@ -1,3 +1,17 @@
+## 1.7.15
+
+- **Sécurité et administration**
+  - `panel_admin: true` explicite ;
+  - page statique de l’UI fermée sur le port HTTPS 2004 hors CIDR Supervisor ;
+  - `/v1` et `/ca.crt` restent disponibles sur 2004.
+- **Logs**
+  - les nouveaux logs source conservent UUID, MAC, IP, e-mails, userId et topics ;
+  - les secrets restent masqués à la source ;
+  - l’export de capture et le téléchargement redacted conservent la redaction complète.
+- **Web UI**
+  - icône `domino_mask` pour le téléchargement redacted.
+- Tests unitaires, Angular et E2E.
+
 ## 1.7.14
 
 - **Web UI**

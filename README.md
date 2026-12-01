@@ -38,11 +38,11 @@ families are welcome.
 
 ## Version compatibility
 
-| Component                      | Minimum version | Notes                                                                                                                                                          |
-| ------------------------------ | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Broker                         | 1.7.14          | Redacted log download; compact logs; unified capture; MRS100 backlight; MRS100 Config PUSH; MSS310 measurements; MSS110 validated; **1.5.0+** for HA Container |
-| Meross Local Cloud integration | 4.0.8           | profile engine 2.6; MSL610 final                                                                                                                               |
-| Meross Local Pairer            | 2.1.1           | HTTPS discovery and pairing only                                                                                                                               |
+| Component                      | Minimum version | Notes                                                                                                                                                         |
+| ------------------------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Broker                         | 1.7.15          | Admin log identifiers; access hardening; redacted download; compact logs; unified capture; MRS100 backlight; MSS310 measurements; **1.5.0+** for HA Container |
+| Meross Local Cloud integration | 4.0.8           | profile engine 2.6; MSL610 final                                                                                                                              |
+| Meross Local Pairer            | 2.1.1           | HTTPS discovery and pairing only                                                                                                                              |
 
 ## Ports
 
