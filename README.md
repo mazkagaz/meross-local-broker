@@ -38,11 +38,11 @@ families are welcome.
 
 ## Version compatibility
 
-| Component                      | Minimum version | Notes                                                                                                                                                                               |
+| Component                      | Current version | Notes                                                                                                                                                                               |
 | ------------------------------ | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Broker                         | 1.7.16          | MQTT session warm-up; admin log identifiers; access hardening; redacted download; compact logs; unified capture; MRS100 backlight; MSS310 measurements; **1.5.0+** for HA Container |
-| Meross Local Cloud integration | 4.0.8           | profile engine 2.6; MSL610 final                                                                                                                                                    |
-| Meross Local Pairer            | 2.1.1           | HTTPS discovery and pairing only                                                                                                                                                    |
+| Meross Local Cloud integration | 4.0.9           | profile engine 2.6; MSL610 final                                                                                                                                                    |
+| Meross Local Pairer            | 2.5.0           | HTTPS discovery and pairing only                                                                                                                                                    |
 
 ## Ports
 
@@ -162,7 +162,7 @@ The broker must be **1.3.1 or newer**: the integration fetches and pins its CA
 profile matching automatic and reliable (manual ability refresh remains
 available). **1.4.6** ships the MRS100 `2026.11.3` profile and its movement
 icons; **1.4.8** adds the Position entity and typed durations. Install the
-**3.2.2** integration first. The “ignore validation” options no longer exist.
+**4.0.9** integration first. The “ignore validation” options no longer exist.
 The integration's User-Agent option is set in
 **Settings → Devices & services → Meross Local Cloud → Configure**.
 
