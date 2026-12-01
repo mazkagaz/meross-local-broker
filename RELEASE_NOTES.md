@@ -1,3 +1,15 @@
+# Notes de version — 1.7.15
+
+## 1.7.15 — accès, logs et confidentialité
+
+- `panel_admin` défini explicitement ;
+- UI statique du port 2004 fermée hors CIDR Supervisor ;
+- identifiants bruts dans les nouveaux logs source pour l’admin ;
+- secrets toujours masqués à la source ;
+- export de capture et téléchargement redacted toujours filtrés ;
+- icône `domino_mask` ;
+- tests unitaires, Angular et E2E.
+
 # Notes de version — 1.7.14
 
 ## 1.7.14 — téléchargement redacted
