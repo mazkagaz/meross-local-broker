@@ -61,46 +61,52 @@ class Redactor:
         value = match.group(0)
         return value if value in _SAFE_IPS else self._alias("ip", value)
 
-    def redact(self, text: str) -> str:
+    def redact(self, text: str, identifiers: bool = True) -> str:
+        """Redact secrets, and identifiers unless explicitly kept."""
         if not text:
             return text
         text = _JSON_SECRET_RE.sub(r'\1"***"', text)
         text = _BASIC_RE.sub(r"\1***", text)
-        text = _APP_TOPIC_RE.sub(
-            lambda m: f"{m.group(1)}user-{self._alias('user', m.group(2))}"
-                      f"-{self._alias('app', m.group(3))}{m.group(4)}",
-            text)
-        text = _APP_USER_TOPIC_RE.sub(
-            lambda m: f"{m.group(1)}user-{self._alias('user', m.group(2))}",
-            text)
-        text = _MAC_RE.sub(lambda m: self._alias("mac", m.group(0)), text)
-        text = _IPV4_RE.sub(self._redact_ip, text)
-        text = _EMAIL_RE.sub(lambda m: self._alias("user", m.group(0)), text)
-        text = _UUID_RE.sub(lambda m: self._alias("uuid", m.group(0)), text)
+        if identifiers:
+            text = _APP_TOPIC_RE.sub(
+                lambda m: f"{m.group(1)}user-{self._alias('user', m.group(2))}"
+                          f"-{self._alias('app', m.group(3))}{m.group(4)}",
+                text)
+            text = _APP_USER_TOPIC_RE.sub(
+                lambda m: f"{m.group(1)}user-{self._alias('user', m.group(2))}",
+                text)
+            text = _MAC_RE.sub(lambda m: self._alias("mac", m.group(0)), text)
+            text = _IPV4_RE.sub(self._redact_ip, text)
+            text = _EMAIL_RE.sub(lambda m: self._alias("user", m.group(0)), text)
+            text = _UUID_RE.sub(lambda m: self._alias("uuid", m.group(0)), text)
         return text
 
 
-def _redact_args(redactor: Redactor, value):
+def _redact_args(redactor: Redactor, value, identifiers: bool = True):
     if isinstance(value, str):
-        return redactor.redact(value)
+        return redactor.redact(value, identifiers=identifiers)
     if isinstance(value, tuple):
-        return tuple(_redact_args(redactor, item) for item in value)
+        return tuple(_redact_args(redactor, item, identifiers)
+                     for item in value)
     if isinstance(value, dict):
-        return {key: _redact_args(redactor, item)
+        return {key: _redact_args(redactor, item, identifiers)
                 for key, item in value.items()}
     return value
 
 
 class RedactionFilter(logging.Filter):
-    def __init__(self, redactor: Redactor):
+    def __init__(self, redactor: Redactor, identifiers: bool = True):
         super().__init__()
         self._redactor = redactor
+        self._identifiers = identifiers
 
     def filter(self, record: logging.LogRecord) -> bool:
         if isinstance(record.msg, str):
-            record.msg = self._redactor.redact(record.msg)
+            record.msg = self._redactor.redact(
+                record.msg, identifiers=self._identifiers)
         if record.args:
-            record.args = _redact_args(self._redactor, record.args)
+            record.args = _redact_args(
+                self._redactor, record.args, self._identifiers)
         if record.exc_info and not record.exc_text:
             record.exc_text = logging.Formatter().formatException(record.exc_info)
         if record.exc_text:
@@ -113,10 +119,10 @@ class RedactionFilter(logging.Filter):
 _REDACTOR = Redactor(_load_secret())
 
 
-def install_filter(logger: logging.Logger) -> None:
+def install_filter(logger: logging.Logger, identifiers: bool = True) -> None:
     if any(isinstance(item, RedactionFilter) for item in logger.filters):
         return
-    logger.addFilter(RedactionFilter(_REDACTOR))
+    logger.addFilter(RedactionFilter(_REDACTOR, identifiers=identifiers))
 
 
 def redact_text(text: str) -> str:
@@ -129,8 +135,8 @@ def redact_user_id(value) -> str:
     return _REDACTOR._alias("user", str(value))
 
 
-def install_handlers(handlers) -> None:
+def install_handlers(handlers, identifiers: bool = True) -> None:
     for handler in handlers:
         if not any(isinstance(item, RedactionFilter)
                    for item in handler.filters):
-            handler.addFilter(RedactionFilter(_REDACTOR))
+            handler.addFilter(RedactionFilter(_REDACTOR, identifiers=identifiers))

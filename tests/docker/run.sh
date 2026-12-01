@@ -192,6 +192,19 @@ if [[ "$config_stored" != "1" ]]; then
     exit 1
 fi
 
+# Source logs keep identifiers for the admin UI, while the redacted export
+# still hides them.
+if ! docker exec "$BROKER" grep -q '90000000000000000000000000000001'     /var/log/broker/current; then
+    echo "source broker log lost the device identifier" >&2
+    docker exec "$BROKER" tail -80 /var/log/broker/current >&2
+    exit 1
+fi
+REDACTED_LOG=$(curl -fsS     'http://127.0.0.1:2003/_admin_/services/Local%20Agent/log?redacted=1')
+if echo "$REDACTED_LOG" | grep -q '90000000000000000000000000000001'; then
+    echo "redacted service log leaked the device identifier" >&2
+    exit 1
+fi
+
 docker run -d --name "$HA" --network "container:$BROKER" \
     -v "$HA_CONFIG":/config "$HA_IMAGE" >/dev/null
 
