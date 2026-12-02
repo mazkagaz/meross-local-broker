@@ -26,15 +26,12 @@ Meross device ──MQTT/TLS──> Meross Local Broker add-on ──API/MQTT─
                              Meross Local Pairer (Android)
 ```
 
-## Compatibility
+## Supported devices
 
-The broker works with Meross devices that accept a local broker. The
-**MRS100** (roller shutter) is the validation reference; all other families in
-the catalog (power strips, sensors, garage doors, purifier, MST, energy meters,
-MSXH0, HP110, MTS9, thermostats…) need testers on real hardware. Open an
-[issue](https://github.com/mazkagaz/meross-local-broker/issues) with the model,
-firmware and the functions that work or fail. Requests for specific device
-families are welcome.
+The broker supports the families with a shipped profile: MRS100, MSS110,
+MSS310, MSL610 and the other catalog families. The MRS100 is the reference
+device, not the only supported one. MSS310 and MSS305 are in progress; see the
+[supported-device matrix](docs/SUPPORT.md) for status and issue links.
 
 ## Version compatibility
 

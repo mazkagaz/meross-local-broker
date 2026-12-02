@@ -26,17 +26,13 @@ Appareil Meross ──MQTT/TLS──> add-on Meross Local Broker ──API/MQTT�
                              Meross Local Pairer (Android)
 ```
 
-## Compatibilité
+## Appareils supportés
 
-Le broker fonctionne avec les appareils Meross qui acceptent un broker local.
-Le **MRS100** (volet roulant) sert de référence de validation. La prise
-**MSS110** est validée en firmware **2.2.4** (issue #31). Toutes les autres
-familles du catalogue (multiprises, capteurs, garage, purificateur, MST,
-compteurs, MSXH0, HP110, MTS9, thermostats…) attendent des testeurs sur
-matériel réel. Ouvrez une
-[issue](https://github.com/mazkagaz/meross-local-broker/issues) en précisant le
-modèle, le firmware et les fonctions qui marchent ou non. Les demandes
-d'intégration spécifiques sont bienvenues.
+Le broker prend en charge les familles pour lesquelles un profil est livré :
+MRS100, MSS110, MSS310, MSL610 et les autres familles du catalogue. Le MRS100
+est la référence de test, pas le seul appareil supporté. MSS310 et MSS305 sont
+en cours d'intégration ; l'état détaillé et les liens vers les issues sont dans
+la [matrice des appareils supportés](docs/SUPPORT.fr.md).
 
 ## Compatibilité des versions
 

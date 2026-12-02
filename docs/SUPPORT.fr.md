@@ -1,0 +1,26 @@
+# Appareils supportés
+
+**Dernière vérification :** 2026-12-02
+
+Le projet prend en charge les familles pour lesquelles un profil broker est
+livré. Le MRS100 est la référence de test, pas le seul appareil supporté.
+
+| Famille                      | Statut                                                                                                |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
+| MRS100 (volets)              | Supporté — référence validée                                                                          |
+| MSS110 (prises)              | Supporté — validé en firmware 2.2.4 ([#31](https://github.com/mazkagaz/meross-local-cloud/issues/31)) |
+| MSL610 (lumière)             | Supporté — validé                                                                                     |
+| MSS310 (prises)              | En cours d'intégration ([#45](https://github.com/mazkagaz/meross-local-cloud/issues/45))              |
+| MSS305 (prises)              | En cours d'intégration ([#52](https://github.com/mazkagaz/meross-local-cloud/issues/52))              |
+| Autres familles du catalogue | Supportées par profil ; validation matérielle suivie dans les issues                                  |
+
+**Supporté** : profil broker et entités/commandes d'intégration livrés, couverts
+par les tests automatisés. **Validé** : confirmé sur matériel réel. **En cours
+d'intégration** : le support est en cours ; suivre l'issue liée.
+
+Pour les familles sans statut « validé » ou « en cours d'intégration », la
+validation matérielle est suivie dans les issues. Ouvrez-en une avec le modèle
+et le firmware ; les attentes seront précisées au fil des retours.
+
+La liste des profils livrés se trouve dans
+[`device_profiles/`](../meross_local_broker/rootfs/opt/custom_broker/device_profiles).
