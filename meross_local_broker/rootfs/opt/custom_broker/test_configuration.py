@@ -49,9 +49,40 @@ def test_nginx_worker_temp_paths_are_prepared():
     assert "chown -R www-data:www-data /var/lib/nginx" in init
 
 
-def test_mosquitto_auth_plugin_is_reachable_after_privilege_drop():
+def test_mosquitto_plugins_use_the_current_option_syntax():
     conf = (ROOT / "rootfs/etc/mosquitto/mosquitto.conf").read_text(
         encoding="utf-8")
+    assert "plugin /etc/mosquitto/go-auth.so" in conf
+    assert "auth_plugin " not in conf
+    assert "auth_opt_" not in conf
+    assert "plugin_opt_backends http,files" in conf
+    assert "plugin_opt_files_password_path /etc/mosquitto/auth.pw" in conf
+    assert "plugin_opt_files_acl_path /etc/mosquitto/auth.acl" in conf
+    assert "plugin /etc/mosquitto/mosquitto_disconnections.so" in conf
+    assert "plugin_opt_target_topic $SYS/client-disconnections" in conf
+
+
+def test_go_auth_files_are_readable_after_privilege_drop():
+    script = (ROOT / "rootfs/usr/local/bin/broker.sh").read_text(
+        encoding="utf-8")
+    assert 'chown mosquitto:mosquitto "$AUTH_PW_TMP" "$AUTH_ACL_TMP"' in script
+    assert 'chmod 640 "$AUTH_PW_TMP" "$AUTH_ACL_TMP"' in script
+    assert 'mv -f "$AUTH_PW_TMP" /etc/mosquitto/auth.pw' in script
+    assert 'mv -f "$AUTH_ACL_TMP" /etc/mosquitto/auth.acl' in script
+
+
+def test_mosquitto_build_uses_the_new_dependency_stack():
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
-    assert "auth_plugin /etc/mosquitto/go-auth.so" in conf
+    assert "MOSQUITTO='2.1.2'" in dockerfile
+    assert "MOSQUITTO_GO_COMMIT='3.0.0'" in dockerfile
+    assert "GOVERSION=1.24.3" in dockerfile
+    assert "libcjson-dev" in dockerfile
+    assert "libsqlite3-dev" in dockerfile
+    assert "WITH_CJSON=OFF" not in dockerfile
+    assert "WITH_WEBSOCKETS_BUILTIN=ON" in dockerfile
+    assert "WITH_TESTS=OFF" in dockerfile
+    assert "warmcat/libwebsockets" not in dockerfile
+    assert "sed -i '/#include <mosquitto_broker.h>/d" in dockerfile
+    assert 'sed -i \'/#include "mosquitto_broker.h"/d' in dockerfile
     assert "chmod o+x /etc /etc/mosquitto" in dockerfile
+    assert "chmod o+x /var && chmod -R a+rX /var/www" in dockerfile

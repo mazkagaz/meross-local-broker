@@ -37,10 +37,18 @@ fi
 AGENT_USERNAME="_agent"
 AGENT_PASSWORD=$(openssl rand -base64 32)
 AGENT_PBKDF2=$(/usr/share/mosquitto/pw -p $AGENT_PASSWORD)
-echo "$AGENT_USERNAME:$AGENT_PBKDF2">/etc/mosquitto/auth.pw
+AUTH_PW_TMP="/etc/mosquitto/.auth.pw.$$"
+AUTH_ACL_TMP="/etc/mosquitto/.auth.acl.$$"
+printf '%s:%s\n' "$AGENT_USERNAME" "$AGENT_PBKDF2" > "$AUTH_PW_TMP"
+printf 'user %s\ntopic readwrite #\n' "$AGENT_USERNAME" > "$AUTH_ACL_TMP"
 
-# Static ACL for the files backend; go-auth checks the HTTP backend first.
-echo -e "user $AGENT_USERNAME\ntopic readwrite #">/etc/mosquitto/auth.acl
+# go-auth 3.0 opens the files backend during plugin initialization, after
+# mosquitto has dropped to the mosquitto user. Publish ready-to-read files
+# atomically so mosquitto never observes a root-only intermediate file.
+chown mosquitto:mosquitto "$AUTH_PW_TMP" "$AUTH_ACL_TMP"
+chmod 640 "$AUTH_PW_TMP" "$AUTH_ACL_TMP"
+mv -f "$AUTH_PW_TMP" /etc/mosquitto/auth.pw
+mv -f "$AUTH_ACL_TMP" /etc/mosquitto/auth.acl
 
 # broker_agent retries its TLS connection until Mosquitto is ready. Avoid a
 # raw TCP probe here: it closes before the TLS handshake and makes Mosquitto
