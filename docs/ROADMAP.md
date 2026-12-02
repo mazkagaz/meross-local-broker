@@ -29,7 +29,7 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | 2 — Tokens and MQTT integrity        | done        | Hashed sessions, Argon2id, signature/freshness/anti-replay | Covered by broker tests and CI                                                          |
 | 3 — Ingress and HTTPS                | done        | HTTP 2003 ingress-only, HTTPS 2004 for LAN, CA trust       | Integration and pairer trust the CA                                                     |
 | 4A — paho-mqtt 2.x                   | done        | Broker, bridge, tuning and E2E simulator migration         | [PR #106](https://github.com/mazkagaz/meross-local-broker/pull/106), CI run 46825223574 |
-| 4B — SQLAlchemy 2.x                  | in-progress | Database/session layer and existing SQLite data            | SQLAlchemy 2.1.9; no schema migration, no Alembic; Docker E2E pending                   |
+| 4B — SQLAlchemy 2.x                  | done        | Database/session layer and existing SQLite data            | [PR #108](https://github.com/mazkagaz/meross-local-broker/pull/108), CI run 46886580405 |
 | 4C — Mosquitto 2.1.2 + go-auth 3.0.0 | planned     | MQTT broker build, auth plugin, TLS/ACL                    | Not started; staged migration required                                                  |
 | 5 — Debian trixie / Python 3.13      | planned     | Multi-stage container, non-root runtime, pinned digests    | Depends on phase 4                                                                      |
 | 6 — Web UI toolchain                 | done        | Angular 22.3 and Node 24 adopted                           | [PR #104](https://github.com/mazkagaz/meross-local-broker/pull/104), CI run 46738478764 |
