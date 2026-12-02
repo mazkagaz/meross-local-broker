@@ -9,6 +9,8 @@ from hashlib import md5
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import paho.mqtt.client as mqtt
+
 from tuning import MqttProbe, TuningTimeout, TuningUnavailable
 
 UUID = "0123456789abcdef0123456789abcdef"
@@ -24,7 +26,9 @@ class FakeClient:
     response_method = "GETACK"
     response_payload = {"position": [{"channel": 0, "position": 42}]}
 
-    def __init__(self, client_id, clean_session, protocol, transport):
+    def __init__(self, callback_api_version=None, client_id=None,
+                 clean_session=None, protocol=None, transport=None):
+        self.callback_api_version = callback_api_version
         self.client_id = client_id
         self.subscribed = []
         self.published = []
@@ -51,7 +55,7 @@ class FakeClient:
 
     def loop_start(self):
         if self.on_connect is not None:
-            self.on_connect(self, None, None, self.connect_rc)
+            self.on_connect(self, None, None, self.connect_rc, None)
 
     def subscribe(self, topic, qos=0):
         self.subscribed.append((topic, qos))
@@ -124,6 +128,8 @@ class MqttProbeTest(unittest.TestCase):
             UUID, USER, "Appliance.RollerShutter.Position", {}, 2)
 
         client = FakeClient.instances[0]
+        self.assertEqual(client.callback_api_version,
+                         mqtt.CallbackAPIVersion.VERSION2)
         self.assertRegex(client.client_id, r"^app:7_tuning[0-9a-f]{8}$")
         self.assertEqual(client.username, "7")
         self.assertEqual(client.password,

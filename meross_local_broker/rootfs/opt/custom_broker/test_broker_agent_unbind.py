@@ -108,7 +108,7 @@ class ProcessPendingUnbindsTest(unittest.TestCase):
         db = FakeDbHelper([pending_row()], SimpleNamespace(user_id=USER_ID, mqtt_key=MQTT_KEY))
         with mock.patch.object(broker_agent, "dbhelper", db), \
                 mock.patch.object(broker, "_issue_devices_discovery") as discovery:
-            broker._on_subscribe(None, None, None, None)
+            broker._on_subscribe(None, None, None, None, None)
 
         discovery.assert_called_once_with()
         self.assertEqual(db.deleted, [DEVICE_UUID])

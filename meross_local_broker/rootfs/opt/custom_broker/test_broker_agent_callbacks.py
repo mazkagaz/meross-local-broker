@@ -1,0 +1,67 @@
+# Modified or added for the MRS100 fork of ha-meross-local-broker (2026-12).
+"""Tests for the paho-mqtt 2.x callback signatures used by the broker agent."""
+import unittest
+from unittest import mock
+
+from paho.mqtt.client import convert_disconnect_error_code_to_reason_code
+from paho.mqtt.enums import MQTTErrorCode
+from paho.mqtt.packettypes import PacketTypes
+from paho.mqtt.reasoncodes import ReasonCode
+
+import broker_agent
+
+
+def make_broker():
+    return broker_agent.Broker(
+        hostname="localhost", port=2001, username="u", password="p",
+        cert_ca=None, enable_bridging=False, device_timezone=None)
+
+
+class ConnectCallbackTest(unittest.TestCase):
+    def setUp(self):
+        self.broker = make_broker()
+        self.accepted = ReasonCode(PacketTypes.CONNACK, identifier=0)
+        # MQTT 5 "Not authorized" maps to CONNACK return code 5 in MQTT 3.1.1.
+        self.refused = ReasonCode(PacketTypes.CONNACK, identifier=135)
+
+    def test_success_subscribes_to_the_agent_topics(self):
+        with mock.patch.object(self.broker.c, "subscribe") as subscribe:
+            self.broker._on_connect(None, None, None, self.accepted, None)
+        subscribe.assert_called_once()
+        topics = subscribe.call_args.args[0]
+        self.assertIn((broker_agent.NAT_TOPIC, 2), topics)
+        self.assertIn(("#", 0), topics)
+
+    def test_refused_connection_does_not_subscribe(self):
+        with mock.patch.object(self.broker.c, "subscribe") as subscribe:
+            self.broker._on_connect(None, None, None, self.refused, None)
+        subscribe.assert_not_called()
+
+
+class DisconnectCallbackTest(unittest.TestCase):
+    def setUp(self):
+        self.broker = make_broker()
+
+    def test_success_does_not_warn(self):
+        reason = convert_disconnect_error_code_to_reason_code(
+            MQTTErrorCode.MQTT_ERR_SUCCESS)
+        with mock.patch.object(broker_agent.l, "warning") as warning:
+            self.broker._on_disconnect(None, None, None, reason, None)
+        warning.assert_not_called()
+
+    def test_connection_loss_warns(self):
+        reason = convert_disconnect_error_code_to_reason_code(
+            MQTTErrorCode.MQTT_ERR_CONN_LOST)
+        with mock.patch.object(broker_agent.l, "warning") as warning:
+            self.broker._on_disconnect(None, None, None, reason, None)
+        warning.assert_called_once()
+
+
+class SetdownTest(unittest.TestCase):
+    def test_setdown_uses_the_paho_two_api(self):
+        broker = make_broker()
+        broker.setdown()  # loop_stop() must be called without the removed force argument.
+
+
+if __name__ == "__main__":
+    unittest.main()

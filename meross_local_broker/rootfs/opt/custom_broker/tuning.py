@@ -226,6 +226,7 @@ class MqttProbe:
         password = md5(f"{user_id}{user.mqtt_key}".encode()).hexdigest()
 
         client = mqtt.Client(
+            mqtt.CallbackAPIVersion.VERSION2,
             client_id=f"app:{user_id}_tuning{suffix}",
             clean_session=True, protocol=mqtt.MQTTv311, transport="tcp")
         client.username_pw_set(username=user_id, password=password)
@@ -238,8 +239,8 @@ class MqttProbe:
         connected = threading.Event()
         answered = threading.Event()
 
-        def on_connect(_client, _userdata, _flags, rc):
-            if rc == 0:
+        def on_connect(_client, _userdata, _flags, reason_code, _properties):
+            if reason_code == 0:
                 connected.set()
 
         def on_message(_client, _userdata, message):
