@@ -9,11 +9,10 @@ ARG BUILD_ARCH
 
 # Versions
 ENV HIVEMQ='b2043e7fcbd5897a3799869d42c6202122221fbc' \
-  LIBWEBSOCKETS='3.1.0' \
-  MOSQUITTO='2.0.10' \
-  MOSQUITTO_GO_COMMIT='1.5.0' \
+  MOSQUITTO='2.1.2' \
+  MOSQUITTO_GO_COMMIT='3.0.0' \
   MOSQUTTO_DISCONNECT='0.0.1' \
-  GOVERSION=1.16.4 \
+  GOVERSION=1.24.3 \
   PIP_BREAK_SYSTEM_PACKAGES=1
 
 # Set shell
@@ -39,6 +38,8 @@ RUN set -e; \
   pkg-config \
   libssl-dev \
   libffi-dev \
+  libcjson-dev \
+  libsqlite3-dev \
   python3-dev \
   dbus \
   bash \
@@ -84,49 +85,37 @@ RUN mkdir -p /tmp/go \
   && curl https://dl.google.com/go/go${GOVERSION}.${GOOS}-${GOBIN_GOARCH}.tar.gz --output /tmp/go/go.tar.gz \
   && tar -C /usr/local -xzf /tmp/go/go.tar.gz \
   && export PATH=$PATH:/usr/local/go/bin \
-  && git clone --branch "v${LIBWEBSOCKETS}" --depth=1 https://github.com/warmcat/libwebsockets.git /tmp/libwebsockets \
-  && mkdir -p /tmp/libwebsockets/build \
-  && cd /tmp/libwebsockets/build \
-  && cmake .. \
-  -DCMAKE_BUILD_TYPE=MinSizeRel \
-  -DCMAKE_INSTALL_PREFIX=/usr \
-  -DCMAKE_C_FLAGS="-Wno-deprecated-declarations -Wno-error" \
-  -DLWS_IPV6=OFF \
-  -DLWS_WITHOUT_BUILTIN_GETIFADDRS=ON \
-  -DLWS_WITHOUT_CLIENT=ON \
-  -DLWS_WITHOUT_EXTENSIONS=ON \
-  -DLWS_WITHOUT_TESTAPPS=ON \
-  -DLWS_WITH_SHARED=OFF \
-  -DLWS_WITH_ZIP_FOPS=OFF \
-  -DLWS_WITH_ZLIB=OFF \
-  && make \
-  && make install \
   && git clone --branch "v${MOSQUITTO}" --depth=1 https://github.com/eclipse/mosquitto.git /tmp/mosquitto \
   && git clone --branch "v${MOSQUTTO_DISCONNECT}" --depth=1 https://github.com/albertogeniola/mosquitto-disconnections-plugin.git /tmp/mosquitto-disconnections-plugin \
   && mkdir -p /tmp/mosquitto/plugins/disconnections \
   && cp -R /tmp/mosquitto-disconnections-plugin/src/* /tmp/mosquitto/plugins/disconnections \
+  # The 0.0.1 plugin also uses the Mosquitto 1.x compatibility headers.
+  && sed -i '/#include "mosquitto_broker.h"/d; /#include "mosquitto_plugin.h"/d; /#include "mqtt_protocol.h"/d' /tmp/mosquitto/plugins/disconnections/mosquitto_disconnections.c \
   && echo "add_subdirectory(disconnections)" >> /tmp/mosquitto/plugins/CMakeLists.txt \
   && cd /tmp/mosquitto \
   && cmake . \
   -D CMAKE_BUILD_TYPE=MinSizeRel \
   -D WITH_ADNS=OFF \
   -D WITH_DOCS=OFF \
-  -D WITH_MEMORY_TRACKING=OFF \
+  -D WITH_TESTS=OFF \
   -D WITH_TLS_PSK=OFF \
   -D WITH_WEBSOCKETS=ON \
-  -D WITH_CJSON=OFF \
+  -D WITH_WEBSOCKETS_BUILTIN=ON \
   -D WITH_CLIENTS=OFF \
   -D WITH_BROKER=ON \
   -D WITH_PLUGINS=ON \
-  -D DOCUMENTATION=OFF \
   && make install \
-  && mkdir -p /usr/share/mosquitto \
-  && cp /usr/local/lib/mosquitto_disconnections.so /usr/share/mosquitto/mosquitto_disconnections.so \
+  && mkdir -p /usr/share/mosquitto /etc/mosquitto \
+  && cp /usr/local/lib/mosquitto_disconnections.so /etc/mosquitto/mosquitto_disconnections.so \
   && cd /tmp \
   && git clone --depth 1 --branch "${MOSQUITTO_GO_COMMIT}" \
   https://github.com/iegomez/mosquitto-go-auth.git \
   && export GOPROXY='https://proxy.golang.org,direct' \
   && cd mosquitto-go-auth \
+  # go-auth 3.0 still includes the Mosquitto 1.x compatibility headers, which
+  # emit #warning on Mosquitto 2.1. The modern <mosquitto.h> already includes
+  # broker_plugin.h and defines MOSQ_AUTH_PLUGIN_VERSION.
+  && sed -i '/#include <mosquitto_broker.h>/d; /#include <mosquitto_plugin.h>/d' auth-plugin.c \
   && make CFLAGS="-I/usr/local/include -fPIC" LDFLAGS="-shared -Wl,-unresolved-symbols=ignore-all" \
   && cp /tmp/mosquitto-go-auth/pw /usr/share/mosquitto/pw \
   && cp /tmp/mosquitto-go-auth/go-auth.so /usr/share/mosquitto/go-auth.so \
@@ -159,6 +148,11 @@ COPY --chown=mosquitto:mosquitto --chmod=0755 rootfs/etc/mosquitto/certs /etc/mo
 # The base image keeps /etc with mode 2770. mosquitto drops privileges before
 # loading go-auth, so it needs traverse permission to reach the plugin.
 RUN chmod o+x /etc /etc/mosquitto
+
+# Normalize the web root. Git does not preserve directory modes, and a local
+# checkout may use a restrictive umask; nginx must be able to traverse /var
+# and read the UI as www-data.
+RUN chmod o+x /var && chmod -R a+rX /var/www
 
 RUN mkdir -p /var/log/api /var/log/broker /var/log/mosquitto /var/log/nginx \
   && chown nobody:nogroup /var/log/api /var/log/broker /var/log/mosquitto /var/log/nginx \

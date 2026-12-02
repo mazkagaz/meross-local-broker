@@ -35,11 +35,11 @@ device, not the only supported one. MSS310 and MSS305 are in progress; see the
 
 ## Version compatibility
 
-| Component                      | Current version | Notes                                                                                                                                                                               |
-| ------------------------------ | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Broker                         | 1.7.16          | MQTT session warm-up; admin log identifiers; access hardening; redacted download; compact logs; unified capture; MRS100 backlight; MSS310 measurements; **1.5.0+** for HA Container |
-| Meross Local Cloud integration | 4.0.9           | profile engine 2.6; MSL610 final                                                                                                                                                    |
-| Meross Local Pairer            | 2.5.0           | HTTPS discovery and pairing only                                                                                                                                                    |
+| Component                      | Current version | Notes                                                                                                                                                                                                                             |
+| ------------------------------ | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Broker                         | 1.8.0           | MQTT session warm-up; admin log identifiers; access hardening; redacted download; compact logs; unified capture; MRS100 backlight; MSS310 measurements; paho-mqtt 2.x; SQLAlchemy 2.x; Mosquitto 2.1; **1.5.0+** for HA Container |
+| Meross Local Cloud integration | 4.0.9           | profile engine 2.6; MSL610 final                                                                                                                                                                                                  |
+| Meross Local Pairer            | 2.5.0           | HTTPS discovery and pairing only                                                                                                                                                                                                  |
 
 ## Ports
 

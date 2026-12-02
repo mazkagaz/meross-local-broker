@@ -131,6 +131,27 @@ if [[ "$healthy" != "1" ]]; then
     exit 1
 fi
 
+# Mosquitto 2.1 / go-auth 3.0 migration: verify the shipped broker version,
+# plugin payload and non-deprecated configuration syntax.
+MOSQUITTO_HELP=$(docker exec "$BROKER" mosquitto -h 2>&1 || true)
+if ! grep -q 'mosquitto version 2.1.2' <<<"$MOSQUITTO_HELP"; then
+    echo "unexpected mosquitto version:" >&2
+    printf '%s\n' "$MOSQUITTO_HELP" >&2
+    exit 1
+fi
+docker exec "$BROKER" test -f /etc/mosquitto/go-auth.so
+docker exec "$BROKER" test -f /etc/mosquitto/mosquitto_disconnections.so
+docker exec "$BROKER" grep -qx 'plugin /etc/mosquitto/go-auth.so' \
+    /etc/mosquitto/mosquitto.conf
+docker exec "$BROKER" grep -qx \
+    'plugin_opt_files_password_path /etc/mosquitto/auth.pw' \
+    /etc/mosquitto/mosquitto.conf
+if docker exec "$BROKER" grep -qE '^(auth_plugin |auth_opt_)' \
+        /etc/mosquitto/mosquitto.conf; then
+    echo "deprecated Mosquitto auth option remains in the image" >&2
+    exit 1
+fi
+
 # paho-mqtt 2.x migration: the image must ship the pinned client version and
 # expose the V2 callback API used by the agent, bridge and tuning probe.
 docker exec "$BROKER" python3 - <<'PYCHECK'

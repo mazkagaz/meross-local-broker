@@ -1,3 +1,25 @@
+## 1.8.0
+
+- **Broker MQTT**
+  - paho-mqtt `1.x` → `2.2.0` avec l’API de callbacks V2 ;
+  - SQLAlchemy `1.x` → `2.1.9`, compatibilité des bases SQLite existantes ;
+  - Mosquitto `2.0.10` → `2.1.2` ;
+  - go-auth `1.5.0` → `3.0.0`, construit avec Go `1.24.3` ;
+  - cJSON requis par Mosquitto 2.1 et websockets intégrés ;
+  - options de plugin migrées vers `plugin` / `plugin_opt_*` et backend files
+    vers `files_password_path` / `files_acl_path` ;
+  - fichiers `auth.pw` / `auth.acl` publiés atomiquement avec des permissions
+    lisibles par l’utilisateur `mosquitto` après le drop de privilèges ;
+  - racine web normalisée pour que nginx puisse la lire quel que soit l’umask
+    du checkout local ;
+  - includes Mosquitto 1.x retirés de go-auth et du plugin de déconnexion au
+    build, supprimant leurs avertissements de compatibilité avec Mosquitto 2.1.
+- **Web UI**
+  - toolchain Node 24 et Angular 22.3.
+- **Tests**
+  - vérifications de version, de plugin et de syntaxe dans le smoke test Docker ;
+  - test de configuration du build 4C.
+
 ## 1.7.16
 
 - **Broker MQTT**
