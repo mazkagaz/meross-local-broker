@@ -28,6 +28,7 @@ import mqtt_integrity
 from protocol import _build_mqtt_message
 from timezone_utils import build_time_payload, build_time_rules, needs_time_sync
 from time_utils import to_epoch, utcnow
+from wildcard_capture import WildcardCapture
 
 CLIENT_ID = 'broker_agent'
 APPLIANCE_MESSAGE_TOPICS = '/appliance/+/publish'
@@ -166,6 +167,10 @@ class Broker:
         # messageId -> app response topic of the requesting client
         self._app_response_topics = ExpiringDict(
             max_age_seconds=120, max_len=50000)
+        self._wildcard_capture = WildcardCapture(
+            hostname=self.hostname, port=self.port,
+            username=self.username, password=self.password,
+            cert_ca=self.cert_ca)
 
     def setup(self, max_wait: float = 60):
         """Connect to Mosquitto, waiting for it to accept TLS connections.
@@ -180,6 +185,7 @@ class Broker:
         while True:
             try:
                 self.c.connect(host=self.hostname, port=self.port)
+                self._wildcard_capture.start()
                 return
             except OSError as ex:
                 if time.time() >= deadline:
@@ -193,9 +199,12 @@ class Broker:
             return
         l.info("MQTT diagnostic route logging active (topic/namespace)")
         l.debug("Connected to broker, reason=%s", str(reason_code))
+        # Keep subscriptions disjoint: subscribing to both specific topics and
+        # "#" makes Mosquitto deliver matching messages twice, which looks like
+        # a replay to the integrity checker.
         self.c.subscribe(
-            [(NAT_TOPIC, 2), (APPLIANCE_MESSAGE_TOPICS, 2), (DISCONNECTION_TOPIC, 2), (APPLIANCE_SUBSCRIBE_TOPIC, 2),
-             (AGENT_TOPIC, 2), ("#", 0)])
+            [(NAT_TOPIC, 2), (APPLIANCE_MESSAGE_TOPICS, 2), (DISCONNECTION_TOPIC, 2),
+             (APPLIANCE_SUBSCRIBE_TOPIC, 2), (AGENT_TOPIC, 2)])
 
     def _on_subscribe(self, client, userdata, mid, reason_codes, properties):
         l.debug("Subscribed to relevant topics")
@@ -217,6 +226,7 @@ class Broker:
             l.warning("Client has been disconnected. Connection will be re-attempted.")
 
     def setdown(self):
+        self._wildcard_capture.stop()
         l.info("Disconnecting from mqtt broker")
         self.c.disconnect()
         l.debug("Stopping the MQTT looper.")
@@ -338,7 +348,8 @@ class Broker:
         # the unified all/wildcard modes. The capture layer deduplicates it
         # against the central hook.
         get_capture_manager().record(device_uuid, "rx", topic, payload)
-        get_capture_manager().record_message(topic, payload, direction="rx")
+        get_capture_manager().record_message(
+            topic, payload, direction="rx", source="agent")
         # If the message comes from a known device, update its online status
         dbhelper.update_device_status(device_uuid=device_uuid, status=OnlineStatus.ONLINE)
         self._maybe_request_ability(device_uuid)
@@ -425,7 +436,7 @@ class Broker:
                 header.get("method"), header.get("namespace"), topics)
         for topic in topics:
             get_capture_manager().record_message(
-                topic, payload, direction="app")
+                topic, payload, direction="app", source="agent")
             self.c.publish(topic=topic, payload=json.dumps(payload))
 
         # In case there is a bridged remote connection, forward the event to the remote broker as well
@@ -549,7 +560,8 @@ class Broker:
         message_id = header.get('messageId')
         target = self._app_response_topics.pop(message_id, None) if message_id else None
         if target is not None:
-            get_capture_manager().record_message(target, payload, direction="app")
+            get_capture_manager().record_message(
+                target, payload, direction="app", source="agent")
             self.c.publish(topic=target, payload=json.dumps(payload))
 
         if namespace == 'Appliance.System.All' and method == 'GETACK':
@@ -801,7 +813,8 @@ class Broker:
         try:
             parsed = json.loads(payload)
             if isinstance(parsed, dict):
-                get_capture_manager().record_message(topic, parsed)
+                get_capture_manager().record_message(
+                    topic, parsed, source="agent")
         except (TypeError, ValueError):
             pass
         try:

@@ -366,18 +366,28 @@ def capture_status():
 def capture_start():
     body = request.get_json(silent=True) or {}
     uuid = body.get("uuid") if isinstance(body, dict) else None
-    if not uuid and body.get("scope", "device") not in ("all", "wildcard"):
+    scope = body.get("scope", "device")
+    if not uuid and scope not in ("all", "wildcard"):
         return _error(TuningError("missing device uuid"))
+    manager = get_capture_manager()
     try:
-        status = get_capture_manager().start(
+        status = manager.start(
             {"uuid": uuid, "type": body.get("type"),
              "firmware": body.get("firmware"),
              "abilities": body.get("abilities") or []},
             duration_s=body.get("duration_s", 300),
             max_bytes=body.get("max_bytes", 2_000_000),
-            scope=body.get("scope", "device"))
+            scope=scope)
     except (TypeError, ValueError) as error:
         return _error(TuningError(str(error)))
+    if scope == "wildcard":
+        session_id = status.get("session_id")
+        if not isinstance(session_id, str) or \
+                not manager.wait_wildcard_ready(session_id, timeout=5.0):
+            manager.stop()
+            return _error(TuningUnavailable(
+                "wildcard capture subscriber did not become ready"))
+        status = manager.status() or status
     return jsonify(status)
 
 

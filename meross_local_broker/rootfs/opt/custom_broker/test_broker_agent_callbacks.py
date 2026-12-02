@@ -34,8 +34,14 @@ class ConnectCallbackTest(unittest.TestCase):
             self.broker._on_connect(None, None, None, self.accepted, None)
         subscribe.assert_called_once()
         topics = subscribe.call_args.args[0]
-        self.assertIn((broker_agent.NAT_TOPIC, 2), topics)
-        self.assertIn(("#", 0), topics)
+        self.assertEqual(topics, [
+            (broker_agent.NAT_TOPIC, 2),
+            (broker_agent.APPLIANCE_MESSAGE_TOPICS, 2),
+            (broker_agent.DISCONNECTION_TOPIC, 2),
+            (broker_agent.APPLIANCE_SUBSCRIBE_TOPIC, 2),
+            (broker_agent.AGENT_TOPIC, 2),
+        ])
+        self.assertNotIn(("#", 0), topics)
 
     def test_refused_connection_does_not_subscribe(self):
         with mock.patch.object(self.broker.c, "subscribe") as subscribe:

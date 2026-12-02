@@ -1,3 +1,17 @@
+## 1.8.1
+
+- **Broker MQTT**
+  - suppression du chevauchement entre l’abonnement `#` et les topics
+    spécifiques du Local Agent : les messages ne sont plus livrés deux fois
+    et ne déclenchent plus de faux avertissements `replay` ;
+  - client MQTT wildcard dédié, créé uniquement pendant une capture `wildcard` ;
+  - acquittement de disponibilité avant que la capture ne soit considérée
+    démarrée.
+- **Tests**
+  - vérification exacte des abonnements du Local Agent ;
+  - tests du client wildcard, de l’acquittement et de la séparation des sources ;
+  - contrôle E2E de l’absence de faux `replay` MQTT.
+
 ## 1.8.0
 
 - **Broker MQTT**

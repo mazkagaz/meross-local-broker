@@ -43,6 +43,7 @@ _SECRET_KEYS = {
 }
 _PROFILE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 _CURRENT_FILE = "current.json"
+_WILDCARD_READY_FILE = "wildcard.ready"
 
 
 def _control_path(directory: str) -> str:
@@ -208,6 +209,7 @@ class CaptureSession:
         os.chmod(self.directory, 0o700)
         self.metadata_path = os.path.join(directory, "session.json")
         self.frames_path = os.path.join(directory, "frames.jsonl")
+        self.ready_path = os.path.join(directory, _WILDCARD_READY_FILE)
         self._frames = self._count_frames()
         self._write_metadata()
 
@@ -240,6 +242,7 @@ class CaptureSession:
         session.device_tag = str(metadata.get("device_tag") or "")
         session.metadata_path = path
         session.frames_path = os.path.join(directory, "frames.jsonl")
+        session.ready_path = os.path.join(directory, _WILDCARD_READY_FILE)
         session._frames = session._count_frames()
         return session
 
@@ -334,13 +337,28 @@ class CaptureSession:
         })
         self._write_metadata()
         _write_control(os.path.dirname(self.directory), self)
+        try:
+            os.unlink(self.ready_path)
+        except OSError:
+            pass
         _LOG.info("Capture %s stopped (%s, %d frames)",
                   self.session_id, reason, self._count_frames())
+
+    def wildcard_ready(self) -> bool:
+        try:
+            with open(self.ready_path, "r", encoding="utf-8") as handle:
+                data = json.load(handle)
+            return isinstance(data, dict) and \
+                data.get("session_id") == self.session_id
+        except (OSError, ValueError, TypeError):
+            return False
 
     def status(self) -> Dict[str, Any]:
         return {
             "session_id": self.session_id,
             "active": self.active(),
+            "scope": self.scope,
+            "wildcard_ready": self.wildcard_ready(),
             "frames": self._count_frames(),
             "bytes": self._size(),
             "reason": self.reason,
@@ -424,13 +442,55 @@ class CaptureManager:
         session = self._refresh()
         return session.status() if session is not None else None
 
+    def clear_wildcard_ready(self, session_id: str) -> None:
+        session = self._refresh()
+        if session is None or session.session_id != session_id:
+            return
+        try:
+            os.unlink(session.ready_path)
+        except OSError:
+            pass
+
+    def mark_wildcard_ready(self, session_id: str) -> bool:
+        """Publish the capture subscriber's readiness for the API handshake."""
+        session = self._refresh()
+        if session is None or not session.active() or \
+                session.scope != "wildcard" or session.session_id != session_id:
+            return False
+        temporary = session.ready_path + ".tmp"
+        try:
+            with open(temporary, "w", encoding="utf-8") as handle:
+                json.dump({"session_id": session_id, "ready_at": time.time()},
+                          handle)
+            os.chmod(temporary, 0o600)
+            os.replace(temporary, session.ready_path)
+            return True
+        except OSError:
+            return False
+
+    def wait_wildcard_ready(self, session_id: str, timeout: float = 5.0) -> bool:
+        """Wait until the dedicated wildcard subscriber has its SUBACK."""
+        deadline = time.monotonic() + max(0.0, float(timeout))
+        while time.monotonic() < deadline:
+            session = self._refresh()
+            if session is not None and session.active() and \
+                    session.scope == "wildcard" and \
+                    session.session_id == session_id and session.wildcard_ready():
+                return True
+            time.sleep(0.05)
+        return False
+
     def record_message(self, topic: str, payload: Dict[str, Any],
-                       direction: Optional[str] = None) -> None:
+                       direction: Optional[str] = None,
+                       source: str = "legacy") -> None:
         """Record any MQTT message for an opt-in all-topic diagnostic session."""
         try:
             session = self._refresh()
             if session is None or not session.active() or session.scope not in (
                     "all", "wildcard"):
+                return
+            if session.scope == "wildcard" and source == "agent":
+                # The dedicated wildcard subscriber owns this session.
                 return
             if session.scope == "all" and not _is_known_topic(topic):
                 return

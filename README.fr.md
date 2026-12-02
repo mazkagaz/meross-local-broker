@@ -38,7 +38,7 @@ la [matrice des appareils supportés](docs/SUPPORT.fr.md).
 
 | Brique                         | Version actuelle | Remarques                                                                                                                                                                                                                       |
 | ------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Broker                         | 1.8.0            | Séquence de session MQTT ; identifiants dans les logs admin ; durcissement des accès ; téléchargement redacted ; logs compacts ; mesures MSS310 ; paho-mqtt 2.x ; SQLAlchemy 2.x ; Mosquitto 2.1 ; **1.5.0+** pour HA Container |
+| Broker                         | 1.8.1            | Séquence de session MQTT ; identifiants dans les logs admin ; durcissement des accès ; téléchargement redacted ; logs compacts ; mesures MSS310 ; paho-mqtt 2.x ; SQLAlchemy 2.x ; Mosquitto 2.1 ; **1.5.0+** pour HA Container |
 | Intégration Meross Local Cloud | 4.0.9            | moteur profils 2.6 ; MSL610 final                                                                                                                                                                                               |
 | Meross Local Pairer            | 2.5.0            | découverte et appairage HTTPS uniquement                                                                                                                                                                                        |
 
