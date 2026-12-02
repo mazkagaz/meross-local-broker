@@ -274,6 +274,17 @@ if [[ "$session_reply" != "1" ]]; then
     exit 1
 fi
 
+# The agent must not receive the same publication through overlapping
+# subscriptions: otherwise the second copy is reported as an MQTT replay.
+if docker logs "$BROKER" 2>&1 | grep -q 'MQTT integrity check failed.*replay' || \
+   docker exec "$BROKER" grep -q 'MQTT integrity check failed.*replay' \
+       /var/log/broker/current 2>/dev/null; then
+    echo "MQTT publications were delivered through overlapping subscriptions" >&2
+    docker exec "$BROKER" grep 'MQTT integrity check failed.*replay' \
+        /var/log/broker/current 2>/dev/null >&2 || true
+    exit 1
+fi
+
 docker run -d --name "$HA" --network "container:$BROKER" \
     -v "$HA_CONFIG":/config "$HA_IMAGE" >/dev/null
 
@@ -318,8 +329,8 @@ echo "$DEVICES" | grep -q '"onlineStatus":1' \
     || { echo "device is not online: $DEVICES" >&2; exit 1; }
 
 # The probe's own request and response must be present in the capture,
-# even when the broker agent path is not involved. Wildcard mode is the
-# opt-in `#` subscription.
+# even when the broker agent path is not involved. The agent subscribes to
+# the narrow set of topics it needs, and wildcard capture records those frames.
 curl -fsS -X POST http://127.0.0.1:2003/_admin_/tuning/capture/start \
     -H 'Content-Type: application/json' \
     -d '{"type":"mrs100","scope":"wildcard"}' >/dev/null

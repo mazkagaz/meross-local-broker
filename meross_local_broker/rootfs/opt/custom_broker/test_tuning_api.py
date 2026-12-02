@@ -482,13 +482,28 @@ class TuningApiTest(unittest.TestCase):
         response = self.client.post("/_admin_/tuning/capture/stop")
         self.assertFalse(response.get_json()["active"])
 
-        response = self.client.post(
-            "/_admin_/tuning/capture/start",
-            json={"type": "mrs100", "scope": "wildcard"})
+        with patch.object(manager, "wait_wildcard_ready", return_value=True):
+            response = self.client.post(
+                "/_admin_/tuning/capture/start",
+                json={"type": "mrs100", "scope": "wildcard"})
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.get_json()["active"])
         self.assertEqual(manager.session.scope, "wildcard")
         self.client.post("/_admin_/tuning/capture/stop")
+
+    def test_wildcard_capture_fails_when_subscriber_is_not_ready(self):
+        manager = CaptureManager(str(Path(self.temporary.name) / "not-ready"))
+        patcher = patch.object(
+            tuning_blueprint, "get_capture_manager", lambda: manager)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+        with patch.object(manager, "wait_wildcard_ready", return_value=False):
+            response = self.client.post(
+                "/_admin_/tuning/capture/start",
+                json={"type": "mrs100", "scope": "wildcard"})
+        self.assertEqual(response.status_code, 503)
+        self.assertFalse((manager.status() or {}).get("active", False))
 
     def test_capture_export_without_a_session(self):
         manager = CaptureManager(str(Path(self.temporary.name) / "empty"))

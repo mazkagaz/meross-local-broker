@@ -300,6 +300,27 @@ class CaptureTest(unittest.TestCase):
             "/custom/arbitrary", payload("Appliance.Test.Custom", "PUSH", {}))
         self.assertEqual([], self.frames())
 
+    def test_wildcard_ready_marker_is_per_session(self):
+        status = self.manager.start({}, scope="wildcard")
+        session_id = status["session_id"]
+        self.assertFalse(self.manager.status()["wildcard_ready"])
+        self.assertTrue(self.manager.mark_wildcard_ready(session_id))
+        self.assertTrue(
+            self.manager.wait_wildcard_ready(session_id, timeout=0.2))
+        self.assertTrue(self.manager.status()["wildcard_ready"])
+        self.manager.stop()
+        self.assertFalse(self.manager.status()["active"])
+
+    def test_agent_capture_path_is_ignored_during_wildcard(self):
+        self.manager.start({}, scope="wildcard")
+        frame = payload("Appliance.Test.Custom", "PUSH", {})
+        self.manager.record_message(
+            "/custom/agent", frame, source="agent")
+        self.assertEqual([], self.frames())
+        self.manager.record_message(
+            "/custom/wildcard", frame, source="wildcard")
+        self.assertEqual(1, len(self.frames()))
+
     def test_duplicate_message_topic_is_recorded_once(self):
         self.manager.start({}, scope="wildcard")
         frame = payload("Appliance.Test.Custom", "PUSH", {})
