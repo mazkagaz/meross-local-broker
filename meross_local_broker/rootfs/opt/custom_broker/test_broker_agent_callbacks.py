@@ -3,6 +3,7 @@
 import unittest
 from unittest import mock
 
+import paho.mqtt.client as mqtt
 from paho.mqtt.client import convert_disconnect_error_code_to_reason_code
 from paho.mqtt.enums import MQTTErrorCode
 from paho.mqtt.packettypes import PacketTypes
@@ -23,6 +24,10 @@ class ConnectCallbackTest(unittest.TestCase):
         self.accepted = ReasonCode(PacketTypes.CONNACK, identifier=0)
         # MQTT 5 "Not authorized" maps to CONNACK return code 5 in MQTT 3.1.1.
         self.refused = ReasonCode(PacketTypes.CONNACK, identifier=135)
+
+    def test_client_uses_callback_api_v2(self):
+        self.assertEqual(self.broker.c.callback_api_version,
+                         mqtt.CallbackAPIVersion.VERSION2)
 
     def test_success_subscribes_to_the_agent_topics(self):
         with mock.patch.object(self.broker.c, "subscribe") as subscribe:
