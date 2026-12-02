@@ -53,7 +53,7 @@ class UtcDateTimeTypeTest(unittest.TestCase):
         with self.engine.begin() as conn:
             conn.execute(self.table.insert().values(id=1, at=value))
             row = conn.execute(self.table.select()).first()
-        self.assertEqual(row["at"], datetime(2026, 11, 22, 10, 0, tzinfo=UTC))
+        self.assertEqual(row._mapping["at"], datetime(2026, 11, 22, 10, 0, tzinfo=UTC))
 
     def test_legacy_naive_row_is_read_as_utc(self):
         with self.engine.begin() as conn:
@@ -61,13 +61,13 @@ class UtcDateTimeTypeTest(unittest.TestCase):
                 self.table.insert().values(
                     id=1, at=datetime(2026, 11, 22, 10, 0)))
             row = conn.execute(self.table.select()).first()
-        self.assertEqual(row["at"], datetime(2026, 11, 22, 10, 0, tzinfo=UTC))
+        self.assertEqual(row._mapping["at"], datetime(2026, 11, 22, 10, 0, tzinfo=UTC))
 
     def test_none_round_trip(self):
         with self.engine.begin() as conn:
             conn.execute(self.table.insert().values(id=1, at=None))
             row = conn.execute(self.table.select()).first()
-        self.assertIsNone(row["at"])
+        self.assertIsNone(row._mapping["at"])
 
 
 if __name__ == "__main__":

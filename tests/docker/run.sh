@@ -142,6 +142,25 @@ assert installed == "2.2.0", installed
 assert mqtt.CallbackAPIVersion.VERSION2
 PYCHECK
 
+# SQLAlchemy 2.x migration: the image must ship the pinned version, keep the
+# no-Alembic migration approach, and expose a usable SQLite schema.
+docker exec -w /opt/custom_broker "$BROKER" python3 - <<'PYCHECK'
+from importlib.metadata import version
+import importlib.util
+import sqlite3
+import constants
+
+installed = version("SQLAlchemy")
+assert installed == "2.1.9", installed
+assert importlib.util.find_spec("alembic") is None
+conn = sqlite3.connect(constants._DB_PATH)
+tables = {row[0] for row in conn.execute(
+    "SELECT name FROM sqlite_master WHERE type='table'")}
+assert "users" in tables, tables
+assert "alembic_version" not in tables, tables
+assert conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] >= 1
+PYCHECK
+
 # Diagnostic route logging must expose the topic and namespace of the
 # broker's internal System.All probe.
 route_log=0
