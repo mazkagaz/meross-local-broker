@@ -28,7 +28,7 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | 1 — Security baseline                | done        | Logs, CORS, admin auth, ingress-only administration        | Covered by broker tests and CI                                                          |
 | 2 — Tokens and MQTT integrity        | done        | Hashed sessions, Argon2id, signature/freshness/anti-replay | Covered by broker tests and CI                                                          |
 | 3 — Ingress and HTTPS                | done        | HTTP 2003 ingress-only, HTTPS 2004 for LAN, CA trust       | Integration and pairer trust the CA                                                     |
-| 4A — paho-mqtt 2.x                   | planned     | Broker, bridge, tuning and E2E simulator migration         | Not started; pin after compatibility audit                                              |
+| 4A — paho-mqtt 2.x                   | in-progress | Broker, bridge, tuning and E2E simulator migration         | paho-mqtt 2.2.0 + Callback API V2; Docker E2E pending                                   |
 | 4B — SQLAlchemy 2.x                  | planned     | Database/session layer and existing SQLite data            | Not started; schema migration decision required                                         |
 | 4C — Mosquitto 2.1.2 + go-auth 3.0.0 | planned     | MQTT broker build, auth plugin, TLS/ACL                    | Not started; staged migration required                                                  |
 | 5 — Debian trixie / Python 3.13      | planned     | Multi-stage container, non-root runtime, pinned digests    | Depends on phase 4                                                                      |

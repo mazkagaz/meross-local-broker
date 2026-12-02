@@ -40,7 +40,10 @@ class BrokerDeviceBridge:
         md5_hash.update(strtohash.encode("utf8"))
         pwdhash = md5_hash.hexdigest().lower()
         self._password = f"{meross_user_id}_{pwdhash}"
-        self._c = mqtt.Client(client_id=device_client_id, clean_session=True, protocol=mqtt.MQTTv311, transport="tcp")
+        self._c = mqtt.Client(
+            mqtt.CallbackAPIVersion.VERSION2,
+            client_id=device_client_id, clean_session=True,
+            protocol=mqtt.MQTTv311, transport="tcp")
         self._c.username_pw_set(username=self._username, password=self._password)
 
         context = ssl.create_default_context()
@@ -65,16 +68,19 @@ class BrokerDeviceBridge:
     def stop(self):
         l.info("Terminating bridged connection for uuid %s", self._uuid)
         self._c.unsubscribe(topic=APPLIANCE_SUBSCRIBE_TOPIC_PATTERN % self._uuid)
-        self._c.loop_stop(force=True)
+        self._c.loop_stop()
 
-    def _on_connect(self, client, userdata, rc, other):
-        l.debug("Connected to Meross Iot network rc=%s", str(rc))
+    def _on_connect(self, client, userdata, flags, reason_code, properties):
+        if reason_code.is_failure:
+            l.error("Meross MQTT connection refused: %s", reason_code)
+            return
+        l.debug("Connected to Meross Iot network reason=%s", str(reason_code))
         self._connected = True
 
         # Subscribe to the remote Meross MQTT Broker
         client.subscribe(topic=APPLIANCE_SUBSCRIBE_TOPIC_PATTERN % self._uuid, qos=0)
 
-    def _on_subscribe(self, client, userdata, mid, granted_qos):
+    def _on_subscribe(self, client, userdata, mid, reason_codes, properties):
         l.debug("Subscribed to Meross MQTT topics.")
         dbhelper.update_device_bridge_status(device_uuid=self._uuid, status=BridgeStatus.CONNECTED)
 
@@ -91,18 +97,18 @@ class BrokerDeviceBridge:
     def _on_unsubscribe(self, *args, **kwargs):
         pass
 
-    def _on_disconnect(self, client, userdata, rc):
-        l.debug("Disconnected result code " + str(rc))
+    def _on_disconnect(self, client, userdata, flags, reason_code, properties):
+        l.debug("Disconnected result code %s", str(reason_code))
         self._connected = False
         dbhelper.update_device_bridge_status(device_uuid=self._uuid, status=BridgeStatus.DISCONNECTED)
 
         # If the client disconnected explicitly
-        if rc == mqtt.MQTT_ERR_SUCCESS:
-            l.info("Client has been disconnected successfully, RC: %s", str(rc))
+        if reason_code == 0:
+            l.info("Client has been disconnected successfully, RC: %s", str(reason_code))
             pass
         else:
             # Otherwise, if the disconnection was not intentional, we probably had a connection drop.
-            l.error("Client has been disconnected. Connection will be re-attempted. Error code: %s", str(rc))
+            l.error("Client has been disconnected. Connection will be re-attempted. Error code: %s", str(reason_code))
             self._errors_count += 1
             dbhelper.update_device_bridge_status(device_uuid=self._uuid, status=BridgeStatus.ERROR)
             # TODO: intercept wrong password and abort re-connection?

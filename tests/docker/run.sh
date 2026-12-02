@@ -131,6 +131,17 @@ if [[ "$healthy" != "1" ]]; then
     exit 1
 fi
 
+# paho-mqtt 2.x migration: the image must ship the pinned client version and
+# expose the V2 callback API used by the agent, bridge and tuning probe.
+docker exec "$BROKER" python3 - <<'PYCHECK'
+from importlib.metadata import version
+import paho.mqtt.client as mqtt
+
+installed = version("paho-mqtt")
+assert installed == "2.2.0", installed
+assert mqtt.CallbackAPIVersion.VERSION2
+PYCHECK
+
 # Diagnostic route logging must expose the topic and namespace of the
 # broker's internal System.All probe.
 route_log=0

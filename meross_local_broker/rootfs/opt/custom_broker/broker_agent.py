@@ -141,7 +141,10 @@ class Broker:
         self.bridging_enabled = enable_bridging
         self.device_timezone = self._validate_timezone(device_timezone)
         self._timezone_sync_attempts = {}
-        self.c = mqtt.Client(client_id="broker", clean_session=True, protocol=mqtt.MQTTv311, transport="tcp")
+        self.c = mqtt.Client(
+            mqtt.CallbackAPIVersion.VERSION2,
+            client_id="broker", clean_session=True,
+            protocol=mqtt.MQTTv311, transport="tcp")
         self.c.username_pw_set(username=self.username, password=self.password)
 
         context = ssl.create_default_context(cafile=self.cert_ca)
@@ -184,14 +187,17 @@ class Broker:
                 l.info("MQTT broker not ready yet (%s), retrying", ex)
                 time.sleep(1)
 
-    def _on_connect(self, client, userdata, rc, other):
+    def _on_connect(self, client, userdata, flags, reason_code, properties):
+        if reason_code.is_failure:
+            l.error("MQTT connection refused: %s", reason_code)
+            return
         l.info("MQTT diagnostic route logging active (topic/namespace)")
-        l.debug("Connected to broker, rc=%s", str(rc))
+        l.debug("Connected to broker, reason=%s", str(reason_code))
         self.c.subscribe(
             [(NAT_TOPIC, 2), (APPLIANCE_MESSAGE_TOPICS, 2), (DISCONNECTION_TOPIC, 2), (APPLIANCE_SUBSCRIBE_TOPIC, 2),
              (AGENT_TOPIC, 2), ("#", 0)])
 
-    def _on_subscribe(self, client, userdata, mid, granted_qos):
+    def _on_subscribe(self, client, userdata, mid, reason_codes, properties):
         l.debug("Subscribed to relevant topics")
         l.info("Re-loading connected device status.")
         self._issue_devices_discovery()
@@ -201,10 +207,10 @@ class Broker:
         l.debug("Local MQTT: received message on topic %s", msg.topic)
         self._handle_message(topic=msg.topic, payload=msg.payload)
 
-    def _on_disconnect(self, client, userdata, rc):
-        l.debug("Disconnection detected. Reason: %s" % str(rc))
+    def _on_disconnect(self, client, userdata, flags, reason_code, properties):
+        l.debug("Disconnection detected. Reason: %s", str(reason_code))
         # If the client disconnected explicitly
-        if rc == mqtt.MQTT_ERR_SUCCESS:
+        if reason_code == 0:
             pass
         else:
             # Otherwise, if the disconnection was not intentional, we probably had a connection drop.
@@ -214,7 +220,7 @@ class Broker:
         l.info("Disconnecting from mqtt broker")
         self.c.disconnect()
         l.debug("Stopping the MQTT looper.")
-        self.c.loop_stop(True)
+        self.c.loop_stop()
         l.info("MQTT Client has fully disconnected.")
 
     def _issue_devices_discovery(self) -> None:
@@ -960,7 +966,7 @@ def main():
             b.setup()
 
             while True:
-                b.c.loop(timeout=60, max_packets=-1)
+                b.c.loop(timeout=60)
                 b.c.loop_forever()
 
         except KeyboardInterrupt as ex:

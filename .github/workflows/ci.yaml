@@ -211,7 +211,7 @@ jobs:
           python-version: "3.13"
 
       - name: Install the HA test client
-        run: python -m pip install --quiet aiohttp paho-mqtt
+        run: python -m pip install --quiet aiohttp paho-mqtt==2.2.0
 
       - name: Run the Docker end-to-end test
         env:
