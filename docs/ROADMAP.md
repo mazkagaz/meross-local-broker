@@ -35,7 +35,18 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | 6 — Web UI toolchain                 | done        | Angular 22.3 and Node 24 adopted                           | [PR #104](https://github.com/mazkagaz/meross-local-broker/pull/104), CI run 46738478764 |
 | MSS305 support                       | in-progress | Profile/entities and MQTT session warm-up                  | Waiting for a physical power-cycle capture                                              |
 | MSS310 measurements                  | in-progress | Validate electricity polling and scales on real hardware   | Needs tester confirmation                                                               |
-| Test suite review                    | planned     | Complete audit of unit, functional, E2E and CI gates       | Follow-up to the 4A gate gaps; scope to define                                          |
+| Test suite review                    | done        | Complete audit of unit, functional, E2E and CI gates       | [Report](docs/testing/TEST-REVIEW.md)                                                   |
+
+## Test review actions
+
+| ID   | Priority | Status  | Scope                                                                                                        | Validation / notes                                         |
+| ---- | -------- | ------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| T-B1 | P0       | planned | Require a coverage delta or a test-to-module link in the feature gate                                        | Current gate only checks changed test paths                |
+| T-B2 | P0       | planned | Test or remove `mdns_register.py` (0 % line coverage)                                                        | mDNS is on the pairing discovery path                      |
+| T-B3 | P1       | planned | Cover error paths in `broker_agent`, `db_helper`, `authentication`, `profile_engine/compiler` and `registry` | Coverage 73-75 % on these modules                          |
+| T-B4 | P1       | planned | Run tests after merge on `main`, or add a merge queue                                                        | Tests currently run on PRs only                            |
+| T-B5 | P2       | planned | Standardize coverage thresholds and reporting across the three repos                                         | Broker 80 %, integration 85 % with exclusions, pairer 21 % |
+| T-B6 | P2       | planned | Replace or label brittle style/packaging checks                                                              | Web UI style greps, version assertions                     |
 
 ## Rules
 
