@@ -35,6 +35,7 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | 6 — Web UI toolchain                 | done        | Angular 22.3 and Node 24 adopted                           | [PR #104](https://github.com/mazkagaz/meross-local-broker/pull/104), CI run 46738478764 |
 | MSS305 support                       | in-progress | Profile/entities and MQTT session warm-up                  | Waiting for a physical power-cycle capture                                              |
 | MSS310 measurements                  | in-progress | Validate electricity polling and scales on real hardware   | Needs tester confirmation                                                               |
+| Test suite review                    | planned     | Complete audit of unit, functional, E2E and CI gates       | Follow-up to the 4A gate gaps; scope to define                                          |
 
 ## Rules
 
