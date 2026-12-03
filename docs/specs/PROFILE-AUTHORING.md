@@ -41,7 +41,7 @@ présence de `PUSH` :
 | `config`      | Période 300 s                                          |
 | `control`     | Période 60 s si `PUSH` absent, sinon piloté par `PUSH` |
 | `state`       | Période 60 s si `PUSH` absent, sinon piloté par `PUSH` |
-| `sensor_fast` | Période 30 s, même si `PUSH` est déclaré               |
+| `sensor_fast` | Période 5 s, même si `PUSH` est déclaré                |
 | `sensor_slow` | Période 300 s                                          |
 | `history`     | Période 300 s                                          |
 

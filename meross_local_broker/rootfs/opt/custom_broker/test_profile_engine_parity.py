@@ -57,7 +57,7 @@ class SharedProfileEngineTest(unittest.TestCase):
         electricity = compiled.namespaces["Appliance.Control.Electricity"]
         self.assertEqual(electricity.content, "sensor_fast")
         self.assertEqual(electricity.polling.strategy, "smart")
-        self.assertEqual(electricity.polling.period_s, 30)
+        self.assertEqual(electricity.polling.period_s, 5)
         self.assertFalse(electricity.polling.push)
 
         toggle = compiled.namespaces["Appliance.Control.ToggleX"]

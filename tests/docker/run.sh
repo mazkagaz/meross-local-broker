@@ -83,7 +83,7 @@ compiled = compile_profile(ProfileMeta(
 electricity = compiled.namespaces["Appliance.Control.Electricity"]
 assert electricity.content == "sensor_fast"
 assert electricity.polling.strategy == "smart"
-assert electricity.polling.period_s == 30
+assert electricity.polling.period_s == 5
 assert electricity.polling.push is False
 print("content polling: OK")
 PY
