@@ -1,3 +1,11 @@
+## 1.9.1 — sensor_fast à 5 secondes
+
+- correction de la politique `sensor_fast` : interrogation toutes les **5 s**
+  au lieu de 30 s, y compris lorsque `PUSH` est déclaré ;
+- surcharge `polling.period_s` toujours prioritaire ;
+- moteur de profils **2.7.0** inchangé ;
+- tests broker : **370 passed, 1 skipped, 34 subtests**.
+
 ## 1.9.0 — télémétrie des profils, énergie et MSS305
 
 - **Profils**

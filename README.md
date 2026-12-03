@@ -37,8 +37,8 @@ device, not the only supported one. MSS310 and MSS305 are in progress; see the
 
 | Component                      | Current version | Notes                                                                                                                                                                                                                             |
 | ------------------------------ | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Broker                         | 1.9.0           | MQTT session warm-up; admin log identifiers; access hardening; redacted download; compact logs; unified capture; MRS100 backlight; MSS310 measurements; paho-mqtt 2.x; SQLAlchemy 2.x; Mosquitto 2.1; **1.5.0+** for HA Container |
-| Meross Local Cloud integration | 4.1.0           | profile engine 2.7; télémétrie des profils                                                                                                                                                                                        |
+| Broker                         | 1.9.1           | MQTT session warm-up; admin log identifiers; access hardening; redacted download; compact logs; unified capture; MRS100 backlight; MSS310 measurements; paho-mqtt 2.x; SQLAlchemy 2.x; Mosquitto 2.1; **1.5.0+** for HA Container |
+| Meross Local Cloud integration | 4.1.1           | profile engine 2.7; télémétrie des profils                                                                                                                                                                                        |
 | Meross Local Pairer            | 2.5.1           | HTTPS discovery and pairing only                                                                                                                                                                                                  |
 
 ## Ports
