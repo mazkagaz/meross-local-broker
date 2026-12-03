@@ -110,6 +110,11 @@ L’intégration ne duplique pas la synchronisation active. Elle :
 - utilise les timestamps appareil lorsqu’ils sont valides ;
 - retombe sur l’heure de réception broker sinon.
 
+Le diagnostic expose par appareil `state` (`unknown`, `ok`, `warning`,
+`critical` ou `invalid`), `sync_owner: broker`, `offset_s`,
+`timestamp_usable` et les compteurs d’échantillons. Aucun message de
+synchronisation n’est émis par l’intégration.
+
 ### Paramètre de profil
 
 Bloc optionnel, activé par défaut :
