@@ -9,7 +9,10 @@
     surcharge possible par un bloc `polling:` explicite ;
   - suivi d’horloge par appareil : dérive lissée, avertissement à 2 s,
     synchronisation active après une dérive persistante supérieure à 5 s,
-    timestamps nuls ou boot-relatifs ignorés, bloc `clock` de profil.
+    timestamps nuls ou boot-relatifs ignorés, bloc `clock` de profil ;
+  - énergie dérivée générique : total, jour et heure calculés par intégration
+    trapézoïdale de la puissance, bloc `energy` de profil et persistance par
+    identité d’appareil.
 - **Home Assistant**
   - ajout de l’URL de documentation de l’add-on pour le lien « Visit page »
     de la page d’information.

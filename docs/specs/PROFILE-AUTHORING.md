@@ -65,6 +65,23 @@ clock:
 Le broker ignore les timestamps nuls ou boot-relatifs et ne synchronise
 qu’après plusieurs échantillons concordants.
 
+### Énergie dérivée
+
+Un profil peut déclarer une énergie totale, journalière et horaire calculée à
+partir d’une entité de puissance :
+
+```yaml
+energy:
+  source: power
+  total: { key: energy_total, name: "Énergie totale" }
+  today: { key: energy_today, name: "Énergie aujourd’hui" }
+  hour: { key: energy_hour, name: "Énergie cette heure" }
+```
+
+La source doit être une entité `sensor` déclarée dans le profil. Les sorties
+sont créées comme capteurs `energy` en kWh. L’accumulation utilise une
+intégration trapézoïdale et reste indexée par l’identité stable de l’appareil.
+
 ## Structure
 
 ```yaml

@@ -97,6 +97,42 @@ assert synced == [("device", now)], synced
 print("clock sync: OK")
 PYCLOCK
 
+# Generic energy compilation is available in the production image.
+docker run --rm -i --entrypoint python3 -e PYTHONPATH=/opt/custom_broker \
+    "$BROKER_IMAGE" - <<'PYENERGY'
+from profile_engine import ProfileMeta, compile_profile
+
+data = {
+    "schema_version": 3,
+    "profile": {"id": "test.energy", "version": "1"},
+    "match": {"type": ["mss310"]},
+    "payloads": {
+        "Appliance.Control.Electricity": {
+            "methods": ["GETACK", "PUSH"], "content": "sensor_fast",
+            "fields": {},
+        },
+    },
+    "entities": [{
+        "key": "power", "platform": "sensor", "channel": 0,
+        "state": {
+            "namespace": "Appliance.Control.Electricity",
+            "fields": {"value": "power"},
+        },
+    }],
+    "energy": {
+        "source": "power",
+        "total": {"key": "energy_total"},
+        "today": {"key": "energy_today"},
+        "hour": {"key": "energy_hour"},
+    },
+}
+compiled = compile_profile(ProfileMeta(
+    id="test.energy", version="1", source="test", digest=None,
+    requires_engine=None, data=data))
+assert compiled.energy is not None
+print("energy compilation: OK")
+PYENERGY
+
 if docker run --rm --entrypoint python3 -v "$WORK:/tmp" "$BROKER_IMAGE" \
     /opt/custom_broker/profile_lint.py --schema \
     /opt/custom_broker/device_profiles/schema.json /tmp/invalid-profile.yaml; then

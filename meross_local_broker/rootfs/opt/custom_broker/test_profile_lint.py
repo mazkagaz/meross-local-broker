@@ -208,6 +208,22 @@ class ProfileLintTest(unittest.TestCase):
         self.assertTrue(all(data.get("schema_version") == 3
                             for _, data in documents))
 
+    def test_energy_block_is_validated(self):
+        data = profile()
+        data["energy"] = {
+            "source": "switch",
+            "total": {"key": "energy_total"},
+            "today": {"key": "energy_today", "name": "Today"},
+            "hour": {"key": "energy_hour"},
+        }
+
+        errors, _ = self.lint(("energy.yaml", data))
+        self.assertEqual(errors, [])
+
+        data["energy"].pop("source")
+        errors, _ = self.lint(("energy-invalid.yaml", data))
+        self.assertTrue(any("source" in error for error in errors))
+
     def test_clock_policy_is_validated(self):
         data = profile()
         data["clock"] = {

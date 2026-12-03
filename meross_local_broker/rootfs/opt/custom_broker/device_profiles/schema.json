@@ -81,6 +81,30 @@
           "minimum": 1
         }
       }
+    },
+    "energy": {
+      "type": "object",
+      "description": "Derived total/day/hour energy outputs.",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": ["source", "total", "today", "hour"],
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "total": {
+          "$ref": "#/$defs/energy_meter"
+        },
+        "today": {
+          "$ref": "#/$defs/energy_meter"
+        },
+        "hour": {
+          "$ref": "#/$defs/energy_meter"
+        }
+      }
     }
   },
   "$defs": {
@@ -717,6 +741,23 @@
           "$ref": "#/$defs/entity_update"
         }
       ]
+    },
+    "energy_meter": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "required": ["key"],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string"
+        }
+      }
     }
   },
   "allOf": [

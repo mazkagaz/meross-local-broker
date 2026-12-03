@@ -165,7 +165,12 @@ Le total n’est pas une valeur « durée de vie constructeur » : il représent
 que l’intégration a observé. Une valeur constructeur ne pourra être utilisée que
 si un namespace d’historique fiable la fournit.
 
-### Calcul
+### Calcul appliqué
+
+Le bloc `energy` compile des capteurs `energy` kWh et le runtime tient un
+accumulateur trapézoïdal par appareil. Un intervalle supérieur à une heure est
+ignoré mais rebase l’échantillon suivant ; les compteurs jour et heure sont
+remis à zéro aux frontières locales.
 
 - intégration trapézoïdale entre deux échantillons de puissance ;
 - échantillons datés par l’appareil si le timestamp est valide ;
