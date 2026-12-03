@@ -171,6 +171,12 @@
         "tests": [
           "meross_local_broker/rootfs/opt/custom_broker/test_profile_match.py"
         ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/device_profiles/schema.json",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_lint.py"
+        ]
       }
     ]
   }
