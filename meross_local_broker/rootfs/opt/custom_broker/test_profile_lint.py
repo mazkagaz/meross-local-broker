@@ -25,7 +25,8 @@ def profile(profile_id="test.device", entities=None, **overrides):
         "profile": {"id": profile_id, "version": "1"},
         "match": {"type": ["test"]},
         "payloads": {
-            "Appliance.Control.ToggleX": {"methods": ["GETACK", "PUSH"]},
+            "Appliance.Control.ToggleX": {
+                "methods": ["GETACK", "PUSH"], "content": "control"},
         },
         "entities": entities or [{
             "key": "switch",
@@ -164,6 +165,71 @@ class ProfileLintTest(unittest.TestCase):
             errors, _ = self.lint((f"v{version}.yaml", data))
 
             self.assertEqual(errors, [])
+
+    def test_schema_v3_requires_content(self):
+        data = profile()
+        data["schema_version"] = 3
+        data["payloads"]["Appliance.Control.ToggleX"].pop("content")
+
+        errors, _ = self.lint(("v3.yaml", data))
+
+        self.assertTrue(any("content" in error for error in errors))
+
+    def test_schema_v3_accepts_classified_content(self):
+        data = profile()
+        data["schema_version"] = 3
+
+        errors, _ = self.lint(("v3.yaml", data))
+
+        self.assertEqual(errors, [])
+
+    def test_unknown_content_is_rejected(self):
+        data = profile()
+        data["schema_version"] = 3
+        data["payloads"]["Appliance.Control.ToggleX"]["content"] = "sensor"
+
+        errors, _ = self.lint(("v3.yaml", data))
+
+        self.assertTrue(any("content" in error for error in errors))
+
+    def test_legacy_profile_without_content_warns(self):
+        data = profile()
+        data["schema_version"] = 2
+        data["payloads"]["Appliance.Control.ToggleX"].pop("content")
+
+        errors, warnings = self.lint(("v2.yaml", data))
+
+        self.assertEqual(errors, [])
+        self.assertTrue(any("required for schema v3" in warning
+                            for warning in warnings))
+
+    def test_bundled_profiles_use_schema_v3(self):
+        documents = load_documents(expand_paths([str(DEFAULT_PROFILES)]))
+        self.assertTrue(all(data.get("schema_version") == 3
+                            for _, data in documents))
+
+    def test_schema_v3_subdevice_payload_requires_content(self):
+        data = profile(
+            "test.hub",
+            match={"kind": "hub", "type": ["hub"]},
+            subdevices=[{
+                "match": {"type": ["sub"]},
+                "payloads": {
+                    "Appliance.Control.ToggleX": {
+                        "methods": ["GETACK", "PUSH"]},
+                },
+                "entities": [{
+                    "key": "switch",
+                    "platform": "switch",
+                    "device": "subdevice",
+                }],
+            }],
+        )
+        data["schema_version"] = 3
+
+        errors, _ = self.lint(("v3-hub.yaml", data))
+
+        self.assertTrue(any("content" in error for error in errors))
 
     def test_schema_copies_are_identical(self):
         docs_schema = Path(__file__).resolve().parents[4] / "docs" / \

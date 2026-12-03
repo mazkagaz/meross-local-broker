@@ -1,4 +1,4 @@
-schema_version: 1
+schema_version: 3
 profile:
   id: meross.mss310
   version: "2026.11.1"
@@ -13,6 +13,7 @@ payloads:
     # GET/GETACK are intentionally absent: firmware 2.1.17 reboots
     # after a ToggleX GET. State is PUSH-driven.
     methods: [SET, SETACK, PUSH]
+    content: control
     digest: digest
     fields:
       channel: { type: integer }
@@ -25,6 +26,7 @@ payloads:
             onoff: { type: integer, values: { 0: off, 1: on } }
   Appliance.Control.Electricity:
     methods: [GETACK, PUSH]
+    content: sensor_fast
     fields:
       channel: { type: integer }
       electricity:
