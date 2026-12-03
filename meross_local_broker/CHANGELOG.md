@@ -1,3 +1,11 @@
+## Unreleased
+
+- **Tests**
+  - couverture unitaire de `mdns_register.py` : arguments CLI, conversion TXT,
+    enregistrement, mise à jour et désenregistrement ;
+  - test fonctionnel du CLI avec un D-Bus simulé ;
+  - suppression des imports inutilisés `sys` et `pkg_resources`.
+
 ## 1.8.1
 
 - **Broker MQTT**

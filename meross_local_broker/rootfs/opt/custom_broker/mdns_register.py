@@ -1,7 +1,6 @@
 #!/usr/bin/python3
+"""Register and unregister mDNS services through systemd-resolved D-Bus."""
 
-import sys
-from pkg_resources import require
 from dbus import SystemBus, Interface, DBusException
 from argparse import ArgumentParser, Namespace
 

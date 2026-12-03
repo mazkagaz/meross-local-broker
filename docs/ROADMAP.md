@@ -1,6 +1,6 @@
 # Meross Local Broker — Roadmap
 
-**Last verified:** 2026-12-02  
+**Last verified:** 2026-12-03
 **Current version:** 1.8.1
 
 ## Déjà livré
@@ -39,14 +39,14 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 
 ## Test review actions
 
-| ID   | Priority | Status  | Scope                                                                                                        | Validation / notes                                         |
-| ---- | -------- | ------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| T-B1 | P0       | planned | Require a coverage delta or a test-to-module link in the feature gate                                        | Current gate only checks changed test paths                |
-| T-B2 | P0       | planned | Test or remove `mdns_register.py` (0 % line coverage)                                                        | mDNS is on the pairing discovery path                      |
-| T-B3 | P1       | planned | Cover error paths in `broker_agent`, `db_helper`, `authentication`, `profile_engine/compiler` and `registry` | Coverage 73-75 % on these modules                          |
-| T-B4 | P1       | planned | Run tests after merge on `main`, or add a merge queue                                                        | Tests currently run on PRs only                            |
-| T-B5 | P2       | planned | Standardize coverage thresholds and reporting across the three repos                                         | Broker 80 %, integration 85 % with exclusions, pairer 21 % |
-| T-B6 | P2       | planned | Replace or label brittle style/packaging checks                                                              | Web UI style greps, version assertions                     |
+| ID   | Priority | Status  | Scope                                                                                                        | Validation / notes                                                                  |
+| ---- | -------- | ------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| T-B1 | P0       | planned | Require a coverage delta or a test-to-module link in the feature gate                                        | Current gate only checks changed test paths                                         |
+| T-B2 | P0       | done    | Test or remove `mdns_register.py` (0 % line coverage)                                                        | Unit tests for CLI/register/unregister and functional CLI test with simulated D-Bus |
+| T-B3 | P1       | planned | Cover error paths in `broker_agent`, `db_helper`, `authentication`, `profile_engine/compiler` and `registry` | Coverage 73-75 % on these modules                                                   |
+| T-B4 | P1       | planned | Run tests after merge on `main`, or add a merge queue                                                        | Tests currently run on PRs only                                                     |
+| T-B5 | P2       | planned | Standardize coverage thresholds and reporting across the three repos                                         | Broker 80 %, integration 85 % with exclusions, pairer 21 %                          |
+| T-B6 | P2       | planned | Replace or label brittle style/packaging checks                                                              | Web UI style greps, version assertions                                              |
 
 ## Rules
 
