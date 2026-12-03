@@ -184,6 +184,13 @@
         "tests": [
           "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_parity.py"
         ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/broker_agent.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_broker_agent_clock.py",
+          "meross_local_broker/rootfs/opt/custom_broker/test_broker_agent_timezone.py"
+        ]
       }
     ]
   }

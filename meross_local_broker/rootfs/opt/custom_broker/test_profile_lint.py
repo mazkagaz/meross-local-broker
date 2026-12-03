@@ -208,6 +208,22 @@ class ProfileLintTest(unittest.TestCase):
         self.assertTrue(all(data.get("schema_version") == 3
                             for _, data in documents))
 
+    def test_clock_policy_is_validated(self):
+        data = profile()
+        data["clock"] = {
+            "enabled": False,
+            "warn_after_s": 1,
+            "sync_after_s": 4,
+            "tolerance_samples": 2,
+        }
+
+        errors, _ = self.lint(("clock.yaml", data))
+        self.assertEqual(errors, [])
+
+        data["clock"]["tolerance_samples"] = 0
+        errors, _ = self.lint(("clock-invalid.yaml", data))
+        self.assertTrue(any("tolerance_samples" in error for error in errors))
+
     def test_schema_v3_subdevice_payload_requires_content(self):
         data = profile(
             "test.hub",

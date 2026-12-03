@@ -6,7 +6,10 @@
   - validation des profils legacy v1/v2 avec avertissement ;
   - politique de polling dérivée de `content` : `sensor_fast` redemandé
     toutes les 30 s malgré `PUSH`, `control`/`state` pilotés par `PUSH`,
-    surcharge possible par un bloc `polling:` explicite.
+    surcharge possible par un bloc `polling:` explicite ;
+  - suivi d’horloge par appareil : dérive lissée, avertissement à 2 s,
+    synchronisation active après une dérive persistante supérieure à 5 s,
+    timestamps nuls ou boot-relatifs ignorés, bloc `clock` de profil.
 - **Home Assistant**
   - ajout de l’URL de documentation de l’add-on pour le lien « Visit page »
     de la page d’information.
