@@ -29,7 +29,7 @@ cd meross_local_broker/rootfs/opt/custom_broker
 ../../../../.venv/bin/python -m pytest -q
 ```
 
-Expected: **224 passed, 1 skipped, 27 subtests passed**. Coverage includes the
+Expected: **390 passed, 1 skipped, 41 subtests passed**. Coverage includes the
 HTTP API, MQTT integrity, profiles, capture, tuning, standalone mode detection
 (`test_standalone`), timezone sync and the MRS100 paths.
 
@@ -98,9 +98,27 @@ make reports        # rapport JUnit dans reports/
 ```
 
 Le workflow `.github/workflows/ci.yaml` exécute les tests, le lint add-on, le
-smoke test autonome, le E2E HA Container et le E2E Supervisor sur chaque
-push/PR ; un job `gate` rend le statut global vert uniquement si tous
-réussissent. Les rapports JUnit sont archivés.
+smoke test autonome, le E2E HA Container et le E2E Supervisor sur les PR ; un
+job `gate` rend le statut global vert uniquement si tous réussissent. Les
+rapports JUnit sont archivés.
+
+### Pourquoi les tests ne sont pas rejoués sur `main`
+
+`main` est protégé par `strict`, `enforce_admins`, l’interdiction du force push
+et un check requis `CI`. Une PR doit donc être à jour avec `main` avant fusion.
+Les checks de PR s’exécutent sur le commit de merge PR + base ; après fusion,
+l’arbre de `main` est identique à cet arbre testé. Rejouer toute la suite sur
+`main` doublerait le temps machine sans couvrir de code supplémentaire.
+
+La stratégie reste valable tant que :
+
+- toutes les modifications passent par une PR ;
+- `strict` et `enforce_admins` restent activés ;
+- les fusions ne sont pas regroupées hors PR ;
+- le check requis reste l’agrégateur `CI`.
+
+Si l’une de ces conditions change, il faudra réévaluer un smoke post-merge ou
+une merge queue.
 
 ## Known validation gaps
 
