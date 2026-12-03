@@ -61,6 +61,14 @@ entities:
       namespace: Appliance.Control.ToggleX
       fields: { onoff: "togglex[0].onoff" }
 EOF
+# The production image carries the release profile engine.
+docker run --rm --entrypoint python3 -e PYTHONPATH=/opt/custom_broker \
+    "$BROKER_IMAGE" - <<'PYENGINE'
+import profile_engine
+assert profile_engine.ENGINE_VERSION == "2.7.0"
+print("engine version: OK")
+PYENGINE
+
 # Content-to-polling policy: sensor_fast must stay periodic despite PUSH.
 docker run --rm -i --entrypoint python3 -e PYTHONPATH=/opt/custom_broker "$BROKER_IMAGE" - <<'PY'
 import yaml
