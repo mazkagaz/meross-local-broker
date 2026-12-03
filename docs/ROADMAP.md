@@ -70,7 +70,7 @@ Principles:
 | PT-5 | P0       | done    | Integration clock diagnostics                             | Per-device smoothed drift, usable timestamp/fallback, diagnostics block; no active sync in the integration                                                                                 |
 | PT-6 | P0       | done    | Generic energy accumulator                                | Total/day/hour derived from power with trapezoidal integration; gap handling; per-device persistence; profile `energy` block and runtime tests                                             |
 | PT-7 | P0       | done    | MSS310 and MSS305 profiles                                | MSS310 energy block, bundled MSS305 profile with sensor_fast/energy, profile, functional and parity tests                                                                                  |
-| PT-8 | P1       | planned | Energy persistence lifecycle                              | Preserve across restart/reload/update/reinstall; purge only when the device is removed from Home Assistant                                                                                 |
+| PT-8 | P1       | done    | Energy persistence lifecycle                              | Snapshot/restore covers restart/reload/update; removal through unbind and repair purges runtime state; persistence keyed by stable device UUID                                             |
 | PT-9 | P1       | planned | Telemetry test matrix                                     | Schema, compiler, scheduler, clock, energy, persistence and profile parity tests                                                                                                           |
 
 ## Rules
