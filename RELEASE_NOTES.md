@@ -1,3 +1,21 @@
+# Notes de version — 1.9.0
+
+## 1.9.0 — télémétrie des profils
+
+- schéma v3 et classification `content` obligatoire ;
+- polling générique piloté par le contenu, avec `sensor_fast` périodique ;
+- suivi et synchronisation d’horloge côté broker ;
+- énergie totale/jour/heure générique et persistance par identité d’appareil ;
+- profil MSS305 ajouté, avec `Electricity` en `sensor_fast` et bloc `energy` ;
+- téléchargements Android de la Web UI fiabilisés ;
+- couverture du helper mDNS et gate de tests par liens module → tests ;
+- moteur de profils **2.7.0**, Mosquitto 2.1, paho-mqtt 2.x et SQLAlchemy 2.x ;
+- tests broker : **369 passed, 1 skipped, 34 subtests**.
+
+Le profil MSS305 est livré mais **non validé matériellement** ; MSS310 reste
+également en cours de validation. Aucun support matériel n’est déclaré validé
+par cette release.
+
 # Notes de version — 1.7.16
 
 ## 1.7.16 — séquence de session MQTT

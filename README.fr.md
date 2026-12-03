@@ -38,9 +38,9 @@ la [matrice des appareils supportés](docs/SUPPORT.fr.md).
 
 | Brique                         | Version actuelle | Remarques                                                                                                                                                                                                                       |
 | ------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Broker                         | 1.8.1            | Séquence de session MQTT ; identifiants dans les logs admin ; durcissement des accès ; téléchargement redacted ; logs compacts ; mesures MSS310 ; paho-mqtt 2.x ; SQLAlchemy 2.x ; Mosquitto 2.1 ; **1.5.0+** pour HA Container |
-| Intégration Meross Local Cloud | 4.0.9            | moteur profils 2.6 ; MSL610 final                                                                                                                                                                                               |
-| Meross Local Pairer            | 2.5.0            | découverte et appairage HTTPS uniquement                                                                                                                                                                                        |
+| Broker                         | 1.9.0            | Séquence de session MQTT ; identifiants dans les logs admin ; durcissement des accès ; téléchargement redacted ; logs compacts ; mesures MSS310 ; paho-mqtt 2.x ; SQLAlchemy 2.x ; Mosquitto 2.1 ; **1.5.0+** pour HA Container |
+| Intégration Meross Local Cloud | 4.1.0            | moteur profils 2.7 ; télémétrie des profils                                                                                                                                                                                     |
+| Meross Local Pairer            | 2.5.1            | découverte et appairage HTTPS uniquement                                                                                                                                                                                        |
 
 ## Ports
 
@@ -161,7 +161,7 @@ Le broker doit être en **1.3.1 ou plus récent** : l'intégration récupère et
 **1.4.4** rend l’association des profils automatique et fiable (le refresh
 manuel de l’ability reste disponible). **1.4.6** livre le profil MRS100
 `2026.11.3` et ses icônes de mouvement ; **1.4.8** ajoute l’entité Position et
-les durées en champ de saisie. Installer l’intégration **4.0.9** au préalable.
+les durées en champ de saisie. Installer l’intégration **4.1.0** au préalable.
 Les options « ignorer la validation » n'existent plus.
 L'option User-Agent de l'intégration se règle dans
 **Paramètres → Appareils et services → Meross Local Cloud → Configurer**.
