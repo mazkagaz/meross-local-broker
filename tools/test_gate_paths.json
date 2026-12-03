@@ -14,7 +14,8 @@
       "exclude": [
         "meross_local_broker/rootfs/opt/custom_broker/test_*.py",
         "meross_local_broker/rootfs/opt/custom_broker/__pycache__/*",
-        "meross_local_broker/rootfs/opt/custom_broker/test_data/*"
+        "meross_local_broker/rootfs/opt/custom_broker/test_data/*",
+        "meross_local_broker/rootfs/opt/custom_broker/profile_engine/UPSTREAM.md"
       ],
       "unit": true,
       "functional": true,
