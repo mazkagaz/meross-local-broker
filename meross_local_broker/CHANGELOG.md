@@ -1,5 +1,9 @@
 ## Unreleased
 
+- **Profils**
+  - schéma v3 : classification `content` obligatoire pour chaque namespace ;
+  - migration des 20 profils livrés vers `schema_version: 3` ;
+  - validation des profils legacy v1/v2 avec avertissement.
 - **Home Assistant**
   - ajout de l’URL de documentation de l’add-on pour le lien « Visit page »
     de la page d’information.

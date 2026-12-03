@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/mazkagaz/meross-local-broker/docs/device-profiles.schema.json",
-  "title": "Meross Local device profile (v2)",
-  "description": "Declarative description of a Meross device: identity, payloads, entities, polling and typed quirks. Data only: never executed. Evolution policy: additive optional fields keep the major version; only breaking changes increment schema_version. Profiles may declare schema_version 1 or 2; the engine applies defaults. Unknown x-* keys are preserved; unknown core keys are rejected.",
+  "title": "Meross Local device profile (v3)",
+  "description": "Declarative description of a Meross device: identity, payloads, entities, polling and typed quirks. Data only: never executed. Evolution policy: additive optional fields keep the major version; only breaking changes increment schema_version. Profiles may declare schema_version 1, 2 or 3; v3 requires a content classification for every namespace. Unknown x-* keys are preserved; unknown core keys are rejected.",
   "type": "object",
   "required": ["schema_version", "profile", "match", "entities"],
   "additionalProperties": false,
@@ -11,7 +11,7 @@
   },
   "properties": {
     "schema_version": {
-      "enum": [1, 2]
+      "enum": [1, 2, 3]
     },
     "profile": {
       "type": "object",
@@ -205,6 +205,20 @@
           },
           "polling": {
             "$ref": "#/$defs/polling"
+          },
+          "content": {
+            "type": "string",
+            "enum": [
+              "constant",
+              "info",
+              "config",
+              "control",
+              "state",
+              "sensor_fast",
+              "sensor_slow",
+              "history"
+            ],
+            "description": "Semantic polling class for this namespace; required by schema v3."
           }
         }
       }
@@ -678,5 +692,42 @@
         }
       ]
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schema_version": {
+            "const": 3
+          }
+        },
+        "required": ["schema_version"]
+      },
+      "then": {
+        "properties": {
+          "payloads": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["methods", "content"]
+            }
+          },
+          "subdevices": {
+            "type": "array",
+            "items": {
+              "properties": {
+                "payloads": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": ["methods", "content"]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

@@ -39,7 +39,7 @@ référencés.
 ## Structure
 
 ```yaml
-schema_version: 2
+schema_version: 3
 profile:
   id: meross.exemple
   version: "2026.11.0"
@@ -52,6 +52,7 @@ match:
 payloads:
   Appliance.Control.ToggleX:
     methods: [GET, SET, GETACK, SETACK, PUSH]
+    content: control
     polling:
       strategy: default # default | smart | once | chunked
       period_s: 30

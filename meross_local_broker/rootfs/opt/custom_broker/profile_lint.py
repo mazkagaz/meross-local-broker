@@ -52,6 +52,17 @@ def _check_scope(entities: Iterable[dict], payloads: Dict[str, Any],
                     f"namespace {namespace!r} is not declared in payloads")
 
 
+def _warn_legacy_content(filename: str, scope: str,
+                         payloads: Dict[str, Any],
+                         warnings: List[str]) -> None:
+    """Keep legacy schema versions usable while content is adopted."""
+    for namespace, payload in payloads.items():
+        if isinstance(payload, dict) and "content" not in payload:
+            warnings.append(
+                f"{filename}:{scope}: {namespace} has no content; "
+                "required for schema v3")
+
+
 def lint_documents(
         documents: Iterable[Tuple[str, dict]],
         validator: jsonschema.Draft202012Validator
@@ -77,6 +88,13 @@ def lint_documents(
         profile_ids[profile_id] = filename
 
         payloads = profile.get("payloads") or {}
+        if profile.get("schema_version", 1) < 3:
+            _warn_legacy_content(filename, profile_id, payloads, warnings)
+        for index, subdevice in enumerate(profile.get("subdevices") or []):
+            if profile.get("schema_version", 1) < 3:
+                _warn_legacy_content(
+                    filename, f"{profile_id}:subdevice[{index}]",
+                    subdevice.get("payloads") or {}, warnings)
         _check_scope(profile.get("entities") or [], payloads,
                      f"{filename}:{profile_id}", False, errors)
 

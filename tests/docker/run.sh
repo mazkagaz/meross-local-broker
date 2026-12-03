@@ -40,6 +40,34 @@ trap cleanup EXIT
 docker image inspect "$BROKER_IMAGE" >/dev/null 2>&1 || docker pull "$BROKER_IMAGE"
 docker image inspect "$HA_IMAGE" >/dev/null 2>&1 || docker pull "$HA_IMAGE"
 
+# Schema v3: the shipped profiles must lint, and a v3 namespace without
+# content must be rejected by the production linter.
+docker run --rm --entrypoint python3 "$BROKER_IMAGE" \
+    /opt/custom_broker/profile_lint.py /opt/custom_broker/device_profiles
+cat > "$WORK/invalid-profile.yaml" <<'EOF'
+schema_version: 3
+profile:
+  id: test.invalid
+  version: "1"
+match:
+  type: [test]
+payloads:
+  Appliance.Control.ToggleX:
+    methods: [GETACK]
+entities:
+  - key: switch
+    platform: switch
+    state:
+      namespace: Appliance.Control.ToggleX
+      fields: { onoff: "togglex[0].onoff" }
+EOF
+if docker run --rm --entrypoint python3 -v "$WORK:/tmp" "$BROKER_IMAGE" \
+    /opt/custom_broker/profile_lint.py --schema \
+    /opt/custom_broker/device_profiles/schema.json /tmp/invalid-profile.yaml; then
+    echo "profile schema v3 accepted a namespace without content" >&2
+    exit 1
+fi
+
 mkdir -p "$HA_CONFIG/custom_components" "$BROKER_DATA"
 cp -a "$CLOUD_ROOT/custom_components/meross_local_cloud" \
     "$HA_CONFIG/custom_components/"
