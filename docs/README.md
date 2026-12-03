@@ -31,6 +31,7 @@ pour les formats et les contrats.
 ### Conception
 
 - [D2 — Schéma et moteur](design/D2-PLAN.md)
+- [Profils, télémétrie, horloge et énergie](design/PROFILE-TELEMETRY.md)
 - [D2.2 — Chemins, matching, compilation](design/D2.2-PLAN.md)
 - [D2b — Parité du catalogue](design/D2b-PARITY.md)
 - [D4 — Surcharges, capture, rechargement](design/D4-GUIDE.md)
