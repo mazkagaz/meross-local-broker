@@ -25,6 +25,9 @@ from db_helper import dbhelper
 from logger import get_logger, set_logger_level
 from model.db_models import Device
 import mqtt_integrity
+from clock_sync import ClockObserver, ClockPolicy
+from profile_match import match_devices
+from profiles import get_catalog
 from protocol import _build_mqtt_message
 from timezone_utils import build_time_payload, build_time_rules, needs_time_sync
 from time_utils import to_epoch, utcnow
@@ -59,7 +62,6 @@ _DEVICE_REFRESH_INTERVAL_SECONDS = 60
 # Minimum interval between two Appliance.System.Time pushes to the same device (avoids loops if a device refuses it)
 _TIMEZONE_SYNC_COOLDOWN_SECONDS = 600
 _CLOCK_NAMESPACE = 'Appliance.System.Clock'
-_CLOCK_DRIFT_SECONDS = 5
 
 # MRS100 / roller-shutter support. The official cloud persists signalOpen /
 # signalClose and re-applies them to the device; the local broker emulates it.
@@ -162,6 +164,8 @@ class Broker:
         self._cover_config_reapply_ts = {}
         self._ability_request_ts = {}
         self._bridges = {}
+        self._clock_observer = ClockObserver()
+        self._clock_policy_cache = {}
 
         self._nat_table = ExpiringDict(max_age_seconds=30, max_len=50000)
         # messageId -> app response topic of the requesting client
@@ -343,6 +347,66 @@ class Broker:
         thread.start()
         return thread
 
+    def _clock_policy(self, device_uuid: str) -> ClockPolicy:
+        """Resolve the optional clock block from the device's matched profile."""
+        try:
+            catalog = get_catalog()
+            device = dbhelper.get_device_by_uuid(device_uuid=device_uuid)
+            if device is None:
+                return ClockPolicy()
+            get_ability = getattr(dbhelper, 'get_device_ability', None)
+            ability = get_ability(device_uuid) if get_ability is not None else None
+            cache_key = (
+                device_uuid,
+                catalog.revision,
+                getattr(ability, 'updated_at', None),
+                getattr(device, 'device_type', None),
+                getattr(device, 'sub_type', None),
+            )
+            cached = self._clock_policy_cache.get(cache_key)
+            if cached is not None:
+                return cached
+            matches = match_devices(
+                catalog, [device],
+                lambda uuid: ability if uuid == device_uuid else None)
+            descriptor = matches.get(device_uuid)
+            profile_id = descriptor.get('id') if descriptor else None
+            profile = catalog.profiles.get(profile_id)
+            policy = ClockPolicy.from_profile(profile)
+            self._clock_policy_cache[cache_key] = policy
+            return policy
+        except Exception:  # noqa: BLE001 - a clock policy must never break MQTT
+            l.debug("Unable to resolve clock policy for %s", device_uuid,
+                    exc_info=True)
+            return ClockPolicy()
+
+    def _observe_device_clock(self, device_uuid: str, header: dict,
+                              user) -> None:
+        """Track a device timestamp and actively sync after sustained drift."""
+        def _sync(observed_uuid: str, received_at: int) -> None:
+            self._publish_clock_sync(observed_uuid, user)
+
+        try:
+            self._clock_observer.observe(
+                device_uuid, header, time.time(),
+                self._clock_policy(device_uuid), _sync)
+        except Exception:  # noqa: BLE001 - observation is best effort
+            l.debug("Unable to track clock for device %s", device_uuid,
+                    exc_info=True)
+
+    def _publish_clock_sync(self, device_uuid: str, user) -> bool:
+        """Send the current epoch to a device whose clock is persistently off."""
+        now = int(time.time())
+        msg, _ = _build_mqtt_message(
+            method='PUSH', namespace=_CLOCK_NAMESPACE,
+            payload={'clock': {'timestamp': now}},
+            dev_key=user.mqtt_key,
+            header_from=f"/appliance/{device_uuid}/publish",
+            trigger_src='CloudControl')
+        self.c.publish(topic=f"/appliance/{device_uuid}/subscribe", payload=msg)
+        l.info("Synced clock for device %s (now=%s)", device_uuid, now)
+        return True
+
     def _handle_device_publication(self, device_uuid: str, topic: str, payload: dict):
         # Keep the device-scope recorder and also emit an explicit rx frame for
         # the unified all/wildcard modes. The capture layer deduplicates it
@@ -381,8 +445,11 @@ class Broker:
 
         # Cache the ability document. Besides being useful metadata for the app,
         # it lets us create the roller-shutter channel before System.All arrives.
-        namespace = payload.get('header', {}).get('namespace', {})
-        method = payload.get('header', {}).get('method', {})
+        header = payload.get('header') or {}
+        namespace = header.get('namespace', {})
+        method = header.get('method', {})
+        if namespace != _CLOCK_NAMESPACE:
+            self._observe_device_clock(device_uuid, header, user)
 
         # Some devices require the broker to acknowledge their binding message in order to complete the process.
         if namespace == 'Appliance.Control.Bind' and method == 'SET':
@@ -533,6 +600,10 @@ class Broker:
     def _reply_to_clock_push(self, device_uuid: str, payload: dict,
                              user) -> bool:
         """Reply to a boot-relative Clock PUSH with the current epoch time."""
+        policy = self._clock_policy(device_uuid)
+        if not policy.enabled:
+            l.debug("Clock sync disabled for device %s", device_uuid)
+            return False
         clock = (payload.get('payload') or {}).get('clock') or {}
         timestamp = clock.get('timestamp')
         if isinstance(timestamp, bool) or not isinstance(timestamp, (int, float)):
@@ -540,7 +611,7 @@ class Broker:
                       device_uuid, timestamp)
             return False
         now = int(time.time())
-        if abs(now - int(timestamp)) <= _CLOCK_DRIFT_SECONDS:
+        if abs(now - int(timestamp)) <= policy.sync_after_s:
             l.debug("Clock for device %s is already current (%s)", device_uuid,
                     timestamp)
             return False
@@ -685,6 +756,10 @@ class Broker:
                 del self._devices_sys_info_timestamp[uuid]
             self._cover_config_reapply_ts.pop(uuid, None)
             self._ability_request_ts.pop(uuid, None)
+            self._clock_observer.forget(uuid)
+            self._clock_policy_cache = {
+                key: value for key, value in self._clock_policy_cache.items()
+                if key[0] != uuid}
 
             # Stop the corresponding bridge
             bridge = self._bridges.get(uuid)

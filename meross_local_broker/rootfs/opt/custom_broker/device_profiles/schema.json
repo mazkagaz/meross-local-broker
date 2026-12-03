@@ -55,6 +55,32 @@
     },
     "quirks": {
       "$ref": "#/$defs/quirks"
+    },
+    "clock": {
+      "type": "object",
+      "description": "Clock drift tracking and active sync policy.",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "default": true
+        },
+        "warn_after_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "sync_after_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "tolerance_samples": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
     }
   },
   "$defs": {

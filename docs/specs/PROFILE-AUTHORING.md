@@ -49,6 +49,22 @@ Un bloc `polling:` explicite reste prioritaire, champ par champ, pour les cas
 exceptionnels. Les décisions d’architecture, d’horloge et d’énergie sont
 décrites dans [PROFILE-TELEMETRY](../design/PROFILE-TELEMETRY.md).
 
+### Horloge
+
+Le suivi d’horloge est actif par défaut. Un profil peut l’ajuster ou le
+désactiver pour un appareil dont les timestamps ne sont pas exploitables :
+
+```yaml
+clock:
+  enabled: true # false pour désactiver toute synchronisation active
+  warn_after_s: 2 # seuil de diagnostic
+  sync_after_s: 5 # seuil de synchronisation après dérive persistante
+  tolerance_samples: 3
+```
+
+Le broker ignore les timestamps nuls ou boot-relatifs et ne synchronise
+qu’après plusieurs échantillons concordants.
+
 ## Structure
 
 ```yaml

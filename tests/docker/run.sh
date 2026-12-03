@@ -80,6 +80,23 @@ assert electricity.polling.push is False
 print("content polling: OK")
 PY
 
+# Clock tracking: sustained drift triggers exactly one active sync.
+docker run --rm -i --entrypoint python3 -e PYTHONPATH=/opt/custom_broker \
+    "$BROKER_IMAGE" - <<'PYCLOCK'
+from clock_sync import ClockObserver, ClockPolicy
+
+synced = []
+observer = ClockObserver()
+policy = ClockPolicy(tolerance_samples=3)
+now = 1_700_000_000
+for _ in range(3):
+    observer.observe(
+        "device", {"timestamp": now + 10}, now, policy,
+        lambda uuid, when: synced.append((uuid, when)))
+assert synced == [("device", now)], synced
+print("clock sync: OK")
+PYCLOCK
+
 if docker run --rm --entrypoint python3 -v "$WORK:/tmp" "$BROKER_IMAGE" \
     /opt/custom_broker/profile_lint.py --schema \
     /opt/custom_broker/device_profiles/schema.json /tmp/invalid-profile.yaml; then
