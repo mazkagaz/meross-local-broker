@@ -36,7 +36,7 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | MSS305 support                       | in-progress | Profile/entities, content, polling and energy               | Power-cycle capture available; implementation tracked by PT-1…PT-7                                                                                                                              |
 | MSS310 measurements                  | in-progress | Validate electricity polling, energy and scales on hardware | Profile fix and refresh tracked by PT-1…PT-7; hardware confirmation still pending                                                                                                               |
 | Test suite review                    | done        | Complete audit of unit, functional, E2E and CI gates        | [Report](docs/testing/TEST-REVIEW.md)                                                                                                                                                           |
-| Profile telemetry                    | planned     | Mandatory content, polling policy, clock sync, energy       | [Architecture and decisions](design/PROFILE-TELEMETRY.md); tracked by PT-1…PT-9                                                                                                                 |
+| Profile telemetry                    | in-progress | Mandatory content, polling policy, clock sync, energy       | [Architecture and decisions](design/PROFILE-TELEMETRY.md); tracked by PT-1…PT-9                                                                                                                 |
 
 ## Test review actions
 
