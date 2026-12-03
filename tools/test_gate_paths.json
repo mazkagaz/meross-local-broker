@@ -14,7 +14,8 @@
       "exclude": [
         "meross_local_broker/rootfs/opt/custom_broker/test_*.py",
         "meross_local_broker/rootfs/opt/custom_broker/__pycache__/*",
-        "meross_local_broker/rootfs/opt/custom_broker/test_data/*"
+        "meross_local_broker/rootfs/opt/custom_broker/test_data/*",
+        "meross_local_broker/rootfs/opt/custom_broker/profile_engine/UPSTREAM.md"
       ],
       "unit": true,
       "functional": true,
@@ -176,6 +177,12 @@
         "source": "meross_local_broker/rootfs/opt/custom_broker/device_profiles/schema.json",
         "tests": [
           "meross_local_broker/rootfs/opt/custom_broker/test_profile_lint.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/models.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_parity.py"
         ]
       }
     ]

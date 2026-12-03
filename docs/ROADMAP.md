@@ -61,17 +61,17 @@ Principles:
 - clock sync is a broker-wide default with a profile opt-out;
 - energy is derived generically from power and persisted per device identity.
 
-| ID   | Priority | Status  | Scope                                                     | Validation / notes                                                                                                        |
-| ---- | -------- | ------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| PT-1 | P0       | done    | Profile schema v3: mandatory `content` for each namespace | Schema v3, linter warnings for legacy profiles, 20 bundled profiles migrated; unit and Docker functional checks           |
-| PT-2 | P0       | planned | Content-to-polling policy                                 | `sensor_fast` polls repeatedly even with PUSH; `control`/`state` keep push behavior; explicit `polling` overrides content |
-| PT-3 | P0       | planned | Generic scheduler refresh                                 | Sensor namespaces are requested periodically; batching, rate limits and reconnect refresh preserved                       |
-| PT-4 | P0       | planned | Broker clock tracking and sync                            | Warn after 2 s, sync after a sustained 5 s drift; ignore zero/boot-relative timestamps; `clock.enabled: false` opt-out    |
-| PT-5 | P0       | planned | Integration clock diagnostics                             | Track device timestamps, expose drift/sync state, no duplicate active sync                                                |
-| PT-6 | P0       | planned | Generic energy accumulator                                | Total/day/hour from power; trapezoidal integration; gap handling; persistence by stable device identity                   |
-| PT-7 | P0       | planned | MSS310 and MSS305 profiles                                | `sensor_fast`, `energy`, MSS305 bundled profile; no model-specific code                                                   |
-| PT-8 | P1       | planned | Energy persistence lifecycle                              | Preserve across restart/reload/update/reinstall; purge only when the device is removed from Home Assistant                |
-| PT-9 | P1       | planned | Telemetry test matrix                                     | Schema, compiler, scheduler, clock, energy, persistence and profile parity tests                                          |
+| ID   | Priority | Status  | Scope                                                     | Validation / notes                                                                                                                                                                         |
+| ---- | -------- | ------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| PT-1 | P0       | done    | Profile schema v3: mandatory `content` for each namespace | Schema v3, linter warnings for legacy profiles, 20 bundled profiles migrated; unit and Docker functional checks                                                                            |
+| PT-2 | P0       | done    | Content-to-polling policy                                 | Compiler mapping: `sensor_fast` 30 s despite PUSH, `sensor_slow`/`history` 300 s, `control`/`state` keep PUSH; explicit `polling` overrides field by field; unit, parity and Docker checks |
+| PT-3 | P0       | planned | Generic scheduler refresh                                 | Sensor namespaces are requested periodically; batching, rate limits and reconnect refresh preserved                                                                                        |
+| PT-4 | P0       | planned | Broker clock tracking and sync                            | Warn after 2 s, sync after a sustained 5 s drift; ignore zero/boot-relative timestamps; `clock.enabled: false` opt-out                                                                     |
+| PT-5 | P0       | planned | Integration clock diagnostics                             | Track device timestamps, expose drift/sync state, no duplicate active sync                                                                                                                 |
+| PT-6 | P0       | planned | Generic energy accumulator                                | Total/day/hour from power; trapezoidal integration; gap handling; persistence by stable device identity                                                                                    |
+| PT-7 | P0       | planned | MSS310 and MSS305 profiles                                | `sensor_fast`, `energy`, MSS305 bundled profile; no model-specific code                                                                                                                    |
+| PT-8 | P1       | planned | Energy persistence lifecycle                              | Preserve across restart/reload/update/reinstall; purge only when the device is removed from Home Assistant                                                                                 |
+| PT-9 | P1       | planned | Telemetry test matrix                                     | Schema, compiler, scheduler, clock, energy, persistence and profile parity tests                                                                                                           |
 
 ## Rules
 

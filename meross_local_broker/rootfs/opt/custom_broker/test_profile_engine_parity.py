@@ -44,6 +44,24 @@ class SharedProfileEngineTest(unittest.TestCase):
                     compiled.entities or compiled.subdevices,
                     f"{profile_id} exposes no entity or template")
 
+    def test_content_policy_is_compiled(self):
+        data = ProfileCatalog(str(PROFILES)).profiles["meross.mss310"]
+        compiled = profile_engine.compile_profile(profile_engine.ProfileMeta(
+            id="meross.mss310", version="test", source="test",
+            digest=None, requires_engine=None, data=data,
+        ))
+
+        electricity = compiled.namespaces["Appliance.Control.Electricity"]
+        self.assertEqual(electricity.content, "sensor_fast")
+        self.assertEqual(electricity.polling.strategy, "smart")
+        self.assertEqual(electricity.polling.period_s, 30)
+        self.assertFalse(electricity.polling.push)
+
+        toggle = compiled.namespaces["Appliance.Control.ToggleX"]
+        self.assertEqual(toggle.content, "control")
+        self.assertEqual(toggle.polling.strategy, "default")
+        self.assertTrue(toggle.polling.push)
+
     def test_runtime_golden_frames(self):
         profile = profile_engine.ProfileMeta(
             id="meross.mrs100",

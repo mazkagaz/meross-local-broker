@@ -29,12 +29,25 @@ Le linter vérifie le schéma JSON, l’unicité des IDs de profil, l’unicité
 clés d’entité, les plateformes, les hubs et la présence des namespaces
 référencés.
 
-> **Évolution planifiée — schéma v3.** Chaque namespace devra déclarer un
-> `content` (`constant`, `info`, `config`, `control`, `state`, `sensor_fast`,
-> `sensor_slow`, `history`). Le polling d’un capteur ne devra plus dépendre de
-> la seule présence de `PUSH`. Les décisions d’architecture, d’horloge et
-> d’énergie sont décrites dans
-> [PROFILE-TELEMETRY](../design/PROFILE-TELEMETRY.md).
+**Schéma v3 — `content` obligatoire.** Chaque namespace déclare un `content`
+(`constant`, `info`, `config`, `control`, `state`, `sensor_fast`,
+`sensor_slow`, `history`). Le polling d’un capteur ne dépend plus de la seule
+présence de `PUSH` :
+
+| `content`     | Politique de polling                                   |
+| ------------- | ------------------------------------------------------ |
+| `constant`    | Une lecture, puis plus de polling                      |
+| `info`        | Période 600 s                                          |
+| `config`      | Période 300 s                                          |
+| `control`     | Période 60 s si `PUSH` absent, sinon piloté par `PUSH` |
+| `state`       | Période 60 s si `PUSH` absent, sinon piloté par `PUSH` |
+| `sensor_fast` | Période 30 s, même si `PUSH` est déclaré               |
+| `sensor_slow` | Période 300 s                                          |
+| `history`     | Période 300 s                                          |
+
+Un bloc `polling:` explicite reste prioritaire, champ par champ, pour les cas
+exceptionnels. Les décisions d’architecture, d’horloge et d’énergie sont
+décrites dans [PROFILE-TELEMETRY](../design/PROFILE-TELEMETRY.md).
 
 ## Structure
 
@@ -53,7 +66,7 @@ payloads:
   Appliance.Control.ToggleX:
     methods: [GET, SET, GETACK, SETACK, PUSH]
     content: control
-    polling:
+    polling: # facultatif : surcharge la politique déduite de content
       strategy: default # default | smart | once | chunked
       period_s: 30
       push: true

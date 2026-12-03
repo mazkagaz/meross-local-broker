@@ -33,32 +33,36 @@ parce qu’il déclare `PUSH`.
 
 ## 1. `content` obligatoire
 
-Le schéma de profil passera à une version où chaque namespace déclare :
+Le schéma de profil v3 impose que chaque namespace déclare :
 
 ```yaml
 content: constant
 # ou : info, config, control, state, sensor_fast, sensor_slow, history
 ```
 
-Le schéma actuel doit être étendu de façon additive, puis les profils livrés
-seront migrés. Le linter refusera un namespace sans `content` ; les profils
-legacy pourront être acceptés temporairement avec un avertissement explicite,
-mais aucun nouveau profil ne pourra être publié sans classification.
+Le linter refuse un namespace v3 sans `content` ; les profils legacy v1/v2
+restent acceptés avec un avertissement explicite, mais aucun nouveau profil ne
+peut être publié sans classification.
 
-### Correspondance prévue
+### Correspondance appliquée
 
-| `content`     | Politique                                      |
-| ------------- | ---------------------------------------------- |
-| `constant`    | Une seule lecture après connexion.             |
-| `info`        | Polling lent.                                  |
-| `config`      | Polling lent.                                  |
-| `control`     | État piloté, PUSH privilégié.                  |
-| `state`       | État observationnel, PUSH privilégié.          |
-| `sensor_fast` | Polling périodique même si `PUSH` est déclaré. |
-| `sensor_slow` | Polling périodique lent.                       |
-| `history`     | Polling des données historiques.               |
+Le compilateur traduit `content` en politique de polling. Un bloc `polling:`
+explicite reste prioritaire, champ par champ.
 
-Un bloc `polling:` explicite reste prioritaire pour les cas exceptionnels.
+| `content`     | Stratégie | Période | `push` effectif |
+| ------------- | --------- | ------- | --------------- |
+| `constant`    | `once`    | 60 s    | `false`         |
+| `info`        | `default` | 600 s   | `false`         |
+| `config`      | `default` | 300 s   | `false`         |
+| `control`     | `default` | 60 s    | selon `PUSH`    |
+| `state`       | `default` | 60 s    | selon `PUSH`    |
+| `sensor_fast` | `smart`   | 30 s    | `false`         |
+| `sensor_slow` | `smart`   | 300 s   | `false`         |
+| `history`     | `smart`   | 300 s   | `false`         |
+
+Pour `control` et `state`, un namespace qui déclare `PUSH` reste piloté par
+`PUSH` et n’est pas interrogé périodiquement. Pour `sensor_fast`, `PUSH` est
+ignoré pour le polling : la mesure est redemandée périodiquement.
 
 ## 2. Scheduler
 
