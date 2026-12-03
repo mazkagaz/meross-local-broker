@@ -17,14 +17,16 @@
         "meross_local_broker/rootfs/opt/custom_broker/test_data/*"
       ],
       "unit": true,
-      "functional": true
+      "functional": true,
+      "test_link": true
     },
     {
       "name": "broker-webui",
       "include": ["meross_local_broker/addon_web_ui/src/*"],
       "exclude": ["meross_local_broker/addon_web_ui/src/*.spec.ts"],
       "unit": true,
-      "functional": true
+      "functional": true,
+      "test_link": true
     },
     {
       "name": "broker-infra",
@@ -38,7 +40,10 @@
     }
   ],
   "unit_tests": {
-    "include": ["meross_local_broker/rootfs/opt/custom_broker/test_*.py"]
+    "include": [
+      "meross_local_broker/rootfs/opt/custom_broker/test_*.py",
+      "meross_local_broker/addon_web_ui/src/**/*.spec.ts"
+    ]
   },
   "functional_tests": {
     "include": [
@@ -46,6 +51,127 @@
       "tests/supervisor/*",
       "tools/test_standalone_docker.sh",
       "tools/test_image_startup.sh"
+    ]
+  },
+  "module_links": {
+    "rules": [
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/*.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_*.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/blueprints/*.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_{stem}*.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/addon_web_ui/src/**/*.ts",
+        "tests": ["{dir}/{stem}.spec.ts"]
+      },
+      {
+        "source": "meross_local_broker/addon_web_ui/src/**/*.component.html",
+        "tests": ["{dir}/{component}.component.spec.ts"]
+      },
+      {
+        "source": "meross_local_broker/addon_web_ui/src/**/*.component.scss",
+        "tests": ["{dir}/{component}.component.spec.ts"]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/*.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_{stem}.py",
+          "meross_local_broker/rootfs/opt/custom_broker/test_{stem}_*.py"
+        ]
+      }
+    ],
+    "overrides": [
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/blueprints/tuning.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_tuning_api.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/blueprints/devs.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_http_api.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/blueprints/auth.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_http_api.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/blueprints/admin.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_http_api.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/blueprints/device.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_http_api.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/blueprints/hub.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_http_api.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/blueprints/log.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_log_redaction.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/blueprints/profile.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_tuning_api.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/authentication.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_http_api.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/db_helper.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_http_api.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/compiler.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_parity.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/runtime.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_parity.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/registry.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_parity.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/match.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_match.py"
+        ]
+      }
     ]
   }
 }

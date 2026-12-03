@@ -8,10 +8,13 @@
     révocation du blob différée de 10 secondes, pour laisser au WebView
     Android de l’application Home Assistant le temps de lire le fichier.
 - **Tests**
+  - feature-test gate : lien explicite entre chaque module modifié et ses
+    tests, avec table de correspondance et exceptions documentées ;
   - couverture unitaire de `mdns_register.py` : arguments CLI, conversion TXT,
     enregistrement, mise à jour et désenregistrement ;
   - test fonctionnel du CLI avec un D-Bus simulé ;
-  - suppression des imports inutilisés `sys` et `pkg_resources`.
+  - suppression des imports inutilisés `sys` et `pkg_resources` ;
+  - correction des liens inter-dépôts dans la documentation et les PR passées.
 
 ## 1.8.1
 
@@ -241,7 +244,7 @@
 - **Énergie** : l'entité `consumption` est conservée ; la MSS310 est
   officiellement une prise avec mesure d'énergie, mais aucune trame de
   consommation réelle n'a encore été capturée.
-- **Tests** : valeurs réelles de l'issue #45 rejouées (charge branchée et
+- **Tests** : valeurs réelles de l'issue [#45](https://github.com/mazkagaz/meross-local-cloud/issues/45) rejouées (charge branchée et
   débranchée) ; **270 passed**, 1 skipped, 27 subtests ; lint profils 0 erreur.
 - Aucun changement d'intégration, de paireur ou d'API.
 
@@ -270,7 +273,7 @@
   - suppression du `GET`/`GETACK` ToggleX qui redémarrait les MSS310 ;
   - commandes ON/OFF avec `togglex` objet ;
   - échelles MSS310 corrigées et entité énergie kWh ;
-  - prise **MSS110** validée en firmware **2.2.4** (issue #31) : SET
+  - prise **MSS110** validée en firmware **2.2.4** (issue [#31](https://github.com/mazkagaz/meross-local-cloud/issues/31)) : SET
     `togglex` objet, PUSH tableau, aucun GET ni SETACK.
 - **Web UI**
   - onglets Tuning/Logs lisibles sur thème sombre.
@@ -1045,7 +1048,7 @@ Sécurité de l'API, des sessions et du broker MQTT.
 
 - Push the timezone and DST rules (`Appliance.System.Time`) to devices whose reported timezone is empty or
   different from the configured one, as the Meross cloud does on every connection. Without it, power-metering
-  plugs (e.g. mss310, mss210p) keep reporting 0 V / 0 A / 0 W and an empty consumption history (#42).
+  plugs (e.g. mss310, mss210p) keep reporting 0 V / 0 A / 0 W and an empty consumption history ([#42](https://github.com/albertogeniola/ha-meross-local-broker/issues/42)).
   New optional `device_timezone` setting, defaulting to the Home Assistant timezone.
 - The agent now polls `Appliance.System.All` every 60 seconds from devices whose info is stale. Devices
   reconnecting after a broker restart publish nothing on their own, so without this poll their online status
