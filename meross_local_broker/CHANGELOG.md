@@ -12,7 +12,9 @@
     timestamps nuls ou boot-relatifs ignorés, bloc `clock` de profil ;
   - énergie dérivée générique : total, jour et heure calculés par intégration
     trapézoïdale de la puissance, bloc `energy` de profil et persistance par
-    identité d’appareil.
+    identité d’appareil ;
+  - profils MSS310 et MSS305 : mesure `sensor_fast`, bloc `energy` et profil
+    MSS305 embarqué.
 - **Home Assistant**
   - ajout de l’URL de documentation de l’add-on pour le lien « Visit page »
     de la page d’information.
