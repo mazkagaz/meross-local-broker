@@ -66,7 +66,7 @@ ignoré pour le polling : la mesure est redemandée périodiquement.
 
 ## 2. Scheduler
 
-Le scheduler devra :
+Le scheduler applique la politique compilée :
 
 - interroger les namespaces `sensor_fast` à intervalle régulier ;
 - ne plus utiliser `PUSH` comme raison de supprimer le polling d’un capteur ;
@@ -74,6 +74,9 @@ Le scheduler devra :
 - conserver le batching et la limite de débit ;
 - relancer les namespaces nécessaires après reconnexion ;
 - exposer les compteurs `polls`, `batches`, `errors`, `lazy`.
+
+Un rafraîchissement explicite réarme aussi les namespaces one-shot, ce qui
+couvre la reconnexion MQTT et les commandes qui doivent relire leur état.
 
 Valeurs de départ proposées :
 
