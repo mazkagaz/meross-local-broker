@@ -1,8 +1,8 @@
-## Unreleased
+## 1.9.0 — télémétrie des profils, énergie et MSS305
 
 - **Profils**
   - schéma v3 : classification `content` obligatoire pour chaque namespace ;
-  - migration des 20 profils livrés vers `schema_version: 3` ;
+  - migration des 20 profils existants et ajout du profil MSS305 ;
   - validation des profils legacy v1/v2 avec avertissement ;
   - politique de polling dérivée de `content` : `sensor_fast` redemandé
     toutes les 30 s malgré `PUSH`, `control`/`state` pilotés par `PUSH`,
