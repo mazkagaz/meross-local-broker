@@ -29,6 +29,13 @@ Le linter vérifie le schéma JSON, l’unicité des IDs de profil, l’unicité
 clés d’entité, les plateformes, les hubs et la présence des namespaces
 référencés.
 
+> **Évolution planifiée — schéma v3.** Chaque namespace devra déclarer un
+> `content` (`constant`, `info`, `config`, `control`, `state`, `sensor_fast`,
+> `sensor_slow`, `history`). Le polling d’un capteur ne devra plus dépendre de
+> la seule présence de `PUSH`. Les décisions d’architecture, d’horloge et
+> d’énergie sont décrites dans
+> [PROFILE-TELEMETRY](../design/PROFILE-TELEMETRY.md).
+
 ## Structure
 
 ```yaml

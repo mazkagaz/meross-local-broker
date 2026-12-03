@@ -23,19 +23,20 @@ Voir [le changelog](../meross_local_broker/CHANGELOG.md) et les [releases](https
 
 Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 
-| Phase                                | Status      | Scope                                                      | Validation / notes                                                                                                                                                                              |
-| ------------------------------------ | ----------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1 — Security baseline                | done        | Logs, CORS, admin auth, ingress-only administration        | Covered by broker tests and CI                                                                                                                                                                  |
-| 2 — Tokens and MQTT integrity        | done        | Hashed sessions, Argon2id, signature/freshness/anti-replay | Covered by broker tests and CI                                                                                                                                                                  |
-| 3 — Ingress and HTTPS                | done        | HTTP 2003 ingress-only, HTTPS 2004 for LAN, CA trust       | Integration and pairer trust the CA                                                                                                                                                             |
-| 4A — paho-mqtt 2.x                   | done        | Broker, bridge, tuning and E2E simulator migration         | [PR #106](https://github.com/mazkagaz/meross-local-broker/pull/106), CI run 46825223574                                                                                                         |
-| 4B — SQLAlchemy 2.x                  | done        | Database/session layer and existing SQLite data            | [PR #108](https://github.com/mazkagaz/meross-local-broker/pull/108), CI run 46886580405                                                                                                         |
-| 4C — Mosquitto 2.1.2 + go-auth 3.0.0 | done        | MQTT broker build, auth plugin, TLS/ACL                    | Mosquitto 2.1.2, go-auth 3.0.0, Go 1.24.3, cJSON, builtin websockets and current plugin options; [#112](https://github.com/mazkagaz/meross-local-broker/pull/112), Docker E2E and Supervisor CI |
-| 5 — Debian trixie / Python 3.13      | planned     | Multi-stage container, non-root runtime, pinned digests    | Depends on phase 4                                                                                                                                                                              |
-| 6 — Web UI toolchain                 | done        | Angular 22.3 and Node 24 adopted                           | [PR #104](https://github.com/mazkagaz/meross-local-broker/pull/104), CI run 46738478764                                                                                                         |
-| MSS305 support                       | in-progress | Profile/entities and MQTT session warm-up                  | Waiting for a physical power-cycle capture                                                                                                                                                      |
-| MSS310 measurements                  | in-progress | Validate electricity polling and scales on real hardware   | Needs tester confirmation                                                                                                                                                                       |
-| Test suite review                    | done        | Complete audit of unit, functional, E2E and CI gates       | [Report](docs/testing/TEST-REVIEW.md)                                                                                                                                                           |
+| Phase                                | Status      | Scope                                                       | Validation / notes                                                                                                                                                                              |
+| ------------------------------------ | ----------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 — Security baseline                | done        | Logs, CORS, admin auth, ingress-only administration         | Covered by broker tests and CI                                                                                                                                                                  |
+| 2 — Tokens and MQTT integrity        | done        | Hashed sessions, Argon2id, signature/freshness/anti-replay  | Covered by broker tests and CI                                                                                                                                                                  |
+| 3 — Ingress and HTTPS                | done        | HTTP 2003 ingress-only, HTTPS 2004 for LAN, CA trust        | Integration and pairer trust the CA                                                                                                                                                             |
+| 4A — paho-mqtt 2.x                   | done        | Broker, bridge, tuning and E2E simulator migration          | [PR #106](https://github.com/mazkagaz/meross-local-broker/pull/106), CI run 46825223574                                                                                                         |
+| 4B — SQLAlchemy 2.x                  | done        | Database/session layer and existing SQLite data             | [PR #108](https://github.com/mazkagaz/meross-local-broker/pull/108), CI run 46886580405                                                                                                         |
+| 4C — Mosquitto 2.1.2 + go-auth 3.0.0 | done        | MQTT broker build, auth plugin, TLS/ACL                     | Mosquitto 2.1.2, go-auth 3.0.0, Go 1.24.3, cJSON, builtin websockets and current plugin options; [#112](https://github.com/mazkagaz/meross-local-broker/pull/112), Docker E2E and Supervisor CI |
+| 5 — Debian trixie / Python 3.13      | planned     | Multi-stage container, non-root runtime, pinned digests     | Depends on phase 4                                                                                                                                                                              |
+| 6 — Web UI toolchain                 | done        | Angular 22.3 and Node 24 adopted                            | [PR #104](https://github.com/mazkagaz/meross-local-broker/pull/104), CI run 46738478764                                                                                                         |
+| MSS305 support                       | in-progress | Profile/entities, content, polling and energy               | Power-cycle capture available; implementation tracked by PT-1…PT-7                                                                                                                              |
+| MSS310 measurements                  | in-progress | Validate electricity polling, energy and scales on hardware | Profile fix and refresh tracked by PT-1…PT-7; hardware confirmation still pending                                                                                                               |
+| Test suite review                    | done        | Complete audit of unit, functional, E2E and CI gates        | [Report](docs/testing/TEST-REVIEW.md)                                                                                                                                                           |
+| Profile telemetry                    | planned     | Mandatory content, polling policy, clock sync, energy       | [Architecture and decisions](design/PROFILE-TELEMETRY.md); tracked by PT-1…PT-9                                                                                                                 |
 
 ## Test review actions
 
@@ -47,6 +48,30 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | T-B4 | P1       | planned | Run tests after merge on `main`, or add a merge queue                                                        | Tests currently run on PRs only                                                        |
 | T-B5 | P2       | planned | Standardize coverage thresholds and reporting across the three repos                                         | Broker 80 %, integration 85 % with exclusions, pairer 21 %                             |
 | T-B6 | P2       | planned | Replace or label brittle style/packaging checks                                                              | Web UI style greps, version assertions                                                 |
+
+## Profile telemetry architecture
+
+Canonical plan and decisions: [PROFILE-TELEMETRY](design/PROFILE-TELEMETRY.md).
+
+Principles:
+
+- profile-driven behavior only; no device-specific code;
+- a Meross device answers requests; `PUSH` is not a guarantee;
+- `content` becomes mandatory for every profile namespace;
+- clock sync is a broker-wide default with a profile opt-out;
+- energy is derived generically from power and persisted per device identity.
+
+| ID   | Priority | Status  | Scope                                                     | Validation / notes                                                                                                        |
+| ---- | -------- | ------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| PT-1 | P0       | planned | Profile schema v3: mandatory `content` for each namespace | Add content vocabulary and schema/linter validation; migrate all 20 bundled profiles                                      |
+| PT-2 | P0       | planned | Content-to-polling policy                                 | `sensor_fast` polls repeatedly even with PUSH; `control`/`state` keep push behavior; explicit `polling` overrides content |
+| PT-3 | P0       | planned | Generic scheduler refresh                                 | Sensor namespaces are requested periodically; batching, rate limits and reconnect refresh preserved                       |
+| PT-4 | P0       | planned | Broker clock tracking and sync                            | Warn after 2 s, sync after a sustained 5 s drift; ignore zero/boot-relative timestamps; `clock.enabled: false` opt-out    |
+| PT-5 | P0       | planned | Integration clock diagnostics                             | Track device timestamps, expose drift/sync state, no duplicate active sync                                                |
+| PT-6 | P0       | planned | Generic energy accumulator                                | Total/day/hour from power; trapezoidal integration; gap handling; persistence by stable device identity                   |
+| PT-7 | P0       | planned | MSS310 and MSS305 profiles                                | `sensor_fast`, `energy`, MSS305 bundled profile; no model-specific code                                                   |
+| PT-8 | P1       | planned | Energy persistence lifecycle                              | Preserve across restart/reload/update/reinstall; purge only when the device is removed from Home Assistant                |
+| PT-9 | P1       | planned | Telemetry test matrix                                     | Schema, compiler, scheduler, clock, energy, persistence and profile parity tests                                          |
 
 ## Rules
 
