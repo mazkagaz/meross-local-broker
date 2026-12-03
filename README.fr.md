@@ -38,8 +38,8 @@ la [matrice des appareils supportés](docs/SUPPORT.fr.md).
 
 | Brique                         | Version actuelle | Remarques                                                                                                                                                                                                                       |
 | ------------------------------ | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Broker                         | 1.9.0            | Séquence de session MQTT ; identifiants dans les logs admin ; durcissement des accès ; téléchargement redacted ; logs compacts ; mesures MSS310 ; paho-mqtt 2.x ; SQLAlchemy 2.x ; Mosquitto 2.1 ; **1.5.0+** pour HA Container |
-| Intégration Meross Local Cloud | 4.1.0            | moteur profils 2.7 ; télémétrie des profils                                                                                                                                                                                     |
+| Broker                         | 1.9.1            | Séquence de session MQTT ; identifiants dans les logs admin ; durcissement des accès ; téléchargement redacted ; logs compacts ; mesures MSS310 ; paho-mqtt 2.x ; SQLAlchemy 2.x ; Mosquitto 2.1 ; **1.5.0+** pour HA Container |
+| Intégration Meross Local Cloud | 4.1.1            | moteur profils 2.7 ; télémétrie des profils                                                                                                                                                                                     |
 | Meross Local Pairer            | 2.5.1            | découverte et appairage HTTPS uniquement                                                                                                                                                                                        |
 
 ## Ports

@@ -1,3 +1,13 @@
+# Notes de version — 1.9.1
+
+## 1.9.1 — sensor_fast à 5 secondes
+
+- interrogation des namespaces `sensor_fast` toutes les **5 secondes** au lieu
+  de 30 secondes, même lorsque `PUSH` est déclaré ;
+- surcharge explicite `polling.period_s` toujours prioritaire ;
+- aucun changement de profil ni d’entité requis ;
+- moteur de profils **2.7.0** inchangé.
+
 # Notes de version — 1.9.0
 
 ## 1.9.0 — télémétrie des profils
