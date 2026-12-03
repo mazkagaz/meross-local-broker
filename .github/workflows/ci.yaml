@@ -383,25 +383,15 @@ jobs:
           echo "::error file=docs/ROADMAP.md::Update docs/ROADMAP.md or add Roadmap: none to the PR body."
           exit 1
 
-  gate:
-    name: CI
-    needs:
-      - changes
-      - version
-      - tests
-      - feature_tests
-      - roadmap
-      - addon_lint
-      - standalone
-      - e2e
-      - supervisor
-      - webui
-      - image
-      - docs
+  # Aggregate validation jobs so the final CI gate has only two inputs.
+  quality:
+    name: Quality
+    needs: [changes, version, tests, feature_tests, roadmap, addon_lint, docs]
     if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Require every selected job to succeed
+      - name: Require selected checks to succeed
         run: |
           for result in \
             "${{ needs.changes.result }}" \
@@ -410,11 +400,6 @@ jobs:
             "${{ needs.feature_tests.result }}" \
             "${{ needs.roadmap.result }}" \
             "${{ needs.addon_lint.result }}" \
-            "${{ needs.standalone.result }}" \
-            "${{ needs.e2e.result }}" \
-            "${{ needs.supervisor.result }}" \
-            "${{ needs.webui.result }}" \
-            "${{ needs.image.result }}" \
             "${{ needs.docs.result }}"; do
             case "$result" in
               success|skipped) ;;
@@ -424,6 +409,44 @@ jobs:
 
           if [ "${{ needs.changes.result }}" != "success" ] || \
              [ "${{ needs.version.result }}" != "success" ]; then
-            echo "The change selector or feature gate did not run." >&2
+            echo "The change selector or version check did not run." >&2
             exit 1
           fi
+
+  runtime:
+    name: Runtime
+    needs: [webui, image, standalone, e2e, supervisor]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require runtime checks to succeed
+        run: |
+          for result in \
+            "${{ needs.webui.result }}" \
+            "${{ needs.image.result }}" \
+            "${{ needs.standalone.result }}" \
+            "${{ needs.e2e.result }}" \
+            "${{ needs.supervisor.result }}"; do
+            case "$result" in
+              success|skipped) ;;
+              *) echo "CI job result: $result" >&2; exit 1 ;;
+            esac
+          done
+
+  gate:
+    name: CI
+    needs: [quality, runtime]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require both CI aggregators to succeed
+        run: |
+          for result in \
+            "${{ needs.quality.result }}" \
+            "${{ needs.runtime.result }}"; do
+            case "$result" in
+              success) ;;
+              *) echo "CI job result: $result" >&2; exit 1 ;;
+            esac
+          done
