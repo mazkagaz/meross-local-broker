@@ -62,6 +62,44 @@ class SharedProfileEngineTest(unittest.TestCase):
         self.assertEqual(toggle.polling.strategy, "default")
         self.assertTrue(toggle.polling.push)
 
+    def test_energy_block_compiles_generic_outputs(self):
+        data = {
+            "schema_version": 3,
+            "profile": {"id": "test.energy", "version": "1"},
+            "match": {"type": ["mss310"]},
+            "payloads": {
+                "Appliance.Control.Electricity": {
+                    "methods": ["GETACK", "PUSH"],
+                    "content": "sensor_fast",
+                    "fields": {},
+                },
+            },
+            "entities": [{
+                "key": "power", "platform": "sensor", "channel": 0,
+                "state": {
+                    "namespace": "Appliance.Control.Electricity",
+                    "fields": {"value": "power"},
+                },
+            }],
+            "energy": {
+                "source": "power",
+                "total": {"key": "energy_total"},
+                "today": {"key": "energy_today"},
+                "hour": {"key": "energy_hour"},
+            },
+        }
+        compiled = profile_engine.compile_profile(profile_engine.ProfileMeta(
+            id="test.energy", version="1", source="test", digest=None,
+            requires_engine=None, data=data,
+        ))
+
+        self.assertIsNotNone(compiled.energy)
+        self.assertEqual(compiled.energy.source, "power")
+        self.assertEqual(
+            {compiled.entities[key].unit for key in (
+                "energy_total", "energy_today", "energy_hour")},
+            {"kWh"})
+
     def test_runtime_golden_frames(self):
         profile = profile_engine.ProfileMeta(
             id="meross.mrs100",
