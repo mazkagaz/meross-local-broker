@@ -63,7 +63,7 @@ Principles:
 
 | ID   | Priority | Status  | Scope                                                     | Validation / notes                                                                                                        |
 | ---- | -------- | ------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| PT-1 | P0       | planned | Profile schema v3: mandatory `content` for each namespace | Add content vocabulary and schema/linter validation; migrate all 20 bundled profiles                                      |
+| PT-1 | P0       | done    | Profile schema v3: mandatory `content` for each namespace | Schema v3, linter warnings for legacy profiles, 20 bundled profiles migrated; unit and Docker functional checks           |
 | PT-2 | P0       | planned | Content-to-polling policy                                 | `sensor_fast` polls repeatedly even with PUSH; `control`/`state` keep push behavior; explicit `polling` overrides content |
 | PT-3 | P0       | planned | Generic scheduler refresh                                 | Sensor namespaces are requested periodically; batching, rate limits and reconnect refresh preserved                       |
 | PT-4 | P0       | planned | Broker clock tracking and sync                            | Warn after 2 s, sync after a sustained 5 s drift; ignore zero/boot-relative timestamps; `clock.enabled: false` opt-out    |
