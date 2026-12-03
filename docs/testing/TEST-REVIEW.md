@@ -91,8 +91,8 @@ chemins d'entrypoint/supervision partiellement couverts par les jobs CI.
   `skipped`.
 - Les tests fonctionnels utilisent des profils/familles simulés ; pas d'appareil
   réel.
-- MSS305 : pas encore de tests (#52) ; MSS310 : validation matérielle en cours
-  (#45).
+- MSS305 : pas encore de tests ([#52](https://github.com/mazkagaz/meross-local-cloud/issues/52)) ; MSS310 : validation matérielle en cours
+  ([#45](https://github.com/mazkagaz/meross-local-cloud/issues/45)).
 - `D5-VALIDATION.md` est encore à la version 3.1.4, avec seulement MSS110 cochée.
 
 ## Pairer
@@ -144,8 +144,8 @@ Les identifiants ci-dessous sont repris dans les roadmaps.
 | T-C1 | P0       | Renforcer le gate de tests de l'intégration                                                                            |
 | T-C2 | P0       | Mettre à jour `D5-VALIDATION.md` et la matrice de validation matérielle                                                |
 | T-C3 | P1       | Revoir les exclusions de couverture des plateformes d'entités                                                          |
-| T-C4 | P1       | Ajouter les tests MSS305 quand le support arrive (#52)                                                                 |
-| T-C5 | P1       | Valider MSS310 sur matériel réel (#45)                                                                                 |
+| T-C4 | P1       | Ajouter les tests MSS305 quand le support arrive ([#52](https://github.com/mazkagaz/meross-local-cloud/issues/52))     |
+| T-C5 | P1       | Valider MSS310 sur matériel réel ([#45](https://github.com/mazkagaz/meross-local-cloud/issues/45))                     |
 | T-C6 | P1       | Ajouter un passage de tests post-merge ou une merge queue                                                              |
 | T-P1 | P0       | Relever progressivement le plancher JaCoCo (21,9 % lignes / 15,7 % branches)                                           |
 | T-P2 | P0       | Renforcer le gate de tests du pairer                                                                                   |

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -19,7 +20,7 @@ CONFIG = {
         {
             "name": "code",
             "include": ["src/*"],
-            "exclude": ["src/*test*"],
+            "exclude": ["src/*test*", "src/*.spec.ts"],
             "unit": True,
             "functional": True,
         },
@@ -36,8 +37,34 @@ CONFIG = {
             "functional": True,
         },
     ],
-    "unit_tests": {"include": ["tests/*"], "exclude": ["tests/functional/*"]},
+    "unit_tests": {"include": ["tests/*", "src/**/*.spec.ts"], "exclude": ["tests/functional/*"]},
     "functional_tests": {"include": ["tests/functional/*"]},
+}
+
+LINKED_CONFIG = {
+    **CONFIG,
+    "rules": [
+        {**CONFIG["rules"][0], "test_link": True},
+        *CONFIG["rules"][1:],
+    ],
+    "module_links": {
+        "rules": [
+            {
+                "source": "src/*.py",
+                "tests": ["tests/test_{stem}.py"],
+            },
+            {
+                "source": "src/**/*.ts",
+                "tests": ["{dir}/{stem}.spec.ts"],
+            },
+        ],
+        "overrides": [
+            {
+                "source": "src/special.py",
+                "tests": ["tests/test_special_unit.py"],
+            },
+        ],
+    },
 }
 
 
@@ -77,6 +104,59 @@ class FeatureTestGateTest(unittest.TestCase):
     def test_excluded_code_is_ignored(self):
         classified, missing = MODULE.evaluate(["src/app_test.py"], CONFIG)
         self.assertEqual(classified, [])
+        self.assertEqual(missing, [])
+
+    def test_linked_test_satisfies_module_link(self):
+        _, missing = MODULE.evaluate(
+            ["src/app.py", "tests/test_app.py", "tests/functional/test_app.py"],
+            LINKED_CONFIG,
+        )
+        self.assertEqual(missing, [])
+
+    def test_unrelated_test_does_not_satisfy_module_link(self):
+        _, missing = MODULE.evaluate(
+            ["src/app.py", "tests/test_other.py", "tests/functional/test_app.py"],
+            LINKED_CONFIG,
+        )
+        self.assertIn("link:src/app.py", missing)
+
+    def test_unmapped_source_is_reported(self):
+        _, missing = MODULE.evaluate(
+            ["src/missing.rs", "tests/test_missing.py",
+             "tests/functional/test_app.py"],
+            LINKED_CONFIG,
+        )
+        self.assertIn("link:src/missing.rs", missing)
+
+    def test_override_wins_over_generic_module_pattern(self):
+        _, missing = MODULE.evaluate(
+            ["src/special.py", "tests/test_special_unit.py",
+             "tests/functional/test_app.py"],
+            LINKED_CONFIG,
+        )
+        self.assertEqual(missing, [])
+
+    def test_web_spec_pattern_expands_directory_and_stem(self):
+        _, missing = MODULE.evaluate(
+            ["src/app/download.ts", "src/app/download.spec.ts",
+             "tests/functional/test_app.py"],
+            LINKED_CONFIG,
+        )
+        self.assertEqual(missing, [])
+
+    def test_real_config_links_web_and_python_changes(self):
+        config = json.loads(
+            SCRIPT.with_name("test_gate_paths.json").read_text(encoding="utf-8"))
+        _, missing = MODULE.evaluate(
+            [
+                "meross_local_broker/addon_web_ui/src/app/util/download.ts",
+                "meross_local_broker/addon_web_ui/src/app/util/download.spec.ts",
+                "meross_local_broker/rootfs/opt/custom_broker/broker_agent.py",
+                "meross_local_broker/rootfs/opt/custom_broker/test_broker_agent_callbacks.py",
+                "tests/docker/run.sh",
+            ],
+            config,
+        )
         self.assertEqual(missing, [])
 
 

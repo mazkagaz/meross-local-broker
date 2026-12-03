@@ -205,7 +205,7 @@
   - plus de GET ToggleX qui redémarre les MSS310 ;
   - commandes ON/OFF en `togglex` objet ;
   - échelles de mesure MSS310 corrigées, énergie kWh exposée ;
-  - prise **MSS110** validée en firmware **2.2.4** (issue #31) : SET
+  - prise **MSS110** validée en firmware **2.2.4** (issue [#31](https://github.com/mazkagaz/meross-local-cloud/issues/31)) : SET
     `togglex` objet, PUSH tableau, aucun GET ni SETACK.
 - **Web UI** : onglets Tuning/Logs lisibles en thème sombre.
 - **Limites YAML** : 100 alias, 20 000 nœuds, profondeur 32.
