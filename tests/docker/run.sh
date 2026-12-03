@@ -66,6 +66,7 @@ root = server.split("location / {", 1)[1].split("}", 1)[0]
 assert "allow %%whitelisted_inbound_cidr%%;" in root
 assert "deny all;" in root
 EOF
+python3 "$ROOT/tests/docker/test_mdns_register.py"
 
 docker network create "$NET" >/dev/null 2>&1 || true
 docker run -d --name "$BROKER" --network "$NET" \
