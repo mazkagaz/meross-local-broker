@@ -25,6 +25,7 @@ import {
 } from '@app/model/tuning';
 import { ConfirmDialogComponent } from './confirm-dialog.component';
 import { Download, TuningService, tuningErrorMessage } from './tuning.service';
+import { saveBlob } from '@app/util/download';
 
 interface ValidationInput {
   text: string;
@@ -895,12 +896,7 @@ export class TuningComponent implements OnInit, OnDestroy {
   }
 
   private saveDownload(download: Download): void {
-    const url = URL.createObjectURL(download.blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = download.filename;
-    anchor.click();
-    URL.revokeObjectURL(url);
+    saveBlob(download.blob, download.filename);
   }
 
   private syncSelectedDeviceProfile(): void {

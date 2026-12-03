@@ -55,6 +55,7 @@ grep -q '\[textContent\]="segment.text"' "$ROOT/meross_local_broker/addon_web_ui
 grep -q '<mat-icon>file_download</mat-icon>' "$ROOT/meross_local_broker/addon_web_ui/src/app/logs/service-logs-page.component.ts"
 grep -q 'class="redacted-icon"' "$ROOT/meross_local_broker/addon_web_ui/src/app/logs/service-logs-page.component.ts"
 grep -q 'downloadRedactedLogs' "$ROOT/meross_local_broker/addon_web_ui/src/app/logs/service-logs-page.component.ts"
+grep -q 'BLOB_REVOKE_DELAY_MS = 10_000' "$ROOT/meross_local_broker/addon_web_ui/src/app/util/download.ts"
 grep -q "redacted=1" "$ROOT/meross_local_broker/addon_web_ui/src/app/services/admin.ts"
 grep -q '^panel_admin: true$' "$ROOT/meross_local_broker/config.yaml"
 python3 - "$ROOT/meross_local_broker/rootfs/etc/nginx/ingress.conf" <<'EOF'

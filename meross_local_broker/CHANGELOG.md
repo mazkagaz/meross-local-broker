@@ -1,5 +1,12 @@
 ## Unreleased
 
+- **Home Assistant**
+  - ajout de l’URL de documentation de l’add-on pour le lien « Visit page »
+    de la page d’information.
+- **Web UI**
+  - téléchargements de captures, profils et logs : ancre ajoutée au DOM et
+    révocation du blob différée de 10 secondes, pour laisser au WebView
+    Android de l’application Home Assistant le temps de lire le fichier.
 - **Tests**
   - couverture unitaire de `mdns_register.py` : arguments CLI, conversion TXT,
     enregistrement, mise à jour et désenregistrement ;
