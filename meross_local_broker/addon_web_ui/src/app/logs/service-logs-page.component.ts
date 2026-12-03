@@ -15,6 +15,7 @@ import { MatSnackBar as MatSnackBar } from '@angular/material/snack-bar';
 import { Subscription } from 'rxjs';
 import { ServiceStatus } from '@app/model/service';
 import { ServiceStore } from '@app/providers/service';
+import { saveBlob } from '@app/util/download';
 
 type LogLevel = 'debug' | 'info' | 'warning' | 'error';
 type LevelFilter = 'all' | LogLevel;
@@ -381,13 +382,8 @@ export class ServiceLogsPageComponent implements OnInit, OnDestroy {
   private saveLogs(rawLines: string[], suffix: string): void {
     const lines = rawLines.map((raw) => this.cleanLine(raw));
     const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
     const name = (this.services[this.selectedIndex]?.name || 'logs').replace(/[^a-z0-9._-]+/gi, '_');
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `${name}${suffix}.log`;
-    link.click();
-    URL.revokeObjectURL(url);
+    saveBlob(blob, `${name}${suffix}.log`);
   }
 
   onCopied(copied: boolean): void {

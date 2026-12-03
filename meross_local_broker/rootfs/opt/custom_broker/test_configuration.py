@@ -15,6 +15,11 @@ def load_yaml(path):
         return yaml.safe_load(handle)
 
 
+def test_addon_declares_documentation_url():
+    config = load_yaml(CONFIG)
+    assert config["url"] == "https://github.com/mazkagaz/meross-local-broker"
+
+
 def test_experimental_options_are_disabled_by_default():
     config = load_yaml(CONFIG)
     assert config["options"]["mqtt_integrity_enforce"] is False

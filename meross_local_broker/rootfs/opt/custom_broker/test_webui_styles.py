@@ -25,6 +25,13 @@ class WebUiStyleTest(unittest.TestCase):
         self.assertNotIn("line-copy", source)
 
 
+    def test_downloads_keep_blob_urls_alive_for_android_webview(self):
+        source = (WEB / "util" / "download.ts").read_text()
+        self.assertIn("BLOB_REVOKE_DELAY_MS = 10_000", source)
+        self.assertIn("document.body.appendChild(anchor)", source)
+        self.assertIn("anchor.remove()", source)
+        self.assertIn("setTimeout(", source)
+
     def test_capture_panel_is_sticky_below_header(self):
         css = (WEB / "tuning" / "tuning.component.scss").read_text()
         self.assertIn("position: sticky;", css)
