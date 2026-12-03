@@ -40,14 +40,14 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 
 ## Test review actions
 
-| ID   | Priority | Status  | Scope                                                                                                        | Validation / notes                                                                     |
-| ---- | -------- | ------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| T-B1 | P0       | done    | Require a coverage delta or a test-to-module link in the feature gate                                        | Module-to-test table enforced for Python and Web UI; path-only test-file check removed |
-| T-B2 | P0       | done    | Test or remove `mdns_register.py` (0 % line coverage)                                                        | Unit tests for CLI/register/unregister and functional CLI test with simulated D-Bus    |
-| T-B3 | P1       | done    | Cover error paths in `broker_agent`, `db_helper`, `authentication`, `profile_engine/compiler` and `registry` | Registry/compiler error tests added; measured aggregate coverage 80 % on these modules |
-| T-B4 | P1       | planned | Run tests after merge on `main`, or add a merge queue                                                        | Tests currently run on PRs only                                                        |
-| T-B5 | P2       | planned | Standardize coverage thresholds and reporting across the three repos                                         | Broker 80 %, integration 85 % with exclusions, pairer 21 %                             |
-| T-B6 | P2       | planned | Replace or label brittle style/packaging checks                                                              | Web UI style greps, version assertions                                                 |
+| ID   | Priority | Status  | Scope                                                                                                        | Validation / notes                                                                                                                  |
+| ---- | -------- | ------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| T-B1 | P0       | done    | Require a coverage delta or a test-to-module link in the feature gate                                        | Module-to-test table enforced for Python and Web UI; path-only test-file check removed                                              |
+| T-B2 | P0       | done    | Test or remove `mdns_register.py` (0 % line coverage)                                                        | Unit tests for CLI/register/unregister and functional CLI test with simulated D-Bus                                                 |
+| T-B3 | P1       | done    | Cover error paths in `broker_agent`, `db_helper`, `authentication`, `profile_engine/compiler` and `registry` | Registry/compiler error tests added; measured aggregate coverage 80 % on these modules                                              |
+| T-B4 | P1       | done    | Run tests after merge on `main`, or add a merge queue                                                        | Covered by PR checks plus `main` protection (`strict`, admins enforced, no force push); the tested PR merge tree is the landed tree |
+| T-B5 | P2       | planned | Standardize coverage thresholds and reporting across the three repos                                         | Broker 80 %, integration 85 % with exclusions, pairer 21 %                                                                          |
+| T-B6 | P2       | planned | Replace or label brittle style/packaging checks                                                              | Web UI style greps, version assertions                                                                                              |
 
 ## Profile telemetry architecture
 
