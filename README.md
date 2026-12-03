@@ -159,7 +159,7 @@ The broker must be **1.3.1 or newer**: the integration fetches and pins its CA
 profile matching automatic and reliable (manual ability refresh remains
 available). **1.4.6** ships the MRS100 `2026.11.3` profile and its movement
 icons; **1.4.8** adds the Position entity and typed durations. Install the
-**4.0.9** integration first. The “ignore validation” options no longer exist.
+**4.1.1** integration first. The “ignore validation” options no longer exist.
 The integration's User-Agent option is set in
 **Settings → Devices & services → Meross Local Cloud → Configure**.
 
