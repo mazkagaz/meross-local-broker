@@ -177,6 +177,12 @@
         "tests": [
           "meross_local_broker/rootfs/opt/custom_broker/test_profile_lint.py"
         ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/models.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_parity.py"
+        ]
       }
     ]
   }

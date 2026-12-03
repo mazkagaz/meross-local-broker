@@ -61,6 +61,25 @@ entities:
       namespace: Appliance.Control.ToggleX
       fields: { onoff: "togglex[0].onoff" }
 EOF
+# Content-to-polling policy: sensor_fast must stay periodic despite PUSH.
+docker run --rm -i --entrypoint python3 -e PYTHONPATH=/opt/custom_broker "$BROKER_IMAGE" - <<'PY'
+import yaml
+from pathlib import Path
+from profile_engine import ProfileMeta, compile_profile
+
+data = yaml.safe_load(Path(
+    "/opt/custom_broker/device_profiles/mss310.yaml").read_text())
+compiled = compile_profile(ProfileMeta(
+    id="meross.mss310", version="test", source="test", digest=None,
+    requires_engine=None, data=data))
+electricity = compiled.namespaces["Appliance.Control.Electricity"]
+assert electricity.content == "sensor_fast"
+assert electricity.polling.strategy == "smart"
+assert electricity.polling.period_s == 30
+assert electricity.polling.push is False
+print("content polling: OK")
+PY
+
 if docker run --rm --entrypoint python3 -v "$WORK:/tmp" "$BROKER_IMAGE" \
     /opt/custom_broker/profile_lint.py --schema \
     /opt/custom_broker/device_profiles/schema.json /tmp/invalid-profile.yaml; then
