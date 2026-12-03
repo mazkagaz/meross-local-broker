@@ -56,7 +56,7 @@ explicite reste prioritaire, champ par champ.
 | `config`      | `default` | 300 s   | `false`         |
 | `control`     | `default` | 60 s    | selon `PUSH`    |
 | `state`       | `default` | 60 s    | selon `PUSH`    |
-| `sensor_fast` | `smart`   | 30 s    | `false`         |
+| `sensor_fast` | `smart`   | 5 s     | `false`         |
 | `sensor_slow` | `smart`   | 300 s   | `false`         |
 | `history`     | `smart`   | 300 s   | `false`         |
 
@@ -80,7 +80,7 @@ couvre la reconnexion MQTT et les commandes qui doivent relire leur état.
 
 Valeurs de départ proposées :
 
-- `sensor_fast` : 30 secondes ;
+- `sensor_fast` : 5 secondes ;
 - `sensor_slow` : 300 secondes ;
 - `history` : 300 secondes ;
 - surcharge possible par `polling.period_s`.
