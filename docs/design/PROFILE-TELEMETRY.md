@@ -206,7 +206,8 @@ Comportement :
 - reload : conservation ;
 - mise à jour HACS : conservation ;
 - réinstallation de l’intégration : conservation ;
-- suppression de l’appareil de Home Assistant : purge ;
+- suppression de l’appareil de Home Assistant : purge, y compris via le flux
+  de réparation et le désappairage ;
 - appareil re-pairé avec le même UUID : conservation ;
 - nouvel UUID : nouveau compteur.
 
