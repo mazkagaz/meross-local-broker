@@ -4,6 +4,11 @@ Cette matrice relie les exigences, les composants et les tests. Les scénarios
 `F1`–`F8` sont définis dans [FUNCTIONAL-TESTS.md](FUNCTIONAL-TESTS.md). Les
 vérifications matérielles restent manuelles.
 
+## Profile telemetry
+
+The complete telemetry matrix is in
+[PROFILE-TELEMETRY-MATRIX.md](PROFILE-TELEMETRY-MATRIX.md).
+
 ## Exigences et couverture automatique
 
 | ID             | Exigence                                                  | Composant                                         | Tests unitaires / contrat                                                                      | Scénario   |
@@ -13,6 +18,7 @@ vérifications matérielles restent manuelles.
 | BRK-PROF-001   | Catalogue, surcharges, lint, signature Ed25519            | `profiles.py`, `profile_signing.py`               | `test_profiles.py`, `test_profile_lint.py`, `test_profile_signing.py`                          | F6         |
 | BRK-API-001    | Contrats API versionnés et fixtures                       | `contracts/`, `blueprints/device.py`              | `test_http_api.py`                                                                             | F6         |
 | BRK-PROF-002   | Multiprises : template par canal et sélection indexée     | `device_profiles/mss425.yaml`                     | `test_profile_lint.py` (catalogue) ; moteur côté intégration                                   | F3, F6     |
+| BRK-PROF-003   | Télémétrie de profil : contenu, horloge, énergie          | `profile_engine`, `broker_agent`, profils         | [PROFILE-TELEMETRY-MATRIX.md](PROFILE-TELEMETRY-MATRIX.md)                                     | F3, F6     |
 | BRK-ROLL-001   | Cache volet, position/état/config/calibration             | `broker_agent.py`, `db_helper.py`, profils MRS100 | `test_mrs100_roller_shutter.py`                                                                | F3, F6     |
 | BRK-MSS110-001 | Prise MSS110 : SET objet, PUSH tableau, état et bouton    | `device_profiles/mss.yaml`                        | `test_mss110_capture.py`                                                                       | F3, F6     |
 | BRK-MQTT-001   | Routage MQTT, ACK, ACL, anti-rejeu, fraîcheur             | `broker_agent.py`, `mqtt_integrity.py`            | `test_broker_agent_forwarding.py`, `test_broker_agent_disconnect.py`, `test_mqtt_integrity.py` | F4, F5, F7 |

@@ -236,7 +236,10 @@ Comportement :
   `control`/`state` ;
 - les namespaces de configuration seront annotés `config`/`constant`.
 
-## 6. Tests prévus
+## 6. Tests
+
+La matrice complète est dans
+[PROFILE-TELEMETRY-MATRIX](../testing/PROFILE-TELEMETRY-MATRIX.md).
 
 - schéma v3 : `content` absent, invalide ou inconnu ;
 - linter : refus des profils sans `content` ;
