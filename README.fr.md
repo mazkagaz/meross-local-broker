@@ -161,7 +161,7 @@ Le broker doit être en **1.3.1 ou plus récent** : l'intégration récupère et
 **1.4.4** rend l’association des profils automatique et fiable (le refresh
 manuel de l’ability reste disponible). **1.4.6** livre le profil MRS100
 `2026.11.3` et ses icônes de mouvement ; **1.4.8** ajoute l’entité Position et
-les durées en champ de saisie. Installer l’intégration **4.1.0** au préalable.
+les durées en champ de saisie. Installer l’intégration **4.1.1** au préalable.
 Les options « ignorer la validation » n'existent plus.
 L'option User-Agent de l'intégration se règle dans
 **Paramètres → Appareils et services → Meross Local Cloud → Configurer**.
