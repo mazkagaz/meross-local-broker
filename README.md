@@ -30,9 +30,9 @@ Meross device ──MQTT/TLS──> Meross Local Broker add-on ──API/MQTT─
 
 The broker supports the families with a shipped profile: MRS100, MSS110,
 MSS310, MSL610 and the other catalog families. The MRS100 is the reference
-device, not the only supported one. MSS305 is validated; MSS310 is still in
-progress; see the [supported-device matrix](docs/SUPPORT.md) for status and
-issue links.
+device, not the only supported one. MSS305 is validated; MSS510X and MSG100 are
+reported working; MSS310 is still in progress. See the
+[supported-device matrix](docs/SUPPORT.md) for status and issue links.
 
 ## Version compatibility
 
