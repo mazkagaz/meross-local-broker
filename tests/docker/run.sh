@@ -61,7 +61,8 @@ entities:
       namespace: Appliance.Control.ToggleX
       fields: { onoff: "togglex[0].onoff" }
 EOF
-# The production image carries the release profile engine.
+# T-B6 packaging contract: the production image must carry the release profile
+# engine version. Update this pin together with the shared engine.
 docker run --rm --entrypoint python3 -e PYTHONPATH=/opt/custom_broker \
     "$BROKER_IMAGE" - <<'PYENGINE'
 import profile_engine
@@ -154,17 +155,9 @@ cp -a "$CLOUD_ROOT/custom_components/meross_local_cloud" \
 printf 'default_config:\nhomeassistant:\n  name: Test\nlogger:\n  default: warning\n  logs:\n    custom_components.meross_local_cloud: debug\n' \
     > "$HA_CONFIG/configuration.yaml"
 
-# Web UI shell: the fixed header must stay above scrolling content and the
-# tuning capture panel must remain sticky below it.
-grep -q 'z-index: 100;' "$ROOT/meross_local_broker/addon_web_ui/src/app/shell/header/header.component.scss"
-grep -q 'position: sticky;' "$ROOT/meross_local_broker/addon_web_ui/src/app/tuning/tuning.component.scss"
-grep -q 'top: 80px;' "$ROOT/meross_local_broker/addon_web_ui/src/app/tuning/tuning.component.scss"
-grep -q '\[textContent\]="segment.text"' "$ROOT/meross_local_broker/addon_web_ui/src/app/logs/service-logs-page.component.ts"
-grep -q '<mat-icon>file_download</mat-icon>' "$ROOT/meross_local_broker/addon_web_ui/src/app/logs/service-logs-page.component.ts"
-grep -q 'class="redacted-icon"' "$ROOT/meross_local_broker/addon_web_ui/src/app/logs/service-logs-page.component.ts"
-grep -q 'downloadRedactedLogs' "$ROOT/meross_local_broker/addon_web_ui/src/app/logs/service-logs-page.component.ts"
-grep -q 'BLOB_REVOKE_DELAY_MS = 10_000' "$ROOT/meross_local_broker/addon_web_ui/src/app/util/download.ts"
-grep -q "redacted=1" "$ROOT/meross_local_broker/addon_web_ui/src/app/services/admin.ts"
+# T-B6 packaging contract: keep panel_admin explicit instead of relying on the
+# Supervisor default. The Web UI source contracts are covered by
+# test_webui_styles.py in the Tests job.
 grep -q '^panel_admin: true$' "$ROOT/meross_local_broker/config.yaml"
 python3 - "$ROOT/meross_local_broker/rootfs/etc/nginx/ingress.conf" <<'EOF'
 import sys
@@ -243,8 +236,8 @@ if [[ "$healthy" != "1" ]]; then
     exit 1
 fi
 
-# Mosquitto 2.1 / go-auth 3.0 migration: verify the shipped broker version,
-# plugin payload and non-deprecated configuration syntax.
+# T-B6 packaging contract: Mosquitto 2.1 / go-auth 3.0 migration. Verify the
+# shipped broker version, plugin payload and non-deprecated configuration.
 MOSQUITTO_HELP=$(docker exec "$BROKER" mosquitto -h 2>&1 || true)
 if ! grep -q 'mosquitto version 2.1.2' <<<"$MOSQUITTO_HELP"; then
     echo "unexpected mosquitto version:" >&2
@@ -264,8 +257,8 @@ if docker exec "$BROKER" grep -qE '^(auth_plugin |auth_opt_)' \
     exit 1
 fi
 
-# paho-mqtt 2.x migration: the image must ship the pinned client version and
-# expose the V2 callback API used by the agent, bridge and tuning probe.
+# T-B6 packaging contract: paho-mqtt 2.x. The image must ship the pinned client
+# version and expose the V2 callback API used by the agent, bridge and probe.
 docker exec "$BROKER" python3 - <<'PYCHECK'
 from importlib.metadata import version
 import paho.mqtt.client as mqtt
@@ -275,8 +268,8 @@ assert installed == "2.2.0", installed
 assert mqtt.CallbackAPIVersion.VERSION2
 PYCHECK
 
-# SQLAlchemy 2.x migration: the image must ship the pinned version, keep the
-# no-Alembic migration approach, and expose a usable SQLite schema.
+# T-B6 packaging contract: SQLAlchemy 2.x. The image must ship the pinned
+# version, keep the no-Alembic approach, and expose a usable SQLite schema.
 docker exec -w /opt/custom_broker "$BROKER" python3 - <<'PYCHECK'
 from importlib.metadata import version
 import importlib.util
