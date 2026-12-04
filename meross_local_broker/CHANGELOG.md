@@ -1,3 +1,18 @@
+## 1.9.2 — règles d’heure actives
+
+- correction du `timeRule` envoyé aux appareils : la première entrée est
+  désormais la dernière transition à ou avant l’instant courant, suivie des
+  transitions futures sur 10 ans ;
+- ajout d’une règle courante pour les fuseaux sans changement d’heure ;
+- `needs_time_sync` vérifie la couverture de la règle active, son offset/DST,
+  l’ordre des entrées et la prochaine transition : un appareil qui déclare le
+  bon fuseau mais une liste future-only est corrigé ;
+- test E2E Docker : le simulateur reproduit la liste future-only observée avec
+  le MSS305 ([issue #52](https://github.com/mazkagaz/meross-local-cloud/issues/52))
+  et vérifie que le broker renvoie une règle active ;
+- moteur de profils **2.7.0** inchangé ;
+- tests broker : **403 passed, 1 skipped, 45 subtests**.
+
 ## 1.9.1 — sensor_fast à 5 secondes
 
 - correction de la politique `sensor_fast` : interrogation toutes les **5 s**
