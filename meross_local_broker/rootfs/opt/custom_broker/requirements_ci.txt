@@ -12,3 +12,4 @@ packaging==26.3
 argon2-cffi==25.1.0
 cryptography==46.0.5
 pytest==9.0.0
+pytest-cov==7.1.0

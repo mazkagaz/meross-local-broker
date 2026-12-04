@@ -29,9 +29,24 @@ cd meross_local_broker/rootfs/opt/custom_broker
 ../../../../.venv/bin/python -m pytest -q
 ```
 
-Expected: **390 passed, 1 skipped, 41 subtests passed**. Coverage includes the
+Expected: **403 passed, 1 skipped, 45 subtests passed**. Coverage includes the
 HTTP API, MQTT integrity, profiles, capture, tuning, standalone mode detection
 (`test_standalone`), timezone sync and the MRS100 paths.
+
+## Coverage
+
+The broker test job enforces **80 % line coverage** on production modules with
+`pytest-cov`; `.coveragerc` excludes the test modules, `test_data` and
+`__pycache__`. The job uploads the JUnit report, `coverage.xml` and the HTML
+report in the `broker-reports` artifact.
+
+Cross-repository policy:
+
+| Repository  |                       Gate | Notes                                                                      |
+| ----------- | -------------------------: | -------------------------------------------------------------------------- |
+| Broker      |                 80 % lines | `pytest-cov`, production modules only                                      |
+| Integration |                 85 % lines | `pytest-cov`, `vendor/` excluded                                           |
+| Pairer      | 24 % lines / 19 % branches | JaCoCo unit gate; merged unit + instrumented report remains nightly/manual |
 
 The suite is run three times in CI: with the runner’s default timezone, then
 with `TZ=Europe/Paris` and `TZ=America/New_York`. A date regression that leaks

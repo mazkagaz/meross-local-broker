@@ -91,7 +91,9 @@ chemins d'entrypoint/supervision partiellement couverts par les jobs CI.
   `skipped`.
 - Les tests fonctionnels utilisent des profils/familles simulés ; pas d'appareil
   réel.
-- MSS305 : pas encore de tests ([#52](https://github.com/mazkagaz/meross-local-cloud/issues/52)) ; MSS310 : validation matérielle en cours
+- MSS305 : tests ajoutés et validation matérielle confirmée le 2026-12-04
+  ([#52](https://github.com/mazkagaz/meross-local-cloud/issues/52)) ; MSS310 :
+  validation matérielle en cours
   ([#45](https://github.com/mazkagaz/meross-local-cloud/issues/45)).
 - `D5-VALIDATION.md` est encore à la version 3.1.4, avec seulement MSS110 cochée.
 

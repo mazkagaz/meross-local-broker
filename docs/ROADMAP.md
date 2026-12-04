@@ -17,6 +17,7 @@ Cette section est une synthèse. L’historique exhaustif reste dans le changelo
 - téléchargement redacted ;
 - séquence de session MQTT `Bind` / `Clock` / `ConsumptionConfig` ;
 - règles de fuseau horaire actives (dernière transition passée + horizon 10 ans) et resynchronisation des appareils dont la liste est invalide ;
+- MSS305 validé matériellement (firmware 8.3.15) ;
 - durcissement des accès au broker et releases jusqu’à **1.9.2** ;
 - Web UI sous Angular 22.3 et Node 24.
 
@@ -34,21 +35,21 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | 4C — Mosquitto 2.1.2 + go-auth 3.0.0 | done        | MQTT broker build, auth plugin, TLS/ACL                     | Mosquitto 2.1.2, go-auth 3.0.0, Go 1.24.3, cJSON, builtin websockets and current plugin options; [#112](https://github.com/mazkagaz/meross-local-broker/pull/112), Docker E2E and Supervisor CI |
 | 5 — Debian trixie / Python 3.13      | planned     | Multi-stage container, non-root runtime, pinned digests     | Depends on phase 4                                                                                                                                                                              |
 | 6 — Web UI toolchain                 | done        | Angular 22.3 and Node 24 adopted                            | [PR #104](https://github.com/mazkagaz/meross-local-broker/pull/104), CI run 46738478764                                                                                                         |
-| MSS305 support                       | in-progress | Profile/entities, content, polling and energy               | Bundled profile added with energy outputs; active timeRule fix for [issue #52](https://github.com/mazkagaz/meross-local-cloud/issues/52); hardware validation still pending                     |
+| MSS305 support                       | done        | Profile/entities, content, polling and energy               | Validated on real hardware 2026-12-04, firmware 8.3.15, broker 1.9.2; active timeRule fix; [issue #52](https://github.com/mazkagaz/meross-local-cloud/issues/52) closed                         |
 | MSS310 measurements                  | in-progress | Validate electricity polling, energy and scales on hardware | Profile fix and refresh tracked by PT-1…PT-7; hardware confirmation still pending                                                                                                               |
 | Test suite review                    | done        | Complete audit of unit, functional, E2E and CI gates        | [Report](docs/testing/TEST-REVIEW.md)                                                                                                                                                           |
 | Profile telemetry                    | in-progress | Mandatory content, polling policy, clock sync, energy       | [Architecture and decisions](design/PROFILE-TELEMETRY.md); tracked by PT-1…PT-9                                                                                                                 |
 
 ## Test review actions
 
-| ID   | Priority | Status  | Scope                                                                                                        | Validation / notes                                                                                                                  |
-| ---- | -------- | ------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| T-B1 | P0       | done    | Require a coverage delta or a test-to-module link in the feature gate                                        | Module-to-test table enforced for Python and Web UI; path-only test-file check removed                                              |
-| T-B2 | P0       | done    | Test or remove `mdns_register.py` (0 % line coverage)                                                        | Unit tests for CLI/register/unregister and functional CLI test with simulated D-Bus                                                 |
-| T-B3 | P1       | done    | Cover error paths in `broker_agent`, `db_helper`, `authentication`, `profile_engine/compiler` and `registry` | Registry/compiler error tests added; measured aggregate coverage 80 % on these modules                                              |
-| T-B4 | P1       | done    | Run tests after merge on `main`, or add a merge queue                                                        | Covered by PR checks plus `main` protection (`strict`, admins enforced, no force push); the tested PR merge tree is the landed tree |
-| T-B5 | P2       | planned | Standardize coverage thresholds and reporting across the three repos                                         | Broker 80 %, integration 85 % with exclusions, pairer 21 %                                                                          |
-| T-B6 | P2       | planned | Replace or label brittle style/packaging checks                                                              | Web UI style greps, version assertions                                                                                              |
+| ID   | Priority | Status  | Scope                                                                                                        | Validation / notes                                                                                                                             |
+| ---- | -------- | ------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| T-B1 | P0       | done    | Require a coverage delta or a test-to-module link in the feature gate                                        | Module-to-test table enforced for Python and Web UI; path-only test-file check removed                                                         |
+| T-B2 | P0       | done    | Test or remove `mdns_register.py` (0 % line coverage)                                                        | Unit tests for CLI/register/unregister and functional CLI test with simulated D-Bus                                                            |
+| T-B3 | P1       | done    | Cover error paths in `broker_agent`, `db_helper`, `authentication`, `profile_engine/compiler` and `registry` | Registry/compiler error tests added; measured aggregate coverage 80 % on these modules                                                         |
+| T-B4 | P1       | done    | Run tests after merge on `main`, or add a merge queue                                                        | Covered by PR checks plus `main` protection (`strict`, admins enforced, no force push); the tested PR merge tree is the landed tree            |
+| T-B5 | P2       | done    | Standardize coverage thresholds and reporting across the three repos                                         | Broker 80 % (measured 83 %), integration 85 % with exclusions, pairer 24 % lines / 19 % branches; JUnit, XML, HTML and JaCoCo reports uploaded |
+| T-B6 | P2       | planned | Replace or label brittle style/packaging checks                                                              | Web UI style greps, version assertions                                                                                                         |
 
 ## Profile telemetry architecture
 

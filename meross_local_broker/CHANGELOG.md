@@ -10,6 +10,8 @@
 - test E2E Docker : le simulateur reproduit la liste future-only observée avec
   le MSS305 ([issue #52](https://github.com/mazkagaz/meross-local-cloud/issues/52))
   et vérifie que le broker renvoie une règle active ;
+- MSS305 validé matériellement le 2026-12-04 (firmware 8.3.15) : mesures et
+  énergie confirmées ;
 - moteur de profils **2.7.0** inchangé ;
 - tests broker : **403 passed, 1 skipped, 45 subtests**.
 
