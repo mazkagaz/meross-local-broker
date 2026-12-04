@@ -129,7 +129,9 @@ chemins d'entrypoint/supervision partiellement couverts par les jobs CI.
    les autres familles ; `D5-VALIDATION.md` est obsolète.
 5. **Tests d'intégration réels** : le broker a un E2E réel ; l'intégration et le
    pairer reposent sur des simulations/émulateurs.
-6. **Tests fragiles** : greps de style, assertions de version, sleeps dans l'E2E.
+6. **Tests fragiles** : greps de style centralisés et étiquetés, assertions de
+   version documentées comme contrats de packaging (T-B6) ; quelques sleeps
+   restent dans l'E2E.
 
 ## Actions de roadmap
 

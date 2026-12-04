@@ -29,7 +29,7 @@ cd meross_local_broker/rootfs/opt/custom_broker
 ../../../../.venv/bin/python -m pytest -q
 ```
 
-Expected: **403 passed, 1 skipped, 45 subtests passed**. Coverage includes the
+Expected: **404 passed, 1 skipped, 45 subtests passed**. Coverage includes the
 HTTP API, MQTT integrity, profiles, capture, tuning, standalone mode detection
 (`test_standalone`), timezone sync and the MRS100 paths.
 
@@ -47,6 +47,18 @@ Cross-repository policy:
 | Broker      |                 80 % lines | `pytest-cov`, production modules only                                      |
 | Integration |                 85 % lines | `pytest-cov`, `vendor/` excluded                                           |
 | Pairer      | 24 % lines / 19 % branches | JaCoCo unit gate; merged unit + instrumented report remains nightly/manual |
+
+## Intentional source and packaging contracts
+
+Some checks deliberately inspect source or pinned versions. They are change
+detectors, not behavioural proof, and are labelled **T-B6**:
+
+- Web UI layout, WebView download and redacted-log source markers are
+  centralized in `test_webui_styles.py`; the duplicated E2E greps were removed.
+- `tests/docker/run.sh` keeps explicit packaging pins for the profile engine,
+  Mosquitto/go-auth, paho-mqtt and SQLAlchemy. Update a pin together with the
+  dependency it represents; do not treat these checks as layout or runtime
+  behaviour tests.
 
 The suite is run three times in CI: with the runner’s default timezone, then
 with `TZ=Europe/Paris` and `TZ=America/New_York`. A date regression that leaks
