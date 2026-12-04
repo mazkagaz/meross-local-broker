@@ -182,6 +182,7 @@ docker run -d --name "$BROKER" --network "$NET" \
     -p 127.0.0.1:2001:2001 -p 127.0.0.1:2003:2003 -p 127.0.0.1:2004:2004 \
     -v "$BROKER_DATA":/data \
     -e MEROSS_STANDALONE=1 \
+    -e TZ=Europe/Paris \
     -e advertise=false \
     -e ADMIN_BIND=0.0.0.0 \
     -e ADMIN_PORT=2003 \
@@ -352,6 +353,42 @@ if [[ "$config_stored" != "1" ]]; then
     docker logs "$BROKER" 2>&1 | tail -80 >&2
     exit 1
 fi
+
+# The simulator reports a future-only timeRule. The broker must detect it and
+# send a corrected System.Time payload whose first rule is active now.
+time_rule=0
+for _ in $(seq 1 30); do
+    if grep -q '^time-rule ' "$DEVICE_LOG" 2>/dev/null; then
+        time_rule=1
+        break
+    fi
+    sleep 1
+done
+if [[ "$time_rule" != "1" ]]; then
+    echo "broker did not send a corrected System.Time payload" >&2
+    cat "$DEVICE_LOG" >&2 || true
+    exit 1
+fi
+python3 - "$DEVICE_LOG" <<'PYCHECK'
+import json
+import sys
+import time
+
+line = next(
+    (line for line in open(sys.argv[1], encoding="utf-8")
+     if line.startswith("time-rule ")),
+    None,
+)
+assert line is not None, "no time-rule line"
+payload = json.loads(line[len("time-rule "):])
+time_payload = payload["time"]
+assert time_payload["timezone"] == "Europe/Paris", time_payload
+rules = time_payload["timeRule"]
+now = int(time.time())
+assert rules[0][0] <= now, rules[0]
+assert any(rule[0] > now for rule in rules), rules
+assert rules == sorted(rules), rules
+PYCHECK
 
 # Source logs keep identifiers for the admin UI, while the redacted export
 # still hides them.

@@ -1,6 +1,6 @@
 # Meross Local Broker — Roadmap
 
-**Last verified:** 2026-12-03
+**Last verified:** 2026-12-04
 **Current version:** 1.9.1
 
 ## Déjà livré
@@ -16,6 +16,7 @@ Cette section est une synthèse. L’historique exhaustif reste dans le changelo
 - logs admin avec identifiants bruts et secrets masqués ;
 - téléchargement redacted ;
 - séquence de session MQTT `Bind` / `Clock` / `ConsumptionConfig` ;
+- règles de fuseau horaire actives (dernière transition passée + horizon 10 ans) et resynchronisation des appareils dont la liste est invalide ;
 - durcissement des accès au broker et releases jusqu’à **1.9.1** ;
 - Web UI sous Angular 22.3 et Node 24.
 
@@ -33,7 +34,7 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | 4C — Mosquitto 2.1.2 + go-auth 3.0.0 | done        | MQTT broker build, auth plugin, TLS/ACL                     | Mosquitto 2.1.2, go-auth 3.0.0, Go 1.24.3, cJSON, builtin websockets and current plugin options; [#112](https://github.com/mazkagaz/meross-local-broker/pull/112), Docker E2E and Supervisor CI |
 | 5 — Debian trixie / Python 3.13      | planned     | Multi-stage container, non-root runtime, pinned digests     | Depends on phase 4                                                                                                                                                                              |
 | 6 — Web UI toolchain                 | done        | Angular 22.3 and Node 24 adopted                            | [PR #104](https://github.com/mazkagaz/meross-local-broker/pull/104), CI run 46738478764                                                                                                         |
-| MSS305 support                       | in-progress | Profile/entities, content, polling and energy               | Bundled profile added with energy outputs; hardware validation still pending                                                                                                                    |
+| MSS305 support                       | in-progress | Profile/entities, content, polling and energy               | Bundled profile added with energy outputs; active timeRule fix for [issue #52](https://github.com/mazkagaz/meross-local-cloud/issues/52); hardware validation still pending                     |
 | MSS310 measurements                  | in-progress | Validate electricity polling, energy and scales on hardware | Profile fix and refresh tracked by PT-1…PT-7; hardware confirmation still pending                                                                                                               |
 | Test suite review                    | done        | Complete audit of unit, functional, E2E and CI gates        | [Report](docs/testing/TEST-REVIEW.md)                                                                                                                                                           |
 | Profile telemetry                    | in-progress | Mandatory content, polling policy, clock sync, energy       | [Architecture and decisions](design/PROFILE-TELEMETRY.md); tracked by PT-1…PT-9                                                                                                                 |
