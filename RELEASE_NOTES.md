@@ -1,3 +1,20 @@
+# Notes de version — 1.9.2
+
+## 1.9.2 — règles d’heure actives
+
+- le broker envoie désormais une règle de fuseau horaire active (dernière
+  transition passée) suivie des transitions futures sur 10 ans ;
+- les appareils qui déclarent le bon fuseau mais une liste de règles invalide
+  sont resynchronisés automatiquement ;
+- les fuseaux sans changement d’heure reçoivent une règle courante ;
+- test E2E Docker ajouté sur la liste future-only observée avec le MSS305 ;
+- moteur de profils **2.7.0** inchangé ;
+- tests broker : **403 passed, 1 skipped, 45 subtests**.
+
+Le MSS305 reste **non validé matériellement** : cette release corrige la
+configuration d’heure envoyée par le broker, pas encore la mesure constatée
+sur la prise.
+
 # Notes de version — 1.9.1
 
 ## 1.9.1 — sensor_fast à 5 secondes
