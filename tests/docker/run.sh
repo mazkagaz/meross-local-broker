@@ -183,6 +183,7 @@ docker run -d --name "$BROKER" --network "$NET" \
     -v "$BROKER_DATA":/data \
     -e MEROSS_STANDALONE=1 \
     -e TZ=Europe/Paris \
+    -e DEVICE_TIMEZONE=Europe/Paris \
     -e advertise=false \
     -e ADMIN_BIND=0.0.0.0 \
     -e ADMIN_PORT=2003 \
