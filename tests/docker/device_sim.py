@@ -94,6 +94,7 @@ class Simulator:
                 ADJUST: {},
             }}
         if namespace == "Appliance.System.All":
+            now = int(time.time())
             return {"all": {
                 "system": {
                     "hardware": {
@@ -101,6 +102,14 @@ class Simulator:
                         "uuid": self.args.uuid, "macAddress": self.args.mac,
                     },
                     "firmware": {"version": "7.3.3"},
+                    # Future-only rules reproduce the invalid list reported in
+                    # meross-local-cloud#52: the broker must send a corrected
+                    # payload with a rule active now.
+                    "time": {
+                        "timestamp": now,
+                        "timezone": "Europe/Paris",
+                        "timeRule": [[now + 400 * 86400, 3600, 0]],
+                    },
                     "online": {"status": 1},
                 },
                 "digest": {"togglex": [{"channel": 0, "onoff": 1}]},
@@ -184,6 +193,9 @@ class Simulator:
             return
 
         print(f"{method} {namespace}", flush=True)
+        if namespace == "Appliance.System.Time" and method == "SET":
+            print("time-rule " + json.dumps(payload, sort_keys=True),
+                  flush=True)
         if namespace in ("Appliance.Control.Bind",
                          "Appliance.System.Clock",
                          "Appliance.Control.ConsumptionConfig") and \

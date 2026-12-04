@@ -15,6 +15,7 @@ from unittest import mock
 import broker_agent
 from compat import OnlineStatus
 from time_utils import utcnow
+from timezone_utils import build_time_rules
 
 DEVICE_UUID = "2310184977069551370248e1e9de3638"
 DEVICE_KEY = "7b9ebd3edc1f13c6cb3f0d70d4ce066f"
@@ -71,7 +72,7 @@ def system_all_gets(broker):
             if msg["header"]["namespace"] == "Appliance.System.All" and msg["header"]["method"] == "GET"]
 
 
-def system_all_getack(timezone):
+def system_all_getack(timezone, time_rule=None):
     return {
         "header": {"namespace": "Appliance.System.All", "method": "GETACK",
                    "from": "/appliance/%s/publish" % DEVICE_UUID},
@@ -79,7 +80,8 @@ def system_all_getack(timezone):
             "system": {
                 "hardware": {"type": "mss210p", "subType": "un", "version": "7.0.0"},
                 "firmware": {"version": "7.3.3", "server": "homeassistant.local", "port": 2001, "innerIp": "10.0.0.5"},
-                "time": {"timestamp": 1788556880, "timezone": timezone, "timeRule": []},
+                "time": {"timestamp": 1788556880, "timezone": timezone,
+                         "timeRule": time_rule if time_rule is not None else []},
                 "online": {"status": 1},
             },
             "digest": {"togglex": [{"channel": 0, "onoff": 1}]},
@@ -99,9 +101,12 @@ class SyncDeviceTimezoneTest(unittest.TestCase):
         self.assertGreater(len(msg["payload"]["time"]["timeRule"]), 0)
         self.assertAlmostEqual(msg["payload"]["time"]["timestamp"], time.time(), delta=5)
 
-    def test_skips_when_device_timezone_matches(self):
+    def test_skips_when_device_timezone_and_rules_match(self):
         broker = make_broker("Europe/Rome")
-        self.assertFalse(broker._sync_device_timezone(DEVICE_UUID, {"timezone": "Europe/Rome"}, DEVICE_KEY))
+        rules = build_time_rules("Europe/Rome", int(time.time()), years=1)
+        self.assertFalse(broker._sync_device_timezone(
+            DEVICE_UUID, {"timezone": "Europe/Rome", "timeRule": rules},
+            DEVICE_KEY))
         self.assertEqual(time_set_messages(broker), [])
 
     def test_skips_when_no_timezone_configured(self):
@@ -171,11 +176,21 @@ class AgentMessageHandlingTest(unittest.TestCase):
             broker._handle_message_to_agent("/_agent", system_all_getack(timezone=""))
         self.assertEqual(len(time_set_messages(broker)), 1)
 
-    def test_system_all_getack_with_matching_timezone_does_not_sync(self):
+    def test_system_all_getack_with_matching_timezone_and_rules_does_not_sync(self):
         broker = make_broker("Europe/Rome")
+        rules = build_time_rules("Europe/Rome", int(time.time()), years=1)
         with mock.patch.object(broker_agent, "dbhelper", FakeDbHelper()):
-            broker._handle_message_to_agent("/_agent", system_all_getack(timezone="Europe/Rome"))
+            broker._handle_message_to_agent(
+                "/_agent", system_all_getack("Europe/Rome", rules))
         self.assertEqual(time_set_messages(broker), [])
+
+    def test_system_all_getack_with_future_only_rules_triggers_sync(self):
+        broker = make_broker("Europe/Rome")
+        rules = build_time_rules("Europe/Rome", int(time.time()), years=1)
+        with mock.patch.object(broker_agent, "dbhelper", FakeDbHelper()):
+            broker._handle_message_to_agent(
+                "/_agent", system_all_getack("Europe/Rome", rules[1:]))
+        self.assertEqual(len(time_set_messages(broker)), 1)
 
     def test_time_setack_is_accepted_without_publishing(self):
         broker = make_broker("Europe/Rome")
