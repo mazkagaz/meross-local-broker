@@ -56,11 +56,11 @@ BROKER_IMAGE=... CLOUD_ROOT=../meross-cloud bash tests/docker/run.sh
 
 ## Not automated
 
-| Item                                     | Validation                          |
-| ---------------------------------------- | ----------------------------------- |
-| MSS310/MSS305 real hardware measurements | PT-I4 checklist and tester captures |
-| Real clock drift on each firmware        | broker logs + PT-I4                 |
-| Energy totals across a real HA reinstall | PT-I4 and user validation           |
+| Item                                     | Validation                                                                     |
+| ---------------------------------------- | ------------------------------------------------------------------------------ |
+| MSS310/MSS305 real hardware measurements | MSS305 validated 2026-12-04; MSS310 still tracked by PT-I4 and tester captures |
+| Real clock drift on each firmware        | broker logs + PT-I4                                                            |
+| Energy totals across a real HA reinstall | PT-I4 and user validation                                                      |
 
 Cross-repo test paths are intentionally documented here; use the full GitHub
 URLs in issue or PR comments:

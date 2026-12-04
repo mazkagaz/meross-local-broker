@@ -11,9 +11,9 @@
 - moteur de profils **2.7.0** inchangé ;
 - tests broker : **403 passed, 1 skipped, 45 subtests**.
 
-Le MSS305 reste **non validé matériellement** : cette release corrige la
-configuration d’heure envoyée par le broker, pas encore la mesure constatée
-sur la prise.
+Le MSS305 a été **validé matériellement le 2026-12-04** (firmware 8.3.15,
+broker 1.9.2) : puissance, tension, courant et énergie dérivée fonctionnent.
+Le MSS310 reste en cours de validation.
 
 # Notes de version — 1.9.1
 
