@@ -400,6 +400,13 @@ jobs:
           python3 tools/test_generate_support.py
       - name: Test the compatibility-table checker
         run: python3 tools/test_check_compat_tables.py
+      - name: Test and build the current release notes
+        run: |
+          python3 tools/test_release_notes.py
+          VERSION=$(awk '/^version:/ {gsub(/[" ]/, "", $2); print $2; exit}' \
+            meross_local_broker/config.yaml)
+          python3 tools/release_notes.py \
+            --tag "v$VERSION" --output "$RUNNER_TEMP/release.md"
 
   feature_tests:
     name: Feature tests

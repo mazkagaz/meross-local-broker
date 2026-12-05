@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: GitHub Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Test the release-notes builder
+        run: python3 tools/test_release_notes.py
+      - name: Prepare the English release notes
+        run: |
+          python3 tools/release_notes.py \
+            --tag "$GITHUB_REF_NAME" \
+            --output "$RUNNER_TEMP/release.md"
+      - name: Require the tag on main
+        run: |
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - name: Publish the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title=$(python3 tools/release_notes.py \
+            --tag "$GITHUB_REF_NAME" --title)
+          gh release create "$GITHUB_REF_NAME" \
+            --verify-tag \
+            --title "$title" \
+            --notes-file "$RUNNER_TEMP/release.md" \
+            --latest
+      - name: Verify the release is latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api \
+            "repos/$GITHUB_REPOSITORY/releases/latest" \
+            --jq .tag_name)
+          test "$latest" = "$GITHUB_REF_NAME"
