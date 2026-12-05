@@ -27,6 +27,14 @@ describe('AdminService', () => {
 
   afterEach(() => http.verify());
 
+  it('requests the complete log when full is set', () => {
+    service.getServiceLog('MQTT Service', true, true).subscribe();
+
+    const request = http.expectOne(environment.backend + '/_admin_/services/MQTT Service/log?redacted=1&full=1');
+    expect(request.request.method).toBe('GET');
+    request.flush([]);
+  });
+
   it('posts the agent secret rotation and maps the ok flag', () => {
     let result: boolean | undefined;
     service.rotateAgentSecret().subscribe((value) => (result = value));

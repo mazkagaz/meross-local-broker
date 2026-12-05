@@ -132,6 +132,15 @@ assert_service_user nginx www-data
 # without the header must be refused.
 curl -fsS http://127.0.0.1:2003/_admin_/configuration >/dev/null
 
+# LOG-2: downloading a log must bypass the 100-line display tail.
+docker exec "$NAME" sh -c     'for i in $(seq 1 120); do echo "full-log-line-$i"; done >> /var/log/api/current'
+FULL_LOG=$(curl -fsS "http://127.0.0.1:2003/_admin_/services/Local%20API/log?full=1")
+TAIL_LOG=$(curl -fsS "http://127.0.0.1:2003/_admin_/services/Local%20API/log")
+if [ "$(jq 'length' <<<"$FULL_LOG")" -lt 120 ] ||    [ "$(jq 'length' <<<"$TAIL_LOG")" -gt 100 ]; then
+    echo "full log download did not bypass the display tail" >&2
+    exit 1
+fi
+
 # UI-1: the built application must ship the Local Agent rotation control.
 if ! docker exec "$NAME" grep -Rq "Rotate Local Agent secret" /var/www; then
     echo "built Web UI does not contain the Local Agent rotation control" >&2

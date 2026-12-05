@@ -100,10 +100,17 @@ export class AdminService {
       .pipe(catchError(this.handleError<any[]>('listServices', [])));
   }
 
-  getServiceLog(serviceName: string, redacted = false): Observable<string[]> {
+  getServiceLog(serviceName: string, redacted = false, full = false): Observable<string[]> {
     var headers = new HttpHeaders();
     headers.append('Content-Type', 'application/json; charset=utf-8');
-    const suffix = redacted ? '?redacted=1' : '';
+    const params: string[] = [];
+    if (redacted) {
+      params.push('redacted=1');
+    }
+    if (full) {
+      params.push('full=1');
+    }
+    const suffix = params.length > 0 ? '?' + params.join('&') : '';
     return this.http
       .get<string[]>(environment.backend + '/_admin_/services/' + serviceName + '/log' + suffix, { headers })
       .pipe(catchError(this.handleError('getServiceLog', [])));
