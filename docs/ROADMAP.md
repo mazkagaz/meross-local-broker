@@ -82,12 +82,13 @@ Objectif : réduire la durée totale de la CI sans supprimer de couverture ni pa
 
 ## Releases
 
-Politique : chaque version publiée doit avoir une **GitHub Release** en **anglais**, car elle s’adresse aux utilisateurs et porte les notes de migration et de compatibilité. Les documents internes et la roadmap restent en français.
+Politique : chaque version publiée doit avoir une **GitHub Release** en **anglais** et un **changelog d’add-on en anglais** (affiché par Home Assistant), car ils s’adressent aux utilisateurs et portent les notes de migration et de compatibilité. Les documents internes et la roadmap restent en français.
 
-| ID    | Priority | Status  | Scope                                                       | Validation / notes                                                                                                                                        |
-| ----- | -------- | ------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| REL-1 | P1       | done    | Publier une GitHub Release anglaise à chaque version        | Politique adoptée avec la 1.10.0 : release anglaise publiée sur le tag `v1.10.0`, notes utilisateur en anglais, documentation développeur en français     |
-| REL-2 | P2       | planned | Automatiser la création de la Release au push d’un tag `v*` | Workflow avec `contents: write`, notes anglaises par version, contrôle que la release devient `latest` ; conserver le tag manuel après CI et builds verts |
+| ID    | Priority | Status  | Scope                                                            | Validation / notes                                                                                                                                        |
+| ----- | -------- | ------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| REL-1 | P1       | done    | Publier une GitHub Release anglaise à chaque version             | Politique adoptée avec la 1.10.0 : release anglaise publiée sur le tag `v1.10.0`, notes utilisateur en anglais, documentation développeur en français     |
+| REL-2 | P2       | planned | Automatiser la création de la Release au push d’un tag `v*`      | Workflow avec `contents: write`, notes anglaises par version, contrôle que la release devient `latest` ; conserver le tag manuel après CI et builds verts |
+| REL-3 | P1       | done    | Changelog de l’add-on en anglais, car affiché par Home Assistant | 1.10.0 traduit dans `CHANGELOG.md` ; historique français archivé dans `CHANGELOG.fr.md` ; futures sections en anglais                                     |
 
 ## Profile telemetry architecture
 

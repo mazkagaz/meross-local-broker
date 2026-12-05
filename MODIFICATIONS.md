@@ -18,7 +18,8 @@
 The fork keeps the upstream architecture (Flask API, Mosquitto, s6, agent) and
 changes the areas below. The most heavily rewritten source files carry a
 prominent fork notice at the top; the full list of behaviour changes is in
-`meross_local_broker/CHANGELOG.md`.
+`meross_local_broker/CHANGELOG.md` (English; French history in
+`meross_local_broker/CHANGELOG.fr.md`).
 
 | Area                                                                 | Change                                                                                                                                                                                 |
 | -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
