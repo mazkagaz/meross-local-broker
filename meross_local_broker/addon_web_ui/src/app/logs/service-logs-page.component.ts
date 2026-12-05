@@ -366,7 +366,13 @@ export class ServiceLogsPageComponent implements OnInit, OnDestroy {
   }
 
   downloadLogs(): void {
-    this.saveLogs(this.latestLines, '');
+    const service = this.services[this.selectedIndex];
+    if (!service) {
+      return;
+    }
+    this.store.fetchServiceLogs(service.name, false, true).subscribe((lines) => {
+      this.saveLogs(lines, '');
+    });
   }
 
   downloadRedactedLogs(): void {
@@ -374,7 +380,7 @@ export class ServiceLogsPageComponent implements OnInit, OnDestroy {
     if (!service) {
       return;
     }
-    this.store.fetchServiceLogs(service.name, true).subscribe((lines) => {
+    this.store.fetchServiceLogs(service.name, true, true).subscribe((lines) => {
       this.saveLogs(lines, '-redacted');
     });
   }

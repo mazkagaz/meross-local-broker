@@ -71,7 +71,7 @@ cd meross_local_broker/rootfs/opt/custom_broker
 ../../../../.venv/bin/python -m pytest -q
 ```
 
-Expected: **427 passed, 1 skipped, 45 subtests passed**.
+Expected: **428 passed, 1 skipped, 45 subtests passed**.
 
 HACS cannot install add-ons; the companion
 [Meross Local Cloud integration](https://github.com/mazkagaz/meross-local-cloud) is a

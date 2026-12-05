@@ -21,7 +21,7 @@ const SERVICES: ServiceStatus[] = [
 class ServiceStoreStub {
   logs = new Map<string, string[]>();
   active = new Map<string, number>();
-  fetchCalls: Array<[string, boolean]> = [];
+  fetchCalls: Array<[string, boolean, boolean]> = [];
 
   followServiceLogs(name: string): Observable<string[]> {
     return new Observable<string[]>((subscriber) => {
@@ -31,8 +31,8 @@ class ServiceStoreStub {
     });
   }
 
-  fetchServiceLogs(name: string, redacted = false): Observable<string[]> {
-    this.fetchCalls.push([name, redacted]);
+  fetchServiceLogs(name: string, redacted = false, full = false): Observable<string[]> {
+    this.fetchCalls.push([name, redacted, full]);
     return of(this.logs.get(name) || []);
   }
 }
@@ -141,7 +141,10 @@ describe('ServiceLogsPageComponent', () => {
     component.downloadLogs();
     component.downloadRedactedLogs();
 
-    expect(store.fetchCalls).toEqual([['Local API', true]]);
+    expect(store.fetchCalls).toEqual([
+      ['Local API', false, true],
+      ['Local API', true, true],
+    ]);
     expect(URL.createObjectURL).toHaveBeenCalledTimes(2);
   });
 });

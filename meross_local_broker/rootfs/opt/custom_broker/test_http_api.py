@@ -874,6 +874,16 @@ class HttpApiCompatibilityTest(unittest.TestCase):
         self.assertNotIn('0123456789abcdef', output)
         self.assertIn('uuid-', output)
         self.assertIn('user-', output)
+    def test_service_log_full_query_returns_complete_log(self):
+        raw = [f"line {index}\n" for index in range(150)]
+        with patch('blueprints.admin.service_manager.get_log',
+                   return_value=raw) as get_log:
+            response = self.client.get(
+                '/_admin_/services/MQTT%20Service/log?full=1')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.get_json()), 150)
+        get_log.assert_called_once_with('MQTT Service', tail=None)
+
 
 
 if __name__ == '__main__':
