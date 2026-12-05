@@ -267,8 +267,13 @@ if ! grep -q 'mosquitto version 2.1.2' <<<"$MOSQUITTO_HELP"; then
     printf '%s\n' "$MOSQUITTO_HELP" >&2
     exit 1
 fi
-docker exec "$BROKER" test -f /etc/mosquitto/go-auth.so
-docker exec "$BROKER" test -f /etc/mosquitto/mosquitto_disconnections.so
+docker exec "$BROKER" test -s /etc/mosquitto/go-auth.so
+docker exec "$BROKER" test -s /etc/mosquitto/mosquitto_disconnections.so
+if ! docker exec "$BROKER" grep -q 'Loading plugin: /etc/mosquitto/go-auth.so' \
+        /var/log/mosquitto/current; then
+    echo "go-auth plugin was not loaded by Mosquitto" >&2
+    exit 1
+fi
 docker exec "$BROKER" grep -qx 'plugin /etc/mosquitto/go-auth.so' \
     /etc/mosquitto/mosquitto.conf
 docker exec "$BROKER" grep -qx \

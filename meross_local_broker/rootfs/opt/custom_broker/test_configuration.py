@@ -92,7 +92,7 @@ def test_agent_auth_files_are_provisioned_before_mosquitto():
 def test_mosquitto_build_uses_the_new_dependency_stack():
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
     assert "ARG MOSQUITTO_COMMIT=99fa50f30e325609394c324c8ff71cfbbe95d8ab" in dockerfile
-    assert "ARG GO_AUTH_COMMIT=2d2480add26eb4f1e7923a169e813228eb5c87eb" in dockerfile
+    assert "ARG GO_PLUGIN_COMMIT=2d2480add26eb4f1e7923a169e813228eb5c87eb" in dockerfile
     assert "ARG DISCONNECTIONS_COMMIT=1bc6c80cc5d58faf35e6168c9667d7e7cd8cbc6c" in dockerfile
     assert "golang-go" in dockerfile
     assert "GOVERSION" not in dockerfile

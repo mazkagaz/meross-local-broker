@@ -10,7 +10,7 @@ FROM ${BUILD_FROM} AS builder
 
 ARG BUILD_ARCH
 ARG MOSQUITTO_COMMIT=99fa50f30e325609394c324c8ff71cfbbe95d8ab
-ARG GO_AUTH_COMMIT=2d2480add26eb4f1e7923a169e813228eb5c87eb
+ARG GO_PLUGIN_COMMIT=2d2480add26eb4f1e7923a169e813228eb5c87eb
 ARG DISCONNECTIONS_COMMIT=1bc6c80cc5d58faf35e6168c9667d7e7cd8cbc6c
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
@@ -51,9 +51,9 @@ RUN set -e; \
   git clone https://github.com/albertogeniola/mosquitto-disconnections-plugin.git /tmp/mosquitto-disconnections-plugin; \
   git -C /tmp/mosquitto-disconnections-plugin checkout --detach "${DISCONNECTIONS_COMMIT}"; \
   git clone https://github.com/iegomez/mosquitto-go-auth.git /tmp/mosquitto-go-auth; \
-  git -C /tmp/mosquitto-go-auth checkout --detach "${GO_AUTH_COMMIT}"; \
+  git -C /tmp/mosquitto-go-auth checkout --detach "${GO_PLUGIN_COMMIT}"; \
   test "$(git -C /tmp/mosquitto rev-parse HEAD)" = "${MOSQUITTO_COMMIT}"; \
-  test "$(git -C /tmp/mosquitto-go-auth rev-parse HEAD)" = "${GO_AUTH_COMMIT}"
+  test "$(git -C /tmp/mosquitto-go-auth rev-parse HEAD)" = "${GO_PLUGIN_COMMIT}"
 
 RUN set -e; \
   mkdir -p /tmp/mosquitto/plugins/disconnections; \

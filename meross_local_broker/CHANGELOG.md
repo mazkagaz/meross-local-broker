@@ -1,3 +1,37 @@
+## 1.10.0 — Debian trixie, runtime non-root et rotation dans Configuration
+
+- **Plateforme**
+  - image basée sur **Debian trixie 13.8** et **Python 3.13.5** ;
+  - construction **multi-stage** : compilateurs, sources et Go restent dans le
+    builder ; l’image finale n’embarque plus la chaîne de compilation et passe
+    d’environ 1,76 Go à 305 Mo ;
+  - digests des images de base et commits Mosquitto/go-auth/disconnections
+    épinglés ; Go fourni par trixie ;
+  - `dbus-python` remplacé par le paquet Debian `python3-dbus` ;
+    `asyncio-mqtt`, inutilisé, supprimé ;
+- **Sécurité runtime**
+  - API et Local Agent exécutés sous l’utilisateur `meross` ;
+  - master et workers nginx sous `www-data` ;
+  - Mosquitto sous `mosquitto` ;
+  - s6 reste le superviseur root et prépare les ressources avant de réduire les
+    privilèges ;
+  - fichiers d’authentification go-auth déplacés dans `/data/auth`, lisibles par
+    le groupe `mosquitto` ; l’API non-root peut les régénérer ;
+  - droits de `/data`, de la base, du secret, des captures et des overrides
+    alignés sur `meross` au démarrage ;
+- **Journalisation**
+  - horodatage natif de Mosquitto activé en supprimant le
+    `log_timestamp false` final ; format par défaut du paquet conservé ;
+- **Web UI**
+  - le bouton « Rotate Local Agent secret » quitte Home et rejoint la carte
+    **Local Agent** de la page Setup ; il reste masqué dans le wizard guidé ;
+- **Tests**
+  - vérifications fonctionnelles de l’UID effectif des quatre services ;
+  - CI : **427 passed, 52 subtests**, couverture **83,49 %** ; E2E Docker,
+    Supervisor, Standalone et builds amd64/aarch64 verts ;
+- ACL `_agent` inchangée ; sa réduction et l’investigation des logs horodatés
+  restent suivies séparément.
+
 ## 1.9.3 — secret persistant du Local Agent
 
 - le mot de passe du Local Agent est créé une seule fois dans

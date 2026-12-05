@@ -1,7 +1,7 @@
 # Meross Local Broker — Roadmap
 
 **Last verified:** 2026-12-05
-**Current version:** 1.9.3
+**Current version:** 1.10.0
 
 ## Déjà livré
 
@@ -20,7 +20,7 @@ Cette section est une synthèse. L’historique exhaustif reste dans le changelo
 - MSS305 validé matériellement (firmware 8.3.15) ;
 - secret du Local Agent persistant, réparation automatique et rotation depuis le WebUI ;
 - services applicatifs non-root (API, Local Agent, nginx, Mosquitto), s6 restant superviseur root ;
-- durcissement des accès au broker et releases jusqu’à **1.9.3** ;
+- durcissement des accès au broker et releases jusqu’à **1.10.0** ;
 - Web UI sous Angular 22.3 et Node 24.
 
 Voir [le changelog](../meross_local_broker/CHANGELOG.md) et les [releases](https://github.com/mazkagaz/meross-local-broker/releases).
@@ -57,14 +57,16 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 
 Objectif : réduire la durée totale de la CI sans supprimer de couverture ni paralléliser des suites qui partagent un état, des ports ou des fichiers de données.
 
-| ID   | Priority | Status  | Scope                                                        | Validation / notes                                                                                                                                                                                |
-| ---- | -------- | ------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CI-1 | P1       | planned | Mesurer la durée individuelle des tests et des jobs          | `pytest --durations`, rapports JUnit et durées des jobs Actions ; classer les 20 tests les plus lents. Constat initial : job Tests broker 5 min 19 s en CI (422 tests) contre 1 min 16 s en local |
-| CI-2 | P1       | planned | Paralléliser les familles de tests broker                    | Séparer tests API, profils, agent MQTT/fuseau, énergie et Web UI ; sharding ou `pytest-xdist` après vérification de l’isolation des fixtures et de la fusion de couverture                        |
-| CI-3 | P2       | planned | Paralléliser les tests intégration/cloud                     | Répartir configuration, coordinateur, réparations, diagnostics et migrations ; conserver un job de compatibilité HA complet                                                                       |
-| CI-4 | P2       | planned | Garder les tests Docker/E2E stateful hors sharding           | Les scénarios qui partagent ports, `/data`, s6 ou Supervisor restent séquentiels ; mesurer d’abord leur coût réel                                                                                 |
-| CI-5 | P2       | planned | Réduire les coûts de préparation                             | Mutualiser les caches pip/npm, éviter les installations dupliquées et réutiliser les couches Docker entre jobs quand c’est sûr                                                                    |
-| CI-6 | P3       | planned | Définir des budgets de durée et alerter en cas de régression | Budget par job et par dépôt, comparaison sur une fenêtre glissante ; alerte informative avant tout blocage                                                                                        |
+| ID   | Priority | Status  | Scope                                                        | Validation / notes                                                                                                                                                                                                           |
+| ---- | -------- | ------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI-1 | P1       | planned | Mesurer la durée individuelle des tests et des jobs          | `pytest --durations`, rapports JUnit et durées des jobs Actions ; classer les 20 tests les plus lents. Constat initial : job Tests broker 5 min 19 s en CI (422 tests) contre 1 min 16 s en local                            |
+| CI-2 | P1       | planned | Paralléliser les familles de tests broker                    | Séparer tests API, profils, agent MQTT/fuseau, énergie et Web UI ; sharding ou `pytest-xdist` après vérification de l’isolation des fixtures et de la fusion de couverture                                                   |
+| CI-3 | P2       | planned | Paralléliser les tests intégration/cloud                     | Répartir configuration, coordinateur, réparations, diagnostics et migrations ; conserver un job de compatibilité HA complet                                                                                                  |
+| CI-4 | P2       | planned | Garder les tests Docker/E2E stateful hors sharding           | Les scénarios qui partagent ports, `/data`, s6 ou Supervisor restent séquentiels ; mesurer d’abord leur coût réel                                                                                                            |
+| CI-5 | P2       | planned | Réduire les coûts de préparation                             | Mutualiser les caches pip/npm, éviter les installations dupliquées et réutiliser les couches Docker entre jobs quand c’est sûr                                                                                               |
+| CI-6 | P3       | planned | Définir des budgets de durée et alerter en cas de régression | Budget par job et par dépôt, comparaison sur une fenêtre glissante ; alerte informative avant tout blocage                                                                                                                   |
+| CI-7 | P1       | planned | Annuler les runs remplacés dans le Builder                   | Ajouter un groupe de concurrence `builder-${{ github.ref }}` avec `cancel-in-progress: true`, comme la CI ; vérifier qu’un push plus récent annule bien le build obsolète sans publication d’image                           |
+| CI-8 | P2       | planned | Définir la politique d’arrêt en cas d’échec                  | Distinguer `needs` (dépendances bloquées), `fail-fast` matriciel (architectures redondantes) et validations indépendantes ; conserver le signal complet pour la release, éviter d’annuler les checks indépendants par défaut |
 
 ## Améliorations UI
 
