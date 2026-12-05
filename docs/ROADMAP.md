@@ -65,6 +65,12 @@ Objectif : réduire la durée totale de la CI sans supprimer de couverture ni pa
 | CI-5 | P2       | planned | Réduire les coûts de préparation                             | Mutualiser les caches pip/npm, éviter les installations dupliquées et réutiliser les couches Docker entre jobs quand c’est sûr                                                                    |
 | CI-6 | P3       | planned | Définir des budgets de durée et alerter en cas de régression | Budget par job et par dépôt, comparaison sur une fenêtre glissante ; alerte informative avant tout blocage                                                                                        |
 
+## Améliorations UI
+
+| ID   | Priority | Status  | Scope                                                                     | Validation / notes                                                                                                               |
+| ---- | -------- | ------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| UI-1 | P2       | planned | Déplacer « Rotate Local Agent secret » de la page Home vers Configuration | Le bouton reste protégé par confirmation et appelle le même endpoint ; tests Angular Home/Configuration et vérification visuelle |
+
 ## Profile telemetry architecture
 
 Canonical plan and decisions: [PROFILE-TELEMETRY](design/PROFILE-TELEMETRY.md).
