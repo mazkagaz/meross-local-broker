@@ -121,6 +121,15 @@ dans `/data/mqtt/certs.bak-*`. La CA est téléchargeable sur
 - Le broker MQTT doit être joignable sur le port 2001 et l'API HTTPS sur 2004
   depuis le LAN.
 
+## Identifiant du Local Agent
+
+Le broker conserve un secret propre à l'installation dans
+`/data/agent.secret` (mode `0600`) pour son Local Agent interne. Il est exclu
+des sauvegardes de l'add-on et recréé au démarrage du conteneur : une
+restauration ne le transporte donc pas. La page d'accueil propose
+**Rotate Local Agent secret** ; la rotation redémarre brièvement MQTT Service
+et tous les appareils se reconnectent.
+
 ## Journaux
 
 Cliquer sur l'une des quatre diodes du panneau ouvre la page **Journaux**, sur

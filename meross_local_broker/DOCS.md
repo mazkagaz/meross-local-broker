@@ -116,6 +116,14 @@ downloaded from `https://homeassistant.local:2004/ca.crt`.
 - The MQTT broker must be reachable on port 2001 and the HTTPS API on 2004 from
   the LAN.
 
+## Local Agent credential
+
+The broker keeps a per-installation secret in `/data/agent.secret` (mode
+`0600`) for its internal Local Agent. It is excluded from add-on backups and
+recreated at container start, so a restore does not carry it. The Home page
+offers **Rotate Local Agent secret**; rotation restarts MQTT Service briefly
+and all devices reconnect.
+
 ## Logs
 
 Clicking one of the four LEDs on the panel opens the **Logs** page on the

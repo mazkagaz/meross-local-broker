@@ -1,6 +1,6 @@
 # Meross Local Broker — Roadmap
 
-**Last verified:** 2026-12-04
+**Last verified:** 2026-12-05
 **Current version:** 1.9.2
 
 ## Déjà livré
@@ -18,6 +18,7 @@ Cette section est une synthèse. L’historique exhaustif reste dans le changelo
 - séquence de session MQTT `Bind` / `Clock` / `ConsumptionConfig` ;
 - règles de fuseau horaire actives (dernière transition passée + horizon 10 ans) et resynchronisation des appareils dont la liste est invalide ;
 - MSS305 validé matériellement (firmware 8.3.15) ;
+- secret du Local Agent persistant, réparation automatique et rotation depuis le WebUI ;
 - durcissement des accès au broker et releases jusqu’à **1.9.2** ;
 - Web UI sous Angular 22.3 et Node 24.
 

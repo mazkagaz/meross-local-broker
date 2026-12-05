@@ -79,7 +79,31 @@ does the same. If the host IP changes, update `TLS_SAN_EXTRA` or
 ## Data and updates
 
 The `./data` volume holds the database, certificates, profile signing key,
-overrides and captures. Backup = copy the volume.
+overrides, captures and the Local Agent secret in `agent.secret` (mode
+`0600`). The installer creates the directory with mode `0755`: Mosquitto runs
+as its own user and must traverse `/data`; the secret file itself stays
+owner-only.
+
+Back up the volume with the agent secret excluded; it is recreated at the next
+container start and does not need to travel in a backup:
+
+```bash
+tar --exclude='./data/agent.secret' -czf meross-broker-data.tgz ./data
+```
+
+A restore must be followed by a container restart so `cont-init` recreates the
+secret and Mosquitto loads the matching auth file.
+
+Existing `./data` directories keep their permissions across updates; the
+installer's `0755` only applies to a new install or when it is rerun. The agent
+secret is `0600`, so no directory change is needed when Mosquitto can already
+read the certificates. To check:
+
+```bash
+stat -c '%a %U:%G' data
+```
+
+If the directory is `700`, use `chmod 755 data` without `-R`.
 
 Update: `docker compose pull && docker compose up -d`. Pin a precise version in
 `BROKER_IMAGE` to avoid surprises.
@@ -110,3 +134,6 @@ Required tools, variables and test accounts:
   authenticated reverse proxy in front.
 - Do not expose port 2003 to the Internet.
 - The broker's local account is independent from the official Meross account.
+- `/data/agent.secret` is a privileged bearer credential. Anyone with root or
+  Docker access to the volume can read it; protect the volume and its backups.
+  The Home page of the WebUI can rotate it; rotation restarts MQTT briefly.

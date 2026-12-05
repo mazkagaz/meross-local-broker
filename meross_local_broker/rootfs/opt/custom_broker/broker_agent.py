@@ -18,6 +18,7 @@ import paho.mqtt.client as mqtt
 from expiringdict import ExpiringDict
 from compat import OnlineStatus
 
+from agent_secret import AgentSecretError, load_secret
 from broker_bridge import BrokerDeviceBridge
 from capture import get_capture_manager
 from database import init_db
@@ -78,7 +79,10 @@ def parse_args():
     parser.add_argument('--port', type=int, help='MQTT server port', default=2001)
     parser.add_argument('--host', type=str, help='MQTT server hostname', default='localhost')
     parser.add_argument('--username', type=str, required=True, help='MQTT username')
-    parser.add_argument('--password', type=str, required=True, help='MQTT password')
+    password = parser.add_mutually_exclusive_group(required=True)
+    password.add_argument('--password', type=str, help='MQTT password (legacy)')
+    password.add_argument('--password-file', type=str,
+                         help='File containing the MQTT password')
     parser.add_argument('--debug', dest='debug', action='store_true', help='When set, prints debug messages')
     parser.add_argument('--cert-ca', required=True, type=str, help='Path to the root CA certificate path')
     parser.add_argument('--timezone', type=str, default=None,
@@ -1037,12 +1041,21 @@ def main():
     # here would erase the ONLINE status that devices set while authenticating
     # during the add-on startup.
 
+    if args.password_file:
+        try:
+            password = load_secret(args.password_file)
+        except AgentSecretError as err:
+            l.error("Unable to read the Local Agent secret: %s", err)
+            raise SystemExit(1)
+    else:
+        password = args.password
+
     # This fork is local-only. Ignore any legacy enable_meross_link value
     # that may remain in an existing database.
     b = Broker(hostname=args.host,
                port=args.port,
                username=args.username,
-               password=args.password,
+               password=password,
                cert_ca=args.cert_ca,
                enable_bridging=False,
                device_timezone=args.timezone)

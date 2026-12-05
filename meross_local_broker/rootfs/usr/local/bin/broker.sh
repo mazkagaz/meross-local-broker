@@ -20,7 +20,6 @@ fi
 MQTT_INTEGRITY_MODE=$(resolve_mqtt_integrity_mode)
 export MQTT_INTEGRITY_MODE
 
-# Generate a random password for agent user
 # Timezone pushed to devices (Appliance.System.Time). Falls back to the Home Assistant timezone (TZ env).
 DEVICE_TIMEZONE=$(get_option 'device_timezone' '')
 if [[ -z "$DEVICE_TIMEZONE" ]]; then
@@ -35,22 +34,52 @@ else
 fi
 
 AGENT_USERNAME="_agent"
-AGENT_PASSWORD=$(openssl rand -base64 32)
-AGENT_PBKDF2=$(/usr/share/mosquitto/pw -p $AGENT_PASSWORD)
-AUTH_PW_TMP="/etc/mosquitto/.auth.pw.$$"
-AUTH_ACL_TMP="/etc/mosquitto/.auth.acl.$$"
-printf '%s:%s\n' "$AGENT_USERNAME" "$AGENT_PBKDF2" > "$AUTH_PW_TMP"
-printf 'user %s\ntopic readwrite #\n' "$AGENT_USERNAME" > "$AUTH_ACL_TMP"
+AGENT_SECRET_FILE=/data/agent.secret
+AGENT_REPAIR_MARKER=/data/.agent-secret-repair
+AGENT_REPAIR_COOLDOWN=300
 
-# go-auth 3.0 opens the files backend during plugin initialization, after
-# mosquitto has dropped to the mosquitto user. Publish ready-to-read files
-# atomically so mosquitto never observes a root-only intermediate file.
-chown mosquitto:mosquitto "$AUTH_PW_TMP" "$AUTH_ACL_TMP"
-chmod 640 "$AUTH_PW_TMP" "$AUTH_ACL_TMP"
-mv -f "$AUTH_PW_TMP" /etc/mosquitto/auth.pw
-mv -f "$AUTH_ACL_TMP" /etc/mosquitto/auth.acl
+# Ensure the secret and auth files exist. cont-init normally does this before
+# Mosquitto starts, so this is a cheap no-op during a normal container start.
+AUTH_STATE=$(python3 - <<'PY'
+import sys
+from agent_secret import ensure_auth
+try:
+    changed = ensure_auth(
+        "/data/agent.secret",
+        "/etc/mosquitto/auth.pw",
+        "/etc/mosquitto/auth.acl",
+    )
+except Exception as err:
+    print("Unable to provision the Local Agent secret: %s" % err,
+          file=sys.stderr)
+    sys.exit(1)
+print("changed" if changed else "ok")
+PY
+) || {
+    bashio::log.error "Local Agent secret provisioning failed; refusing to start."
+    exit 1
+}
+
+# If the secret had to be recreated at runtime, Mosquitto still has the old
+# go-auth cache. Realign it with a controlled restart; never regenerate the
+# secret on an ordinary agent restart.
+if [[ "$AUTH_STATE" == "changed" ]]; then
+    NOW=$(date +%s)
+    LAST_REPAIR=$(cat "$AGENT_REPAIR_MARKER" 2>/dev/null || echo 0)
+    if (( NOW - LAST_REPAIR >= AGENT_REPAIR_COOLDOWN )); then
+        if /usr/bin/s6-svstat -o up /var/run/s6/legacy-services/mosquitto 2>/dev/null | grep -qx true; then
+            bashio::log.warning "Local Agent secret repaired; restarting MQTT Service to reload go-auth."
+            echo "$NOW" > "$AGENT_REPAIR_MARKER"
+            if ! /usr/bin/s6-svc -wR -r /var/run/s6/legacy-services/mosquitto; then
+                bashio::log.error "MQTT Service restart failed after agent secret repair."
+            fi
+        fi
+    else
+        bashio::log.error "Local Agent secret repaired again within ${AGENT_REPAIR_COOLDOWN}s; not restarting MQTT Service in a loop."
+    fi
+fi
 
 # broker_agent retries its TLS connection until Mosquitto is ready. Avoid a
 # raw TCP probe here: it closes before the TLS handshake and makes Mosquitto
 # log "unexpected eof while reading" at every startup.
-exec python3 broker_agent.py --port 2001 --host localhost --username "$AGENT_USERNAME" --password "$AGENT_PASSWORD" --cert-ca "/data/mqtt/certs/ca.crt" "${timezone_args[@]}" $debug
+exec python3 broker_agent.py --port 2001 --host localhost --username "$AGENT_USERNAME" --password-file "$AGENT_SECRET_FILE" --cert-ca "/data/mqtt/certs/ca.crt" "${timezone_args[@]}" $debug

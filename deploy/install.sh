@@ -19,7 +19,9 @@ esac
 HOST_IP=$(hostname -I 2>/dev/null | awk '{print $1}')
 [[ -n "$HOST_IP" ]] || die "no LAN IPv4 address found; set TLS_SAN_EXTRA manually"
 
-mkdir -p data
+# Mosquitto runs as its own user and must traverse /data; the agent secret
+# itself is protected by 0600.
+install -d -m 755 data
 
 if [[ ! -f .env ]]; then
     TZ_VALUE=$(cat /etc/timezone 2>/dev/null || true)

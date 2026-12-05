@@ -25,6 +25,10 @@ panel_admin: true
 host_dbus: true
 hassio_api: true
 homeassistant: "1.0.0"
+# The agent secret is recreated at container start and must not travel in
+# Home Assistant snapshots. Keep it local to the installation.
+backup_exclude:
+  - "agent.secret"
 options:
   reinit_db: false
   advertise: true

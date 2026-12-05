@@ -79,7 +79,33 @@ fait de même. Si l'IP de l'hôte change, mettre à jour `TLS_SAN_EXTRA` ou
 ## Données et mise à jour
 
 Le volume `./data` contient la base, les certificats, la clé de signature des
-profils, les surcharges et les captures. Sauvegarde = copie du volume.
+profils, les surcharges, les captures et le secret du Local Agent dans
+`agent.secret` (mode `0600`). L'installateur crée le répertoire en `0755` :
+Mosquitto tourne avec son propre utilisateur et doit pouvoir traverser
+`/data` ; le fichier de secret reste accessible uniquement à son propriétaire.
+
+Sauvegarder le volume en excluant le secret de l'agent ; il est recréé au
+démarrage suivant et n'a pas besoin d'être sauvegardé :
+
+```bash
+tar --exclude='./data/agent.secret' -czf meross-broker-data.tgz ./data
+```
+
+Une restauration doit être suivie d'un redémarrage du conteneur pour que
+`cont-init` recrée le secret et que Mosquitto charge le fichier d'auth
+correspondant.
+
+Un répertoire `./data` existant conserve ses permissions lors des mises à
+jour ; le `0755` de l'installateur ne s'applique qu'à une nouvelle
+installation ou si `install.sh` est relancé. Le secret de l'agent est en
+`0600` : aucun changement du répertoire n'est nécessaire si Mosquitto peut
+déjà lire les certificats. Pour vérifier :
+
+```bash
+stat -c '%a %U:%G' data
+```
+
+Si le répertoire est en `700`, utiliser `chmod 755 data` sans `-R`.
 
 Mise à jour : `docker compose pull && docker compose up -d`. Épingler une
 version précise dans `BROKER_IMAGE` pour éviter les surprises.
@@ -109,4 +135,8 @@ Outils, variables et comptes de test : [tests/docker/README.md](../../tests/dock
 - L'admin n'a pas d'authentification : laisser `ADMIN_BIND=127.0.0.1` ou
   placer un reverse proxy authentifié devant.
 - Ne pas publier le port 2003 sur Internet.
+- `/data/agent.secret` est un identifiant privilégié. Toute personne ayant
+  accès à root ou à Docker peut le lire ; protéger le volume et ses
+  sauvegardes. La page d'accueil du WebUI permet de le faire tourner ; la
+  rotation redémarre brièvement MQTT.
 - Le compte local du broker est indépendant du compte Meross officiel.

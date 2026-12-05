@@ -29,7 +29,7 @@ cd meross_local_broker/rootfs/opt/custom_broker
 ../../../../.venv/bin/python -m pytest -q
 ```
 
-Expected: **404 passed, 1 skipped, 45 subtests passed**. Coverage includes the
+Expected: **420 passed, 1 skipped, 45 subtests passed**. Coverage includes the
 HTTP API, MQTT integrity, profiles, capture, tuning, standalone mode detection
 (`test_standalone`), timezone sync and the MRS100 paths.
 
@@ -47,6 +47,13 @@ Cross-repository policy:
 | Broker      |                 80 % lines | `pytest-cov`, production modules only                                      |
 | Integration |                 85 % lines | `pytest-cov`, `vendor/` excluded                                           |
 | Pairer      | 24 % lines / 19 % branches | JaCoCo unit gate; merged unit + instrumented report remains nightly/manual |
+
+## Local Agent credential
+
+`test_agent_secret.py` covers secret creation/reuse/repair, PBKDF2 format,
+auth-file permissions and rotation. The Docker E2E test calls the WebUI
+rotation endpoint, restarts MQTT and checks that the agent reconnects without
+`Not authorized`.
 
 ## Intentional source and packaging contracts
 

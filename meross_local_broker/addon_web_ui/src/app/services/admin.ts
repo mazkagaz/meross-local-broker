@@ -171,4 +171,15 @@ export class AdminService {
   restartService(serviceName: string): Observable<boolean> {
     return this.executeServiceCommand(serviceName, 'RESTART');
   }
+
+  rotateAgentSecret(): Observable<boolean> {
+    var headers = new HttpHeaders();
+    headers.append('Content-Type', 'application/json; charset=utf-8');
+    return this.http
+      .post<{ ok?: boolean }>(environment.backend + '/_admin_/agent/rotate-secret', null, { headers })
+      .pipe(
+        map((result) => !!result?.ok),
+        catchError(this.handleError<boolean>('rotateAgentSecret', false))
+      );
+  }
 }
