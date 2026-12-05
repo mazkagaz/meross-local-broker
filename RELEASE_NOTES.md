@@ -613,7 +613,8 @@ Le reste du document décrit les évolutions depuis le fork (1.0.0).
 
 Ce document récapitule les évolutions du fork depuis son premier commit
 (alpha54) et sert de notes pour la version stable. Les détails successifs
-restent dans [CHANGELOG.md](meross_local_broker/CHANGELOG.md).
+restent dans [CHANGELOG.md](meross_local_broker/CHANGELOG.md) (anglais) et
+[CHANGELOG.fr.md](meross_local_broker/CHANGELOG.fr.md) (historique français).
 
 ## Le montage
 
