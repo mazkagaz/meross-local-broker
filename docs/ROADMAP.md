@@ -80,6 +80,15 @@ Objectif : réduire la durée totale de la CI sans supprimer de couverture ni pa
 | ----- | -------- | ------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | LOG-1 | P2       | planned | Reprendre les logs d’erreur Mosquitto après déploiement des timestamps | Une fois la version avec `log_timestamp true` installée, corréler `Broken pipe`, `Protocol error`, erreurs OpenSSL et `Not authorized` avec Local Agent, Local API et Web UI ; distinguer teardown normal et incident réel |
 
+## Releases
+
+Politique : chaque version publiée doit avoir une **GitHub Release** en **anglais**, car elle s’adresse aux utilisateurs et porte les notes de migration et de compatibilité. Les documents internes et la roadmap restent en français.
+
+| ID    | Priority | Status  | Scope                                                       | Validation / notes                                                                                                                                        |
+| ----- | -------- | ------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| REL-1 | P1       | done    | Publier une GitHub Release anglaise à chaque version        | Politique adoptée avec la 1.10.0 : release anglaise publiée sur le tag `v1.10.0`, notes utilisateur en anglais, documentation développeur en français     |
+| REL-2 | P2       | planned | Automatiser la création de la Release au push d’un tag `v*` | Workflow avec `contents: write`, notes anglaises par version, contrôle que la release devient `latest` ; conserver le tag manuel après CI et builds verts |
+
 ## Profile telemetry architecture
 
 Canonical plan and decisions: [PROFILE-TELEMETRY](design/PROFILE-TELEMETRY.md).
