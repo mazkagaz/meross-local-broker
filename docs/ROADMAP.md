@@ -79,9 +79,10 @@ Objectif : réduire la durée totale de la CI sans supprimer de couverture ni pa
 
 ## Observabilité
 
-| ID    | Priority | Status  | Scope                                                                  | Validation / notes                                                                                                                                                                                                         |
-| ----- | -------- | ------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| LOG-1 | P2       | planned | Reprendre les logs d’erreur Mosquitto après déploiement des timestamps | Une fois la version avec `log_timestamp true` installée, corréler `Broken pipe`, `Protocol error`, erreurs OpenSSL et `Not authorized` avec Local Agent, Local API et Web UI ; distinguer teardown normal et incident réel |
+| ID    | Priority | Status      | Scope                                                                  | Validation / notes                                                                                                                                                                                                                                                     |
+| ----- | -------- | ----------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| LOG-1 | P2       | in-progress | Reprendre les logs d’erreur Mosquitto après déploiement des timestamps | Capture 2026-12-05 : aucun problème d’authentification ; drops TLS `_agent` récurrents toutes les ~18–24 min (`bad record type`, `bad record mac`, `Broken pipe`, `Protocol error`) ; logs actuels limités à 100 lignes, cause antérieure invisible ; suite dans LOG-2 |
+| LOG-2 | P1       | planned     | Télécharger les logs courants complets                                 | Le téléchargement ne doit pas être limité à la fenêtre d’affichage (`tail 100`) ; endpoint/flag dédié pour tout le fichier courant, redaction `?redacted=1` conservée, limite/streaming et tests API + Angular                                                         |
 
 ## Releases
 
