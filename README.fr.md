@@ -351,6 +351,7 @@ appareils. Laisser vide pour utiliser le fuseau de Home Assistant.
 ## Documentation technique
 
 - [Index de la documentation](docs/README.md)
+- [Contribuer](CONTRIBUTING.fr.md)
 - [Vue d’architecture](docs/architecture/OVERVIEW.md)
 - [Contrats API](docs/specs/API-CONTRACTS.md)
 - [Auteur de profils](docs/specs/PROFILE-AUTHORING.md)
