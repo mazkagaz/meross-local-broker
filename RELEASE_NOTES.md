@@ -1,3 +1,15 @@
+# Notes de version — 1.10.1
+
+## 1.10.1 — téléchargement des logs complets
+
+- le bouton **Download full log** récupère désormais l’intégralité du log
+  courant, sans la limite d’affichage de 100 lignes ;
+- le bouton **Download redacted log** applique la redaction à ce log complet ;
+- l’affichage live conserve sa fenêtre courte ;
+- aucun changement de profil, de contrat d’API ou de migration de données ;
+- tests broker : **428 passed, 1 skipped, 45 subtests** ; Angular : **78
+  SUCCESS** ; smoke Docker avec 120 lignes.
+
 # Notes de version — 1.10.0
 
 ## 1.10.0 — Debian trixie, runtime non-root et rotation dans Configuration

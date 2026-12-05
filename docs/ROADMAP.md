@@ -1,7 +1,7 @@
 # Meross Local Broker — Roadmap
 
 **Last verified:** 2026-12-05
-**Current version:** 1.10.0
+**Current version:** 1.10.1
 
 ## Déjà livré
 
@@ -20,7 +20,8 @@ Cette section est une synthèse. L’historique exhaustif reste dans le changelo
 - MSS305 validé matériellement (firmware 8.3.15) ;
 - secret du Local Agent persistant, réparation automatique et rotation depuis le WebUI ;
 - services applicatifs non-root (API, Local Agent, nginx, Mosquitto), s6 restant superviseur root ;
-- durcissement des accès au broker et releases jusqu’à **1.10.0** ;
+- téléchargement des logs courants complets depuis le WebUI ;
+- durcissement des accès au broker et releases jusqu’à **1.10.1** ;
 - Web UI sous Angular 22.3 et Node 24.
 
 Voir [le changelog](../meross_local_broker/CHANGELOG.md) et les [releases](https://github.com/mazkagaz/meross-local-broker/releases).
