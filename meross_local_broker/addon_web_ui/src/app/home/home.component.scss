@@ -75,6 +75,12 @@ q {
   margin-bottom: 12px;
 }
 
+.maintenance-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin: 8px 0 16px;
+}
+
 .status-tiles {
   display: flex;
   flex-wrap: wrap;

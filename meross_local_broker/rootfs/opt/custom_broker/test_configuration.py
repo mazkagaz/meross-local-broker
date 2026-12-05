@@ -20,6 +20,11 @@ def test_addon_declares_documentation_url():
     assert config["url"] == "https://github.com/mazkagaz/meross-local-broker"
 
 
+def test_agent_secret_is_excluded_from_addon_backups():
+    config = load_yaml(CONFIG)
+    assert "agent.secret" in config["backup_exclude"]
+
+
 def test_experimental_options_are_disabled_by_default():
     config = load_yaml(CONFIG)
     assert config["options"]["mqtt_integrity_enforce"] is False
@@ -67,13 +72,20 @@ def test_mosquitto_plugins_use_the_current_option_syntax():
     assert "plugin_opt_target_topic $SYS/client-disconnections" in conf
 
 
-def test_go_auth_files_are_readable_after_privilege_drop():
+def test_agent_auth_files_are_provisioned_before_mosquitto():
+    init = (ROOT / "rootfs/etc/cont-init.d/41-broker.sh").read_text(
+        encoding="utf-8")
+    assert "/data/agent.secret" in init
+    assert "/etc/mosquitto/auth.pw" in init
+    assert "/etc/mosquitto/auth.acl" in init
+    assert "ensure_auth" in init
+
     script = (ROOT / "rootfs/usr/local/bin/broker.sh").read_text(
         encoding="utf-8")
-    assert 'chown mosquitto:mosquitto "$AUTH_PW_TMP" "$AUTH_ACL_TMP"' in script
-    assert 'chmod 640 "$AUTH_PW_TMP" "$AUTH_ACL_TMP"' in script
-    assert 'mv -f "$AUTH_PW_TMP" /etc/mosquitto/auth.pw' in script
-    assert 'mv -f "$AUTH_ACL_TMP" /etc/mosquitto/auth.acl' in script
+    assert "--password-file" in script
+    assert "AGENT_SECRET_FILE=/data/agent.secret" in script
+    assert "AGENT_PASSWORD" not in script
+    assert "AUTH_PW_TMP" not in script
 
 
 def test_mosquitto_build_uses_the_new_dependency_stack():

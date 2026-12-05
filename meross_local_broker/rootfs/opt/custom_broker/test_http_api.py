@@ -355,6 +355,58 @@ class HttpApiCompatibilityTest(unittest.TestCase):
         for path in ('/_admin_/devices', '/_admin_/services'):
             response = client.get(path)
             self.assertEqual(response.status_code, 403)
+        response = client.post('/_admin_/agent/rotate-secret')
+        self.assertEqual(response.status_code, 403)
+
+    def test_admin_can_rotate_agent_secret(self):
+        with patch('blueprints.admin.rotate_auth') as rotate, \
+                patch('blueprints.admin.service_manager.stop_service',
+                      return_value=(0, '')), \
+                patch('blueprints.admin.service_manager.restart_service',
+                      return_value=(0, '')), \
+                patch('blueprints.admin.service_manager.start_service',
+                      return_value=(0, '')):
+            response = self.client.post(
+                '/_admin_/agent/rotate-secret', headers=self.INGRESS)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.get_json()['ok'])
+        rotate.assert_called_once()
+
+    def test_admin_rotation_stops_when_agent_cannot_stop(self):
+        with patch('blueprints.admin.rotate_auth') as rotate, \
+                patch('blueprints.admin.service_manager.stop_service',
+                      return_value=(1, 'stop failed')):
+            response = self.client.post(
+                '/_admin_/agent/rotate-secret', headers=self.INGRESS)
+        self.assertEqual(response.status_code, 502)
+        self.assertFalse(response.get_json()['ok'])
+        rotate.assert_not_called()
+
+    def test_admin_rotation_reports_mqtt_restart_failure(self):
+        with patch('blueprints.admin.rotate_auth'), \
+                patch('blueprints.admin.service_manager.stop_service',
+                      return_value=(0, '')), \
+                patch('blueprints.admin.service_manager.restart_service',
+                      return_value=(1, 'mqtt failed')), \
+                patch('blueprints.admin.service_manager.start_service') as start:
+            response = self.client.post(
+                '/_admin_/agent/rotate-secret', headers=self.INGRESS)
+        self.assertEqual(response.status_code, 502)
+        self.assertFalse(response.get_json()['ok'])
+        start.assert_not_called()
+
+    def test_admin_rotation_reports_agent_start_failure(self):
+        with patch('blueprints.admin.rotate_auth'), \
+                patch('blueprints.admin.service_manager.stop_service',
+                      return_value=(0, '')), \
+                patch('blueprints.admin.service_manager.restart_service',
+                      return_value=(0, '')), \
+                patch('blueprints.admin.service_manager.start_service',
+                      return_value=(1, 'agent failed')):
+            response = self.client.post(
+                '/_admin_/agent/rotate-secret', headers=self.INGRESS)
+        self.assertEqual(response.status_code, 502)
+        self.assertFalse(response.get_json()['ok'])
 
     def test_admin_configuration_is_local_only(self):
         with patch('blueprints.admin.service_manager.restart_service'):

@@ -16,6 +16,7 @@ from model.enums import EventType
 from model.db_models import Device
 from model.exception import BadRequestError
 from constants import DEFAULT_USER_ID
+from agent_secret import rotate_auth
 from s6 import service_manager
 from setup import setup_account
 from profiles import get_catalog, reload_catalog
@@ -208,6 +209,50 @@ def execute_service_command(service_name: str, command: str):
         "return_code": return_code,
         "output": stdout
     })
+
+
+@admin_blueprint.route('/agent/rotate-secret', methods=['POST'])
+def rotate_agent_secret():
+    """Rotate the Local Agent secret and realign Mosquitto/go-auth.
+
+    The operation intentionally stops the agent, writes the new secret and
+    auth files, restarts MQTT Service and starts the agent again. The secret
+    is never returned by the API.
+    """
+    steps = []
+    return_code, output = service_manager.stop_service("Local Agent")
+    steps.append({"step": "stop-agent", "return_code": return_code,
+                  "output": output})
+    if return_code != 0:
+        return jsonify({"ok": False, "steps": steps}), 502
+
+    try:
+        rotate_auth(
+            "/data/agent.secret",
+            "/etc/mosquitto/auth.pw",
+            "/etc/mosquitto/auth.acl",
+        )
+        steps.append({"step": "write-secret", "ok": True})
+    except Exception as err:  # noqa: BLE001 - report the failed step
+        _LOGGER.exception("Unable to rotate the Local Agent secret")
+        steps.append({"step": "write-secret", "ok": False,
+                      "error": str(err)})
+        service_manager.start_service("Local Agent")
+        return jsonify({"ok": False, "steps": steps}), 500
+
+    return_code, output = service_manager.restart_service("MQTT Service")
+    steps.append({"step": "restart-mqtt", "return_code": return_code,
+                  "output": output})
+    if return_code != 0:
+        return jsonify({"ok": False, "steps": steps}), 502
+
+    return_code, output = service_manager.start_service("Local Agent")
+    steps.append({"step": "start-agent", "return_code": return_code,
+                  "output": output})
+    if return_code != 0:
+        return jsonify({"ok": False, "steps": steps}), 502
+
+    return jsonify({"ok": True, "steps": steps})
 
 
 @admin_blueprint.route('/services/<service_name>/log', methods=['GET'])

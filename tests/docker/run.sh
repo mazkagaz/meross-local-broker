@@ -519,6 +519,121 @@ assert "/app/1/" not in frames_text
 assert "/app/1-" not in frames_text
 PYCHECK
 
+# Regression for the reported incident: restart ONLY the Local Agent while
+# Mosquitto keeps running. The persistent secret must be reused, the MQTT
+# process must not restart, and the agent must reconnect without the
+# "wrong password"/"Not authorized" loop.
+AGENT_LOG=/var/log/broker/current
+MQTT_PID_BEFORE=$(docker exec "$BROKER" \
+    s6-svstat -o pid /var/run/s6/legacy-services/mosquitto \
+    | tr -d '[:space:]')
+SECRET_BEFORE=$(docker exec "$BROKER" \
+    sha256sum /data/agent.secret | awk '{print $1}')
+AGENT_LINES_BEFORE=$(docker exec "$BROKER" sh -c "wc -l < $AGENT_LOG")
+
+docker exec "$BROKER" /usr/bin/s6-svc -wR -r \
+    /var/run/s6/legacy-services/broker
+
+agent_reconnected=0
+for _ in $(seq 1 60); do
+    if docker exec "$BROKER" sh -c \
+        "tail -n +$((AGENT_LINES_BEFORE + 1)) $AGENT_LOG" \
+        | grep -q 'MQTT diagnostic route logging active'; then
+        agent_reconnected=1
+        break
+    fi
+    sleep 1
+done
+if [[ "$agent_reconnected" != "1" ]]; then
+    echo "Local Agent did not reconnect after an agent-only restart" >&2
+    docker exec "$BROKER" tail -80 "$AGENT_LOG" >&2 || true
+    exit 1
+fi
+if docker exec "$BROKER" sh -c \
+    "tail -n +$((AGENT_LINES_BEFORE + 1)) $AGENT_LOG" \
+    | grep -q 'Not authorized'; then
+    echo "agent-only restart reproduced the authentication failure" >&2
+    exit 1
+fi
+
+MQTT_PID_AFTER=$(docker exec "$BROKER" \
+    s6-svstat -o pid /var/run/s6/legacy-services/mosquitto \
+    | tr -d '[:space:]')
+SECRET_AFTER=$(docker exec "$BROKER" \
+    sha256sum /data/agent.secret | awk '{print $1}')
+if [[ "$MQTT_PID_BEFORE" != "$MQTT_PID_AFTER" ]]; then
+    echo "agent-only restart unexpectedly restarted MQTT Service" >&2
+    exit 1
+fi
+if [[ "$SECRET_BEFORE" != "$SECRET_AFTER" ]]; then
+    echo "agent-only restart unexpectedly rotated the secret" >&2
+    exit 1
+fi
+
+# Runtime repair: deleting the secret while the container runs must recreate
+# it, realign MQTT once and let the agent reconnect.
+MQTT_PID_BEFORE=$(docker exec "$BROKER" \
+    s6-svstat -o pid /var/run/s6/legacy-services/mosquitto \
+    | tr -d '[:space:]')
+AGENT_LINES_BEFORE=$(docker exec "$BROKER" sh -c "wc -l < $AGENT_LOG")
+docker exec "$BROKER" rm -f /data/agent.secret
+docker exec "$BROKER" /usr/bin/s6-svc -wR -r \
+    /var/run/s6/legacy-services/broker
+
+agent_reconnected=0
+for _ in $(seq 1 90); do
+    if docker exec "$BROKER" test -s /data/agent.secret && \
+        docker exec "$BROKER" sh -c \
+            "tail -n +$((AGENT_LINES_BEFORE + 1)) $AGENT_LOG" \
+            | grep -q 'MQTT diagnostic route logging active'; then
+        agent_reconnected=1
+        break
+    fi
+    sleep 1
+done
+if [[ "$agent_reconnected" != "1" ]]; then
+    echo "agent secret repair did not bring the Local Agent back" >&2
+    docker exec "$BROKER" tail -80 "$AGENT_LOG" >&2 || true
+    exit 1
+fi
+MQTT_PID_AFTER=$(docker exec "$BROKER" \
+    s6-svstat -o pid /var/run/s6/legacy-services/mosquitto \
+    | tr -d '[:space:]')
+if [[ "$MQTT_PID_BEFORE" == "$MQTT_PID_AFTER" ]]; then
+    echo "agent secret repair did not realign MQTT Service" >&2
+    exit 1
+fi
+
+# Local Agent secret rotation: stop the agent, rewrite the secret/auth files,
+# restart MQTT (go-auth cache) and start the agent again. The agent must
+# reconnect without an authentication loop.
+AGENT_LINES_BEFORE=$(docker exec "$BROKER" sh -c "wc -l < $AGENT_LOG")
+ROTATE=$(curl -fsS -X POST \
+    http://127.0.0.1:2003/_admin_/agent/rotate-secret)
+echo "$ROTATE" | jq -e '.ok == true' >/dev/null \
+    || { echo "agent secret rotation failed: $ROTATE" >&2; exit 1; }
+agent_reconnected=0
+for _ in $(seq 1 60); do
+    if docker exec "$BROKER" sh -c \
+        "tail -n +$((AGENT_LINES_BEFORE + 1)) $AGENT_LOG" \
+        | grep -q 'MQTT diagnostic route logging active'; then
+        agent_reconnected=1
+        break
+    fi
+    sleep 1
+done
+if [[ "$agent_reconnected" != "1" ]]; then
+    echo "Local Agent did not reconnect after secret rotation" >&2
+    docker exec "$BROKER" tail -80 "$AGENT_LOG" >&2 || true
+    exit 1
+fi
+if docker exec "$BROKER" sh -c \
+    "tail -n +$((AGENT_LINES_BEFORE + 1)) $AGENT_LOG" \
+    | grep -q 'Not authorized'; then
+    echo "Local Agent secret rotation left an authentication failure" >&2
+    exit 1
+fi
+
 curl -fsS http://127.0.0.1:2003/_admin_/events?limit=20 \
     | grep -q "logged in via Meross Local API"
 echo "docker e2e: OK"

@@ -16,8 +16,8 @@
     {
       "source": "meross_local_broker/DOCS.fr.md",
       "translation": "meross_local_broker/DOCS.md",
-      "source_sha256": "b70719bc93e31e3cd15e54a33f5e716a8d5cbbcbb339f3818e9a8352d6750080",
-      "translation_sha256": "29b7b25b0358bfe7aa0857a4f142deb495eadcfcd7b52a506577c9617f8550cd"
+      "source_sha256": "fd20279f42cf259fbe8871198f03f13047d16a11c845add28cae530002877ee8",
+      "translation_sha256": "bacd2ff292ba5c476d6525556e1d90a35e9461d9b1ae55694e3db2ede6235e34"
     },
     {
       "source": "docs/guides/DEVICE-TUNING.fr.md",
@@ -34,8 +34,8 @@
     {
       "source": "docs/guides/DOCKER.fr.md",
       "translation": "docs/guides/DOCKER.md",
-      "source_sha256": "a3719fb81745832ced6e8b87c6c79c9579d038397e87aaa0fa0966235b49c562",
-      "translation_sha256": "2d7939b098b52d6921ed268734fc876f2cd373f45b85a178e1e8e9980bd49913"
+      "source_sha256": "f0409553df242294c790b0a6cf976b60fbcad0a4e496ecbbc30db3fe75586c3d",
+      "translation_sha256": "56704a8b088fcf2dc87112c5c8f10ba6c7e83976ef25ebcfcb48bdd6df3e3fa2"
     }
   ]
 }

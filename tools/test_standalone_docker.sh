@@ -121,6 +121,55 @@ if [[ "$code" != "403" ]]; then
     exit 1
 fi
 
+# A full container restart must reuse the persisted Local Agent secret and
+# reconnect the agent without an authentication loop.
+SECRET_BEFORE=$(docker exec "$NAME" sha256sum /data/agent.secret \
+    | awk '{print $1}')
+AGENT_LINES_BEFORE=$(docker exec "$NAME" \
+    sh -c 'wc -l < /var/log/broker/current')
+docker restart "$NAME" >/dev/null
+
+ready=0
+for _ in $(seq 1 90); do
+    if curl -kfsS https://127.0.0.1:2004/ca.crt >/dev/null 2>&1; then
+        ready=1
+        break
+    fi
+    sleep 2
+done
+if [[ "$ready" != "1" ]]; then
+    echo "broker did not recover after container restart" >&2
+    docker logs "$NAME" 2>&1 | tail -80 >&2
+    exit 1
+fi
+agent=0
+for _ in $(seq 1 60); do
+    if docker exec "$NAME" sh -c \
+        "tail -n +$((AGENT_LINES_BEFORE + 1)) /var/log/broker/current" \
+        | grep -q 'MQTT diagnostic route logging active'; then
+        agent=1
+        break
+    fi
+    sleep 1
+done
+if [[ "$agent" != "1" ]]; then
+    echo "Local Agent did not reconnect after container restart" >&2
+    docker exec "$NAME" tail -80 /var/log/broker/current >&2 || true
+    exit 1
+fi
+if docker exec "$NAME" sh -c \
+    "tail -n +$((AGENT_LINES_BEFORE + 1)) /var/log/broker/current" \
+    | grep -q 'Not authorized'; then
+    echo "agent authentication failed after container restart" >&2
+    exit 1
+fi
+SECRET_AFTER=$(docker exec "$NAME" sha256sum /data/agent.secret \
+    | awk '{print $1}')
+if [[ "$SECRET_BEFORE" != "$SECRET_AFTER" ]]; then
+    echo "container restart unexpectedly rotated the agent secret" >&2
+    exit 1
+fi
+
 # TERM must stop the container cleanly.
 docker stop -t 30 "$NAME" >/dev/null
 exit_code=$(docker inspect -f '{{.State.ExitCode}}' "$NAME")
