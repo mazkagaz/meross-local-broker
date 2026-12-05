@@ -122,14 +122,25 @@ def hash_password(secret: str) -> str:
 
 
 def _mosquitto_owner() -> Optional[Tuple[int, int]]:
-    if os.geteuid() != 0:
-        return None
+    """Return the owner for go-auth files.
+
+    The root bootstrap writes them as mosquitto. The non-root API may rotate
+    them too; in that case keep the file owned by the caller and give it the
+    mosquitto group, which the service account joins supplementarily.
+    """
     try:
-        user = pwd.getpwnam("mosquitto")
         group = grp.getgrnam("mosquitto")
     except KeyError:
         return None
-    return user.pw_uid, group.gr_gid
+    if os.geteuid() == 0:
+        try:
+            user = pwd.getpwnam("mosquitto")
+        except KeyError:
+            return None
+        return user.pw_uid, group.gr_gid
+    if group.gr_gid in os.getgroups():
+        return os.geteuid(), group.gr_gid
+    return None
 
 
 def write_auth_files(secret: str, auth_pw_path: str, auth_acl_path: str,

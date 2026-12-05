@@ -19,6 +19,7 @@ Cette section est une synthèse. L’historique exhaustif reste dans le changelo
 - règles de fuseau horaire actives (dernière transition passée + horizon 10 ans) et resynchronisation des appareils dont la liste est invalide ;
 - MSS305 validé matériellement (firmware 8.3.15) ;
 - secret du Local Agent persistant, réparation automatique et rotation depuis le WebUI ;
+- services applicatifs non-root (API, Local Agent, nginx, Mosquitto), s6 restant superviseur root ;
 - durcissement des accès au broker et releases jusqu’à **1.9.3** ;
 - Web UI sous Angular 22.3 et Node 24.
 
@@ -34,7 +35,7 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | 4A — paho-mqtt 2.x                   | done        | Broker, bridge, tuning and E2E simulator migration          | [PR #106](https://github.com/mazkagaz/meross-local-broker/pull/106), CI run 46825223574                                                                                                         |
 | 4B — SQLAlchemy 2.x                  | done        | Database/session layer and existing SQLite data             | [PR #108](https://github.com/mazkagaz/meross-local-broker/pull/108), CI run 46886580405                                                                                                         |
 | 4C — Mosquitto 2.1.2 + go-auth 3.0.0 | done        | MQTT broker build, auth plugin, TLS/ACL                     | Mosquitto 2.1.2, go-auth 3.0.0, Go 1.24.3, cJSON, builtin websockets and current plugin options; [#112](https://github.com/mazkagaz/meross-local-broker/pull/112), Docker E2E and Supervisor CI |
-| 5 — Debian trixie / Python 3.13      | in-progress | Multi-stage container, non-root runtime, pinned digests     | Trixie/Python 3.13.5, multi-stage image and digest/commit pins done; non-root services remain to be hardened                                                                                    |
+| 5 — Debian trixie / Python 3.13      | done        | Multi-stage container, non-root runtime, pinned digests     | Trixie/Python 3.13.5, multi-stage image, digest/commit pins, non-root API/Agent/nginx/Mosquitto, s6 supervisor root; Docker E2E, Supervisor, standalone and rotation validated                  |
 | 6 — Web UI toolchain                 | done        | Angular 22.3 and Node 24 adopted                            | [PR #104](https://github.com/mazkagaz/meross-local-broker/pull/104), CI run 46738478764                                                                                                         |
 | MSS305 support                       | done        | Profile/entities, content, polling and energy               | Validated on real hardware 2026-12-04, firmware 8.3.15, broker 1.9.2; active timeRule fix; [issue #52](https://github.com/mazkagaz/meross-local-cloud/issues/52) closed                         |
 | MSS310 measurements                  | in-progress | Validate electricity polling, energy and scales on hardware | Profile fix and refresh tracked by PT-1…PT-7; hardware confirmation still pending                                                                                                               |

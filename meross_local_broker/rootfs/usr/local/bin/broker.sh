@@ -38,6 +38,12 @@ AGENT_SECRET_FILE=/data/agent.secret
 AGENT_REPAIR_MARKER=/data/.agent-secret-repair
 AGENT_REPAIR_COOLDOWN=300
 
+# The Local Agent process runs as meross; the auth files remain writable by
+# meross and readable by Mosquitto's group.
+install -d -o meross -g mosquitto -m 2750 /data/auth
+chown meross:meross "$AGENT_SECRET_FILE" 2>/dev/null || true
+chmod 600 "$AGENT_SECRET_FILE" 2>/dev/null || true
+
 # Ensure the secret and auth files exist. cont-init normally does this before
 # Mosquitto starts, so this is a cheap no-op during a normal container start.
 AUTH_STATE=$(python3 - <<'PY'
@@ -46,8 +52,8 @@ from agent_secret import ensure_auth
 try:
     changed = ensure_auth(
         "/data/agent.secret",
-        "/etc/mosquitto/auth.pw",
-        "/etc/mosquitto/auth.acl",
+        "/data/auth/auth.pw",
+        "/data/auth/auth.acl",
     )
 except Exception as err:
     print("Unable to provision the Local Agent secret: %s" % err,
@@ -82,4 +88,6 @@ fi
 # broker_agent retries its TLS connection until Mosquitto is ready. Avoid a
 # raw TCP probe here: it closes before the TLS handshake and makes Mosquitto
 # log "unexpected eof while reading" at every startup.
-exec python3 broker_agent.py --port 2001 --host localhost --username "$AGENT_USERNAME" --password-file "$AGENT_SECRET_FILE" --cert-ca "/data/mqtt/certs/ca.crt" "${timezone_args[@]}" $debug
+chown meross:meross "$AGENT_SECRET_FILE" 2>/dev/null || true
+chmod 600 "$AGENT_SECRET_FILE" 2>/dev/null || true
+exec s6-setuidgid meross python3 broker_agent.py --port 2001 --host localhost --username "$AGENT_USERNAME" --password-file "$AGENT_SECRET_FILE" --cert-ca "/data/mqtt/certs/ca.crt" "${timezone_args[@]}" $debug

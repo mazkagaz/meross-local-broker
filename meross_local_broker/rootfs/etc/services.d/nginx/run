@@ -20,5 +20,8 @@ if [[ $API_READY != "true" ]]; then
 fi
 
 # Create required folders
+# nginx opens /dev/stdout by path; the s6-log pipe is root-only by default,
+# so make this service's own output pipe writable before dropping privileges.
+chmod 666 /proc/self/fd/1 2>/dev/null || true
 exec 2>&1
-exec nginx -c /etc/nginx/ingress.conf
+exec s6-setuidgid www-data nginx -c /etc/nginx/ingress.conf

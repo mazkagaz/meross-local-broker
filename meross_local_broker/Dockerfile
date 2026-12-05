@@ -134,6 +134,10 @@ RUN set -e; \
   sqlite3 \
   && addgroup --system mosquitto \
   && adduser --system --no-create-home --disabled-login --group mosquitto \
+  && addgroup --system meross \
+  && adduser --system --no-create-home --disabled-login --ingroup meross meross \
+  && adduser meross mosquitto \
+  && adduser www-data mosquitto \
   && apt-get clean \
   && rm -rf /var/lib/apt/lists/*
 
@@ -162,6 +166,13 @@ RUN chmod o+x /etc /etc/mosquitto
 # checkout may use a restrictive umask; nginx must be able to traverse /var
 # and read the UI as www-data.
 RUN chmod o+x /var && chmod -R a+rX /var/www
+
+# The API, Local Agent and nginx master run as non-root users. Debian's base
+# image keeps /usr, /usr/local and /opt root-only; expose traversal and read
+# access without granting write access.
+RUN chmod o+x /usr /usr/local /usr/local/bin /opt \
+  && chmod 755 /usr/local/bin/*.sh \
+  && chmod -R a+rX /opt/custom_broker /opt/utils /etc/nginx
 
 RUN mkdir -p /var/log/api /var/log/broker /var/log/mosquitto /var/log/nginx \
   && chown nobody:nogroup /var/log/api /var/log/broker /var/log/mosquitto /var/log/nginx \
