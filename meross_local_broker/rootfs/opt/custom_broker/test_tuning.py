@@ -90,15 +90,22 @@ class TuningStoreTest(unittest.TestCase):
         self.audit = root / "audit.jsonl"
         self.overrides.mkdir()
 
+        self.catalog = ProfileCatalog(str(PROFILES), str(self.overrides))
+
         def catalog():
-            return ProfileCatalog(str(PROFILES), str(self.overrides))
+            return self.catalog
+
+        def reload_catalog():
+            self.catalog = ProfileCatalog(
+                str(PROFILES), str(self.overrides))
+            return {"revision": self.catalog.revision}
 
         self.store = TuningStore(
             overrides=self.overrides,
             backups=self.backups,
             audit=self.audit,
             catalog_getter=catalog,
-            catalog_reloader=lambda: {"revision": catalog().revision},
+            catalog_reloader=reload_catalog,
             devices=lambda: [],
             ability=lambda uuid: None,
         )
@@ -152,6 +159,15 @@ class TuningStoreTest(unittest.TestCase):
             self.store.export_yaml("test.profile", source="bogus")
         with self.assertRaises(TuningNotFound):
             self.store.export_yaml("meross.mod", source="overrides")
+
+    def test_catalog_cache_refreshes_after_override(self):
+        before = self.store.catalog().revision
+        self.store.save_override(
+            "test.profile", profile_text("test.profile"))
+        after = self.store.catalog()
+        self.assertEqual(after, self.catalog)
+        self.assertNotEqual(before, after.revision)
+        self.assertIn("test.profile", after.profiles)
 
     def test_rejects_oversized_profile_ids(self):
         long_id = "a" * 129
