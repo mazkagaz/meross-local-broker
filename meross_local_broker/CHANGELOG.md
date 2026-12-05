@@ -1,9 +1,9 @@
-**English** · [Français](CHANGELOG.fr.md)
+**English** · [Français](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md)
 
 # Changelog
 
 English add-on changelog. Entries before 1.10.0 remain in
-[CHANGELOG.fr.md](CHANGELOG.fr.md).
+[CHANGELOG.fr.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md).
 
 ## 1.10.0 — Debian trixie, non-root runtime and Setup rotation
 
