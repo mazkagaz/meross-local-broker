@@ -28,3 +28,29 @@ Cette politique s’applique aux trois dépôts.
 - pas de reprise automatique d’un job après un échec de build.
 
 La concurrence annule les runs **obsolètes**, pas les runs qui échouent.
+
+## Budgets de durée
+
+Les gates relisent les durées des jobs du run courant via l’API Actions et
+émettent un `::warning` informatif en cas de dépassement. Un dépassement ne
+bloque pas le gate.
+
+| Dépôt  | Job                      | Budget |
+| ------ | ------------------------ | -----: |
+| Broker | Tests                    |  240 s |
+| Broker | Tests (Europe/Paris)     |  180 s |
+| Broker | Tests (America/New_York) |  150 s |
+| Broker | E2E Docker               |  180 s |
+| Broker | Supervisor               |  180 s |
+| Broker | Standalone               |  120 s |
+| Broker | Web UI                   |  120 s |
+| Broker | Image                    |  300 s |
+| Broker | Lint                     |   60 s |
+| Cloud  | Tests                    |  120 s |
+| Cloud  | Hassfest                 |   60 s |
+| Pairer | Build                    |  120 s |
+| Pairer | Package                  |  140 s |
+| Pairer | Android smoke            |  240 s |
+
+Les jobs courts (Quality, CI, Docs, Roadmap, etc.) ont un budget de 30 s.
+Les budgets sont des seuils d’alerte, pas des timeouts.
