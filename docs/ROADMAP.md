@@ -52,6 +52,19 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | T-B5 | P2       | done   | Standardize coverage thresholds and reporting across the three repos                                         | Broker 80 % (measured 83 %), integration 85 % with exclusions, pairer 24 % lines / 19 % branches; JUnit, XML, HTML and JaCoCo reports uploaded        |
 | T-B6 | P2       | done   | Replace or label brittle style/packaging checks                                                              | Web UI source contracts centralized in `test_webui_styles.py`; duplicated E2E greps removed; packaging version pins labelled as intentional contracts |
 
+## Optimisation CI
+
+Objectif : réduire la durée totale de la CI sans supprimer de couverture ni paralléliser des suites qui partagent un état, des ports ou des fichiers de données.
+
+| ID   | Priority | Status  | Scope                                                        | Validation / notes                                                                                                                                                                                |
+| ---- | -------- | ------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI-1 | P1       | planned | Mesurer la durée individuelle des tests et des jobs          | `pytest --durations`, rapports JUnit et durées des jobs Actions ; classer les 20 tests les plus lents. Constat initial : job Tests broker 5 min 19 s en CI (422 tests) contre 1 min 16 s en local |
+| CI-2 | P1       | planned | Paralléliser les familles de tests broker                    | Séparer tests API, profils, agent MQTT/fuseau, énergie et Web UI ; sharding ou `pytest-xdist` après vérification de l’isolation des fixtures et de la fusion de couverture                        |
+| CI-3 | P2       | planned | Paralléliser les tests intégration/cloud                     | Répartir configuration, coordinateur, réparations, diagnostics et migrations ; conserver un job de compatibilité HA complet                                                                       |
+| CI-4 | P2       | planned | Garder les tests Docker/E2E stateful hors sharding           | Les scénarios qui partagent ports, `/data`, s6 ou Supervisor restent séquentiels ; mesurer d’abord leur coût réel                                                                                 |
+| CI-5 | P2       | planned | Réduire les coûts de préparation                             | Mutualiser les caches pip/npm, éviter les installations dupliquées et réutiliser les couches Docker entre jobs quand c’est sûr                                                                    |
+| CI-6 | P3       | planned | Définir des budgets de durée et alerter en cas de régression | Budget par job et par dépôt, comparaison sur une fenêtre glissante ; alerte informative avant tout blocage                                                                                        |
+
 ## Profile telemetry architecture
 
 Canonical plan and decisions: [PROFILE-TELEMETRY](design/PROFILE-TELEMETRY.md).
