@@ -23,8 +23,9 @@ internally. **Integration in progress**: support is being worked on; follow the
 linked issue.
 
 For families without a "validated" or "integration in progress" status,
-hardware validation is tracked in the issues. Open one with the model and
-firmware; expectations will be refined as reports come in.
+hardware validation is tracked in the issues. Open a
+[device report](https://github.com/mazkagaz/meross-local-cloud/issues/new?template=device-report.yml)
+with the model and firmware; expectations will be refined as reports come in.
 
 The list of shipped profiles is in
 [`device_profiles/`](../meross_local_broker/rootfs/opt/custom_broker/device_profiles).
