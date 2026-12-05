@@ -90,9 +90,11 @@ def test_agent_auth_files_are_provisioned_before_mosquitto():
 
 def test_mosquitto_build_uses_the_new_dependency_stack():
     dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
-    assert "MOSQUITTO='2.1.2'" in dockerfile
-    assert "MOSQUITTO_GO_COMMIT='3.0.0'" in dockerfile
-    assert "GOVERSION=1.24.3" in dockerfile
+    assert "ARG MOSQUITTO_COMMIT=99fa50f30e325609394c324c8ff71cfbbe95d8ab" in dockerfile
+    assert "ARG GO_AUTH_COMMIT=2d2480add26eb4f1e7923a169e813228eb5c87eb" in dockerfile
+    assert "ARG DISCONNECTIONS_COMMIT=1bc6c80cc5d58faf35e6168c9667d7e7cd8cbc6c" in dockerfile
+    assert "golang-go" in dockerfile
+    assert "GOVERSION" not in dockerfile
     assert "libcjson-dev" in dockerfile
     assert "libsqlite3-dev" in dockerfile
     assert "WITH_CJSON=OFF" not in dockerfile
@@ -103,3 +105,23 @@ def test_mosquitto_build_uses_the_new_dependency_stack():
     assert 'sed -i \'/#include "mosquitto_broker.h"/d' in dockerfile
     assert "chmod o+x /etc /etc/mosquitto" in dockerfile
     assert "chmod o+x /var && chmod -R a+rX /var/www" in dockerfile
+
+
+def test_container_uses_trixie_python_313_and_multi_stage_runtime():
+    dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    assert "FROM ${BUILD_FROM} AS builder" in dockerfile
+    assert "FROM ${BUILD_FROM} AS runtime" in dockerfile
+    assert "COPY --from=builder /out/ /" in dockerfile
+    assert "COPY --from=builder /wheels /wheels" in dockerfile
+    assert "python3-dbus" in dockerfile
+    assert "dbus-python" not in dockerfile
+    assert "libglib2.0-0t64" in dockerfile
+    assert "libssl3t64" in dockerfile
+
+
+def test_runtime_requirements_drop_unused_and_python313_incompatible_packages():
+    requirements = (
+        ROOT / "rootfs/opt/custom_broker/requirements.txt"
+    ).read_text(encoding="utf-8")
+    assert "dbus-python==" not in requirements
+    assert "asyncio-mqtt==" not in requirements
