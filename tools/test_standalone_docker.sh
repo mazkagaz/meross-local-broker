@@ -132,6 +132,12 @@ assert_service_user nginx www-data
 # without the header must be refused.
 curl -fsS http://127.0.0.1:2003/_admin_/configuration >/dev/null
 
+# UI-1: the built application must ship the Local Agent rotation control.
+if ! docker exec "$NAME" grep -Rq "Rotate Local Agent secret" /var/www; then
+    echo "built Web UI does not contain the Local Agent rotation control" >&2
+    exit 1
+fi
+
 # Every supervised service must be up, with no error-level log status.
 SERVICES=$(curl -fsS http://127.0.0.1:2003/_admin_/services)
 for name in "MQTT Service" "Local API" "Local Agent" "Web UI Proxy"; do

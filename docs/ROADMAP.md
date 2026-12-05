@@ -68,9 +68,9 @@ Objectif : réduire la durée totale de la CI sans supprimer de couverture ni pa
 
 ## Améliorations UI
 
-| ID   | Priority | Status  | Scope                                                                     | Validation / notes                                                                                                               |
-| ---- | -------- | ------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| UI-1 | P2       | planned | Déplacer « Rotate Local Agent secret » de la page Home vers Configuration | Le bouton reste protégé par confirmation et appelle le même endpoint ; tests Angular Home/Configuration et vérification visuelle |
+| ID   | Priority | Status | Scope                                                                     | Validation / notes                                                                                                                                         |
+| ---- | -------- | ------ | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| UI-1 | P2       | done   | Déplacer « Rotate Local Agent secret » de la page Home vers Configuration | Bouton déplacé dans la carte Local Agent de la page Configuration ; confirmation, endpoint et snackbar conservés ; test Angular du composant Configuration |
 
 ## Profile telemetry architecture
 

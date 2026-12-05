@@ -85,5 +85,24 @@ Upstream: https://github.com/albertogeniola/ha-meross-local-broker (Apache-2.0).
         }
       </mat-card-footer>
     </mat-card>
+    @if (showAgentMaintenance) {
+    <mat-card class="account-card maintenance-card">
+      <mat-card-title>Local Agent</mat-card-title>
+      <mat-card-content>
+        <p>Rotate the Local Agent MQTT credential. MQTT Service restarts and all devices briefly reconnect.</p>
+        <button
+          mat-stroked-button
+          color="warn"
+          type="button"
+          [disabled]="rotatingAgentSecret"
+          (click)="rotateAgentSecret()"
+          matTooltip="Rotate the Local Agent MQTT credential. MQTT Service restarts and devices briefly reconnect."
+        >
+          <mat-icon>autorenew</mat-icon>
+          Rotate Local Agent secret
+        </button>
+      </mat-card-content>
+    </mat-card>
+    }
   </div>
 </div>

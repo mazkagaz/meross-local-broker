@@ -9,8 +9,6 @@ import { SharedModule } from '@shared';
 import { MaterialModule } from '@app/material.module';
 import { HomeComponent } from './home.component';
 import { QuoteService } from './quote.service';
-import { AdminService } from '@app/services/admin';
-import { of } from 'rxjs';
 import { ServiceLogsPageComponent } from '@app/logs/service-logs-page.component';
 import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 
@@ -74,19 +72,5 @@ describe('HomeComponent', () => {
     };
     expect(component.isCustomProfile(device)).toBeTrue();
     expect(component.profileTooltip(device)).toBe('meross.mod · override');
-  });
-
-  it('requires confirmation before rotating the agent secret', () => {
-    const admin = TestBed.inject(AdminService);
-    const rotate = spyOn(admin, 'rotateAgentSecret').and.returnValue(of(true));
-    const confirm = spyOn(window, 'confirm').and.returnValue(false);
-
-    component.rotateAgentSecret();
-    expect(rotate).not.toHaveBeenCalled();
-
-    confirm.and.returnValue(true);
-    component.rotateAgentSecret();
-    expect(rotate).toHaveBeenCalled();
-    expect(component.rotatingAgentSecret).toBeFalse();
   });
 });

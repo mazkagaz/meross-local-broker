@@ -41,7 +41,6 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
   logsService: ServiceStatus = null;
   autoUpdate = true;
   unconfigured = true;
-  rotatingAgentSecret = false;
   private pollSubscription = new Subscription();
 
   @ViewChild(MatPaginator) paginator: MatPaginator;
@@ -167,23 +166,6 @@ export class HomeComponent implements AfterViewInit, OnInit, OnDestroy {
 
   closeServiceLogs(): void {
     this.logsService = null;
-  }
-
-  rotateAgentSecret(): void {
-    if (
-      !window.confirm(
-        'Rotate the Local Agent secret? MQTT Service will restart and all devices will briefly reconnect.'
-      )
-    ) {
-      return;
-    }
-    this.rotatingAgentSecret = true;
-    this.adminService.rotateAgentSecret().subscribe((ok) => {
-      this.rotatingAgentSecret = false;
-      this.snackBarService.open(ok ? 'Local Agent secret rotated.' : 'Local Agent secret rotation failed.', 'Dismiss', {
-        duration: 5000,
-      });
-    });
   }
 
   assignName(device: Device) {

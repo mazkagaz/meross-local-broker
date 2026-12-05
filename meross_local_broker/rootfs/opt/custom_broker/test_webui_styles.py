@@ -45,6 +45,19 @@ class WebUiStyleTest(unittest.TestCase):
         self.assertIn("anchor.remove()", source)
         self.assertIn("setTimeout(", source)
 
+    def test_agent_rotation_lives_in_configuration(self):
+        # UI-1: the maintenance control belongs to the configuration page.
+        home_html = (WEB / "home" / "home.component.html").read_text()
+        home_ts = (WEB / "home" / "home.component.ts").read_text()
+        account_html = (
+            WEB / "configuration" / "account.component.html").read_text()
+        self.assertNotIn("Rotate Local Agent secret", home_html)
+        self.assertNotIn("rotateAgentSecret", home_ts)
+        setup_html = (WEB / "setup" / "setup.component.html").read_text()
+        self.assertIn("Rotate Local Agent secret", account_html)
+        self.assertIn("rotateAgentSecret", account_html)
+        self.assertIn("[showAgentMaintenance]=\"true\"", setup_html)
+
     def test_capture_panel_is_sticky_below_header(self):
         # T-B6: source contract for the tuning panel layout.
         css = (WEB / "tuning" / "tuning.component.scss").read_text()
