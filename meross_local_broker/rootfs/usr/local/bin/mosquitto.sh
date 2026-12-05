@@ -17,9 +17,9 @@ if [[ "$api_ready" != "true" ]]; then
 fi
 
 bashio::log.info "Waiting for auth file..."
-while [ ! -f /etc/mosquitto/auth.pw ]; do sleep 1; done
+while [ ! -f /data/auth/auth.pw ]; do sleep 1; done
 bashio::log.info "Waiting for acl file..."
-while [ ! -f /etc/mosquitto/auth.acl ]; do sleep 1; done
+while [ ! -f /data/auth/auth.acl ]; do sleep 1; done
 
 bashio::log.info "Starting mosquitto..."
 exec mosquitto -c $MQTT_MOSQUITTO_CONF_PATH

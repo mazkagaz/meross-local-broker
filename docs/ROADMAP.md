@@ -1,7 +1,7 @@
 # Meross Local Broker — Roadmap
 
 **Last verified:** 2026-12-05
-**Current version:** 1.9.3
+**Current version:** 1.10.0
 
 ## Déjà livré
 
@@ -19,7 +19,8 @@ Cette section est une synthèse. L’historique exhaustif reste dans le changelo
 - règles de fuseau horaire actives (dernière transition passée + horizon 10 ans) et resynchronisation des appareils dont la liste est invalide ;
 - MSS305 validé matériellement (firmware 8.3.15) ;
 - secret du Local Agent persistant, réparation automatique et rotation depuis le WebUI ;
-- durcissement des accès au broker et releases jusqu’à **1.9.3** ;
+- services applicatifs non-root (API, Local Agent, nginx, Mosquitto), s6 restant superviseur root ;
+- durcissement des accès au broker et releases jusqu’à **1.10.0** ;
 - Web UI sous Angular 22.3 et Node 24.
 
 Voir [le changelog](../meross_local_broker/CHANGELOG.md) et les [releases](https://github.com/mazkagaz/meross-local-broker/releases).
@@ -34,7 +35,7 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | 4A — paho-mqtt 2.x                   | done        | Broker, bridge, tuning and E2E simulator migration          | [PR #106](https://github.com/mazkagaz/meross-local-broker/pull/106), CI run 46825223574                                                                                                         |
 | 4B — SQLAlchemy 2.x                  | done        | Database/session layer and existing SQLite data             | [PR #108](https://github.com/mazkagaz/meross-local-broker/pull/108), CI run 46886580405                                                                                                         |
 | 4C — Mosquitto 2.1.2 + go-auth 3.0.0 | done        | MQTT broker build, auth plugin, TLS/ACL                     | Mosquitto 2.1.2, go-auth 3.0.0, Go 1.24.3, cJSON, builtin websockets and current plugin options; [#112](https://github.com/mazkagaz/meross-local-broker/pull/112), Docker E2E and Supervisor CI |
-| 5 — Debian trixie / Python 3.13      | in-progress | Multi-stage container, non-root runtime, pinned digests     | Trixie/Python 3.13.5, multi-stage image and digest/commit pins done; non-root services remain to be hardened                                                                                    |
+| 5 — Debian trixie / Python 3.13      | done        | Multi-stage container, non-root runtime, pinned digests     | Trixie/Python 3.13.5, multi-stage image, digest/commit pins, non-root API/Agent/nginx/Mosquitto, s6 supervisor root; Docker E2E, Supervisor, standalone and rotation validated                  |
 | 6 — Web UI toolchain                 | done        | Angular 22.3 and Node 24 adopted                            | [PR #104](https://github.com/mazkagaz/meross-local-broker/pull/104), CI run 46738478764                                                                                                         |
 | MSS305 support                       | done        | Profile/entities, content, polling and energy               | Validated on real hardware 2026-12-04, firmware 8.3.15, broker 1.9.2; active timeRule fix; [issue #52](https://github.com/mazkagaz/meross-local-cloud/issues/52) closed                         |
 | MSS310 measurements                  | in-progress | Validate electricity polling, energy and scales on hardware | Profile fix and refresh tracked by PT-1…PT-7; hardware confirmation still pending                                                                                                               |
@@ -56,20 +57,39 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 
 Objectif : réduire la durée totale de la CI sans supprimer de couverture ni paralléliser des suites qui partagent un état, des ports ou des fichiers de données.
 
-| ID   | Priority | Status  | Scope                                                        | Validation / notes                                                                                                                                                                                |
-| ---- | -------- | ------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CI-1 | P1       | planned | Mesurer la durée individuelle des tests et des jobs          | `pytest --durations`, rapports JUnit et durées des jobs Actions ; classer les 20 tests les plus lents. Constat initial : job Tests broker 5 min 19 s en CI (422 tests) contre 1 min 16 s en local |
-| CI-2 | P1       | planned | Paralléliser les familles de tests broker                    | Séparer tests API, profils, agent MQTT/fuseau, énergie et Web UI ; sharding ou `pytest-xdist` après vérification de l’isolation des fixtures et de la fusion de couverture                        |
-| CI-3 | P2       | planned | Paralléliser les tests intégration/cloud                     | Répartir configuration, coordinateur, réparations, diagnostics et migrations ; conserver un job de compatibilité HA complet                                                                       |
-| CI-4 | P2       | planned | Garder les tests Docker/E2E stateful hors sharding           | Les scénarios qui partagent ports, `/data`, s6 ou Supervisor restent séquentiels ; mesurer d’abord leur coût réel                                                                                 |
-| CI-5 | P2       | planned | Réduire les coûts de préparation                             | Mutualiser les caches pip/npm, éviter les installations dupliquées et réutiliser les couches Docker entre jobs quand c’est sûr                                                                    |
-| CI-6 | P3       | planned | Définir des budgets de durée et alerter en cas de régression | Budget par job et par dépôt, comparaison sur une fenêtre glissante ; alerte informative avant tout blocage                                                                                        |
+| ID   | Priority | Status  | Scope                                                        | Validation / notes                                                                                                                                                                                                           |
+| ---- | -------- | ------- | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| CI-1 | P1       | planned | Mesurer la durée individuelle des tests et des jobs          | `pytest --durations`, rapports JUnit et durées des jobs Actions ; classer les 20 tests les plus lents. Constat initial : job Tests broker 5 min 19 s en CI (422 tests) contre 1 min 16 s en local                            |
+| CI-2 | P1       | planned | Paralléliser les familles de tests broker                    | Séparer tests API, profils, agent MQTT/fuseau, énergie et Web UI ; sharding ou `pytest-xdist` après vérification de l’isolation des fixtures et de la fusion de couverture                                                   |
+| CI-3 | P2       | planned | Paralléliser les tests intégration/cloud                     | Répartir configuration, coordinateur, réparations, diagnostics et migrations ; conserver un job de compatibilité HA complet                                                                                                  |
+| CI-4 | P2       | planned | Garder les tests Docker/E2E stateful hors sharding           | Les scénarios qui partagent ports, `/data`, s6 ou Supervisor restent séquentiels ; mesurer d’abord leur coût réel                                                                                                            |
+| CI-5 | P2       | planned | Réduire les coûts de préparation                             | Mutualiser les caches pip/npm, éviter les installations dupliquées et réutiliser les couches Docker entre jobs quand c’est sûr                                                                                               |
+| CI-6 | P3       | planned | Définir des budgets de durée et alerter en cas de régression | Budget par job et par dépôt, comparaison sur une fenêtre glissante ; alerte informative avant tout blocage                                                                                                                   |
+| CI-7 | P1       | planned | Annuler les runs remplacés dans le Builder                   | Ajouter un groupe de concurrence `builder-${{ github.ref }}` avec `cancel-in-progress: true`, comme la CI ; vérifier qu’un push plus récent annule bien le build obsolète sans publication d’image                           |
+| CI-8 | P2       | planned | Définir la politique d’arrêt en cas d’échec                  | Distinguer `needs` (dépendances bloquées), `fail-fast` matriciel (architectures redondantes) et validations indépendantes ; conserver le signal complet pour la release, éviter d’annuler les checks indépendants par défaut |
+| CI-9 | P1       | done    | Rendre les PR Dependabot compatibles avec le gate Roadmap    | Exemption limitée à l’acteur `dependabot[bot]` et aux fichiers `.github/workflows/` ; `rebase-strategy: auto` ajouté ; validation par #141 après mise à jour de branche                                                      |
 
 ## Améliorations UI
 
-| ID   | Priority | Status  | Scope                                                                     | Validation / notes                                                                                                               |
-| ---- | -------- | ------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| UI-1 | P2       | planned | Déplacer « Rotate Local Agent secret » de la page Home vers Configuration | Le bouton reste protégé par confirmation et appelle le même endpoint ; tests Angular Home/Configuration et vérification visuelle |
+| ID   | Priority | Status | Scope                                                                     | Validation / notes                                                                                                                                         |
+| ---- | -------- | ------ | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| UI-1 | P2       | done   | Déplacer « Rotate Local Agent secret » de la page Home vers Configuration | Bouton déplacé dans la carte Local Agent de la page Configuration ; confirmation, endpoint et snackbar conservés ; test Angular du composant Configuration |
+
+## Observabilité
+
+| ID    | Priority | Status  | Scope                                                                  | Validation / notes                                                                                                                                                                                                         |
+| ----- | -------- | ------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| LOG-1 | P2       | planned | Reprendre les logs d’erreur Mosquitto après déploiement des timestamps | Une fois la version avec `log_timestamp true` installée, corréler `Broken pipe`, `Protocol error`, erreurs OpenSSL et `Not authorized` avec Local Agent, Local API et Web UI ; distinguer teardown normal et incident réel |
+
+## Releases
+
+Politique : chaque version publiée doit avoir une **GitHub Release** en **anglais** et un **changelog d’add-on en anglais** (affiché par Home Assistant), car ils s’adressent aux utilisateurs et portent les notes de migration et de compatibilité. Les documents internes et la roadmap restent en français.
+
+| ID    | Priority | Status  | Scope                                                            | Validation / notes                                                                                                                                        |
+| ----- | -------- | ------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| REL-1 | P1       | done    | Publier une GitHub Release anglaise à chaque version             | Politique adoptée avec la 1.10.0 : release anglaise publiée sur le tag `v1.10.0`, notes utilisateur en anglais, documentation développeur en français     |
+| REL-2 | P2       | planned | Automatiser la création de la Release au push d’un tag `v*`      | Workflow avec `contents: write`, notes anglaises par version, contrôle que la release devient `latest` ; conserver le tag manuel après CI et builds verts |
+| REL-3 | P1       | done    | Changelog de l’add-on en anglais, car affiché par Home Assistant | 1.10.0 traduit dans `CHANGELOG.md` ; historique français archivé dans `CHANGELOG.fr.md` ; futures sections en anglais                                     |
 
 ## Profile telemetry architecture
 

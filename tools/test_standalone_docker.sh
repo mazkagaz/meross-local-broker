@@ -108,17 +108,35 @@ if grep -qi "unbound variable\|No such file or directory" "$LOG"; then
     exit 1
 fi
 
-# nginx workers must not run as root.
-if ! docker top "$NAME" 2>/dev/null \
-    | grep -qE '^www-data[[:space:]].*nginx: worker'; then
-    echo "nginx worker is not running as www-data:" >&2
-    docker top "$NAME" >&2 || true
-    exit 1
-fi
+# Application processes must not run as root. s6 itself stays root.
+assert_service_user() {
+    local service=$1 user=$2 pid actual expected
+    pid=$(docker exec "$NAME" s6-svstat -o pid         "/var/run/s6/legacy-services/$service" 2>/dev/null || true)
+    if [[ -z "$pid" ]]; then
+        echo "service $service has no PID" >&2
+        exit 1
+    fi
+    actual=$(docker exec "$NAME" sh -c         "awk '/^Uid:/{print \$2}' /proc/$pid/status")
+    expected=$(docker exec "$NAME" id -u "$user")
+    if [[ -z "$actual" || "$actual" != "$expected" ]]; then
+        echo "service $service runs as uid $actual, expected $user ($expected)" >&2
+        exit 1
+    fi
+}
+assert_service_user api meross
+assert_service_user broker meross
+assert_service_user mosquitto mosquitto
+assert_service_user nginx www-data
 
 # Admin API works through the nginx ingress header, but direct loopback access
 # without the header must be refused.
 curl -fsS http://127.0.0.1:2003/_admin_/configuration >/dev/null
+
+# UI-1: the built application must ship the Local Agent rotation control.
+if ! docker exec "$NAME" grep -Rq "Rotate Local Agent secret" /var/www; then
+    echo "built Web UI does not contain the Local Agent rotation control" >&2
+    exit 1
+fi
 
 # Every supervised service must be up, with no error-level log status.
 SERVICES=$(curl -fsS http://127.0.0.1:2003/_admin_/services)

@@ -1,3 +1,35 @@
+# Notes de version — 1.10.0
+
+## 1.10.0 — Debian trixie, runtime non-root et rotation dans Configuration
+
+- l’image passe à **Debian trixie** et **Python 3.13**, avec une construction
+  multi-stage et une image finale d’environ **305 Mo** au lieu de 1,76 Go ;
+- l’API, le Local Agent, nginx et Mosquitto ne tournent plus en root ; s6 reste
+  le superviseur root ;
+- les fichiers d’authentification du Local Agent sont déplacés dans
+  `/data/auth` et la rotation fonctionne depuis l’API non-root ;
+- Mosquitto utilise désormais ses **horodatages natifs**, sans format
+  personnalisé ;
+- le bouton **Rotate Local Agent secret** est déplacé de Home vers la page
+  Setup, sous le compte local ; il reste absent du wizard guidé.
+
+### Mise à jour
+
+- mettre à jour l’add-on ou tirer la nouvelle image Docker ;
+- aucune migration de données ni réappairage n’est nécessaire ;
+- au premier démarrage, le conteneur ajuste les droits de `/data` et recrée les
+  fichiers d’authentification au nouvel emplacement ; le secret du Local Agent
+  est conservé ;
+- le format des logs Mosquitto change (horodatage ajouté), sans impact sur les
+  clients.
+
+### Validation
+
+- CI : **427 passed, 52 subtests**, couverture **83,49 %** ;
+- E2E Docker, Supervisor, Standalone et builds amd64/aarch64 verts ;
+- ACL `_agent` inchangée ; la réduction de l’ACL et l’analyse des erreurs
+  Mosquitto horodatées restent suivies séparément.
+
 # Notes de version — 1.9.3
 
 ## 1.9.3 — secret persistant du Local Agent
@@ -581,7 +613,8 @@ Le reste du document décrit les évolutions depuis le fork (1.0.0).
 
 Ce document récapitule les évolutions du fork depuis son premier commit
 (alpha54) et sert de notes pour la version stable. Les détails successifs
-restent dans [CHANGELOG.md](meross_local_broker/CHANGELOG.md).
+restent dans [CHANGELOG.md](meross_local_broker/CHANGELOG.md) (anglais) et
+[CHANGELOG.fr.md](meross_local_broker/CHANGELOG.fr.md) (historique français).
 
 ## Le montage
 

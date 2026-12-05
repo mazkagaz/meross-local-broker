@@ -31,21 +31,7 @@ Upstream: https://github.com/albertogeniola/ha-meross-local-broker (Apache-2.0).
     </button>
     }
   </div>
-  }
-  <div class="maintenance-actions">
-    <button
-      mat-stroked-button
-      color="warn"
-      type="button"
-      [disabled]="rotatingAgentSecret"
-      (click)="rotateAgentSecret()"
-      matTooltip="Rotate the Local Agent MQTT credential. MQTT Service restarts and devices briefly reconnect."
-    >
-      <mat-icon>autorenew</mat-icon>
-      Rotate Local Agent secret
-    </button>
-  </div>
-  @if (unconfigured) {
+  } @if (unconfigured) {
   <div class="first-conf-banner">
     <p>
       This broker has no local account yet. Run the guided setup to connect the pairer and Home Assistant.

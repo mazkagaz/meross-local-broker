@@ -36,11 +36,11 @@ reported working; MSS310 is still in progress. See the
 
 ## Version compatibility
 
-| Component                      | Current version | Notes                                                                                                                                                                                                                                                                               |
-| ------------------------------ | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Broker                         | 1.9.3           | MQTT session warm-up; admin log identifiers; access hardening; redacted download; compact logs; unified capture; MRS100 backlight; MSS310 measurements; active time rules; persistent Local Agent secret; paho-mqtt 2.x; SQLAlchemy 2.x; Mosquitto 2.1; **1.5.0+** for HA Container |
-| Meross Local Cloud integration | 4.1.1           | profile engine 2.7; télémétrie des profils                                                                                                                                                                                                                                          |
-| Meross Local Pairer            | 2.5.1           | HTTPS discovery and pairing only                                                                                                                                                                                                                                                    |
+| Component                      | Current version | Notes                                                                                                                                                                                                                          |
+| ------------------------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Broker                         | 1.10.0          | Debian trixie/Python 3.13; non-root services; native Mosquitto timestamps; Local Agent rotation moved to Setup; MQTT session warm-up; redacted logs; paho-mqtt 2.x; SQLAlchemy 2.x; Mosquitto 2.1; **1.5.0+** for HA Container |
+| Meross Local Cloud integration | 4.1.1           | profile engine 2.7; télémétrie des profils                                                                                                                                                                                     |
+| Meross Local Pairer            | 2.5.1           | HTTPS discovery and pairing only                                                                                                                                                                                               |
 
 ## Ports
 

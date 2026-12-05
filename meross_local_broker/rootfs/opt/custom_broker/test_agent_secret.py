@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from agent_secret import (
     AgentSecretError,
+    _mosquitto_owner,
     ensure_auth,
     ensure_secret,
     hash_password,
@@ -71,6 +72,18 @@ class AgentSecretTest(unittest.TestCase):
         expected = hashlib.pbkdf2_hmac(
             "sha512", b"secret", salt, 100_000, dklen=64)
         self.assertEqual(base64.b64decode(value_b64), expected)
+
+    def test_non_root_writer_uses_its_uid_and_mosquitto_group(self):
+        group = type("Group", (), {"gr_gid": 42})()
+        with patch("agent_secret.os.geteuid", return_value=1234), \
+                patch("agent_secret.os.getgroups", return_value=[42]), \
+                patch("agent_secret.grp.getgrnam", return_value=group):
+            self.assertEqual(_mosquitto_owner(), (1234, 42))
+
+        with patch("agent_secret.os.geteuid", return_value=1234), \
+                patch("agent_secret.os.getgroups", return_value=[7]), \
+                patch("agent_secret.grp.getgrnam", return_value=group):
+            self.assertIsNone(_mosquitto_owner())
 
     def test_auth_files_are_atomic_and_readable(self):
         secret, created = ensure_secret(str(self.secret))

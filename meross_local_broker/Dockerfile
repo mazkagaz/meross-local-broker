@@ -10,7 +10,7 @@ FROM ${BUILD_FROM} AS builder
 
 ARG BUILD_ARCH
 ARG MOSQUITTO_COMMIT=99fa50f30e325609394c324c8ff71cfbbe95d8ab
-ARG GO_AUTH_COMMIT=2d2480add26eb4f1e7923a169e813228eb5c87eb
+ARG GO_PLUGIN_COMMIT=2d2480add26eb4f1e7923a169e813228eb5c87eb
 ARG DISCONNECTIONS_COMMIT=1bc6c80cc5d58faf35e6168c9667d7e7cd8cbc6c
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
@@ -51,9 +51,9 @@ RUN set -e; \
   git clone https://github.com/albertogeniola/mosquitto-disconnections-plugin.git /tmp/mosquitto-disconnections-plugin; \
   git -C /tmp/mosquitto-disconnections-plugin checkout --detach "${DISCONNECTIONS_COMMIT}"; \
   git clone https://github.com/iegomez/mosquitto-go-auth.git /tmp/mosquitto-go-auth; \
-  git -C /tmp/mosquitto-go-auth checkout --detach "${GO_AUTH_COMMIT}"; \
+  git -C /tmp/mosquitto-go-auth checkout --detach "${GO_PLUGIN_COMMIT}"; \
   test "$(git -C /tmp/mosquitto rev-parse HEAD)" = "${MOSQUITTO_COMMIT}"; \
-  test "$(git -C /tmp/mosquitto-go-auth rev-parse HEAD)" = "${GO_AUTH_COMMIT}"
+  test "$(git -C /tmp/mosquitto-go-auth rev-parse HEAD)" = "${GO_PLUGIN_COMMIT}"
 
 RUN set -e; \
   mkdir -p /tmp/mosquitto/plugins/disconnections; \
@@ -134,6 +134,10 @@ RUN set -e; \
   sqlite3 \
   && addgroup --system mosquitto \
   && adduser --system --no-create-home --disabled-login --group mosquitto \
+  && addgroup --system meross \
+  && adduser --system --no-create-home --disabled-login --ingroup meross meross \
+  && adduser meross mosquitto \
+  && adduser www-data mosquitto \
   && apt-get clean \
   && rm -rf /var/lib/apt/lists/*
 
@@ -162,6 +166,13 @@ RUN chmod o+x /etc /etc/mosquitto
 # checkout may use a restrictive umask; nginx must be able to traverse /var
 # and read the UI as www-data.
 RUN chmod o+x /var && chmod -R a+rX /var/www
+
+# The API, Local Agent and nginx master run as non-root users. Debian's base
+# image keeps /usr, /usr/local and /opt root-only; expose traversal and read
+# access without granting write access.
+RUN chmod o+x /usr /usr/local /usr/local/bin /opt \
+  && chmod 755 /usr/local/bin/*.sh \
+  && chmod -R a+rX /opt/custom_broker /opt/utils /etc/nginx
 
 RUN mkdir -p /var/log/api /var/log/broker /var/log/mosquitto /var/log/nginx \
   && chown nobody:nogroup /var/log/api /var/log/broker /var/log/mosquitto /var/log/nginx \
