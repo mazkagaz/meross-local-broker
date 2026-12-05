@@ -1,6 +1,6 @@
 // Modified or added for the MRS100 fork of ha-meross-local-broker (2026-11).
 // Upstream: https://github.com/albertogeniola/ha-meross-local-broker (Apache-2.0).
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { QRCodeElementType, QRCodeErrorCorrectionLevel } from 'angularx-qrcode';
 import { AdminService } from '@app/services/admin';
 import { User } from '@app/model/user';
@@ -8,6 +8,7 @@ import { UntypedFormBuilder } from '@angular/forms';
 import { Validators } from '@angular/forms';
 import { Output, EventEmitter } from '@angular/core';
 import { Configuration } from '@app/model/configuration';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'configuration-account',
@@ -33,8 +34,14 @@ export class AccountComponent implements OnInit {
   public reconfigure: boolean = false;
 
   public configuration: Configuration = null;
+  @Input() showAgentMaintenance: boolean = false;
+  public rotatingAgentSecret: boolean = false;
 
-  constructor(private fb: UntypedFormBuilder, private adminService: AdminService) {}
+  constructor(
+    private fb: UntypedFormBuilder,
+    private adminService: AdminService,
+    private snackBarService: MatSnackBar
+  ) {}
 
   private loadConfiguration(conf: Configuration | null) {
     if (!conf) {
@@ -64,6 +71,23 @@ export class AccountComponent implements OnInit {
       );
     }
     this.reconfigure = reconfigure;
+  }
+
+  rotateAgentSecret(): void {
+    if (
+      !window.confirm(
+        'Rotate the Local Agent secret? MQTT Service will restart and all devices will briefly reconnect.'
+      )
+    ) {
+      return;
+    }
+    this.rotatingAgentSecret = true;
+    this.adminService.rotateAgentSecret().subscribe((ok) => {
+      this.rotatingAgentSecret = false;
+      this.snackBarService.open(ok ? 'Local Agent secret rotated.' : 'Local Agent secret rotation failed.', 'Dismiss', {
+        duration: 5000,
+      });
+    });
   }
 
   onSubmit(): void {
