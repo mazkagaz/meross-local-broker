@@ -72,6 +72,12 @@ Objectif : réduire la durée totale de la CI sans supprimer de couverture ni pa
 | ---- | -------- | ------ | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | UI-1 | P2       | done   | Déplacer « Rotate Local Agent secret » de la page Home vers Configuration | Bouton déplacé dans la carte Local Agent de la page Configuration ; confirmation, endpoint et snackbar conservés ; test Angular du composant Configuration |
 
+## Observabilité
+
+| ID    | Priority | Status  | Scope                                                                  | Validation / notes                                                                                                                                                                                                         |
+| ----- | -------- | ------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| LOG-1 | P2       | planned | Reprendre les logs d’erreur Mosquitto après déploiement des timestamps | Une fois la version avec `log_timestamp true` installée, corréler `Broken pipe`, `Protocol error`, erreurs OpenSSL et `Not authorized` avec Local Agent, Local API et Web UI ; distinguer teardown normal et incident réel |
+
 ## Profile telemetry architecture
 
 Canonical plan and decisions: [PROFILE-TELEMETRY](design/PROFILE-TELEMETRY.md).
