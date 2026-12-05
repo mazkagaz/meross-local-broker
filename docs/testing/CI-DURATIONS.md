@@ -131,3 +131,10 @@ Découper les 649 tests cloud multiplierait le checkout, le setup Python et
 l’installation des dépendances pour gagner seulement quelques secondes de
 tests. CI-3 est donc **différé** ; le coût est renvoyé vers CI-5 (caches et
 préparation).
+
+## Après CI-4 — séparation vérification/packaging pairer
+
+- Build (tests + JaCoCo + lint) : **88 s** contre 172 s auparavant ;
+- Package (APK debug/release, R8) : **104 s**, exécuté en parallèle ;
+- Android smoke : **205 s**, désormais le job le plus long du workflow pairer ;
+- Quality agrège Build et Package.
