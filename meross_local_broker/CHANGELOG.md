@@ -5,6 +5,30 @@
 English add-on changelog. Entries before 1.10.0 remain in
 [CHANGELOG.fr.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md).
 
+## 1.10.2 — Local Agent TLS serialization fix
+
+### Reliability
+
+- the Local Agent now gives paho a dedicated network thread with
+  `loop_start()`; the periodic device-refresh thread only queues frames and
+  can no longer write into the same TLS socket as the network loop;
+- the main thread supervises the paho network thread and restarts the agent if
+  that thread stops;
+- this fixes the recurring `_agent` TLS drops reported as
+  `decryption failed or bad record mac`, `bad record type`,
+  `record layer failure` or `Protocol error`.
+
+### Tests
+
+- broker suite: **433 passed, 1 skipped, 45 subtests**;
+- concurrent-frame regression test: 400 frames published from 8 threads
+  through a real TLS MQTT server, with every frame checked;
+- Docker E2E rejects TLS record errors and `Client broker ... Protocol error`;
+- image build, Docker E2E, Supervisor and Standalone CI green.
+
+No profile or data migration change. Updating the add-on is
+enough.
+
 ## 1.10.1 — complete log downloads
 
 ### Diagnostics

@@ -1,3 +1,20 @@
+# Notes de version — 1.10.2
+
+## 1.10.2 — correctif de sérialisation TLS du Local Agent
+
+- le Local Agent confie désormais la boucle réseau à paho avec `loop_start()` ;
+  le thread de rafraîchissement périodique ne fait plus qu’empiler les trames
+  et ne peut plus écrire dans la même socket TLS que la boucle réseau ;
+- le thread principal supervise la boucle paho et redémarre l’agent si elle
+  s’arrête ;
+- correction des drops TLS `_agent` récurrents signalés par
+  `decryption failed or bad record mac`, `bad record type`,
+  `record layer failure` ou `Protocol error` ;
+- aucun changement de profil ni migration de données ;
+- tests broker : **433 passed, 1 skipped, 45 subtests** ; nouveau test de
+  400 trames publiées depuis 8 threads à travers un vrai serveur MQTT TLS ;
+  E2E Docker avec contrôle des erreurs TLS.
+
 # Notes de version — 1.10.1
 
 ## 1.10.1 — téléchargement des logs complets
