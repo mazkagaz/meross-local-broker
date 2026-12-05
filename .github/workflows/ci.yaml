@@ -382,6 +382,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_BODY: ${{ github.event.pull_request.body }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           ACTOR: ${{ github.actor }}
         run: |
           changed=$(git diff --name-only "$BASE_SHA"...HEAD)
@@ -393,7 +394,7 @@ jobs:
           # Dependabot GitHub Actions updates only touch workflow files. They
           # have no product roadmap impact, so do not require a manual
           # "Roadmap: none" line in the generated PR body.
-          if [[ "$ACTOR" == "dependabot[bot]" ]] && \
+          if [[ "$PR_AUTHOR" == "dependabot[bot]" || "$ACTOR" == "dependabot[bot]" ]] && \
              ! printf '%s\n' "$changed" | grep -qvE '^\.github/workflows/'; then
             echo "Dependabot GitHub Actions update: roadmap not required."
             exit 0
