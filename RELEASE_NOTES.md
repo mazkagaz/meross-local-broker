@@ -1,3 +1,24 @@
+# Notes de version — 1.9.3
+
+## 1.9.3 — secret persistant du Local Agent
+
+- le Local Agent conserve désormais son identifiant MQTT dans
+  `/data/agent.secret` ; redémarrer l’agent seul ne nécessite plus de
+  redémarrer tout le broker ;
+- si le secret disparaît, il est recréé automatiquement et MQTT est réaligné
+  une fois, sans boucle de redémarrage ;
+- la page d’accueil du WebUI permet de **renouveler le secret du Local Agent** ;
+  l’opération redémarre brièvement MQTT et reconnecte les appareils ;
+- le secret est exclu des sauvegardes de l’add-on et recréé après restauration ;
+- aucune migration de données ni réappairage : une mise à jour du broker suffit.
+  Si l’installation est déjà bloquée, un redémarrage complet du broker est
+  nécessaire ;
+- moteur de profils **2.7.0** inchangé ;
+- tests broker : **420 passed, 1 skipped, 45 subtests**, couverture **83,50 %**.
+
+Les ACL de l’agent restent inchangées dans cette version ; leur réduction sera
+traitée séparément après validation des topics réellement utilisés.
+
 # Notes de version — 1.9.2
 
 ## 1.9.2 — règles d’heure actives

@@ -1,3 +1,26 @@
+## 1.9.3 — secret persistant du Local Agent
+
+- le mot de passe du Local Agent est créé une seule fois dans
+  `/data/agent.secret` (`0600`) et réutilisé ; un redémarrage du seul agent ne
+  casse plus l’authentification Mosquitto ;
+- `auth.pw` est généré en `cont-init`, avant Mosquitto, au format PBKDF2
+  attendu par go-auth ; le secret n’est plus passé en argument de commande ;
+- `broker.sh` transmet `--password-file` et n’écrit plus de mot de passe
+  aléatoire à chaque démarrage ;
+- réparation automatique si le secret disparaît ou est invalide : recréation,
+  redémarrage contrôlé de MQTT et cooldown anti-boucle ;
+- rotation explicite depuis le WebUI (`/_admin_/agent/rotate-secret`) :
+  arrêt de l’agent, nouvelle clé, redémarrage MQTT, redémarrage de l’agent ;
+- `agent.secret` exclu des sauvegardes de l’add-on ; documentation Docker pour
+  les sauvegardes et les permissions du volume ;
+- ACL de l’agent inchangée dans cette version ; sa réduction reste prévue
+  séparément ;
+- migration sans réappairage : le secret est créé au premier démarrage après
+  mise à jour ; un redémarrage complet est nécessaire si l’installation est
+  déjà bloquée ;
+- moteur de profils **2.7.0** inchangé ;
+- tests broker : **420 passed, 1 skipped, 45 subtests**, couverture **83,50 %**.
+
 ## 1.9.2 — règles d’heure actives
 
 - correction du `timeRule` envoyé aux appareils : la première entrée est
