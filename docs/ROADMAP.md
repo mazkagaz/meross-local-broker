@@ -67,6 +67,7 @@ Objectif : réduire la durée totale de la CI sans supprimer de couverture ni pa
 | CI-6 | P3       | planned | Définir des budgets de durée et alerter en cas de régression | Budget par job et par dépôt, comparaison sur une fenêtre glissante ; alerte informative avant tout blocage                                                                                                                   |
 | CI-7 | P1       | planned | Annuler les runs remplacés dans le Builder                   | Ajouter un groupe de concurrence `builder-${{ github.ref }}` avec `cancel-in-progress: true`, comme la CI ; vérifier qu’un push plus récent annule bien le build obsolète sans publication d’image                           |
 | CI-8 | P2       | planned | Définir la politique d’arrêt en cas d’échec                  | Distinguer `needs` (dépendances bloquées), `fail-fast` matriciel (architectures redondantes) et validations indépendantes ; conserver le signal complet pour la release, éviter d’annuler les checks indépendants par défaut |
+| CI-9 | P1       | done    | Rendre les PR Dependabot compatibles avec le gate Roadmap    | Exemption limitée à l’acteur `dependabot[bot]` et aux fichiers `.github/workflows/` ; `rebase-strategy: auto` ajouté ; validation par #141 après mise à jour de branche                                                      |
 
 ## Améliorations UI
 

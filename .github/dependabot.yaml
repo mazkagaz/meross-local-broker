@@ -5,3 +5,6 @@ updates:
     schedule:
       interval: weekly
       time: "06:00"
+    # Keep future action-update PRs based on the current main as much as
+    # possible, so strict branch protection does not leave them stale.
+    rebase-strategy: auto
