@@ -1,7 +1,7 @@
 # Meross Local Broker — Roadmap
 
 **Last verified:** 2026-12-05
-**Current version:** 1.10.1
+**Current version:** 1.10.2
 
 ## Déjà livré
 
@@ -21,7 +21,7 @@ Cette section est une synthèse. L’historique exhaustif reste dans le changelo
 - secret du Local Agent persistant, réparation automatique et rotation depuis le WebUI ;
 - services applicatifs non-root (API, Local Agent, nginx, Mosquitto), s6 restant superviseur root ;
 - téléchargement des logs courants complets depuis le WebUI ;
-- durcissement des accès au broker et releases jusqu’à **1.10.1** ;
+- durcissement des accès au broker et releases jusqu’à **1.10.2** ;
 - Web UI sous Angular 22.3 et Node 24.
 
 Voir [le changelog](../meross_local_broker/CHANGELOG.md) et les [releases](https://github.com/mazkagaz/meross-local-broker/releases).
@@ -80,10 +80,10 @@ Objectif : réduire la durée totale de la CI sans supprimer de couverture ni pa
 
 ## Observabilité
 
-| ID    | Priority | Status      | Scope                                                                  | Validation / notes                                                                                                                                                                                                                                                         |
-| ----- | -------- | ----------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| LOG-1 | P2       | in-progress | Reprendre les logs d’erreur Mosquitto après déploiement des timestamps | Capture 2026-12-05 : pas d’échec d’authentification ; drops TLS `_agent` (18–24 min) corrélés aux écritures concurrentes paho `loop()` + thread de refresh. Correctif `loop_start()` et supervision du thread réseau implémentés ; validation terrain de 30 min en attente |
-| LOG-2 | P1       | done        | Télécharger les logs courants complets                                 | `?full=1` renvoie tout le fichier courant ; boutons UI full/redacted alignés ; tests API, provider Angular et smoke Docker validés ; PR #162                                                                                                                               |
+| ID    | Priority | Status      | Scope                                                                  | Validation / notes                                                                                                                                                                                                                                                                                 |
+| ----- | -------- | ----------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| LOG-1 | P2       | in-progress | Reprendre les logs d’erreur Mosquitto après déploiement des timestamps | Capture 2026-12-05 : pas d’échec d’authentification ; drops TLS `_agent` (18–24 min) corrélés aux écritures concurrentes paho `loop()` + thread de refresh. Correctif `loop_start()` et supervision du thread réseau intégrés à la 1.10.2 en préparation ; validation terrain de 30 min en attente |
+| LOG-2 | P1       | done        | Télécharger les logs courants complets                                 | `?full=1` renvoie tout le fichier courant ; boutons UI full/redacted alignés ; tests API, provider Angular et smoke Docker validés ; PR #162                                                                                                                                                       |
 
 ## Releases
 
