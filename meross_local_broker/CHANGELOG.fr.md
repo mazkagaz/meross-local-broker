@@ -1,3 +1,5 @@
+[English](CHANGELOG.md) · **Français**
+
 # Changelog (français)
 
 Historique français. La version anglaise courante est dans [CHANGELOG.md](CHANGELOG.md).

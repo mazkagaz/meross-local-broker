@@ -1,3 +1,5 @@
+**English** · [Français](CHANGELOG.fr.md)
+
 # Changelog
 
 English add-on changelog. Entries before 1.10.0 remain in
