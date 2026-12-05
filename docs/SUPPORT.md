@@ -1,9 +1,11 @@
 # Supported devices
 
-**Last verified:** 2026-12-04
+**Last verified:** 2026-12-05
 
 The project supports the families with a shipped broker profile. The MRS100 is
 the reference device, not the only supported one.
+
+<!-- BEGIN DEVICE TABLE -->
 
 | Family                   | Status                                                                                                     |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------- |
@@ -15,6 +17,8 @@ the reference device, not the only supported one.
 | MSS510X (plugs)          | Supported — reported working by a community user (2026-12-04)                                              |
 | MSG100 (garage doors)    | Supported — reported working by a community user (2026-12-04)                                              |
 | Other catalog families   | Supported by profile; hardware validation tracked in the issues                                            |
+
+<!-- END DEVICE TABLE -->
 
 **Supported**: broker profile and integration entities/commands are shipped and
 covered by automated tests. **Validated**: confirmed on real hardware.

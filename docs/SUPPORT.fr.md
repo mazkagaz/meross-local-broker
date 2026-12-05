@@ -1,9 +1,11 @@
 # Appareils supportés
 
-**Dernière vérification :** 2026-12-04
+**Dernière vérification :** 2026-12-05
 
 Le projet prend en charge les familles pour lesquelles un profil broker est
 livré. Le MRS100 est la référence de test, pas le seul appareil supporté.
+
+<!-- BEGIN DEVICE TABLE -->
 
 | Famille                      | Statut                                                                                                 |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -15,6 +17,8 @@ livré. Le MRS100 est la référence de test, pas le seul appareil supporté.
 | MSS510X (prises)             | Supporté — signalé fonctionnel par un utilisateur (2026-12-04)                                         |
 | MSG100 (portes de garage)    | Supporté — signalé fonctionnel par un utilisateur (2026-12-04)                                         |
 | Autres familles du catalogue | Supportées par profil ; validation matérielle suivie dans les issues                                   |
+
+<!-- END DEVICE TABLE -->
 
 **Supporté** : profil broker et entités/commandes d'intégration livrés, couverts
 par les tests automatisés. **Validé** : confirmé sur matériel réel. **Signalé

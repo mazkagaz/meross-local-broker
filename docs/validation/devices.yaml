@@ -1,0 +1,43 @@
+schema_version: 1
+last_verified: "2026-12-05"
+devices:
+  - model: MRS100
+    family_en: "MRS100 (roller shutters)"
+    family_fr: "MRS100 (volets)"
+    status: validated
+    reference: true
+  - model: MSS110
+    family_en: "MSS110 (plugs)"
+    family_fr: "MSS110 (prises)"
+    status: validated
+    firmware: "2.2.4"
+    issue: 31
+  - model: MSL610
+    family_en: "MSL610 (light)"
+    family_fr: "MSL610 (lumière)"
+    status: validated
+  - model: MSS310
+    family_en: "MSS310 (plugs)"
+    family_fr: "MSS310 (prises)"
+    status: in_progress
+    issue: 45
+  - model: MSS305
+    family_en: "MSS305 (plugs)"
+    family_fr: "MSS305 (prises)"
+    status: validated
+    firmware: "8.3.15"
+    issue: 52
+  - model: MSS510X
+    family_en: "MSS510X (plugs)"
+    family_fr: "MSS510X (prises)"
+    status: reported
+    reported_at: "2026-12-04"
+  - model: MSG100
+    family_en: "MSG100 (garage doors)"
+    family_fr: "MSG100 (portes de garage)"
+    status: reported
+    reported_at: "2026-12-04"
+  - model: other
+    family_en: "Other catalog families"
+    family_fr: "Autres familles du catalogue"
+    status: untested

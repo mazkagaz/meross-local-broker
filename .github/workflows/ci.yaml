@@ -386,8 +386,17 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install validation-doc dependency
+        run: python3 -m pip install PyYAML==6.0.2
       - name: Check documentation translations
         run: python3 tools/check_docs_translations.py
+      - name: Check generated SUPPORT tables
+        run: |
+          python3 tools/generate_support.py --check
+          python3 tools/test_generate_support.py
 
   feature_tests:
     name: Feature tests
