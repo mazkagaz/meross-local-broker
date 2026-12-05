@@ -69,10 +69,73 @@ class DisconnectCallbackTest(unittest.TestCase):
         warning.assert_called_once()
 
 
-class SetdownTest(unittest.TestCase):
-    def test_setdown_uses_the_paho_two_api(self):
+class StartTest(unittest.TestCase):
+    def test_start_connects_then_starts_the_paho_network_thread(self):
         broker = make_broker()
-        broker.setdown()  # loop_stop() must be called without the removed force argument.
+        thread = mock.Mock()
+
+        def loop_start():
+            broker.c._thread = thread
+            return mqtt.MQTT_ERR_SUCCESS
+
+        with mock.patch.object(broker, "setup") as setup, \
+                mock.patch.object(
+                    broker.c, "loop_start",
+                    side_effect=loop_start) as start_loop:
+            broker.start()
+
+        setup.assert_called_once_with(max_wait=60)
+        start_loop.assert_called_once_with()
+        self.assertIs(broker._network_thread, thread)
+
+    def test_start_rejects_a_network_loop_that_cannot_start(self):
+        broker = make_broker()
+        with mock.patch.object(broker, "setup"), \
+                mock.patch.object(
+                    broker.c, "loop_start",
+                    return_value=mqtt.MQTT_ERR_INVAL):
+            with self.assertRaises(RuntimeError) as raised:
+                broker.start()
+
+        self.assertIn("MQTT network loop", str(raised.exception))
+
+    def test_start_propagates_a_setup_failure_without_starting_the_loop(self):
+        broker = make_broker()
+        with mock.patch.object(
+                broker, "setup", side_effect=ConnectionRefusedError(111)), \
+                mock.patch.object(broker.c, "loop_start") as loop_start:
+            with self.assertRaises(ConnectionRefusedError):
+                broker.start()
+
+        loop_start.assert_not_called()
+
+    def test_network_loop_alive_tracks_the_paho_thread(self):
+        broker = make_broker()
+        self.assertFalse(broker.network_loop_alive())
+
+        thread = mock.Mock()
+        thread.is_alive.return_value = True
+        broker._network_thread = thread
+        self.assertTrue(broker.network_loop_alive())
+
+        thread.is_alive.return_value = False
+        self.assertFalse(broker.network_loop_alive())
+
+
+class SetdownTest(unittest.TestCase):
+    def test_setdown_stops_the_network_loop_and_capture(self):
+        broker = make_broker()
+        broker._network_thread = mock.Mock()
+        with mock.patch.object(broker.c, "disconnect") as disconnect, \
+                mock.patch.object(broker.c, "loop_stop") as loop_stop, \
+                mock.patch.object(
+                    broker._wildcard_capture, "stop") as capture_stop:
+            broker.setdown()
+
+        disconnect.assert_called_once_with()
+        loop_stop.assert_called_once_with()
+        capture_stop.assert_called_once_with()
+        self.assertIsNone(broker._network_thread)
 
 
 class ArgumentParsingTest(unittest.TestCase):

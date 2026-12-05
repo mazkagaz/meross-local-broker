@@ -662,6 +662,16 @@ if docker exec "$BROKER" sh -c \
     exit 1
 fi
 
+# The Local Agent's periodic refresh thread must not write into the TLS
+# socket owned by paho's network thread.
+if docker exec "$BROKER" grep -Eq \
+    'decryption failed or bad record mac|bad record type|record layer failure|Client broker .*disconnected: Protocol error' \
+    /var/log/mosquitto/current; then
+    echo "Local Agent corrupted its TLS stream" >&2
+    docker exec "$BROKER" tail -80 /var/log/mosquitto/current >&2
+    exit 1
+fi
+
 curl -fsS http://127.0.0.1:2003/_admin_/events?limit=20 \
     | grep -q "logged in via Meross Local API"
 echo "docker e2e: OK"

@@ -164,6 +164,7 @@ class Broker:
         self.c.on_message = self._on_message
         self.c.on_subscribe = self._on_subscribe
         self._lock = RLock()
+        self._network_thread = None
         self._devices_sys_info_timestamp = {}
         self._cover_config_reapply_ts = {}
         self._ability_request_ts = {}
@@ -200,6 +201,30 @@ class Broker:
                     raise
                 l.info("MQTT broker not ready yet (%s), retrying", ex)
                 time.sleep(1)
+
+    def start(self, max_wait: float = 60):
+        """Connect and hand the paho network loop to its own thread.
+
+        The periodic refresh thread publishes from a different thread. With
+        ``loop()``/``loop_forever()`` in the main thread, paho's
+        ``_packet_queue()`` calls ``loop_write()`` directly from the caller,
+        so both threads can write into the same TLS socket and interleave
+        records. ``loop_start()`` installs paho's network thread; publish
+        calls only enqueue and that thread remains the sole writer.
+        """
+        self.setup(max_wait=max_wait)
+        result = self.c.loop_start()
+        if result != mqtt.MQTT_ERR_SUCCESS:
+            raise RuntimeError(
+                f"Unable to start the MQTT network loop: {result}")
+        # Keep a reference because paho clears its private ``_thread`` from
+        # the network thread's finally block. ``is_alive()`` then lets main()
+        # restart the agent if a callback exception kills that thread.
+        self._network_thread = self.c._thread
+
+    def network_loop_alive(self) -> bool:
+        return (self._network_thread is not None
+                and self._network_thread.is_alive())
 
     def _on_connect(self, client, userdata, flags, reason_code, properties):
         if reason_code.is_failure:
@@ -239,6 +264,7 @@ class Broker:
         self.c.disconnect()
         l.debug("Stopping the MQTT looper.")
         self.c.loop_stop()
+        self._network_thread = None
         l.info("MQTT Client has fully disconnected.")
 
     def _issue_devices_discovery(self) -> None:
@@ -1064,20 +1090,20 @@ def main():
     reconnect_interval = 10  # [seconds]
     while True:
         try:
-            b.setup()
-
-            while True:
-                b.c.loop(timeout=60)
-                b.c.loop_forever()
-
-        except KeyboardInterrupt as ex:
+            b.start()
+            # paho owns the network loop and reconnects by itself. The main
+            # thread only supervises the loop and handles shutdown signals.
+            while b.network_loop_alive():
+                time.sleep(1)
+            l.error("MQTT network loop stopped; restarting the agent")
+        except KeyboardInterrupt:
             l.warning("Keyboard interrupt received, exiting.")
             b.setdown()
-            break
-        except Exception as ex:
+            return
+        except Exception:
             l.exception("An unhandled error occurred")
-            b.setdown()
-            time.sleep(reconnect_interval)
+        b.setdown()
+        time.sleep(reconnect_interval)
 
 
 if __name__ == '__main__':
