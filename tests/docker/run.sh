@@ -236,6 +236,29 @@ if [[ "$healthy" != "1" ]]; then
     exit 1
 fi
 
+# Application processes must not run as root. s6 itself stays root to supervise
+# the services and create privileged resources before dropping privileges.
+assert_service_user() {
+    local service=$1 user=$2 pid actual expected
+    pid=$(docker exec "$BROKER" s6-svstat -o pid \
+        "/var/run/s6/legacy-services/$service" 2>/dev/null || true)
+    if [[ -z "$pid" ]]; then
+        echo "service $service has no PID" >&2
+        exit 1
+    fi
+    actual=$(docker exec "$BROKER" sh -c \
+        "awk '/^Uid:/{print \$2}' /proc/$pid/status")
+    expected=$(docker exec "$BROKER" id -u "$user")
+    if [[ -z "$actual" || "$actual" != "$expected" ]]; then
+        echo "service $service runs as uid $actual, expected $user ($expected)" >&2
+        exit 1
+    fi
+}
+assert_service_user api meross
+assert_service_user broker meross
+assert_service_user mosquitto mosquitto
+assert_service_user nginx www-data
+
 # T-B6 packaging contract: Mosquitto 2.1 / go-auth 3.0 migration. Verify the
 # shipped broker version, plugin payload and non-deprecated configuration.
 MOSQUITTO_HELP=$(docker exec "$BROKER" mosquitto -h 2>&1 || true)
@@ -249,7 +272,7 @@ docker exec "$BROKER" test -f /etc/mosquitto/mosquitto_disconnections.so
 docker exec "$BROKER" grep -qx 'plugin /etc/mosquitto/go-auth.so' \
     /etc/mosquitto/mosquitto.conf
 docker exec "$BROKER" grep -qx \
-    'plugin_opt_files_password_path /etc/mosquitto/auth.pw' \
+    'plugin_opt_files_password_path /data/auth/auth.pw' \
     /etc/mosquitto/mosquitto.conf
 if docker exec "$BROKER" grep -qE '^(auth_plugin |auth_opt_)' \
         /etc/mosquitto/mosquitto.conf; then

@@ -146,7 +146,7 @@ chmod 600 "$CA_KEY_PATH" "$CA_PASS_PATH"
 chown mosquitto:mosquitto "$CA_CRT_PATH" "$SERVER_KEY_PATH" "$SERVER_CRT_PATH" \
     "$SERVER_SAN_PATH"
 chmod 644 "$CA_CRT_PATH" "$SERVER_CRT_PATH" "$SERVER_SAN_PATH"
-chmod 600 "$SERVER_KEY_PATH"
+chmod 640 "$SERVER_KEY_PATH"
 
 # Prepare log dir
 mkdir -p "$MOSQUITTO_LOG_DIR_PATH"

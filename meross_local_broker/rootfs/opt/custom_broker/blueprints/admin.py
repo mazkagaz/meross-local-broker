@@ -229,8 +229,8 @@ def rotate_agent_secret():
     try:
         rotate_auth(
             "/data/agent.secret",
-            "/etc/mosquitto/auth.pw",
-            "/etc/mosquitto/auth.acl",
+            "/data/auth/auth.pw",
+            "/data/auth/auth.acl",
         )
         steps.append({"step": "write-secret", "ok": True})
     except Exception as err:  # noqa: BLE001 - report the failed step

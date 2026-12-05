@@ -35,5 +35,6 @@ fi
 # Start meross API service
 # ==============================================================================
 bashio::log.info "Starting the Meross daemon SERVICE"
+/usr/local/bin/s6-allow-meross.sh
 exec 2>&1
-exec /usr/local/bin/api.sh
+exec s6-setuidgid meross /usr/local/bin/api.sh

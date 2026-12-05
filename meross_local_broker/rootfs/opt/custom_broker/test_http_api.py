@@ -370,7 +370,11 @@ class HttpApiCompatibilityTest(unittest.TestCase):
                 '/_admin_/agent/rotate-secret', headers=self.INGRESS)
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.get_json()['ok'])
-        rotate.assert_called_once()
+        rotate.assert_called_once_with(
+            "/data/agent.secret",
+            "/data/auth/auth.pw",
+            "/data/auth/auth.acl",
+        )
 
     def test_admin_rotation_stops_when_agent_cannot_stop(self):
         with patch('blueprints.admin.rotate_auth') as rotate, \

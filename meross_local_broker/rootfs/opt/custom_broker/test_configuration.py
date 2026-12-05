@@ -46,7 +46,8 @@ def test_translations_warn_about_experimental_options():
 
 def test_admin_and_service_hardening_files():
     nginx = (ROOT / "rootfs/etc/nginx/ingress.conf").read_text(encoding="utf-8")
-    assert "user www-data;" in nginx
+    assert "user www-data;" not in nginx
+    assert "pid /var/lib/nginx/nginx.pid;" in nginx
     assert "proxy_set_header X-Admin-Auth local-ingress;" in nginx
     for service in ROOT.glob("rootfs/etc/services.d/*/down-signal"):
         assert service.read_text(encoding="utf-8").strip() == "TERM"
@@ -66,8 +67,8 @@ def test_mosquitto_plugins_use_the_current_option_syntax():
     assert "auth_plugin " not in conf
     assert "auth_opt_" not in conf
     assert "plugin_opt_backends http,files" in conf
-    assert "plugin_opt_files_password_path /etc/mosquitto/auth.pw" in conf
-    assert "plugin_opt_files_acl_path /etc/mosquitto/auth.acl" in conf
+    assert "plugin_opt_files_password_path /data/auth/auth.pw" in conf
+    assert "plugin_opt_files_acl_path /data/auth/auth.acl" in conf
     assert "plugin /etc/mosquitto/mosquitto_disconnections.so" in conf
     assert "plugin_opt_target_topic $SYS/client-disconnections" in conf
 
@@ -76,8 +77,8 @@ def test_agent_auth_files_are_provisioned_before_mosquitto():
     init = (ROOT / "rootfs/etc/cont-init.d/41-broker.sh").read_text(
         encoding="utf-8")
     assert "/data/agent.secret" in init
-    assert "/etc/mosquitto/auth.pw" in init
-    assert "/etc/mosquitto/auth.acl" in init
+    assert "/data/auth/auth.pw" in init
+    assert "/data/auth/auth.acl" in init
     assert "ensure_auth" in init
 
     script = (ROOT / "rootfs/usr/local/bin/broker.sh").read_text(
@@ -105,6 +106,32 @@ def test_mosquitto_build_uses_the_new_dependency_stack():
     assert 'sed -i \'/#include "mosquitto_broker.h"/d' in dockerfile
     assert "chmod o+x /etc /etc/mosquitto" in dockerfile
     assert "chmod o+x /var && chmod -R a+rX /var/www" in dockerfile
+    assert "log_timestamp false" not in dockerfile
+
+
+def test_mosquitto_uses_native_timestamped_logs():
+    conf = (ROOT / "rootfs/etc/mosquitto/mosquitto.conf").read_text(
+        encoding="utf-8")
+    assert "log_timestamp true" in conf
+    assert "log_timestamp false" not in conf
+    assert "#log_timestamp_format" in conf
+
+
+def test_runtime_services_run_as_non_root_users():
+    dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+    assert "adduser --system --no-create-home --disabled-login --ingroup meross meross" in dockerfile
+    assert "adduser meross mosquitto" in dockerfile
+    assert "adduser www-data mosquitto" in dockerfile
+    assert "chmod o+x /usr /usr/local /usr/local/bin /opt" in dockerfile
+    assert "chmod -R a+rX /opt/custom_broker /opt/utils /etc/nginx" in dockerfile
+
+    api = (ROOT / "rootfs/etc/services.d/api/run").read_text(encoding="utf-8")
+    agent = (ROOT / "rootfs/usr/local/bin/broker.sh").read_text(encoding="utf-8")
+    nginx = (ROOT / "rootfs/etc/services.d/nginx/run").read_text(encoding="utf-8")
+    assert "s6-allow-meross.sh" in api
+    assert "s6-setuidgid meross /usr/local/bin/api.sh" in api
+    assert "s6-setuidgid meross python3 broker_agent.py" in agent
+    assert "s6-setuidgid www-data nginx" in nginx
 
 
 def test_container_uses_trixie_python_313_and_multi_stage_runtime():
