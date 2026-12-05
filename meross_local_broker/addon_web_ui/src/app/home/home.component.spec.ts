@@ -79,12 +79,12 @@ describe('HomeComponent', () => {
   it('requires confirmation before rotating the agent secret', () => {
     const admin = TestBed.inject(AdminService);
     const rotate = spyOn(admin, 'rotateAgentSecret').and.returnValue(of(true));
-    spyOn(window, 'confirm').and.returnValue(false);
+    const confirm = spyOn(window, 'confirm').and.returnValue(false);
 
     component.rotateAgentSecret();
     expect(rotate).not.toHaveBeenCalled();
 
-    spyOn(window, 'confirm').and.returnValue(true);
+    confirm.and.returnValue(true);
     component.rotateAgentSecret();
     expect(rotate).toHaveBeenCalled();
     expect(component.rotatingAgentSecret).toBeFalse();
