@@ -1,8 +1,8 @@
-[English](CHANGELOG.md) · **Français**
+[English](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.md) · **Français**
 
 # Changelog (français)
 
-Historique français. La version anglaise courante est dans [CHANGELOG.md](CHANGELOG.md).
+Historique français. La version anglaise courante est dans [CHANGELOG.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.md).
 
 ## 1.10.0 — Debian trixie, runtime non-root et rotation dans Configuration
 
