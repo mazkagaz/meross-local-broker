@@ -5,6 +5,27 @@
 English add-on changelog. Entries before 1.10.0 remain in
 [CHANGELOG.fr.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md).
 
+## 1.10.1 — complete log downloads
+
+### Diagnostics
+
+- the service log endpoint now accepts `?full=1` and returns the complete
+  current log instead of the 100-line display tail;
+- the Web UI **Download full log** and **Download redacted log** buttons fetch
+  the complete current log; live display polling keeps the short tail;
+- redaction is still applied to the complete redacted download.
+
+### Tests
+
+- broker suite: **428 passed, 1 skipped, 45 subtests**;
+- Angular suite: **78 SUCCESS**;
+- Docker smoke test appends 120 lines and verifies the full download exceeds
+  the 100-line display tail;
+- image build, Docker E2E, Supervisor and Standalone CI green.
+
+No profile or data migration change. Updating the add-on is
+enough.
+
 ## 1.10.0 — Debian trixie, non-root runtime and Setup rotation
 
 ### Platform

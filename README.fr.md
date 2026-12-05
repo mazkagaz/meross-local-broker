@@ -37,11 +37,11 @@ cours d'intégration. L'état détaillé et les liens vers les issues sont dans 
 
 ## Compatibilité des versions
 
-| Brique                         | Version actuelle | Remarques                                                                                                                                                                                                                                            |
-| ------------------------------ | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Broker                         | 1.10.0           | Debian trixie/Python 3.13 ; services non-root ; horodatages natifs Mosquitto ; rotation du Local Agent dans Configuration ; séquence de session MQTT ; logs redacted ; paho-mqtt 2.x ; SQLAlchemy 2.x ; Mosquitto 2.1 ; **1.5.0+** pour HA Container |
-| Intégration Meross Local Cloud | 4.1.1            | moteur profils 2.7 ; télémétrie des profils                                                                                                                                                                                                          |
-| Meross Local Pairer            | 2.5.1            | découverte et appairage HTTPS uniquement                                                                                                                                                                                                             |
+| Brique                         | Version actuelle | Remarques                                                                                                                                                                                                                                                |
+| ------------------------------ | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Broker                         | 1.10.1           | Debian trixie/Python 3.13 ; services non-root ; horodatages natifs Mosquitto ; téléchargements de logs complets et redacted ; rotation du Local Agent dans Configuration ; paho-mqtt 2.x ; SQLAlchemy 2.x ; Mosquitto 2.1 ; **1.5.0+** pour HA Container |
+| Intégration Meross Local Cloud | 4.1.1            | moteur profils 2.7 ; télémétrie des profils                                                                                                                                                                                                              |
+| Meross Local Pairer            | 2.5.1            | découverte et appairage HTTPS uniquement                                                                                                                                                                                                                 |
 
 ## Ports
 
