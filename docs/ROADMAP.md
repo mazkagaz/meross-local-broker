@@ -79,10 +79,10 @@ Objectif : réduire la durée totale de la CI sans supprimer de couverture ni pa
 
 ## Observabilité
 
-| ID    | Priority | Status      | Scope                                                                  | Validation / notes                                                                                                                                                                                                                                                     |
-| ----- | -------- | ----------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| LOG-1 | P2       | in-progress | Reprendre les logs d’erreur Mosquitto après déploiement des timestamps | Capture 2026-12-05 : aucun problème d’authentification ; drops TLS `_agent` récurrents toutes les ~18–24 min (`bad record type`, `bad record mac`, `Broken pipe`, `Protocol error`) ; logs actuels limités à 100 lignes, cause antérieure invisible ; suite dans LOG-2 |
-| LOG-2 | P1       | in-progress | Télécharger les logs courants complets                                 | `?full=1` renvoie tout le fichier courant ; les boutons UI utilisent ce mode ; `?redacted=1` conservé ; tests API, provider Angular et smoke Docker avec 120 lignes                                                                                                    |
+| ID    | Priority | Status      | Scope                                                                  | Validation / notes                                                                                                                                                                                                        |
+| ----- | -------- | ----------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| LOG-1 | P2       | in-progress | Reprendre les logs d’erreur Mosquitto après déploiement des timestamps | Capture 2026-12-05 : pas d’échec d’authentification, drops TLS `_agent` toutes les ~18–24 min ; logs tronqués à 100 lignes. LOG-2 fournit désormais le log complet : nouvelle capture nécessaire pour identifier la cause |
+| LOG-2 | P1       | done        | Télécharger les logs courants complets                                 | `?full=1` renvoie tout le fichier courant ; boutons UI full/redacted alignés ; tests API, provider Angular et smoke Docker validés ; PR #162                                                                              |
 
 ## Releases
 
