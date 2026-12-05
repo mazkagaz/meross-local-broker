@@ -1,0 +1,40 @@
+name: Docs compatibility
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-compat
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Compatibility tables
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check out the integration documentation
+        uses: actions/checkout@v7
+        with:
+          repository: mazkagaz/meross-local-cloud
+          path: cloud-src
+      - name: Check out the pairer documentation
+        uses: actions/checkout@v7
+        with:
+          repository: mazkagaz/meross-local-pairer
+          path: pairer-src
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Test the compatibility checker
+        run: python3 tools/test_check_compat_tables.py
+      - name: Check the six README tables
+        run: |
+          python3 tools/check_compat_tables.py \
+            --cloud-root cloud-src --pairer-root pairer-src
