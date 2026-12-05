@@ -167,7 +167,7 @@ jobs:
           sed -i '/^panel_admin: true$/d' .lint-addon/config.yaml
 
       - name: Run Home Assistant Add-on Lint
-        uses: frenck/action-addon-linter@v2.21.2
+        uses: frenck/action-addon-linter@v2.21.3
         with:
           path: "./.lint-addon"
 
