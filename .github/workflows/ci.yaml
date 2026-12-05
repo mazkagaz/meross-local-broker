@@ -120,7 +120,7 @@ jobs:
       - name: Run the broker test suite
         working-directory: meross_local_broker/rootfs/opt/custom_broker
         run: |
-          python -m pytest -q \
+          python -m pytest -q --durations=30 \
             --junitxml="${GITHUB_WORKSPACE}/reports/broker.xml" \
             --cov=. \
             --cov-config=.coveragerc \
