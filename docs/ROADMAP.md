@@ -69,6 +69,7 @@ Objectif : réduire la durée totale de la CI sans supprimer de couverture ni pa
 | CI-8  | P2       | done     | Définir la politique d’arrêt en cas d’échec                     | [Politique](testing/CI-POLICY.md) : concurrence pour les runs obsolètes, `needs` pour les dépendances, validations indépendantes poursuivies, `fail-fast: false` pour architectures/fuseaux, gate final strict ; concurrence ajoutée au CI pairer |
 | CI-9  | P1       | done     | Rendre les PR Dependabot compatibles avec le gate Roadmap       | Exemption limitée à l’auteur `dependabot[bot]` et aux fichiers `.github/workflows/` ; `rebase-strategy: auto` ajouté ; validation par #141 après mise à jour de branche                                                                           |
 | CI-10 | P1       | done     | Réduire les rechargements de catalogue dans les tests de tuning | Cache de catalogue par fixture + reloader explicite après écriture ; test d’invalidation ajouté ; suite locale 77,5 s → 39,8 s, test le plus lent 23,2 s → 2,25 s ; CI à confirmer                                                                |
+| CI-11 | P2       | planned  | Optimiser l’Android smoke du pairer                             | Android smoke à ~205 s, devenu le job pairer dominant ; étudier snapshot AVD, image émulateur plus légère et cache des dépendances instrumentées sans réduire la couverture                                                                       |
 
 ## Améliorations UI
 
@@ -91,6 +92,20 @@ Politique : chaque version publiée doit avoir une **GitHub Release** en **angla
 | REL-1 | P1       | done    | Publier une GitHub Release anglaise à chaque version             | Politique adoptée avec la 1.10.0 : release anglaise publiée sur le tag `v1.10.0`, notes utilisateur en anglais, documentation développeur en français     |
 | REL-2 | P2       | planned | Automatiser la création de la Release au push d’un tag `v*`      | Workflow avec `contents: write`, notes anglaises par version, contrôle que la release devient `latest` ; conserver le tag manuel après CI et builds verts |
 | REL-3 | P1       | done    | Changelog de l’add-on en anglais, car affiché par Home Assistant | 1.10.0 traduit dans `CHANGELOG.md` ; historique français archivé dans `CHANGELOG.fr.md` ; futures sections en anglais                                     |
+
+## Validation terrain et écosystème
+
+Objectif : industrialiser les retours matériels et réduire la maintenance documentaire, sans fragiliser les profils signés.
+
+| ID     | Priority | Status  | Scope                                           | Validation / notes                                                                                                                                                                   |
+| ------ | -------- | ------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| VAL-1  | P1       | planned | Template d’issue « device report »              | Modèle, firmware, namespaces testés, entités OK/KO, capture activée ou non ; template GitHub et lien depuis SUPPORT                                                                  |
+| VAL-2  | P1       | planned | Registre de validation séparé et SUPPORT généré | `docs/validation/devices.yaml` comme source unique (statut, firmware, issue, date) ; génération SUPPORT EN/FR ; pas de métadonnées dans les profils signés                           |
+| VAL-3  | P2       | blocked | Validation matérielle MSS310 (#45)              | Dépend d’un testeur externe ; mesures broker déjà disponibles, aucun code à ajouter sans retour réel                                                                                 |
+| DOC-1  | P2       | planned | Vérifier/générer les tables de compatibilité    | Script CI comparant les six tables EN/FR aux manifests/tags des trois dépôts ; échec sur dérive ; aucun typo « Version compatibilit y » constaté dans les README actuels             |
+| DOC-2  | P2       | planned | CONTRIBUTING orienté contribution de profils    | Workflow capture → draft → profil → golden frames côté contributeur ; règles de confidentialité ; good first issues « valider le profil X »                                          |
+| DIST-1 | P3       | planned | Canaux alternatifs pendant l’attente F-Droid    | Documenter Obtainium et Accrescent dans le README pairer ; conserver la recette F-Droid prête pour la date d’éligibilité                                                             |
+| UX-1   | P3       | blocked | Nudge HA pour `mqtt_integrity_enforce`          | Dépend d’un compteur de mismatches côté broker et d’une période d’observation ; ne pas pousser `enforce` sans preuve. La limite MQTT locale 1 msg/s, burst 5/5 s est déjà documentée |
 
 ## Profile telemetry architecture
 
