@@ -346,6 +346,7 @@ The technical documentation is currently in French; English translations are
 being added progressively.
 
 - [Documentation index](docs/README.md)
+- [Contributing](CONTRIBUTING.md)
 - [Architecture overview](docs/architecture/OVERVIEW.md)
 - [API contracts](docs/specs/API-CONTRACTS.md)
 - [Profile authoring](docs/specs/PROFILE-AUTHORING.md)
