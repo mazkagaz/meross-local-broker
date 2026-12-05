@@ -23,8 +23,9 @@ en interne. **En cours d'intégration** : le support est en cours ; suivre
 l'issue liée.
 
 Pour les familles sans statut « validé » ou « en cours d'intégration », la
-validation matérielle est suivie dans les issues. Ouvrez-en une avec le modèle
-et le firmware ; les attentes seront précisées au fil des retours.
+validation matérielle est suivie dans les issues. Ouvrez un
+[rapport d'appareil](https://github.com/mazkagaz/meross-local-cloud/issues/new?template=device-report.yml)
+avec le modèle et le firmware ; les attentes seront précisées au fil des retours.
 
 La liste des profils livrés se trouve dans
 [`device_profiles/`](../meross_local_broker/rootfs/opt/custom_broker/device_profiles).
