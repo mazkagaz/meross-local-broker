@@ -2,36 +2,30 @@
 # BUILD_FROM is always supplied by the Home Assistant builder with the
 # architecture-specific base image. A default here would be wrong for multi-arch.
 ARG BUILD_FROM
-FROM $BUILD_FROM
 
-# Build arguments
+# ------------------------------------------------------------------------------
+# Builder: compile Mosquitto, its plugins and collect Python wheels.
+# ------------------------------------------------------------------------------
+FROM ${BUILD_FROM} AS builder
+
 ARG BUILD_ARCH
+ARG MOSQUITTO_COMMIT=99fa50f30e325609394c324c8ff71cfbbe95d8ab
+ARG GO_AUTH_COMMIT=2d2480add26eb4f1e7923a169e813228eb5c87eb
+ARG DISCONNECTIONS_COMMIT=1bc6c80cc5d58faf35e6168c9667d7e7cd8cbc6c
 
-# Versions
-ENV HIVEMQ='b2043e7fcbd5897a3799869d42c6202122221fbc' \
-  MOSQUITTO='2.1.2' \
-  MOSQUITTO_GO_COMMIT='3.0.0' \
-  MOSQUTTO_DISCONNECT='0.0.1' \
-  GOVERSION=1.24.3 \
-  PIP_BREAK_SYSTEM_PACKAGES=1
-
-# Set shell
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
-
-# Set workdir
 WORKDIR /usr/src
 
-# Install base dependencies. GitHub runners occasionally fail to resolve
-# deb.debian.org; retry instead of silently falling back to stale indexes.
-# hadolint ignore=DL3003
+# Build dependencies are confined to this stage. Debian trixie provides Go
+# 1.24, so no downloaded toolchain or checksum is needed.
 RUN set -e; \
   for attempt in 1 2 3 4 5; do \
-    if apt-get -o Acquire::Retries=3 update; then break; fi; \
+    if apt-get -o Acquire::ForceIPv4=true -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=3 update; then break; fi; \
     if [ "$attempt" -eq 5 ]; then exit 1; fi; \
     echo "apt-get update failed (attempt $attempt), retrying..."; \
     sleep 10; \
   done; \
-  apt-get --no-install-recommends install -y \
+  apt-get -o Acquire::ForceIPv4=true -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 --no-install-recommends install -y \
   build-essential \
   git \
   cmake \
@@ -41,105 +35,120 @@ RUN set -e; \
   libcjson-dev \
   libsqlite3-dev \
   python3-dev \
-  dbus \
-  bash \
-  sqlite3 \
-  curl \
-  socat \
-  openssl \
   python3 \
-  python3-setuptools \
   python3-pip \
-  nginx \
-  xsltproc \
-  logrotate \
-  libglib2.0-0 \
-  libglib2.0-dev \
-  libdbus-1-dev \
-  && pip3 install --retries 5 --timeout 60 wheel
+  golang-go \
+  && apt-get clean \
+  && rm -rf /var/lib/apt/lists/*
 
-# Setup GO source # export GOARM=7 ;
-RUN mkdir -p /tmp/go \
-  && export GOOS=linux \
-  && if [ "${BUILD_ARCH}" = "armhf" ]; then \
-    export GOBIN_GOARCH=armv6l ; \
-    export GOARCH=arm ; \
-    export GOARM=6 ; \
-    ln -s /lib/ld-linux.so.3 /lib/ld-linux-armhf.so.3 ; \
-  elif [ "${BUILD_ARCH}" = "armv7" ]; then \
-    export GOBIN_GOARCH=armv6l ; \
-    export GOARCH=arm ; \
-    export GOARM=7 ; \
-  elif [ "${BUILD_ARCH}" = "aarch64" ]; then \
-    export GOBIN_GOARCH=arm64 ; \
-    export GOARCH=arm64 ; \
-  elif [ "${BUILD_ARCH}" = "i386" ]; then \
-    export GOBIN_GOARCH=386 ; \
-    export GOARCH=386 ; \
-  elif [ "${BUILD_ARCH}" = "amd64" ]; then \
-    export GOBIN_GOARCH=amd64 ; \
-    export GOARCH=amd64 ; \
-  else \
-    echo 'NOT VALID BUILD'; exit 1; \
-  fi \
-  && curl https://dl.google.com/go/go${GOVERSION}.${GOOS}-${GOBIN_GOARCH}.tar.gz --output /tmp/go/go.tar.gz \
-  && tar -C /usr/local -xzf /tmp/go/go.tar.gz \
-  && export PATH=$PATH:/usr/local/go/bin \
-  && git clone --branch "v${MOSQUITTO}" --depth=1 https://github.com/eclipse/mosquitto.git /tmp/mosquitto \
-  && git clone --branch "v${MOSQUTTO_DISCONNECT}" --depth=1 https://github.com/albertogeniola/mosquitto-disconnections-plugin.git /tmp/mosquitto-disconnections-plugin \
-  && mkdir -p /tmp/mosquitto/plugins/disconnections \
-  && cp -R /tmp/mosquitto-disconnections-plugin/src/* /tmp/mosquitto/plugins/disconnections \
+COPY rootfs/opt/custom_broker/requirements.txt /tmp/requirements.txt
+RUN python3 -m pip wheel --wheel-dir /wheels -r /tmp/requirements.txt
+
+# Pin every source by commit; tags are mutable.
+RUN set -e; \
+  git clone https://github.com/eclipse-mosquitto/mosquitto.git /tmp/mosquitto; \
+  git -C /tmp/mosquitto checkout --detach "${MOSQUITTO_COMMIT}"; \
+  git clone https://github.com/albertogeniola/mosquitto-disconnections-plugin.git /tmp/mosquitto-disconnections-plugin; \
+  git -C /tmp/mosquitto-disconnections-plugin checkout --detach "${DISCONNECTIONS_COMMIT}"; \
+  git clone https://github.com/iegomez/mosquitto-go-auth.git /tmp/mosquitto-go-auth; \
+  git -C /tmp/mosquitto-go-auth checkout --detach "${GO_AUTH_COMMIT}"; \
+  test "$(git -C /tmp/mosquitto rev-parse HEAD)" = "${MOSQUITTO_COMMIT}"; \
+  test "$(git -C /tmp/mosquitto-go-auth rev-parse HEAD)" = "${GO_AUTH_COMMIT}"
+
+RUN set -e; \
+  mkdir -p /tmp/mosquitto/plugins/disconnections; \
+  cp -R /tmp/mosquitto-disconnections-plugin/src/* /tmp/mosquitto/plugins/disconnections; \
   # The 0.0.1 plugin also uses the Mosquitto 1.x compatibility headers.
-  && sed -i '/#include "mosquitto_broker.h"/d; /#include "mosquitto_plugin.h"/d; /#include "mqtt_protocol.h"/d' /tmp/mosquitto/plugins/disconnections/mosquitto_disconnections.c \
-  && echo "add_subdirectory(disconnections)" >> /tmp/mosquitto/plugins/CMakeLists.txt \
-  && cd /tmp/mosquitto \
-  && cmake . \
-  -D CMAKE_BUILD_TYPE=MinSizeRel \
-  -D WITH_ADNS=OFF \
-  -D WITH_DOCS=OFF \
-  -D WITH_TESTS=OFF \
-  -D WITH_TLS_PSK=OFF \
-  -D WITH_WEBSOCKETS=ON \
-  -D WITH_WEBSOCKETS_BUILTIN=ON \
-  -D WITH_CLIENTS=OFF \
-  -D WITH_BROKER=ON \
-  -D WITH_PLUGINS=ON \
-  && make install \
-  && mkdir -p /usr/share/mosquitto /etc/mosquitto \
-  && cp /usr/local/lib/mosquitto_disconnections.so /etc/mosquitto/mosquitto_disconnections.so \
-  && cd /tmp \
-  && git clone --depth 1 --branch "${MOSQUITTO_GO_COMMIT}" \
-  https://github.com/iegomez/mosquitto-go-auth.git \
-  && export GOPROXY='https://proxy.golang.org,direct' \
-  && cd mosquitto-go-auth \
+  sed -i '/#include "mosquitto_broker.h"/d; /#include "mosquitto_plugin.h"/d; /#include "mqtt_protocol.h"/d' /tmp/mosquitto/plugins/disconnections/mosquitto_disconnections.c; \
+  echo "add_subdirectory(disconnections)" >> /tmp/mosquitto/plugins/CMakeLists.txt; \
+  cd /tmp/mosquitto; \
+  cmake . \
+    -D CMAKE_BUILD_TYPE=MinSizeRel \
+    -D WITH_ADNS=OFF \
+    -D WITH_DOCS=OFF \
+    -D WITH_TESTS=OFF \
+    -D WITH_TLS_PSK=OFF \
+    -D WITH_WEBSOCKETS=ON \
+    -D WITH_WEBSOCKETS_BUILTIN=ON \
+    -D WITH_CLIENTS=OFF \
+    -D WITH_BROKER=ON \
+    -D WITH_PLUGINS=ON; \
+  make -j"$(nproc)"; \
+  make install
+
+RUN set -e; \
+  cd /tmp/mosquitto-go-auth; \
+  export GOPROXY='https://proxy.golang.org,direct'; \
   # go-auth 3.0 still includes the Mosquitto 1.x compatibility headers, which
   # emit #warning on Mosquitto 2.1. The modern <mosquitto.h> already includes
   # broker_plugin.h and defines MOSQ_AUTH_PLUGIN_VERSION.
-  && sed -i '/#include <mosquitto_broker.h>/d; /#include <mosquitto_plugin.h>/d' auth-plugin.c \
-  && make CFLAGS="-I/usr/local/include -fPIC" LDFLAGS="-shared -Wl,-unresolved-symbols=ignore-all" \
-  && cp /tmp/mosquitto-go-auth/pw /usr/share/mosquitto/pw \
-  && cp /tmp/mosquitto-go-auth/go-auth.so /usr/share/mosquitto/go-auth.so \
-  && mkdir -p /etc/mosquitto \
-  && cp /tmp/mosquitto-go-auth/go-auth.so /etc/mosquitto/go-auth.so \
-  && chmod 644 /etc/mosquitto/go-auth.so \
-  && chmod +x /usr/share/mosquitto/pw \
+  sed -i '/#include <mosquitto_broker.h>/d; /#include <mosquitto_plugin.h>/d' auth-plugin.c; \
+  make CFLAGS="-I/usr/local/include -fPIC" LDFLAGS="-shared -Wl,-unresolved-symbols=ignore-all"
+
+# Stage only the runtime artifacts; build tools and sources stay behind.
+RUN set -e; \
+  mkdir -p /out/usr/local/sbin /out/usr/local/lib /out/usr/share/mosquitto /out/etc/mosquitto; \
+  cp /usr/local/sbin/mosquitto /out/usr/local/sbin/; \
+  cp -a /usr/local/lib/libmosquitto*.so* /out/usr/local/lib/; \
+  cp /usr/local/lib/mosquitto_disconnections.so /out/etc/mosquitto/; \
+  cp /tmp/mosquitto-go-auth/pw /out/usr/share/mosquitto/pw; \
+  cp /tmp/mosquitto-go-auth/go-auth.so /out/etc/mosquitto/go-auth.so; \
+  chmod 755 /out/usr/local/sbin/mosquitto /out/usr/share/mosquitto/pw; \
+  chmod 644 /out/etc/mosquitto/go-auth.so /out/etc/mosquitto/mosquitto_disconnections.so
+
+# ------------------------------------------------------------------------------
+# Runtime: Debian trixie, Python 3.13, no compiler toolchain.
+# ------------------------------------------------------------------------------
+FROM ${BUILD_FROM} AS runtime
+
+ARG BUILD_ARCH
+ENV PIP_BREAK_SYSTEM_PACKAGES=1
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+WORKDIR /
+
+RUN set -e; \
+  for attempt in 1 2 3 4 5; do \
+    if apt-get -o Acquire::ForceIPv4=true -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 -o Acquire::Retries=3 update; then break; fi; \
+    if [ "$attempt" -eq 5 ]; then exit 1; fi; \
+    echo "apt-get update failed (attempt $attempt), retrying..."; \
+    sleep 10; \
+  done; \
+  apt-get -o Acquire::ForceIPv4=true -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 --no-install-recommends install -y \
+  bash \
+  ca-certificates \
+  curl \
+  dbus \
+  libcjson1 \
+  libdbus-1-3 \
+  libffi8 \
+  libglib2.0-0t64 \
+  libssl3t64 \
+  libsqlite3-0 \
+  logrotate \
+  nginx \
+  openssl \
+  python3 \
+  python3-dbus \
+  python3-pip \
+  socat \
+  sqlite3 \
   && addgroup --system mosquitto \
   && adduser --system --no-create-home --disabled-login --group mosquitto \
   && apt-get clean \
-  && rm -fr \
-  /etc/nginx \
-  /opt/mosquitto.conf \
-  /opt/acl \
-  /tmp/*
+  && rm -rf /var/lib/apt/lists/*
 
-# Copy the requirements.txt file and install the listed packages
-COPY rootfs/opt/custom_broker/requirements.txt requirements.txt
-RUN pip3 install --retries 5 --timeout 60 -r requirements.txt
+COPY --from=builder /out/ /
+COPY --from=builder /wheels /wheels
+COPY rootfs/opt/custom_broker/requirements.txt /tmp/requirements.txt
+RUN python3 -m pip install --no-index --find-links /wheels \
+  --ignore-installed packaging -r /tmp/requirements.txt \
+  && rm -rf /wheels /tmp/requirements.txt \
+  && echo /usr/local/lib > /etc/ld.so.conf.d/local.conf \
+  && ldconfig
 
 # Catch incompatible Flask dependencies before publishing an image.
 RUN python3 -c 'from flask import Flask; app = Flask("build_check"); app.add_url_rule("/", view_func=lambda: "ok"); response = app.test_client().get("/"); assert response.status_code == 200 and response.data == b"ok", (response.status_code, response.data)'
 
-WORKDIR /
 COPY rootfs /
 COPY --chown=mosquitto:mosquitto --chmod=0755 rootfs/etc/mosquitto/certs /etc/mosquitto/
 

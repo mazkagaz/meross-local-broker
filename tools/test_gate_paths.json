@@ -17,7 +17,8 @@
         "meross_local_broker/rootfs/opt/custom_broker/test_data/*",
         "meross_local_broker/rootfs/opt/custom_broker/profile_engine/UPSTREAM.md",
         "meross_local_broker/rootfs/opt/custom_broker/.coveragerc",
-        "meross_local_broker/rootfs/opt/custom_broker/requirements_ci.txt"
+        "meross_local_broker/rootfs/opt/custom_broker/requirements_ci.txt",
+        "meross_local_broker/rootfs/opt/custom_broker/requirements.txt"
       ],
       "unit": true,
       "functional": true,

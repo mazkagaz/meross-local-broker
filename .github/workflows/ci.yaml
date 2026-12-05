@@ -310,7 +310,7 @@ jobs:
       - name: Build the current image
         run: |
           docker build \
-            --build-arg BUILD_FROM=ghcr.io/home-assistant/amd64-base-debian:bookworm \
+            --build-arg BUILD_FROM=ghcr.io/home-assistant/amd64-base-debian:trixie@sha256:2b66f602129ba806d85039dbf8f6d045c0e41dbceb0c8ed03bf03d591a4e9d80 \
             --build-arg BUILD_ARCH=amd64 \
             -t meross-local-broker:ci \
             meross_local_broker

@@ -23,6 +23,10 @@ permissions:
 env:
   ARCHITECTURES: '["amd64", "aarch64"]'
   IMAGE_NAME: meross_local_broker
+  # Pinned trixie base digests (2026-12-05). Refresh deliberately with the
+  # Debian/Python upgrade, never implicitly through a moving tag.
+  BASE_DIGEST_AMD64: sha256:2b66f602129ba806d85039dbf8f6d045c0e41dbceb0c8ed03bf03d591a4e9d80
+  BASE_DIGEST_AARCH64: sha256:fb623ddfc47d5b447b069562115b25c863e7bf4a48e545749e2301fc42f609a1
 
 jobs:
   prepare:
@@ -93,7 +97,7 @@ jobs:
           version: ${{ needs.prepare.outputs.version }}
           build-args: |
             BUILD_ARCH=${{ matrix.arch }}
-            BUILD_FROM=ghcr.io/home-assistant/${{ matrix.arch }}-base-debian:bookworm
+            BUILD_FROM=ghcr.io/home-assistant/${{ matrix.arch }}-base-debian:trixie@${{ matrix.arch == 'amd64' && env.BASE_DIGEST_AMD64 || env.BASE_DIGEST_AARCH64 }}
           context: meross_local_broker
           push: ${{ github.event_name == 'push' }}
           cosign: "false"

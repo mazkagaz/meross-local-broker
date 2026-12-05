@@ -85,6 +85,23 @@ if [[ "$mqtt" != "1" ]]; then
     exit 1
 fi
 
+# Phase 5 runtime contract: trixie, Python 3.13, no compiler toolchain.
+RUNTIME_PY=$(docker exec "$NAME" python3 -c \
+    'import sys; print("%d.%d" % sys.version_info[:2])')
+if [[ "$RUNTIME_PY" != "3.13" ]]; then
+    echo "unexpected runtime Python: $RUNTIME_PY" >&2
+    exit 1
+fi
+if ! docker exec "$NAME" sh -c 'grep -q "^13" /etc/debian_version'; then
+    echo "runtime is not Debian trixie:" >&2
+    docker exec "$NAME" cat /etc/debian_version >&2
+    exit 1
+fi
+if docker exec "$NAME" sh -c 'command -v gcc || command -v go'; then
+    echo "compiler toolchain leaked into the runtime image" >&2
+    exit 1
+fi
+
 docker logs "$NAME" >"$LOG" 2>&1
 if grep -qi "unbound variable\|No such file or directory" "$LOG"; then
     grep -i "unbound variable\|No such file or directory" "$LOG"
