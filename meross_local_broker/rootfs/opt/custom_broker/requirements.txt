@@ -6,11 +6,11 @@ waitress==3.0.2
 Werkzeug==3.1.8
 SQLAlchemy==2.1.9
 paho-mqtt==2.2.0
-asyncio-mqtt==0.8.1
 flask-cors==6.0.5
 expiringdict==1.2.1
 PyYAML==6.0.2
 jsonschema==4.23.0
-dbus-python==1.2.18
+# dbus is provided by the Debian python3-dbus package; dbus-python 1.2.18
+# does not build on Python 3.13. asyncio-mqtt was unused and has been dropped.
 packaging==26.3
 backports.zoneinfo==0.2.1; python_version < "3.9"
