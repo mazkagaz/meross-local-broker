@@ -54,15 +54,22 @@ class TuningApiTest(unittest.TestCase):
         self.overrides = root / "overrides"
         self.overrides.mkdir()
 
+        self.catalog = ProfileCatalog(str(PROFILES), str(self.overrides))
+
         def catalog():
-            return ProfileCatalog(str(PROFILES), str(self.overrides))
+            return self.catalog
+
+        def reload_catalog():
+            self.catalog = ProfileCatalog(
+                str(PROFILES), str(self.overrides))
+            return {"revision": self.catalog.revision}
 
         self.store = TuningStore(
             overrides=self.overrides,
             backups=root / "backups",
             audit=root / "audit.jsonl",
             catalog_getter=catalog,
-            catalog_reloader=lambda: {"revision": catalog().revision},
+            catalog_reloader=reload_catalog,
             devices=lambda: [],
             ability=lambda uuid: None,
         )

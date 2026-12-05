@@ -105,3 +105,15 @@ des runs GitHub Actions.
 
 Ces mesures orientent **CI-2** (familles broker), **CI-3** (cloud) et **CI-4**
 (stateful/E2E) ; elles n’imposent pas encore de découpage.
+
+## Après CI-10 — cache de catalogue dans les tests de tuning
+
+Mesure locale après mise en cache du catalogue par fixture :
+
+- suite complète : **39,80 s** (contre 77,5 s avant) ;
+- fichiers tuning : environ **29 s** ;
+- test le plus lent : **2,25 s** (`test_delete_and_restore_backup`), contre
+  23,22 s avant.
+
+La mesure CI sera confirmée après fusion ; les reruns de fuseau restent
+parallèles et les temps du job principal doivent baisser en conséquence.
