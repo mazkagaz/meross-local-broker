@@ -117,3 +117,17 @@ Mesure locale après mise en cache du catalogue par fixture :
 
 La mesure CI sera confirmée après fusion ; les reruns de fuseau restent
 parallèles et les temps du job principal doivent baisser en conséquence.
+
+## Décision CI-3 — pas de sharding cloud
+
+Le job cloud le plus récent mesure environ **116 s** :
+
+- installation des dépendances : **80 s** ;
+- suite pytest avec couverture : **17 s** ;
+- setup Python : 4 s ;
+- post-setup/cache : 7 s.
+
+Découper les 649 tests cloud multiplierait le checkout, le setup Python et
+l’installation des dépendances pour gagner seulement quelques secondes de
+tests. CI-3 est donc **différé** ; le coût est renvoyé vers CI-5 (caches et
+préparation).
