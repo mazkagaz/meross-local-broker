@@ -20,6 +20,10 @@ permissions:
   contents: read
   packages: write
 
+concurrency:
+  group: builder-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   ARCHITECTURES: '["amd64", "aarch64"]'
   IMAGE_NAME: meross_local_broker
