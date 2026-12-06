@@ -52,7 +52,7 @@ Appareil Meross ──MQTT/TLS──> add-on Meross Local Broker ──API/MQTT�
 | Brique              | Version actuelle | Remarques                                                                                                                                                                                                                                                      |
 | ------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Meross Local Broker | 1.10.2           | Minimum 1.2.1 (1.3.0 pour l'intégration) ; **1.4.8+** pour Position MRS100 ; **1.5.0+** pour HA Container ; **1.9.2** pour les règles d'heure actives ; **1.9.3** pour le secret Local Agent persistant ; **1.10.2** pour la sérialisation TLS du Local Agent. |
-| Meross Local Cloud  | 4.1.1            | Moteur de profils 2.7 ; **3.0.0-beta.3+** pour un Unbind immédiat.                                                                                                                                                                                             |
+| Meross Local Cloud  | 4.1.2            | Moteur de profils 2.7 ; **3.0.0-beta.3+** pour un Unbind immédiat.                                                                                                                                                                                             |
 | Meross Local Pairer | 2.5.1            | HTTPS 2004 uniquement ; Android 7.0+.                                                                                                                                                                                                                          |
 
 <!-- END VERSION TABLE -->
@@ -176,7 +176,7 @@ Le broker doit être en **1.3.1 ou plus récent** : l'intégration récupère et
 **1.4.4** rend l’association des profils automatique et fiable (le refresh
 manuel de l’ability reste disponible). **1.4.6** livre le profil MRS100
 `2026.11.3` et ses icônes de mouvement ; **1.4.8** ajoute l’entité Position et
-les durées en champ de saisie. Installer l’intégration **4.1.1** au préalable.
+les durées en champ de saisie. Installer l’intégration **4.1.2** au préalable.
 Les options « ignorer la validation » n'existent plus.
 L'option User-Agent de l'intégration se règle dans
 **Paramètres → Appareils et services → Meross Local Cloud → Configurer**.

@@ -52,7 +52,7 @@ Meross device ──MQTT/TLS──> Meross Local Broker add-on ──API/MQTT─
 | Component           | Current version | Notes                                                                                                                                                                                                                                   |
 | ------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Meross Local Broker | 1.10.2          | Minimum 1.2.1 (1.3.0 for the integration); **1.4.8+** for MRS100 Position; **1.5.0+** for HA Container; **1.9.2** for active time rules; **1.9.3** for the persistent Local Agent secret; **1.10.2** for Local Agent TLS serialization. |
-| Meross Local Cloud  | 4.1.1           | Profile engine 2.7; **3.0.0-beta.3+** for immediate Unbind.                                                                                                                                                                             |
+| Meross Local Cloud  | 4.1.2           | Profile engine 2.7; **3.0.0-beta.3+** for immediate Unbind.                                                                                                                                                                             |
 | Meross Local Pairer | 2.5.1           | HTTPS 2004 only; Android 7.0+.                                                                                                                                                                                                          |
 
 <!-- END VERSION TABLE -->
@@ -175,7 +175,7 @@ The broker must be **1.3.1 or newer**: the integration fetches and pins its CA
 profile matching automatic and reliable (manual ability refresh remains
 available). **1.4.6** ships the MRS100 `2026.11.3` profile and its movement
 icons; **1.4.8** adds the Position entity and typed durations. Install the
-**4.1.1** integration first. The “ignore validation” options no longer exist.
+**4.1.2** integration first. The “ignore validation” options no longer exist.
 The integration's User-Agent option is set in
 **Settings → Devices & services → Meross Local Cloud → Configure**.
 
