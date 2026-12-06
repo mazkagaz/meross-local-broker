@@ -383,5 +383,8 @@ Unofficial fork of
 under the **Apache License 2.0**. The license text and upstream attribution are
 kept in `LICENSE`, `NOTICE`, `MODIFICATIONS.md` and `LEGAL.md`.
 
+The project-wide history and version milestones are in the
+[Meross Local Suite history](docs/history/PROJECT-HISTORY.en.md).
+
 This fork is neither affiliated with, approved by, nor sponsored by Meross or
 the upstream author. Meross is a trademark of its respective owner.
