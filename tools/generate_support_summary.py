@@ -63,26 +63,55 @@ def _join(names: List[str], lang: str) -> str:
     return ", ".join(names[:-1]) + conjunction + names[-1]
 
 
+def _hardware_text(device: Dict[str, Any], lang: str) -> str:
+    status = device.get("status")
+    if status == "validated":
+        text = ("Reference — validated" if lang == "en"
+                else "Référence — validé") if device.get("reference") else (
+            "Validated" if lang == "en" else "Validé")
+        if device.get("firmware"):
+            text += f" (firmware {device['firmware']})"
+    elif status == "reported":
+        text = "Reported working" if lang == "en" else "Rapporté fonctionnel"
+    elif status == "in_progress":
+        text = "In progress" if lang == "en" else "En cours"
+    else:
+        text = "Not validated" if lang == "en" else "Non validé"
+    return text
+
+
 def summary(devices: List[Dict[str, Any]], profile_count: int, lang: str) -> str:
-    parts = []
-    validated = _join(_names(devices, "validated", lang), lang)
-    if validated:
-        parts.append(validated + (" validated" if lang == "en" else " validés"))
-    reported = _join(_names(devices, "reported", lang), lang)
-    if reported:
-        parts.append(reported + (" reported working" if lang == "en"
-                                 else " signalés fonctionnels"))
-    in_progress = _join(_names(devices, "in_progress", lang), lang)
-    if in_progress:
-        parts.append(in_progress + (" in progress" if lang == "en"
-                                    else " en cours"))
-    label = "**Device support at a glance:**" if lang == "en" else (
-        "**Support des appareils en un coup d’œil :**")
-    tail = (f"{profile_count} shipped profiles across the catalog. See the "
-            "[supported-device matrix]" if lang == "en" else
-            f"{profile_count} profils livrés dans le catalogue. Voir la "
-            "[matrice des appareils supportés]")
-    return f"{label} {' · '.join(parts)} · {tail}({MATRIX[lang]})."
+    header = (("Family", "Profile + tests", "Hardware") if lang == "en" else
+              ("Famille", "Profil + tests", "Matériel réel"))
+    rows = []
+    for device in devices:
+        family = device.get(f"family_{lang}")
+        if not family:
+            continue
+        rows.append((family,
+                     "Yes" if device.get("profile") else "No",
+                     _hardware_text(device, lang)))
+    widths = [max(len(header[0]), *(len(row[0]) for row in rows)),
+              max(len(header[1]), *(len(row[1]) for row in rows)),
+              max(len(header[2]), *(len(row[2]) for row in rows))]
+    lines = [
+        "**Device support at a glance** — see the [supported-device matrix]"
+        f"({MATRIX[lang]}) for details and issue links." if lang == "en" else
+        "**Support des appareils en un coup d’œil** — voir la [matrice des "
+        f"appareils supportés]({MATRIX[lang]}) pour les détails et les issues.",
+        "",
+        "| " + " | ".join(cell.ljust(width)
+                           for cell, width in zip(header, widths)) + " |",
+        "| " + " | ".join("-" * width for width in widths) + " |",
+    ]
+    lines.extend(
+        "| " + " | ".join(cell.ljust(width)
+                           for cell, width in zip(row, widths)) + " |"
+        for row in rows)
+    lines.extend(["", f"{profile_count} " + (
+        "shipped profiles across the catalog." if lang == "en"
+        else "profils livrés dans le catalogue.")])
+    return "\n".join(lines)
 
 
 def _profile_count() -> int:
