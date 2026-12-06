@@ -269,7 +269,7 @@ Avec l'intégration **3.1.0 ou plus récente** :
 ## Options
 
 Les options se règlent dans **Paramètres → Applications → Meross Local Broker →
-Configuration**. Le détail figure dans [DOCS.md](meross_local_broker/DOCS.md).
+Configuration**. Le détail figure dans [DOCS.fr.md](meross_local_broker/DOCS.fr.md).
 
 | Option                   | Défaut    | Rôle                                                       |
 | ------------------------ | --------- | ---------------------------------------------------------- |
