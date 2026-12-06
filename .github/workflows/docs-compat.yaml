@@ -32,9 +32,15 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Test the compatibility checker
-        run: python3 tools/test_check_compat_tables.py
-      - name: Check the six README tables
+      - name: Install validation-doc dependency
+        run: python3 -m pip install PyYAML==6.0.2
+      - name: Test the compatibility tooling
         run: |
+          python3 tools/test_check_compat_tables.py
+          python3 tools/test_generate_versions.py
+      - name: Check the six generated tables
+        run: |
+          python3 tools/generate_versions.py --check \
+            --cloud-root cloud-src --pairer-root pairer-src
           python3 tools/check_compat_tables.py \
             --cloud-root cloud-src --pairer-root pairer-src

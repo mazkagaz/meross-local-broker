@@ -1,0 +1,79 @@
+schema_version: 1
+last_verified: "2026-12-06"
+
+components:
+  broker:
+    labels: { en: Meross Local Broker, fr: Meross Local Broker }
+    version:
+      {
+        repository: broker,
+        path: meross_local_broker/config.yaml,
+        format: yaml,
+        key: version,
+      }
+    notes:
+      en: "Minimum 1.2.1 (1.3.0 for the integration); **1.4.8+** for MRS100 Position; **1.5.0+** for HA Container; **1.9.2** for active time rules; **1.9.3** for the persistent Local Agent secret; **1.10.2** for Local Agent TLS serialization."
+      fr: "Minimum 1.2.1 (1.3.0 pour l'intégration) ; **1.4.8+** pour Position MRS100 ; **1.5.0+** pour HA Container ; **1.9.2** pour les règles d'heure actives ; **1.9.3** pour le secret Local Agent persistant ; **1.10.2** pour la sérialisation TLS du Local Agent."
+  cloud:
+    labels: { en: Meross Local Cloud, fr: Meross Local Cloud }
+    version:
+      {
+        repository: cloud,
+        path: custom_components/meross_local_cloud/manifest.json,
+        format: json,
+        key: version,
+      }
+    notes:
+      en: "Profile engine 2.7; **3.0.0-beta.3+** for immediate Unbind."
+      fr: "Moteur de profils 2.7 ; **3.0.0-beta.3+** pour un Unbind immédiat."
+  pairer:
+    labels: { en: Meross Local Pairer, fr: Meross Local Pairer }
+    version:
+      {
+        repository: pairer,
+        path: app/build.gradle,
+        format: gradle,
+        key: versionName,
+      }
+    notes:
+      en: "HTTPS 2004 only; Android 7.0+."
+      fr: "HTTPS 2004 uniquement ; Android 7.0+."
+  home_assistant:
+    labels: { en: Home Assistant, fr: Home Assistant }
+    version:
+      { repository: cloud, path: hacs.json, format: json, key: homeassistant }
+    notes:
+      en: "Minimum 2025.6; tested with 2026.12."
+      fr: "Minimum 2025.6 ; testé avec 2026.12."
+
+documents:
+  broker_en:
+    repository: broker
+    path: README.md
+    language: en
+    rows: [broker, cloud, pairer]
+  broker_fr:
+    repository: broker
+    path: README.fr.md
+    language: fr
+    rows: [broker, cloud, pairer]
+  cloud_en:
+    repository: cloud
+    path: README.md
+    language: en
+    rows: [cloud, broker, pairer, home_assistant]
+  cloud_fr:
+    repository: cloud
+    path: README.fr.md
+    language: fr
+    rows: [cloud, broker, pairer, home_assistant]
+  pairer_en:
+    repository: pairer
+    path: README.md
+    language: en
+    rows: [pairer, broker, cloud]
+  pairer_fr:
+    repository: pairer
+    path: README.fr.md
+    language: fr
+    rows: [pairer, broker, cloud]
