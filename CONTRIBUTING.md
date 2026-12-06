@@ -119,6 +119,10 @@ are `validated`, `reported`, `in_progress` and `untested`.
 Maintainers can mark these with `good first issue` once they are sufficiently
 scoped.
 
+Browse the open [good first issues](https://github.com/mazkagaz/meross-local-broker/issues?q=is%3Aopen+label%3A%22good+first+issue%22) in this
+repository, or the [integration](https://github.com/mazkagaz/meross-local-cloud/issues?q=is%3Aopen+label%3A%22good+first+issue%22) and
+[pairer](https://github.com/mazkagaz/meross-local-pairer/issues?q=is%3Aopen+label%3A%22good+first+issue%22) lists.
+
 ## Tests and style
 
 - add unit and functional tests before any behaviour-changing pull request;
