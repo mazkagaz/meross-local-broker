@@ -141,6 +141,42 @@ class GenerateVersionsTest(unittest.TestCase):
             with contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(generate_versions.main(self._args(root)), 1)
 
+    def test_rejects_a_literal_version(self):
+        registry = json.loads(json.dumps(REGISTRY))
+        registry["components"]["broker"]["version"] = "1.10.2"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "registry.json"
+            path.write_text(json.dumps(registry), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                generate_versions.load_registry(path)
+
+    def test_rejects_unknown_component_keys(self):
+        registry = json.loads(json.dumps(REGISTRY))
+        registry["components"]["broker"]["value"] = "1.10.2"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "registry.json"
+            path.write_text(json.dumps(registry), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                generate_versions.load_registry(path)
+
+    def test_rejects_unknown_version_keys(self):
+        registry = json.loads(json.dumps(REGISTRY))
+        registry["components"]["broker"]["version"]["value"] = "1.10.2"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "registry.json"
+            path.write_text(json.dumps(registry), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                generate_versions.load_registry(path)
+
+    def test_rejects_unknown_document_keys(self):
+        registry = json.loads(json.dumps(REGISTRY))
+        registry["documents"]["broker_en"]["template"] = "x"
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "registry.json"
+            path.write_text(json.dumps(registry), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                generate_versions.load_registry(path)
+
     def test_rejects_duplicate_markers(self):
         with tempfile.TemporaryDirectory() as directory:
             root = self._fixture(Path(directory))
