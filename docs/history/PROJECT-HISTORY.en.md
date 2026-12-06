@@ -150,6 +150,11 @@ for entities, instead of device-specific code.
   an `_agent` drop.
 - **Cloud 4.1.2** (2026-12-06): automatic profile-backend retry after a HAOS
   startup where the broker is not ready yet.
+- **First external contribution** (2026-12-06): cloud PR
+  [#98](https://github.com/mazkagaz/meross-local-cloud/pull/98) by
+  `jamesyshd19-cmyk` is merged; it closes good first issue
+  [#92](https://github.com/mazkagaz/meross-local-cloud/issues/92) and documents
+  removing/re-adding a Home Assistant entry.
 - Docs: generated compatibility tables, support catalog, HACS pages,
   contributor path, good first issues.
 - **EM06P / Refoss**: research dossier outside the repository, documentation
