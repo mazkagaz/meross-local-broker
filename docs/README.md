@@ -8,6 +8,7 @@
 - `testing/` — stratégie, scénarios fonctionnels et matrice de traçabilité.
 - `operations/` — build, publication et procédures d’exploitation.
 - `guides/` — guides utilisateur : tuning, surcharge et exemples pas à pas.
+- `history/` — historique transversal de la suite Meross Local.
 
 Les documents de conception peuvent évoluer ; les fichiers de `specs/` font foi
 pour les formats et les contrats.
@@ -45,6 +46,10 @@ pour les formats et les contrats.
 - [Ajouter une fonctionnalité sans coder — exemple MRS100](guides/OVERRIDE-MRS100-MOVEMENT.fr.md)
 - [Broker sous Home Assistant Container (Docker)](guides/DOCKER.fr.md)
 
+### Histoire
+
+- [Historique de la suite Meross Local](history/PROJECT-HISTORY.md) · [English](history/PROJECT-HISTORY.en.md)
+
 ### Tests
 
 - [Stratégie et exécution](testing/TESTING.md)
@@ -62,6 +67,6 @@ pour les formats et les contrats.
 - [Politique de traduction](TRANSLATIONS.md)
 - [Glossaire français / anglais](TRANSLATION-GLOSSARY.md)
 
-Les documents techniques restent en français ; `PROFILE-AUTHORING` et
-`API-CONTRACTS` disposent d’une traduction anglaise. Le README et le `DOCS.md`
+Les documents techniques restent en français ; `PROFILE-AUTHORING`,
+`API-CONTRACTS` et `PROJECT-HISTORY` disposent d’une traduction anglaise. Le README et le `DOCS.md`
 de l’add-on sont publiés en anglais avec une version française en `*.fr.md`.
