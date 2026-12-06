@@ -22,6 +22,11 @@ HEADERS = {
 GRADLE_VERSION_RE = re.compile(r'versionName\s+["\']([^"\']+)')
 
 
+COMPONENT_KEYS = {"labels", "version", "notes"}
+VERSION_KEYS = {"repository", "path", "format", "key"}
+DOCUMENT_KEYS = {"repository", "path", "language", "rows"}
+
+
 def load_registry(path: Path = REGISTRY) -> Dict[str, Any]:
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict) or data.get("schema_version") != 1:
@@ -29,6 +34,36 @@ def load_registry(path: Path = REGISTRY) -> Dict[str, Any]:
     for key in ("components", "documents"):
         if not isinstance(data.get(key), dict) or not data[key]:
             raise ValueError(f"{key} must be a non-empty object")
+    for name, component in data["components"].items():
+        if not isinstance(component, dict):
+            raise ValueError(f"component {name} must be an object")
+        extra = set(component) - COMPONENT_KEYS
+        if extra:
+            raise ValueError(f"component {name} has unknown keys: {sorted(extra)}")
+        version = component.get("version")
+        if not isinstance(version, dict):
+            raise ValueError(
+                f"component {name} version must be a source object, "
+                "not a literal version")
+        extra = set(version) - VERSION_KEYS
+        if extra:
+            raise ValueError(
+                f"component {name} version has unknown keys: {sorted(extra)}")
+        if set(version) != VERSION_KEYS:
+            raise ValueError(
+                f"component {name} version must define "
+                f"{sorted(VERSION_KEYS)}")
+        if version["format"] not in ("yaml", "json", "gradle"):
+            raise ValueError(f"component {name} has unsupported version format")
+    for name, document in data["documents"].items():
+        if not isinstance(document, dict):
+            raise ValueError(f"document {name} must be an object")
+        extra = set(document) - DOCUMENT_KEYS
+        if extra:
+            raise ValueError(f"document {name} has unknown keys: {sorted(extra)}")
+        if set(document) != DOCUMENT_KEYS:
+            raise ValueError(
+                f"document {name} must define {sorted(DOCUMENT_KEYS)}")
     return data
 
 

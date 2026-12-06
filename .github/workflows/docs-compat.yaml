@@ -38,9 +38,12 @@ jobs:
         run: |
           python3 tools/test_check_compat_tables.py
           python3 tools/test_generate_versions.py
-      - name: Check the six generated tables
+          python3 tools/test_generate_support_summary.py
+      - name: Check the six generated tables and support summaries
         run: |
           python3 tools/generate_versions.py --check \
             --cloud-root cloud-src --pairer-root pairer-src
           python3 tools/check_compat_tables.py \
+            --cloud-root cloud-src --pairer-root pairer-src
+          python3 tools/generate_support_summary.py --check \
             --cloud-root cloud-src --pairer-root pairer-src

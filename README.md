@@ -11,6 +11,12 @@ depending on the cloud for daily operation.
 ![aarch64](https://img.shields.io/badge/aarch64-yes-green.svg)
 ![amd64](https://img.shields.io/badge/amd64-yes-green.svg)
 
+<!-- BEGIN SUPPORT SUMMARY -->
+
+**Device support at a glance:** MRS100 (reference), MSS110, MSL610 and MSS305 validated · MSS510X and MSG100 reported working · MSS310 in progress · 21 shipped profiles across the catalog. See the [supported-device matrix](https://github.com/mazkagaz/meross-local-broker/blob/main/docs/SUPPORT.md).
+
+<!-- END SUPPORT SUMMARY -->
+
 ## The three building blocks
 
 | Component               | Role                              | Repository                                                                      |
@@ -25,14 +31,6 @@ Meross device ──MQTT/TLS──> Meross Local Broker add-on ──API/MQTT─
                                       │ initial pairing
                              Meross Local Pairer (Android)
 ```
-
-## Supported devices
-
-The broker supports the families with a shipped profile: MRS100, MSS110,
-MSS310, MSL610 and the other catalog families. The MRS100 is the reference
-device, not the only supported one. MSS305 is validated; MSS510X and MSG100 are
-reported working; MSS310 is still in progress. See the
-[supported-device matrix](docs/SUPPORT.md) for status and issue links.
 
 ## Version compatibility
 

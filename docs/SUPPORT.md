@@ -1,35 +1,67 @@
 # Supported devices
 
-**Last verified:** 2026-12-05
+**Last verified:** 2026-12-06
 
 The project supports the families with a shipped broker profile. The MRS100 is
 the reference device, not the only supported one.
 
 <!-- BEGIN DEVICE TABLE -->
 
-| Family                   | Status                                                                                                     |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| MRS100 (roller shutters) | Supported — reference, validated                                                                           |
-| MSS110 (plugs)           | Supported — validated on firmware 2.2.4 ([#31](https://github.com/mazkagaz/meross-local-cloud/issues/31))  |
-| MSL610 (light)           | Supported — validated                                                                                      |
-| MSS310 (plugs)           | Integration in progress ([#45](https://github.com/mazkagaz/meross-local-cloud/issues/45))                  |
-| MSS305 (plugs)           | Supported — validated on firmware 8.3.15 ([#52](https://github.com/mazkagaz/meross-local-cloud/issues/52)) |
-| MSS510X (plugs)          | Supported — reported working by a community user (2026-12-04)                                              |
-| MSG100 (garage doors)    | Supported — reported working by a community user (2026-12-04)                                              |
-| Other catalog families   | Supported by profile; hardware validation tracked in the issues                                            |
+| Family                   | Category               | Profile + tests | Real hardware                 | Notes                                                           |
+| ------------------------ | ---------------------- | --------------- | ----------------------------- | --------------------------------------------------------------- |
+| MRS100 (roller shutters) | Roller shutters        | Yes             | Reference — validated         | —                                                               |
+| MSS110 (plugs)           | Plugs                  | Yes             | Validated (firmware 2.2.4)    | [#31](https://github.com/mazkagaz/meross-local-cloud/issues/31) |
+| MSL610 (light)           | Lighting               | Yes             | Validated                     | —                                                               |
+| MSS310 (plugs)           | Plugs                  | Yes             | In progress                   | [#45](https://github.com/mazkagaz/meross-local-cloud/issues/45) |
+| MSS305 (plugs)           | Plugs                  | Yes             | Validated (firmware 8.3.15)   | [#52](https://github.com/mazkagaz/meross-local-cloud/issues/52) |
+| MSS510X (plugs)          | Plugs                  | Yes             | Reported working (2026-12-04) | —                                                               |
+| MSG100 (garage doors)    | Garage doors           | Yes             | Reported working (2026-12-04) | —                                                               |
+| Other catalog families   | Other catalog families | Yes             | Not validated                 | —                                                               |
 
 <!-- END DEVICE TABLE -->
 
-**Supported**: broker profile and integration entities/commands are shipped and
-covered by automated tests. **Validated**: confirmed on real hardware.
-**Reported working**: community feedback on real hardware, not yet reproduced
-internally. **Integration in progress**: support is being worked on; follow the
-linked issue.
+**Profile + tests**: the broker ships a profile and the integration entities
+and commands are covered by automated tests. **Real hardware**: `Validated`
+means confirmed on real hardware; `Reported working` is community feedback not
+yet reproduced internally; `In progress` means support is being worked on;
+`Not validated` means the profile is shipped but hardware is not confirmed.
 
-For families without a "validated" or "integration in progress" status,
-hardware validation is tracked in the issues. Open a
+## Shipped profile catalog
+
+The broker ships profiles for the families below. A profile covers entities and
+commands, not a hardware validation claim; the matrix above and the linked
+issues track real-device status.
+
+<!-- BEGIN PROFILE TABLE -->
+
+| Profile       | Model types                              |
+| ------------- | ---------------------------------------- |
+| meross.em     | em, em06                                 |
+| meross.garage | msg, rsg                                 |
+| meross.hp110  | hp110                                    |
+| meross.map100 | map                                      |
+| meross.mfc    | mfc                                      |
+| meross.mod    | mod                                      |
+| meross.mrs    | mrs                                      |
+| meross.mrs100 | mrs100                                   |
+| meross.ms600  | ms600                                    |
+| meross.msh300 | msh                                      |
+| meross.msl    | msl, msl100, msl320, msl320cp            |
+| meross.msl120 | msl120                                   |
+| meross.msl610 | msl610                                   |
+| meross.mss    | mss, mss2, mss3, mop, p11, r10, r11, r21 |
+| meross.mss305 | mss305                                   |
+| meross.mss310 | mss310                                   |
+| meross.mss425 | mss425, msp844                           |
+| meross.mss5   | mss5                                     |
+| meross.msxh0  | msxh0                                    |
+| meross.mts200 | mts2                                     |
+| meross.mts300 | mts3, mts9                               |
+
+<!-- END PROFILE TABLE -->
+
+For families without a hardware status, open a
 [device report](https://github.com/mazkagaz/meross-local-cloud/issues/new?template=device-report.yml)
 with the model and firmware; expectations will be refined as reports come in.
-
-The list of shipped profiles is in
+The profile files are in
 [`device_profiles/`](../meross_local_broker/rootfs/opt/custom_broker/device_profiles).

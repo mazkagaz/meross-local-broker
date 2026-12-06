@@ -1,43 +1,67 @@
 schema_version: 1
-last_verified: "2026-12-05"
+last_verified: "2026-12-06"
 devices:
   - model: MRS100
-    family_en: "MRS100 (roller shutters)"
-    family_fr: "MRS100 (volets)"
+    family_en: MRS100 (roller shutters)
+    family_fr: MRS100 (volets)
+    category_en: Roller shutters
+    category_fr: Volets
+    profile: true
     status: validated
     reference: true
   - model: MSS110
-    family_en: "MSS110 (plugs)"
-    family_fr: "MSS110 (prises)"
+    family_en: MSS110 (plugs)
+    family_fr: MSS110 (prises)
+    category_en: Plugs
+    category_fr: Prises
+    profile: true
     status: validated
-    firmware: "2.2.4"
+    firmware: 2.2.4
     issue: 31
   - model: MSL610
-    family_en: "MSL610 (light)"
-    family_fr: "MSL610 (lumière)"
+    family_en: MSL610 (light)
+    family_fr: MSL610 (lumière)
+    category_en: Lighting
+    category_fr: Éclairage
+    profile: true
     status: validated
   - model: MSS310
-    family_en: "MSS310 (plugs)"
-    family_fr: "MSS310 (prises)"
+    family_en: MSS310 (plugs)
+    family_fr: MSS310 (prises)
+    category_en: Plugs
+    category_fr: Prises
+    profile: true
     status: in_progress
     issue: 45
   - model: MSS305
-    family_en: "MSS305 (plugs)"
-    family_fr: "MSS305 (prises)"
+    family_en: MSS305 (plugs)
+    family_fr: MSS305 (prises)
+    category_en: Plugs
+    category_fr: Prises
+    profile: true
     status: validated
-    firmware: "8.3.15"
+    firmware: 8.3.15
     issue: 52
   - model: MSS510X
-    family_en: "MSS510X (plugs)"
-    family_fr: "MSS510X (prises)"
+    family_en: MSS510X (plugs)
+    family_fr: MSS510X (prises)
+    category_en: Plugs
+    category_fr: Prises
+    profile: true
     status: reported
     reported_at: "2026-12-04"
   - model: MSG100
-    family_en: "MSG100 (garage doors)"
-    family_fr: "MSG100 (portes de garage)"
+    family_en: MSG100 (garage doors)
+    family_fr: MSG100 (portes de garage)
+    category_en: Garage doors
+    category_fr: Portes de garage
+    profile: true
     status: reported
     reported_at: "2026-12-04"
   - model: other
-    family_en: "Other catalog families"
-    family_fr: "Autres familles du catalogue"
+    family_en: Other catalog families
+    family_fr: Autres familles du catalogue
+    category_en: Other catalog families
+    category_fr: Autres familles du catalogue
+    profile: true
     status: untested
