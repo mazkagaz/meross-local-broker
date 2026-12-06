@@ -160,6 +160,9 @@ class ProfileCatalogTest(unittest.TestCase):
 
     def test_mss310_measurement_scales_units_and_energy_entity(self):
         catalog = ProfileCatalog(str(PROFILES))
+        self.assertEqual(
+            catalog.profiles["meross.mss310"]["profile"]["requires_engine"],
+            ">=2.6")
         fields = catalog.profiles["meross.mss310"]["payloads"][
             "Appliance.Control.Electricity"]["fields"]["electricity"]["fields"]
         self.assertEqual(fields["voltage"]["scale"], 0.1)
