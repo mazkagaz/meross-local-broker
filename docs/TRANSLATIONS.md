@@ -30,6 +30,23 @@ missing, a file changed without refreshing its hash, or the two sides drift.
 
 Use the [translation glossary](TRANSLATION-GLOSSARY.md) for terminology.
 
+## Generated compatibility tables
+
+The six README compatibility tables (broker, cloud and pairer; English and
+French) are generated from [`versions.yaml`](versions.yaml). Do not edit the
+text between `<!-- BEGIN VERSION TABLE -->` and `<!-- END VERSION TABLE -->`.
+
+Update the component labels or compact compatibility notes in
+`versions.yaml`, then regenerate the tables:
+
+```bash
+python tools/generate_versions.py --write \
+  --cloud-root ../meross-cloud --pairer-root ../meross-local-pairer
+```
+
+`python tools/generate_versions.py --check` fails when a table is stale or a
+version no longer matches its manifest or Gradle file.
+
 ## Scope
 
 - User-facing documentation is translated first: README, quick start,

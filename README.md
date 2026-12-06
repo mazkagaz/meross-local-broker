@@ -36,11 +36,15 @@ reported working; MSS310 is still in progress. See the
 
 ## Version compatibility
 
-| Component                      | Current version | Notes                                                                                                                                                                                                                                                             |
-| ------------------------------ | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Broker                         | 1.10.2          | Debian trixie/Python 3.13; non-root services; native Mosquitto timestamps; complete and redacted log downloads; Local Agent TLS serialization fix; Local Agent rotation moved to Setup; paho-mqtt 2.x; SQLAlchemy 2.x; Mosquitto 2.1; **1.5.0+** for HA Container |
-| Meross Local Cloud integration | 4.1.1           | profile engine 2.7; télémétrie des profils                                                                                                                                                                                                                        |
-| Meross Local Pairer            | 2.5.1           | HTTPS discovery and pairing only                                                                                                                                                                                                                                  |
+<!-- BEGIN VERSION TABLE -->
+
+| Component           | Current version | Notes                                                                                                                                                                                                                                   |
+| ------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Meross Local Broker | 1.10.2          | Minimum 1.2.1 (1.3.0 for the integration); **1.4.8+** for MRS100 Position; **1.5.0+** for HA Container; **1.9.2** for active time rules; **1.9.3** for the persistent Local Agent secret; **1.10.2** for Local Agent TLS serialization. |
+| Meross Local Cloud  | 4.1.1           | Profile engine 2.7; **3.0.0-beta.3+** for immediate Unbind.                                                                                                                                                                             |
+| Meross Local Pairer | 2.5.1           | HTTPS 2004 only; Android 7.0+.                                                                                                                                                                                                          |
+
+<!-- END VERSION TABLE -->
 
 ## Ports
 

@@ -37,11 +37,15 @@ cours d'intégration. L'état détaillé et les liens vers les issues sont dans 
 
 ## Compatibilité des versions
 
-| Brique                         | Version actuelle | Remarques                                                                                                                                                                                                                                                                                                |
-| ------------------------------ | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Broker                         | 1.10.2           | Debian trixie/Python 3.13 ; services non-root ; horodatages natifs Mosquitto ; téléchargements de logs complets et redacted ; correctif de sérialisation TLS du Local Agent ; rotation du Local Agent dans Configuration ; paho-mqtt 2.x ; SQLAlchemy 2.x ; Mosquitto 2.1 ; **1.5.0+** pour HA Container |
-| Intégration Meross Local Cloud | 4.1.1            | moteur profils 2.7 ; télémétrie des profils                                                                                                                                                                                                                                                              |
-| Meross Local Pairer            | 2.5.1            | découverte et appairage HTTPS uniquement                                                                                                                                                                                                                                                                 |
+<!-- BEGIN VERSION TABLE -->
+
+| Brique              | Version actuelle | Remarques                                                                                                                                                                                                                                                      |
+| ------------------- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Meross Local Broker | 1.10.2           | Minimum 1.2.1 (1.3.0 pour l'intégration) ; **1.4.8+** pour Position MRS100 ; **1.5.0+** pour HA Container ; **1.9.2** pour les règles d'heure actives ; **1.9.3** pour le secret Local Agent persistant ; **1.10.2** pour la sérialisation TLS du Local Agent. |
+| Meross Local Cloud  | 4.1.1            | Moteur de profils 2.7 ; **3.0.0-beta.3+** pour un Unbind immédiat.                                                                                                                                                                                             |
+| Meross Local Pairer | 2.5.1            | HTTPS 2004 uniquement ; Android 7.0+.                                                                                                                                                                                                                          |
+
+<!-- END VERSION TABLE -->
 
 ## Ports
 

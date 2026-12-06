@@ -80,13 +80,13 @@ def documents(broker: Path, cloud: Path, pairer: Path) -> List[Tuple[Path, Dict[
     v = _versions(broker, cloud, pairer)
     return [
         (broker / "README.md", {
-            "Broker": v["broker"],
-            "Meross Local Cloud integration": v["cloud"],
+            "Meross Local Broker": v["broker"],
+            "Meross Local Cloud": v["cloud"],
             "Meross Local Pairer": v["pairer"],
         }),
         (broker / "README.fr.md", {
-            "Broker": v["broker"],
-            "Intégration Meross Local Cloud": v["cloud"],
+            "Meross Local Broker": v["broker"],
+            "Meross Local Cloud": v["cloud"],
             "Meross Local Pairer": v["pairer"],
         }),
         (cloud / "README.md", {

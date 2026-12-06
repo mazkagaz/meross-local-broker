@@ -387,6 +387,16 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+      - name: Check out the integration documentation
+        uses: actions/checkout@v7
+        with:
+          repository: mazkagaz/meross-local-cloud
+          path: cloud-src
+      - name: Check out the pairer documentation
+        uses: actions/checkout@v7
+        with:
+          repository: mazkagaz/meross-local-pairer
+          path: pairer-src
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
@@ -400,6 +410,15 @@ jobs:
           python3 tools/test_generate_support.py
       - name: Test the compatibility-table checker
         run: python3 tools/test_check_compat_tables.py
+      - name: Test and check generated version tables
+        run: |
+          python3 tools/test_generate_versions.py
+          python3 tools/generate_versions.py --check --only broker \
+            --cloud-root cloud-src --pairer-root pairer-src
+      - name: Check add-on options documentation
+        run: |
+          python3 tools/test_check_options_docs.py
+          python3 tools/check_options_docs.py
       - name: Test and build the current release notes
         run: |
           python3 tools/test_release_notes.py
