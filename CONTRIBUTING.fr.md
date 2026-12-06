@@ -121,6 +121,10 @@ statuts disponibles sont `validated`, `reported`, `in_progress` et `untested`.
 Les mainteneurs peuvent marquer ces sujets avec `good first issue` lorsqu’ils
 sont suffisamment cadrés.
 
+Parcourir les [good first issues ouvertes](https://github.com/mazkagaz/meross-local-broker/issues?q=is%3Aopen+label%3A%22good+first+issue%22) de ce
+dépôt, ou les listes de [l’intégration](https://github.com/mazkagaz/meross-local-cloud/issues?q=is%3Aopen+label%3A%22good+first+issue%22) et du
+[pairer](https://github.com/mazkagaz/meross-local-pairer/issues?q=is%3Aopen+label%3A%22good+first+issue%22).
+
 ## Tests et style
 
 - tests unitaires et fonctionnels avant toute PR de comportement ;
