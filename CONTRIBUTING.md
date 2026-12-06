@@ -29,7 +29,7 @@ integration and Home Assistant versions plus the installation mode.
 
 A profile describes a device, its namespaces, entities and polling. It is data,
 not executable code. The format contract is
-[PROFILE-AUTHORING](docs/specs/PROFILE-AUTHORING.md); the capture format is
+[PROFILE-AUTHORING](docs/specs/PROFILE-AUTHORING.en.md); the capture format is
 described in [CAPTURE-FORMAT](docs/specs/CAPTURE-FORMAT.md).
 
 ### 1. Check the catalog

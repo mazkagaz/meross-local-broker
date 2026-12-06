@@ -5,7 +5,7 @@
       "source": "README.fr.md",
       "translation": "README.md",
       "source_sha256": "087cdaf65374464c0e259d4b9d9e289d581c41b50e853ef7cd49c9fe1212cfd7",
-      "translation_sha256": "033f5fdddf9bd6046b98384750f770dc4891807b5f27b9ce0bb6eac4d842e6ea"
+      "translation_sha256": "b467d6e6ae9b8159008438228cf221adce618bb58bcb769861b714d0bfb3dde4"
     },
     {
       "source": "docs/SUPPORT.fr.md",
@@ -41,7 +41,19 @@
       "source": "CONTRIBUTING.fr.md",
       "translation": "CONTRIBUTING.md",
       "source_sha256": "e00914d890af665c7bbb68f789a9f1215525c00121dd8f64675ac7e685a2c21e",
-      "translation_sha256": "09fe10207e72d10a3d9fed2134a90c70e6fd472b0e8e03737af60511d692b1b1"
+      "translation_sha256": "639c0e23cb37dee43b9e1804bef893676de64545c3c748090289417522eb952c"
+    },
+    {
+      "source": "docs/specs/PROFILE-AUTHORING.md",
+      "translation": "docs/specs/PROFILE-AUTHORING.en.md",
+      "source_sha256": "a0fb65ff97fcf6bcef23e7322cbb679aaf31e02c7fbee244c4fd4368ef412880",
+      "translation_sha256": "5c9fbb4446408812d7284fc3bcd54c79229a73eb3219e8047b17edca6153df7d"
+    },
+    {
+      "source": "docs/specs/API-CONTRACTS.md",
+      "translation": "docs/specs/API-CONTRACTS.en.md",
+      "source_sha256": "442cf158b3d18bfd265e018bd6eb93a4d984e5554a3ca9a89982603dffa2f23c",
+      "translation_sha256": "5b5f0f4dc7c19381711c74347aaced9edec9a2795f71dc5eb6e1d719ca6349f4"
     }
   ]
 }
