@@ -137,30 +137,39 @@ Principles:
 
 ## Connecteur Refoss EM06P
 
-L’EM06P en variante **P** n’utilise pas les namespaces Meross
-`Appliance.Control.*` : il expose une API **Refoss** sur MQTT. Le retour
-2026-12-06 confirme que l’appareil n’est pas seulement passif : il répond à des
-requêtes RPC, et `Refoss.Status.Get` publie les mesures de tous les canaux sur
-le topic `notify`. Ce n’est donc pas un simple profil `meross.em` à ajuster.
+**Phase actuelle : documentation uniquement, aucune implémentation.**
+
+La variante **P** observée expose une API **Refoss** sur MQTT. L’appareil n’est
+pas seulement passif : il répond à des requêtes RPC, et `Refoss.Status.Get`
+publie les mesures de tous les canaux sur le topic `notify`.
+
+L’audit de `meross_lan` 6.0.4 apporte une nuance importante : le code ne décode
+aucun payload Refoss RPC, mais il prend en charge l’EM06 via le protocole Meross
+standard `Appliance.Control.ElectricityX` / `ConsumptionH`. Cette seconde
+surface est documentée sur un **EM06**, pas sur un **EM06P P**.
 
 Constats à retenir :
 
-- topics observés : `<dev_id>/rpc/publish`, `<dev_id>/rpc/subscribe` et
+- topics Refoss observés : `<dev_id>/rpc/publish`, `<dev_id>/rpc/subscribe` et
   `<dev_id>/notify` ;
-- enveloppe de requête : `{id, src, dst, method}` ; la réponse observée arrive
-  sur `rpc/publish` avec `src` = appareil et `dst` = client, tandis que
-  `rpc/subscribe` renvoie l’écho de la requête ;
+- enveloppe RPC : `{id, src, dst, method}` ; la réponse arrive sur
+  `rpc/publish`, tandis que `rpc/subscribe` renvoie l’écho ;
 - `Refoss.DeviceInfo.Get` renvoie `model=em06p`, `fw_ver=12.1.2`,
   `hw_ver=12.0.0`, `api_ver=1.0`, `auth_en=false` ;
-- `Refoss.Status.Get` pousse les valeurs de tous les canaux sur `notify` ;
-- le catalogue complet des méthodes et le payload complet de `notify`
-  restent à capturer.
+- `NotifyStatus` fournit déjà le schéma des six canaux et des compteurs
+  d’énergie import/retour ; le lien exact avec `Status.Get` reste à confirmer ;
+- `meross_lan` interroge `ElectricityX` avec `channel: 65535` et documente les
+  échelles mA/mV/mW/Wh ; aucune preuve que l’EM06P P expose cette interface ;
+- deux surfaces locales sont donc possibles, mais elles n’ont jamais été
+  observées ensemble sur le même EM06P P ;
+- restent inconnus : unités Refoss, sémantique des 14 valeurs `emdata`,
+  catalogue complet des méthodes, identité commune des appareils du fil.
 
-| ID      | Priority | Status      | Scope                                           | Validation / notes                                                                                                                                                                                                                     |
-| ------- | -------- | ----------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| EM06P-1 | P1       | in-progress | Qualifier le transport Refoss MQTT de l’EM06P P | Topics RPC/notify, corrélation `id`/`src`/`dst`, écho sur `rpc/subscribe`, réponse sur `rpc/publish`, `auth_en=false` ; lister les méthodes et capturer un `Refoss.Status.Get` complet avec les six canaux.                            |
-| EM06P-2 | P1       | planned     | Connecteur Refoss MQTT et profil EM06P          | Abonnement `notify`, requêtes RPC corrélées, mapping des canaux vers puissance/tension/courant/énergie, ACL des topics ; ne pas réutiliser `meross.em` sans conversion explicite ; tests unitaires, golden frames et test fonctionnel. |
-| EM06P-3 | P2       | blocked     | Validation matérielle EM06P P                   | Dépend d’un testeur externe et d’une capture `Refoss.Status.Get` complète ; aucun statut de support ni promesse de compatibilité avant validation réelle.                                                                              |
+| ID      | Priority | Status      | Scope                                               | Validation / notes                                                                                                                                                                                                                                                  |
+| ------- | -------- | ----------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| EM06P-1 | P1       | in-progress | Qualifier les deux surfaces possibles de l’EM06P P  | Refoss RPC confirmé, schéma `NotifyStatus` six canaux connu ; vérifier si `ElectricityX`/`ConsumptionH` existe sur un EM06P P ; confirmer `Status.Get` ↔ `NotifyStatus` ; préciser unités et `emdata`. Documentation seulement, pas de capture complète redemandée. |
+| EM06P-2 | P2       | deferred    | Connecteur Refoss ou réutilisation du profil Meross | Décision après qualification : Refoss RPC (topics, corrélation, six canaux) ou profil `meross.em` si `ElectricityX` est prouvé. Aucun code dans la phase actuelle ; tests unitaires, golden frames et fonctionnel à prévoir seulement après décision.               |
+| EM06P-3 | P2       | blocked     | Validation matérielle EM06P P                       | Dépend d’un testeur externe, de l’identité complète de l’appareil et de la confirmation de la surface disponible ; aucun statut de support ni promesse de compatibilité avant validation réelle.                                                                    |
 
 ## Rules
 
