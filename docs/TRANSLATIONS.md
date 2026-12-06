@@ -53,6 +53,8 @@ version no longer matches its manifest or Gradle file.
   installation, tuning, troubleshooting, compatibility.
 - Design, ADR and historical release notes may stay in French initially; do
   not retro-translate old changelog entries.
+- The normative `PROFILE-AUTHORING` and `API-CONTRACTS` specifications have
+  English companion files; other design documents remain French.
 - Legal documents (`LICENSE`, `NOTICE`, `LEGAL`) are not translated: the
   original text prevails.
 

@@ -34,7 +34,7 @@ Dans **Paramètres → Appareils et services → Meross Local Cloud → Configur
 
 1. Copier un profil livré comme base.
 2. Ajuster `profile`, `match`, `payloads`, `entities` (voir
-   [PROFILE-AUTHORING.md]../specs/PROFILE-AUTHORING.md et
+   [PROFILE-AUTHORING.md](../specs/PROFILE-AUTHORING.md) et
    [device-profiles.schema.json](../device-profiles.schema.json)).
 3. Déposer le fichier dans `/data/device_profiles`.
 4. Le broker détecte le changement à la prochaine lecture du catalogue

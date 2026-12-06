@@ -1,3 +1,5 @@
+**Français** · [English](PROFILE-AUTHORING.en.md)
+
 # Guide auteur de profils d’appareils
 
 Un profil décrit un type d’appareil Meross : identité, namespaces, entités et
@@ -239,7 +241,7 @@ stable.
 4. Activer en surcharge locale, puis proposer une PR pour le catalogue livré.
 
 Exemple complet, de la capture à la surcharge validée :
-[Ajouter une fonctionnalité sans coder — exemple MRS100](../guides/OVERRIDE-MRS100-MOVEMENT.md).
+[Ajouter une fonctionnalité sans coder — exemple MRS100](../guides/OVERRIDE-MRS100-MOVEMENT.fr.md).
 
 ## Références de développement
 

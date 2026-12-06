@@ -1,3 +1,5 @@
+**Français** · [English](API-CONTRACTS.en.md)
+
 # Spécification des contrats API
 
 Version de contrat : **1**.

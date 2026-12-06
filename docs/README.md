@@ -22,8 +22,8 @@ pour les formats et les contrats.
 
 ### Spécifications
 
-- [Auteur de profils](specs/PROFILE-AUTHORING.md)
-- [Contrats API](specs/API-CONTRACTS.md)
+- [Auteur de profils](specs/PROFILE-AUTHORING.md) · [English](specs/PROFILE-AUTHORING.en.md)
+- [Contrats API](specs/API-CONTRACTS.md) · [English](specs/API-CONTRACTS.en.md)
 - [Format de capture](specs/CAPTURE-FORMAT.md)
 - [Volets MRS100](specs/MRS100.md)
 - [Prise MSS110](specs/MSS110.md)
@@ -62,6 +62,6 @@ pour les formats et les contrats.
 - [Politique de traduction](TRANSLATIONS.md)
 - [Glossaire français / anglais](TRANSLATION-GLOSSARY.md)
 
-Les documents techniques restent en français pour l’instant ; le README et le
-`DOCS.md` de l’add-on sont publiés en anglais avec une version française en
-`*.fr.md`.
+Les documents techniques restent en français ; `PROFILE-AUTHORING` et
+`API-CONTRACTS` disposent d’une traduction anglaise. Le README et le `DOCS.md`
+de l’add-on sont publiés en anglais avec une version française en `*.fr.md`.
