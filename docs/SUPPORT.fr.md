@@ -1,35 +1,68 @@
 # Appareils supportés
 
-**Dernière vérification :** 2026-12-05
+**Dernière vérification :** 2026-12-06
 
 Le projet prend en charge les familles pour lesquelles un profil broker est
 livré. Le MRS100 est la référence de test, pas le seul appareil supporté.
 
 <!-- BEGIN DEVICE TABLE -->
 
-| Famille                      | Statut                                                                                                 |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------ |
-| MRS100 (volets)              | Supporté — référence validée                                                                           |
-| MSS110 (prises)              | Supporté — validé en firmware 2.2.4 ([#31](https://github.com/mazkagaz/meross-local-cloud/issues/31))  |
-| MSL610 (lumière)             | Supporté — validé                                                                                      |
-| MSS310 (prises)              | En cours d'intégration ([#45](https://github.com/mazkagaz/meross-local-cloud/issues/45))               |
-| MSS305 (prises)              | Supporté — validé en firmware 8.3.15 ([#52](https://github.com/mazkagaz/meross-local-cloud/issues/52)) |
-| MSS510X (prises)             | Supporté — signalé fonctionnel par un utilisateur (2026-12-04)                                         |
-| MSG100 (portes de garage)    | Supporté — signalé fonctionnel par un utilisateur (2026-12-04)                                         |
-| Autres familles du catalogue | Supportées par profil ; validation matérielle suivie dans les issues                                   |
+| Famille                      | Catégorie                    | Profil + tests | Matériel réel                     | Remarques                                                       |
+| ---------------------------- | ---------------------------- | -------------- | --------------------------------- | --------------------------------------------------------------- |
+| MRS100 (volets)              | Volets                       | Oui            | Référence — validé                | —                                                               |
+| MSS110 (prises)              | Prises                       | Oui            | Validé (firmware 2.2.4)           | [#31](https://github.com/mazkagaz/meross-local-cloud/issues/31) |
+| MSL610 (lumière)             | Éclairage                    | Oui            | Validé                            | —                                                               |
+| MSS310 (prises)              | Prises                       | Oui            | En cours                          | [#45](https://github.com/mazkagaz/meross-local-cloud/issues/45) |
+| MSS305 (prises)              | Prises                       | Oui            | Validé (firmware 8.3.15)          | [#52](https://github.com/mazkagaz/meross-local-cloud/issues/52) |
+| MSS510X (prises)             | Prises                       | Oui            | Rapporté fonctionnel (2026-12-04) | —                                                               |
+| MSG100 (portes de garage)    | Portes de garage             | Oui            | Rapporté fonctionnel (2026-12-04) | —                                                               |
+| Autres familles du catalogue | Autres familles du catalogue | Oui            | Non validé                        | —                                                               |
 
 <!-- END DEVICE TABLE -->
 
-**Supporté** : profil broker et entités/commandes d'intégration livrés, couverts
-par les tests automatisés. **Validé** : confirmé sur matériel réel. **Signalé
-fonctionnel** : retour communautaire sur matériel réel, pas encore reproduit
-en interne. **En cours d'intégration** : le support est en cours ; suivre
-l'issue liée.
+**Profil + tests** : le broker livre un profil et les entités/commandes de
+l'intégration sont couvertes par des tests automatisés. **Matériel réel** :
+`Validé` signifie confirmé sur matériel réel ; `Rapporté fonctionnel` est un
+retour communautaire non reproduit en interne ; `En cours` signifie que le
+support est en travaux ; `Non validé` signifie que le profil est livré mais que
+le matériel n'est pas confirmé.
 
-Pour les familles sans statut « validé » ou « en cours d'intégration », la
-validation matérielle est suivie dans les issues. Ouvrez un
+## Catalogue de profils livrés
+
+Le broker livre des profils pour les familles ci-dessous. Un profil couvre les
+entités et les commandes, pas une validation matérielle ; la matrice ci-dessus
+et les issues liées suivent l'état réel des appareils.
+
+<!-- BEGIN PROFILE TABLE -->
+
+| Profil        | Types de modèles                         |
+| ------------- | ---------------------------------------- |
+| meross.em     | em, em06                                 |
+| meross.garage | msg, rsg                                 |
+| meross.hp110  | hp110                                    |
+| meross.map100 | map                                      |
+| meross.mfc    | mfc                                      |
+| meross.mod    | mod                                      |
+| meross.mrs    | mrs                                      |
+| meross.mrs100 | mrs100                                   |
+| meross.ms600  | ms600                                    |
+| meross.msh300 | msh                                      |
+| meross.msl    | msl, msl100, msl320, msl320cp            |
+| meross.msl120 | msl120                                   |
+| meross.msl610 | msl610                                   |
+| meross.mss    | mss, mss2, mss3, mop, p11, r10, r11, r21 |
+| meross.mss305 | mss305                                   |
+| meross.mss310 | mss310                                   |
+| meross.mss425 | mss425, msp844                           |
+| meross.mss5   | mss5                                     |
+| meross.msxh0  | msxh0                                    |
+| meross.mts200 | mts2                                     |
+| meross.mts300 | mts3, mts9                               |
+
+<!-- END PROFILE TABLE -->
+
+Pour les familles sans statut matériel, ouvrez un
 [rapport d'appareil](https://github.com/mazkagaz/meross-local-cloud/issues/new?template=device-report.yml)
-avec le modèle et le firmware ; les attentes seront précisées au fil des retours.
-
-La liste des profils livrés se trouve dans
+avec le modèle et le firmware ; les attentes seront précisées au fil des
+retours. Les fichiers de profils sont dans
 [`device_profiles/`](../meross_local_broker/rootfs/opt/custom_broker/device_profiles).

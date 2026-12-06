@@ -11,6 +11,8 @@ depending on the cloud for daily operation.
 ![aarch64](https://img.shields.io/badge/aarch64-yes-green.svg)
 ![amd64](https://img.shields.io/badge/amd64-yes-green.svg)
 
+**Device support at a glance:** MRS100 (reference), MSS110, MSS305 and MSL610 validated · MSS510X and MSG100 reported working · MSS310 in progress · other catalog families ship as profiles. See the [supported-device matrix](docs/SUPPORT.md).
+
 ## The three building blocks
 
 | Component               | Role                              | Repository                                                                      |

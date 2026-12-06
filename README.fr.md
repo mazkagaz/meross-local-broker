@@ -11,6 +11,8 @@ sans dépendre du cloud pour l'usage quotidien.
 ![aarch64](https://img.shields.io/badge/aarch64-yes-green.svg)
 ![amd64](https://img.shields.io/badge/amd64-yes-green.svg)
 
+**Support des appareils en un coup d’œil :** MRS100 (référence), MSS110, MSS305 et MSL610 validés · MSS510X et MSG100 signalés fonctionnels · MSS310 en cours · d’autres familles du catalogue sont livrées sous forme de profils. Voir la [matrice des appareils supportés](docs/SUPPORT.fr.md).
+
 ## Les trois briques du montage
 
 | Brique                  | Rôle                              | Dépôt                                                                           |
