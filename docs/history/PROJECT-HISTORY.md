@@ -152,6 +152,11 @@ des entités, plus le code spécifique par appareil.
   drop `_agent`.
 - **Cloud 4.1.2** (2026-12-06) : reprise automatique du backend de profils
   après un démarrage HAOS où le broker n’est pas encore prêt.
+- **Première contribution externe** (2026-12-06) : la PR cloud
+  [#98](https://github.com/mazkagaz/meross-local-cloud/pull/98) de
+  `jamesyshd19-cmyk` est fusionnée ; elle ferme la good first issue
+  [#92](https://github.com/mazkagaz/meross-local-cloud/issues/92) et documente
+  la suppression/réajout d’une entrée Home Assistant.
 - Docs : tables de compatibilité générées, catalogue de support, pages HACS,
   parcours contributeur, bonnes premières contributions.
 - **EM06P / Refoss** : dossier de recherche hors dépôt, documentation
