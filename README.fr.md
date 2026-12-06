@@ -387,5 +387,8 @@ Fork non officiel de
 sous **Apache License 2.0**. Le texte de licence et l'attribution upstream sont
 conservés dans `LICENSE`, `NOTICE`, `MODIFICATIONS.md` et `LEGAL.md`.
 
+L’historique transversal et les jalons de version sont dans
+[l’historique de la suite Meross Local](docs/history/PROJECT-HISTORY.md).
+
 Ce fork n'est ni affilié, ni approuvé, ni sponsorisé par Meross ou l'auteur
 upstream. Meross est une marque de son propriétaire respectif.
