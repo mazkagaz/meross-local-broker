@@ -1,3 +1,25 @@
+# Notes de version — 1.10.3
+
+## 1.10.3 — profil MSXH0 et cycle de vie des captures
+
+- le namespace Spray du **MSXH0** accepte désormais la liste PUSH et l’objet
+  GETACK ;
+- le switch Spray lit `onoff` et suit l’état de l’appareil ;
+- un nouvel entité `spray_mode` expose les modes `0` (arrêt), `1` (continu) et
+  `2` (intermittent) ;
+- les commandes lumière envoient `onoff: 1` et la `capacity` requise (RGB `1`,
+  luminance `4`), ce qui applique enfin couleur et luminosité ;
+- une capture peut être illimitée (`duration_s: 0`), avec une taille maximale
+  configurable, un garde-fou d’espace disque et sans plafond de frames ;
+- le bouton **Stop & download** arrête et télécharge en une action ;
+- l’export supprime la capture, et les captures non exportées sont effacées au
+  redémarrage du broker : aucune capture n’est conservée comme stockage ;
+- aucune migration de données ; mise à jour de l’add-on suffisante ;
+- intégration **4.1.2 ou plus récente** ; aucune release d’intégration n’est
+  nécessaire pour ce profil ;
+- tests broker : **437 passed, 1 skipped, 45 subtests** ; Angular : **80
+  SUCCESS** ; cloud : **656 passed** ; lint profils : 0 erreur, 0 warning.
+
 # Notes de version — 1.10.2
 
 ## 1.10.2 — correctif de sérialisation TLS du Local Agent
