@@ -118,6 +118,9 @@ describe('TuningComponent', () => {
 
   beforeEach(() => {
     localStorage.removeItem('tuning-show-all-profiles');
+    localStorage.removeItem('tuning-capture-duration-s');
+    localStorage.removeItem('tuning-capture-max-bytes-mb');
+    localStorage.removeItem('tuning-capture-no-time-limit');
     service = jasmine.createSpyObj<TuningService>('TuningService', [
       'listProfiles',
       'listDevices',
@@ -324,14 +327,30 @@ describe('TuningComponent', () => {
     component.captureWildcard = true;
     service.captureStart.and.returnValue(of({}));
     component.startDiagnosticCapture();
-    expect(service.captureStart).toHaveBeenCalledWith(null, component.captureType || null, 300, 'wildcard');
+    expect(service.captureStart).toHaveBeenCalledWith(
+      null,
+      component.captureType || null,
+      300,
+      100 * 1024 * 1024,
+      'wildcard'
+    );
   });
 
   it('starts a diagnostic capture without a selected device', () => {
     component.captureType = 'mrs100';
     service.captureStart.and.returnValue(of({}));
     component.startDiagnosticCapture();
-    expect(service.captureStart).toHaveBeenCalledWith(null, 'mrs100', 300, 'all');
+    expect(service.captureStart).toHaveBeenCalledWith(null, 'mrs100', 300, 100 * 1024 * 1024, 'all');
+  });
+
+  it('starts an unlimited capture with a custom size limit', () => {
+    component.captureType = 'msxh0';
+    component.captureNoTimeLimit = true;
+    component.captureMaxBytesMb = 250;
+    service.captureStart.and.returnValue(of({}));
+    component.startDiagnosticCapture();
+    expect(service.captureStart).toHaveBeenCalledWith(null, 'msxh0', 0, 250 * 1024 * 1024, 'all');
+    expect(localStorage.getItem('tuning-capture-no-time-limit')).toBe('1');
   });
 
   it('downloads a stopped capture archive', () => {
@@ -349,15 +368,19 @@ describe('TuningComponent', () => {
     expect((component as any).saveDownload).toHaveBeenCalledWith(download);
   });
 
-  it('refuses to download an active capture', () => {
+  it('stops and downloads an active capture', () => {
+    const download = { blob: new Blob(['zip']), filename: 'capture.zip' };
     component.capture = {
       session_id: 'session-1',
       active: true,
       frames: 1,
       bytes: 10,
     } as any;
+    service.captureExport.and.returnValue(of(download));
+    spyOn<any>(component, 'saveDownload');
     component.downloadCapture();
-    expect(service.captureExport).not.toHaveBeenCalled();
+    expect(service.captureExport).toHaveBeenCalled();
+    expect((component as any).saveDownload).toHaveBeenCalledWith(download);
   });
 
   it('posts a simulation with the parsed payload', () => {

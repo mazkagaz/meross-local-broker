@@ -9,7 +9,7 @@ from pathlib import Path
 
 from flask import Blueprint, jsonify, request, send_file
 
-from capture import get_capture_manager
+from capture import DEFAULT_DURATION_S, DEFAULT_MAX_BYTES, get_capture_manager
 from tuning import (
     TuningConflict,
     TuningError,
@@ -375,8 +375,8 @@ def capture_start():
             {"uuid": uuid, "type": body.get("type"),
              "firmware": body.get("firmware"),
              "abilities": body.get("abilities") or []},
-            duration_s=body.get("duration_s", 300),
-            max_bytes=body.get("max_bytes", 2_000_000),
+            duration_s=body.get("duration_s", DEFAULT_DURATION_S),
+            max_bytes=body.get("max_bytes", DEFAULT_MAX_BYTES),
             scope=scope)
     except (TypeError, ValueError) as error:
         return _error(TuningError(str(error)))

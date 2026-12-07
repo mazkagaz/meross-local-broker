@@ -185,11 +185,12 @@ export class TuningService {
     uuid: string,
     type: string | null,
     durationS: number = 300,
+    maxBytes: number = 100_000_000,
     scope: string = 'device'
   ): Observable<TuningCaptureStatus> {
     return this.http.post<TuningCaptureStatus>(
       this.base + '/tuning/capture/start',
-      { uuid, type, duration_s: durationS, scope },
+      { uuid, type, duration_s: durationS, max_bytes: maxBytes, scope },
       { headers: this.jsonHeaders() }
     );
   }

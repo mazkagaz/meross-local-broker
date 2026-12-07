@@ -22,6 +22,7 @@ import fcntl
 import os
 import re
 import secrets
+import shutil
 import time
 import zipfile
 from typing import Any, Dict, Optional
@@ -35,8 +36,10 @@ _LOG = get_logger(__name__)
 
 CAPTURE_DIR = "/data/capture"
 DEFAULT_DURATION_S = 300
-DEFAULT_MAX_BYTES = 2_000_000
-MAX_FRAMES = 2000
+DEFAULT_MAX_BYTES = 100_000_000
+MAX_BYTES = 2_000_000_000
+MIN_FREE_BYTES = 200_000_000
+DISK_CHECK_INTERVAL_S = 5.0
 _SECRET_KEYS = {
     "sign", "messageid", "key", "token", "mqttkey", "password",
     "wifipassword", "ssid", "bindid",
@@ -184,8 +187,10 @@ class CaptureSession:
         self.clock = clock
         self.session_id = session_id
         self.started_at = clock()
-        self.deadline = self.started_at + duration_s
+        self.deadline = (
+            None if duration_s <= 0 else self.started_at + duration_s)
         self.max_bytes = max_bytes
+        self._last_disk_check = 0.0
         self.stopped_at: Optional[float] = None
         self.reason: Optional[str] = None
         device_uuid = str(device.get("uuid") or "")
@@ -227,10 +232,9 @@ class CaptureSession:
             metadata.get("session_id") or os.path.basename(directory))
         session.started_at = float(metadata.get("started_at") or 0)
         deadline = metadata.get("deadline")
-        session.deadline = (
-            float(deadline) if deadline is not None
-            else session.started_at + DEFAULT_DURATION_S)
+        session.deadline = float(deadline) if deadline is not None else None
         session.max_bytes = int(metadata.get("max_bytes") or DEFAULT_MAX_BYTES)
+        session._last_disk_check = 0.0
         stopped_at = metadata.get("stopped_at")
         session.stopped_at = (
             float(stopped_at) if stopped_at is not None else None)
@@ -274,9 +278,18 @@ class CaptureSession:
         if not self.active():
             return
         now = self.clock()
-        if now >= self.deadline:
+        if self.deadline is not None and now >= self.deadline:
             self.stop("duration")
             return
+        if now - self._last_disk_check >= DISK_CHECK_INTERVAL_S:
+            self._last_disk_check = now
+            try:
+                free = shutil.disk_usage(self.directory).free
+            except OSError:
+                free = None
+            if free is not None and free < MIN_FREE_BYTES:
+                self.stop("disk")
+                return
         header = payload.get("header") if isinstance(payload, dict) else None
         header = header if isinstance(header, dict) else {}
         safe_header = _sanitize(header)
@@ -299,8 +312,7 @@ class CaptureSession:
         if dedupe:
             frame["dedupe"] = dedupe
         line = json.dumps(frame, separators=(",", ":"))
-        if self._size() + len(line) > self.max_bytes or \
-                self._frames >= MAX_FRAMES:
+        if self._size() + len(line) > self.max_bytes:
             self.stop("size")
             return
         # Several capture taps can observe the same publish (central hook,
@@ -364,6 +376,10 @@ class CaptureSession:
             "reason": self.reason,
             "started_at": self.started_at,
             "stopped_at": self.stopped_at,
+            "deadline": self.deadline,
+            "elapsed_s": round(
+                (self.stopped_at or self.clock()) - self.started_at, 3),
+            "max_bytes": self.max_bytes,
         }
 
 
@@ -419,10 +435,11 @@ class CaptureManager:
             "%Y%m%dT%H%M%SZ", time.gmtime(self.clock())) + \
             f"-{secrets.token_hex(3)}"
         directory = os.path.join(self.directory, session_id)
+        duration = 0 if duration_s in (None, 0) else max(0, int(duration_s))
         self.session = CaptureSession(
             directory, device,
-            max(1, min(int(duration_s), 3600)),
-            max(1024, min(int(max_bytes), 20_000_000)),
+            duration,
+            max(1024, min(int(max_bytes), MAX_BYTES)),
             session_id=session_id,
             clock=self.clock,
             scope=scope)
@@ -545,6 +562,24 @@ class CaptureManager:
             data = data[:cut + 1] if cut >= 0 else b""
         return data
 
+    def delete_session(self, session: CaptureSession) -> None:
+        """Delete a capture session and its control pointer."""
+        session_id = session.session_id
+        try:
+            shutil.rmtree(session.directory)
+        except OSError as err:
+            _LOG.warning("Unable to delete capture %s: %s", session_id, err)
+            return
+        control = _read_control(self.directory)
+        if control is not None and control.get("session_id") == session_id:
+            try:
+                os.unlink(_control_path(self.directory))
+            except OSError:
+                pass
+        if self.session is session:
+            self.session = None
+        _LOG.info("Capture %s deleted", session_id)
+
     def export_zip(self) -> tuple[str, bytes]:
         """Bundle the session metadata, frames and draft for download."""
         session = self._refresh()
@@ -592,7 +627,9 @@ class CaptureManager:
             if os.path.exists(draft_path):
                 with open(draft_path, "r", encoding="utf-8") as handle:
                     bundle.writestr("draft.yaml", handle.read())
-        return f"capture-{session.session_id}.zip", buffer.getvalue()
+        name = f"capture-{session.session_id}.zip"
+        self.delete_session(session)
+        return name, buffer.getvalue()
 
     def build_draft(self, device_type: str) -> Dict[str, Any]:
         session = self._refresh()

@@ -272,6 +272,10 @@ Accès : ingress admin uniquement. L’acteur vient des en-têtes
 - **Capture** `GET /_admin_/tuning/capture/status`, `POST .../start`
   `{uuid, type?, duration_s?, max_bytes?}`, `POST .../stop`, `POST .../draft`
   `{type}` → brouillon YAML pour l’éditeur. Une seule session active.
+  `duration_s=0` ou `null` = pas de limite de temps ; `max_bytes` reste borné
+  et le status expose `deadline`, `elapsed_s` et `max_bytes`. L’UI expose une
+  action **Stop & download** ; l’export supprime la session, et les sessions
+  non exportées sont purgées au redémarrage.
 - **Commandes (V2)** `GET /_admin_/tuning/devices/{uuid}/commands` →
   catalogue typé (canaux, bornes, pas, `value_scale`) dérivé des commandes
   déclarées. `POST .../commands/{id}` sans `confirm` → aperçu + jeton à usage

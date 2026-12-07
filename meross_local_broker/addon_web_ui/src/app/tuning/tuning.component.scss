@@ -293,8 +293,30 @@
   position: sticky;
   top: 80px;
   align-self: flex-start;
-  flex: 0 0 240px;
-  width: 240px;
+  flex: 0 0 320px;
+  width: 320px;
+}
+
+.capture-panel .meta {
+  margin: 0 0 8px;
+  line-height: 1.35;
+}
+
+.capture-limits {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0;
+}
+
+.capture-limits .limit-field {
+  width: 100%;
+}
+
+.warning-text {
+  color: #8a4b00;
+  font-size: 13px;
+  margin: 0;
 }
 
 :host ::ng-deep .mat-mdc-tab-body-content,

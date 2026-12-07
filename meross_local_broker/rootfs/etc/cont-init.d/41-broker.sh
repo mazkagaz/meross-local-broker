@@ -41,6 +41,8 @@ popd >/dev/null
 # user while leaving the CA private material root-only (or mosquitto-owned).
 install -d -o meross -g meross -m 0775 \
     /data/device_profiles /data/profile_backups /data/capture
+# Captures are transient by design: keep none across a broker restart.
+find /data/capture -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
 chgrp meross /data
 chmod 2775 /data
 chown meross:meross /data/agent.secret 2>/dev/null || true

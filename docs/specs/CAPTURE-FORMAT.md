@@ -7,7 +7,14 @@ Le mode capture observe les échanges d'un appareil appairé et produit un
 
 - Toggle **Capture** dans la page avancée, par appareil, avec durée maximale
   et taille maximale.
-- Démarrage/arrêt explicites + arrêt automatique à la limite.
+- Durée `0`/`null` = pas de limite de temps ; la taille reste toujours bornée.
+- Démarrage explicite ; le bouton **Stop & download** arrête la session et
+  l’exporte en une seule action.
+- Arrêt automatique à la limite de taille ou lorsque l’espace disque libre
+  devient insuffisant.
+- Une capture est supprimée immédiatement après un export réussi.
+- Les captures non téléchargées sont supprimées au redémarrage du broker :
+  aucun stockage permanent de captures.
 - Chaque session est horodatée et journalisée dans l'audit de l'add-on.
 - Aucune capture pour un appareil non appairé ou non authentifié.
 
@@ -23,8 +30,10 @@ Session (`session.json`) :
   "abilities": ["Appliance.RollerShutter.State", "..."],
   "descriptor": { "productname": "...", "model": "..." },
   "started_at": "2026-11-19T10:00:00Z",
+  "deadline": null,
+  "max_bytes": 100000000,
   "stopped_at": "2026-11-19T10:05:00Z",
-  "reason": "user|duration|size"
+  "reason": "user|duration|size|disk"
 }
 ```
 
@@ -117,7 +126,8 @@ Règles :
 4. Test à blanc : diff d'entités avant activation.
 5. Activation en surcharge locale (`source: custom`) ou proposition de PR pour
    le catalogue livré.
-6. Arrêt de la capture et purge selon la politique de rétention.
+6. Arrêt de la capture ; l’export télécharge puis supprime la session. Les
+   sessions non exportées sont supprimées au redémarrage du broker.
 
 ## Limites
 
