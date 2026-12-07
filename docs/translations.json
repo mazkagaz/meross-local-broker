@@ -4,14 +4,14 @@
     {
       "source": "README.fr.md",
       "translation": "README.md",
-      "source_sha256": "59a62f6465d56ca80eee8b2f8848ab233b8a92df254675371da12f6fa834ab8d",
-      "translation_sha256": "54c22dc9490b07d3da4d448ddd6bf6f311621a3a72ac00e2651de98ddfc43d9e"
+      "source_sha256": "cd55f2c499e5726b3bd82c55aa15b2543f14b292aca54682afc5fd38d6a18647",
+      "translation_sha256": "1b7883d26fd6bba7ef92968b27ce4a30124ff26702ba01eff8f83bc9dd14eedc"
     },
     {
       "source": "docs/SUPPORT.fr.md",
       "translation": "docs/SUPPORT.md",
-      "source_sha256": "5e491e03f758d59c2f587c66ac3e9992630d1f16b613e7491e0bf4df079d47c2",
-      "translation_sha256": "52f04a04e5dfa7a15e9517c8171657e2228771d1e68bb40a093627c7bbb46bd8"
+      "source_sha256": "29ff19d06fc09bedd9e9240f2dd5251466ab01a407261686f1fe4b3c947cd337",
+      "translation_sha256": "3335c88d89d80bbc6b7b1f18b66fcc501af9e8f63b4816ab62175e52c99af2cb"
     },
     {
       "source": "meross_local_broker/DOCS.fr.md",
