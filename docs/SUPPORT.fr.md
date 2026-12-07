@@ -1,6 +1,6 @@
 # Appareils supportés
 
-**Dernière vérification :** 2026-12-06
+**Dernière vérification :** 2026-12-07
 
 Le projet prend en charge les familles pour lesquelles un profil broker est
 livré. Le MRS100 est la référence de test, pas le seul appareil supporté.
@@ -13,6 +13,7 @@ livré. Le MRS100 est la référence de test, pas le seul appareil supporté.
 | MSS110 (prises)              | Prises                       | Oui            | Validé (firmware 2.2.4)           | [#31](https://github.com/mazkagaz/meross-local-cloud/issues/31) |
 | MSL610 (lumière)             | Éclairage                    | Oui            | Validé                            | —                                                               |
 | MSS310 (prises)              | Prises                       | Oui            | En cours                          | [#45](https://github.com/mazkagaz/meross-local-cloud/issues/45) |
+| MSXH0 (diffuseur)            | Diffuseurs                   | Oui            | En cours                          | —                                                               |
 | MSS305 (prises)              | Prises                       | Oui            | Validé (firmware 8.3.15)          | [#52](https://github.com/mazkagaz/meross-local-cloud/issues/52) |
 | MSS510X (prises)             | Prises                       | Oui            | Rapporté fonctionnel (2026-12-04) | —                                                               |
 | MSG100 (portes de garage)    | Portes de garage             | Oui            | Rapporté fonctionnel (2026-12-04) | —                                                               |

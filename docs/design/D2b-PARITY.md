@@ -14,32 +14,32 @@ du schéma.
 
 ## Profils livrés
 
-| Famille              | Profil          | Match                       | Entités                                    |
-| -------------------- | --------------- | --------------------------- | ------------------------------------------ |
-| Hub MSH300           | `meross.msh300` | `kind: hub`, `msh`          | hub : online ; modèles ci-dessous          |
-| Sous-appareil MS100  | template        | `ms1`                       | temperature, humidity, voltage             |
-| Sous-appareil MS130  | template        | `ms130`                     | temperature, humidity                      |
-| Sous-appareil MTS100 | template        | `mts1`                      | climate (consigne, mesure, mode)           |
-| Sous-appareil MS200  | template        | `ms200`                     | binary_sensor fenêtre                      |
-| Sous-appareil MS400  | template        | `ms400`                     | binary_sensor fuite d’eau                  |
-| Capteur MS600        | `meross.ms600`  | `ms600`                     | présence, distance, luminosité             |
-| Sous-appareil GS559  | template        | `gs559`                     | fumée, défaut, silencieux, interconnexion  |
-| Porte de garage      | `meross.garage` | `msg`, `rsg`                | cover (ouvrir/fermer, état)                |
-| Thermostat MTS200    | `meross.mts200` | `mts2`                      | climate (mesure, consigne, mode, on/off)   |
-| Thermostat MTS300    | `meross.mts300` | `mts3`, `mts9`              | climate (échelle 0,01)                     |
-| Ventilateur MFC      | `meross.mfc`    | `mfc`                       | fan (vitesse, vitesse max)                 |
-| Purificateur MAP100  | `meross.map100` | `map`                       | fan (vitesse) + durée de vie du filtre     |
-| Compteur EM/EM06     | `meross.em`     | `em`, `em06`                | puissance, tension, courant, énergie/canal |
-| Diffuseur MSXH0      | `meross.msxh0`  | `msxh0`                     | spray + lumière                            |
-| Cherub HP110         | `meross.hp110`  | `hp110*`                    | alimentation + lumière (MP3 non couvert)   |
-| Sous-appareil MST    | template        | `mst100`, `mst200`          | arrosage, durée, débit (mono-vanne)        |
-| Prises/interrupteurs | `meross.mss`    | `mss*`, `mop`, `p11`, `r1x` | switch (canal 0)                           |
-| Multiprises          | `meross.mss425` | `mss425`, `msp844`          | switch par canal exposé                    |
-| Variateur Mss5       | `meross.mss5`   | `mss5`                      | light                                      |
-| Éclairages           | `meross.msl`    | `msl*`                      | light (onoff, luminosité, RGB)             |
-| Volet MRS100         | `meross.mrs100` | `mrs100`                    | cover, durées, calibration, statut         |
-| Volets               | `meross.mrs`    | `mrs`                       | cover (position, ouvrir/fermer/stop)       |
-| Diffuseur MOD        | `meross.mod`    | `mod`                       | humidifier (diffusion) + light             |
+| Famille              | Profil          | Match                       | Entités                                      |
+| -------------------- | --------------- | --------------------------- | -------------------------------------------- |
+| Hub MSH300           | `meross.msh300` | `kind: hub`, `msh`          | hub : online ; modèles ci-dessous            |
+| Sous-appareil MS100  | template        | `ms1`                       | temperature, humidity, voltage               |
+| Sous-appareil MS130  | template        | `ms130`                     | temperature, humidity                        |
+| Sous-appareil MTS100 | template        | `mts1`                      | climate (consigne, mesure, mode)             |
+| Sous-appareil MS200  | template        | `ms200`                     | binary_sensor fenêtre                        |
+| Sous-appareil MS400  | template        | `ms400`                     | binary_sensor fuite d’eau                    |
+| Capteur MS600        | `meross.ms600`  | `ms600`                     | présence, distance, luminosité               |
+| Sous-appareil GS559  | template        | `gs559`                     | fumée, défaut, silencieux, interconnexion    |
+| Porte de garage      | `meross.garage` | `msg`, `rsg`                | cover (ouvrir/fermer, état)                  |
+| Thermostat MTS200    | `meross.mts200` | `mts2`                      | climate (mesure, consigne, mode, on/off)     |
+| Thermostat MTS300    | `meross.mts300` | `mts3`, `mts9`              | climate (échelle 0,01)                       |
+| Ventilateur MFC      | `meross.mfc`    | `mfc`                       | fan (vitesse, vitesse max)                   |
+| Purificateur MAP100  | `meross.map100` | `map`                       | fan (vitesse) + durée de vie du filtre       |
+| Compteur EM/EM06     | `meross.em`     | `em`, `em06`                | puissance, tension, courant, énergie/canal   |
+| Diffuseur MSXH0      | `meross.msxh0`  | `msxh0`                     | spray + mode + lumière ; validation en cours |
+| Cherub HP110         | `meross.hp110`  | `hp110*`                    | alimentation + lumière (MP3 non couvert)     |
+| Sous-appareil MST    | template        | `mst100`, `mst200`          | arrosage, durée, débit (mono-vanne)          |
+| Prises/interrupteurs | `meross.mss`    | `mss*`, `mop`, `p11`, `r1x` | switch (canal 0)                             |
+| Multiprises          | `meross.mss425` | `mss425`, `msp844`          | switch par canal exposé                      |
+| Variateur Mss5       | `meross.mss5`   | `mss5`                      | light                                        |
+| Éclairages           | `meross.msl`    | `msl*`                      | light (onoff, luminosité, RGB)               |
+| Volet MRS100         | `meross.mrs100` | `mrs100`                    | cover, durées, calibration, statut           |
+| Volets               | `meross.mrs`    | `mrs`                       | cover (position, ouvrir/fermer/stop)         |
+| Diffuseur MOD        | `meross.mod`    | `mod`                       | humidifier (diffusion) + light               |
 
 Les trames dorées utilisées par les tests proviennent des définitions de
 payloads du client vendorisé (`protocol/types/*.py`) et des traces
@@ -77,7 +77,7 @@ MS600 poussé) restent à confirmer sur matériel.
 | Capteurs                    | MS600 porté (push) ; MS200/MS400 via hub                              |
 | Thermostats                 | MTS200/MTS300/MTS9 + MTS100 portés                                    |
 | Ventilateurs                | porté (`mfc`)                                                         |
-| Diffuseurs/humidificateurs  | porté (`mod`, `msxh0`)                                                |
+| Diffuseurs/humidificateurs  | porté (`mod`, `msxh0`) ; validation MSXH0 en cours (#192)             |
 | Purificateurs (map100)      | porté : fan + `FilterMaintenance`                                     |
 | Garages (msg/rsg)           | porté : State objet ou liste, cover ouvrir/fermer                     |
 | Sprinklers MST              | MST100 porté ; MST200 : une vanne (canaux non validés)                |
