@@ -65,6 +65,9 @@ export class TuningComponent implements OnInit, OnDestroy {
   captureActionInProgress = false;
   captureWildcard = false;
   captureType = '';
+  captureDurationS = 300;
+  captureMaxBytesMb = 100;
+  captureNoTimeLimit = false;
 
   simNamespace = '';
   simMethod = 'PUSH';
@@ -119,6 +122,15 @@ export class TuningComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.showAllProfiles = localStorage.getItem('tuning-show-all-profiles') === '1';
+    const duration = Number(localStorage.getItem('tuning-capture-duration-s'));
+    const maxBytes = Number(localStorage.getItem('tuning-capture-max-bytes-mb'));
+    if (Number.isFinite(duration) && duration > 0) {
+      this.captureDurationS = duration;
+    }
+    if (Number.isFinite(maxBytes) && maxBytes > 0) {
+      this.captureMaxBytesMb = maxBytes;
+    }
+    this.captureNoTimeLimit = localStorage.getItem('tuning-capture-no-time-limit') === '1';
     this.subscriptions.add(
       this.validationInput
         .pipe(
@@ -516,10 +528,23 @@ export class TuningComponent implements OnInit, OnDestroy {
     if (this.captureActionInProgress) {
       return;
     }
+    const maxBytesMb = Math.round(Number(this.captureMaxBytesMb));
+    const durationS = this.captureNoTimeLimit ? 0 : Math.round(Number(this.captureDurationS));
+    if (!Number.isFinite(maxBytesMb) || maxBytesMb < 1 || maxBytesMb > 2048) {
+      this.snackBar.open('Max capture size must be between 1 and 2048 MB.', 'Dismiss', { duration: 5000 });
+      return;
+    }
+    if (!this.captureNoTimeLimit && (!Number.isFinite(durationS) || durationS < 1)) {
+      this.snackBar.open('Max capture duration must be at least 1 second.', 'Dismiss', { duration: 5000 });
+      return;
+    }
     this.captureActionInProgress = true;
+    localStorage.setItem('tuning-capture-duration-s', String(durationS || this.captureDurationS));
+    localStorage.setItem('tuning-capture-max-bytes-mb', String(maxBytesMb));
+    localStorage.setItem('tuning-capture-no-time-limit', this.captureNoTimeLimit ? '1' : '0');
     this.subscriptions.add(
       this.tuning
-        .captureStart(uuid, this.captureType || null, 300, scope)
+        .captureStart(uuid, this.captureType || null, durationS, maxBytesMb * 1024 * 1024, scope)
         .pipe(finalize(() => (this.captureActionInProgress = false)))
         .subscribe(
           (status) => {
@@ -578,15 +603,22 @@ export class TuningComponent implements OnInit, OnDestroy {
   }
 
   downloadCapture(): void {
-    if (!this.capture || !this.capture.session_id || this.capture.active || this.captureActionInProgress) {
-      this.snackBar.open('Stop the capture before downloading.', 'Dismiss', { duration: 3000 });
+    if (!this.capture || !this.capture.session_id || this.captureActionInProgress) {
       return;
     }
+    this.captureActionInProgress = true;
     this.subscriptions.add(
-      this.tuning.captureExport().subscribe(
-        (download) => this.saveDownload(download),
-        (error) => this.fail(error, 'Capture export')
-      )
+      this.tuning
+        .captureExport()
+        .pipe(finalize(() => (this.captureActionInProgress = false)))
+        .subscribe(
+          (download) => {
+            this.saveDownload(download);
+            this.snackBar.open('Capture stopped and downloaded.', 'Dismiss', { duration: 3000 });
+            this.refreshCapture();
+          },
+          (error) => this.fail(error, 'Capture export')
+        )
     );
   }
 
@@ -861,10 +893,37 @@ export class TuningComponent implements OnInit, OnDestroy {
     if (!this.capture || !this.capture.session_id) {
       return 'idle';
     }
+    const elapsed = this.formatDuration(this.capture.elapsed_s || 0);
+    const bytes = this.formatBytes(this.capture.bytes || 0);
     if (this.capture.active) {
-      return this.capture.frames ? `active — ${this.capture.frames} frame(s)` : 'active — waiting for first frame';
+      return `active — ${elapsed} · ${this.capture.frames || 0} frame(s) · ${bytes}`;
     }
-    return `stopped (${this.capture.reason || 'user'}), ${this.capture.frames} frame(s)`;
+    return `stopped (${this.capture.reason || 'user'}) · ${this.capture.frames || 0} frame(s) · ${bytes}`;
+  }
+
+  private formatDuration(seconds: number): string {
+    const total = Math.max(0, Math.round(seconds));
+    const hours = Math.floor(total / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const secs = total % 60;
+    if (hours) {
+      return `${hours}h ${String(minutes).padStart(2, '0')}m`;
+    }
+    return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  private formatBytes(bytes: number): string {
+    const value = Math.max(0, Number(bytes) || 0);
+    if (value >= 1024 * 1024 * 1024) {
+      return `${(value / (1024 * 1024 * 1024)).toFixed(1)} Go`;
+    }
+    if (value >= 1024 * 1024) {
+      return `${(value / (1024 * 1024)).toFixed(1)} Mo`;
+    }
+    if (value >= 1024) {
+      return `${(value / 1024).toFixed(1)} Ko`;
+    }
+    return `${Math.round(value)} o`;
   }
 
   private effectiveProfileId(): string | null {

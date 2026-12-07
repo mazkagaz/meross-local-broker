@@ -10,6 +10,7 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 from capture import CaptureManager
 
@@ -99,6 +100,39 @@ class CaptureTest(unittest.TestCase):
         self.assertFalse(status["active"])
         self.assertEqual(status["reason"], "duration")
         self.assertEqual(self.frames(), [])
+
+    def test_unlimited_duration_keeps_the_capture_active(self):
+        self.manager.start(
+            {"uuid": UUID, "type": "mrs100"}, duration_s=0,
+            max_bytes=10_000_000)
+        self.clock.advance(10_000)
+        self.manager.record(UUID, "rx", "topic", payload(
+            "Appliance.Test", "PUSH", {"value": 1}))
+
+        status = self.manager.status()
+        self.assertTrue(status["active"])
+        self.assertIsNone(status["deadline"])
+        self.assertGreaterEqual(status["elapsed_s"], 10_000)
+        self.assertEqual(len(self.frames()), 1)
+
+    def test_disk_guard_stops_the_capture(self):
+        with patch("capture.shutil.disk_usage") as usage:
+            usage.return_value.free = 1024
+            self.manager.start(
+                {"uuid": UUID, "type": "mrs100"}, duration_s=0)
+            self.manager.record(UUID, "rx", "topic", payload(
+                "Appliance.Test", "PUSH", {"value": 1}))
+
+        status = self.manager.status()
+        self.assertFalse(status["active"])
+        self.assertEqual(status["reason"], "disk")
+
+    def test_status_exposes_the_limits(self):
+        status = self.manager.start(
+            {"uuid": UUID, "type": "mrs100"}, duration_s=0,
+            max_bytes=50_000_000)
+        self.assertIsNone(status["deadline"])
+        self.assertEqual(status["max_bytes"], 50_000_000)
 
     def test_size_limit_stops_the_capture(self):
         self.manager.start(
@@ -193,6 +227,18 @@ class CaptureTest(unittest.TestCase):
             self.assertIn("draft.mrs100",
                           archive.read("draft.yaml").decode("utf-8"))
 
+    def test_export_deletes_the_session(self):
+        self.manager.record(UUID, "rx", "topic",
+                            payload("Appliance.Test", "PUSH", {"value": 1}))
+        directory = Path(self.manager.session.directory)
+
+        self.manager.export_zip()
+
+        self.assertFalse(directory.exists())
+        self.assertIsNone(self.manager.status())
+        self.assertFalse(
+            (Path(self.manager.directory) / "current.json").exists())
+
     def test_export_zip_drops_a_partial_last_frame(self):
         self.manager.record(UUID, "rx", "topic",
                             payload("Appliance.Test", "PUSH", {"value": 1}))
@@ -244,7 +290,7 @@ class CaptureTest(unittest.TestCase):
             metadata = json.loads(archive.read("session.json"))
         self.assertIsNotNone(metadata["stopped_at"])
         self.assertEqual(metadata["reason"], "export")
-        self.assertFalse(self.manager.status()["active"])
+        self.assertIsNone(self.manager.status())
 
     def test_all_scope_records_messages_for_any_topic(self):
         self.manager.start({"uuid": UUID, "type": "mrs100"}, scope="all")

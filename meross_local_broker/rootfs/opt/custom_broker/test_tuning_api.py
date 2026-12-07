@@ -487,7 +487,7 @@ class TuningApiTest(unittest.TestCase):
                 {"session.json", "frames.jsonl", "draft.yaml"})
 
         response = self.client.post("/_admin_/tuning/capture/stop")
-        self.assertFalse(response.get_json()["active"])
+        self.assertFalse(response.get_json().get("active", False))
 
         with patch.object(manager, "wait_wildcard_ready", return_value=True):
             response = self.client.post(

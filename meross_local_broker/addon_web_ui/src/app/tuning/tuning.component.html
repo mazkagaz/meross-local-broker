@@ -24,6 +24,40 @@ Modified or added for the MRS100 fork of ha-meross-local-broker (2026-11).
     <button mat-stroked-button type="button" (click)="loadAll()">Refresh</button>
   </div>
 
+  <ng-template #captureLimits>
+    <div class="capture-limits">
+      <mat-form-field appearance="outline" class="limit-field">
+        <mat-label>Max duration (s)</mat-label>
+        <input
+          matInput
+          type="number"
+          min="1"
+          step="1"
+          [(ngModel)]="captureDurationS"
+          [disabled]="captureNoTimeLimit || (capture && capture.active)"
+        />
+      </mat-form-field>
+      <mat-checkbox [(ngModel)]="captureNoTimeLimit" [disabled]="capture && capture.active">
+        No time limit
+      </mat-checkbox>
+      <mat-form-field appearance="outline" class="limit-field">
+        <mat-label>Max size (MB)</mat-label>
+        <input
+          matInput
+          type="number"
+          min="1"
+          max="2048"
+          step="1"
+          [(ngModel)]="captureMaxBytesMb"
+          [disabled]="capture && capture.active"
+        />
+      </mat-form-field>
+      @if (captureMaxBytesMb > 500) {
+      <p class="warning-text">Large captures can fill the broker data volume.</p>
+      }
+    </div>
+  </ng-template>
+
   <mat-tab-group [(selectedIndex)]="tabIndex">
     <mat-tab label="Profiles">
       <div class="tab-body">
@@ -235,6 +269,7 @@ Modified or added for the MRS100 fork of ha-meross-local-broker (2026-11).
           <mat-card-title>Capture</mat-card-title>
           <div class="meta">{{ captureState() }}</div>
           <div class="meta">Selected device: {{ selectedDeviceUuid || 'none' }}</div>
+          <ng-container *ngTemplateOutlet="captureLimits"></ng-container>
           <div class="actions">
             <button
               mat-stroked-button
@@ -247,18 +282,10 @@ Modified or added for the MRS100 fork of ha-meross-local-broker (2026-11).
             <button
               mat-stroked-button
               type="button"
-              [disabled]="captureActionInProgress || !capture || !capture.active"
-              (click)="stopCapture()"
-            >
-              Stop
-            </button>
-            <button
-              mat-stroked-button
-              type="button"
-              [disabled]="captureActionInProgress || !capture || !capture.session_id || capture.active"
+              [disabled]="captureActionInProgress || !capture || !capture.session_id"
               (click)="downloadCapture()"
             >
-              Download ZIP
+              Stop &amp; download
             </button>
           </div>
           <mat-checkbox [(ngModel)]="captureWildcard">Capture all MQTT topics (#)</mat-checkbox>
@@ -422,6 +449,7 @@ Modified or added for the MRS100 fork of ha-meross-local-broker (2026-11).
         <mat-card class="capture-panel">
           <mat-card-title>Capture</mat-card-title>
           <div class="meta">{{ captureState() }}</div>
+          <ng-container *ngTemplateOutlet="captureLimits"></ng-container>
           <div class="actions">
             <button
               mat-stroked-button
@@ -434,18 +462,10 @@ Modified or added for the MRS100 fork of ha-meross-local-broker (2026-11).
             <button
               mat-stroked-button
               type="button"
-              [disabled]="captureActionInProgress || !capture || !capture.active"
-              (click)="stopCapture()"
-            >
-              Stop
-            </button>
-            <button
-              mat-stroked-button
-              type="button"
-              [disabled]="captureActionInProgress || !capture || !capture.session_id || capture.active"
+              [disabled]="captureActionInProgress || !capture || !capture.session_id"
               (click)="downloadCapture()"
             >
-              Download ZIP
+              Stop &amp; download
             </button>
             <button
               mat-raised-button

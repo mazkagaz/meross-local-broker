@@ -97,6 +97,20 @@ describe('TuningService', () => {
     request.flush({ ok: true });
   });
 
+  it('starts a capture with duration and size limits', () => {
+    service.captureStart('dev-1', 'msxh0', 0, 250 * 1024 * 1024, 'wildcard').subscribe();
+    const request = http.expectOne(base + '/tuning/capture/start');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({
+      uuid: 'dev-1',
+      type: 'msxh0',
+      duration_s: 0,
+      max_bytes: 250 * 1024 * 1024,
+      scope: 'wildcard',
+    });
+    request.flush({});
+  });
+
   it('refreshes a device ability', () => {
     service.refreshAbility('dev-1').subscribe();
     const request = http.expectOne(base + '/tuning/devices/dev-1/ability');

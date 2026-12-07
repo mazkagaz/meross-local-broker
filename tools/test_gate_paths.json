@@ -201,6 +201,13 @@
         "tests": [
           "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_parity.py"
         ]
+      },
+      {
+        "source": "meross_local_broker/addon_web_ui/src/app/model/tuning.ts",
+        "tests": [
+          "meross_local_broker/addon_web_ui/src/app/tuning/tuning.service.spec.ts",
+          "meross_local_broker/addon_web_ui/src/app/tuning/tuning.component.spec.ts"
+        ]
       }
     ]
   }

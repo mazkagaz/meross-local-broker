@@ -21,7 +21,7 @@ from s6 import service_manager
 from setup import setup_account
 from profiles import get_catalog, reload_catalog
 import profile_match
-from capture import get_capture_manager
+from capture import DEFAULT_DURATION_S, DEFAULT_MAX_BYTES, get_capture_manager
 from log_redaction import redact_text
 from datetime import datetime, timezone
 
@@ -92,8 +92,8 @@ def capture_start():
                 "firmware": body.get("firmware"),
                 "abilities": body.get("abilities") or [],
             },
-            duration_s=body.get("duration_s", 300),
-            max_bytes=body.get("max_bytes", 2_000_000),
+            duration_s=body.get("duration_s", DEFAULT_DURATION_S),
+            max_bytes=body.get("max_bytes", DEFAULT_MAX_BYTES),
             scope=body.get("scope", "device"))
     except (TypeError, ValueError) as ex:
         raise BadRequestError(str(ex))

@@ -248,6 +248,9 @@ export interface TuningCaptureStatus {
   scope?: string;
   started_at?: number;
   stopped_at?: number | null;
+  deadline?: number | null;
+  elapsed_s?: number;
+  max_bytes?: number;
 }
 
 export interface TuningCaptureDraft {

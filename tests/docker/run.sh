@@ -70,6 +70,27 @@ assert profile_engine.ENGINE_VERSION == "2.7.0"
 print("engine version: OK")
 PYENGINE
 
+# Capture lifecycle: a successful export deletes the transient session.
+docker run --rm -i --entrypoint python3 -e PYTHONPATH=/opt/custom_broker "$BROKER_IMAGE" - <<'PYCAPTURE'
+import tempfile
+from pathlib import Path
+from capture import CaptureManager
+
+with tempfile.TemporaryDirectory() as directory:
+    manager = CaptureManager(directory)
+    manager.start({"uuid": "0123456789abcdef0123456789abcdef"},
+                  duration_s=0, max_bytes=10_000_000)
+    manager.record(
+        "0123456789abcdef0123456789abcdef", "rx", "topic",
+        {"header": {"namespace": "Appliance.Test", "method": "PUSH"},
+         "payload": {"value": 1}})
+    name, payload = manager.export_zip()
+    assert name.startswith("capture-") and payload.startswith(b"PK")
+    assert not list(Path(directory).glob("*/"))
+    assert not (Path(directory) / "current.json").exists()
+print("capture lifecycle: OK")
+PYCAPTURE
+
 # Content-to-polling policy: sensor_fast must stay periodic despite PUSH.
 docker run --rm -i --entrypoint python3 -e PYTHONPATH=/opt/custom_broker "$BROKER_IMAGE" - <<'PY'
 import yaml

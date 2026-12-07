@@ -80,6 +80,7 @@ def test_agent_auth_files_are_provisioned_before_mosquitto():
     assert "/data/auth/auth.pw" in init
     assert "/data/auth/auth.acl" in init
     assert "ensure_auth" in init
+    assert "find /data/capture -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +" in init
 
     script = (ROOT / "rootfs/usr/local/bin/broker.sh").read_text(
         encoding="utf-8")
