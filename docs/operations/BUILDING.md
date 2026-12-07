@@ -52,12 +52,13 @@ appears under Local add-ons and Supervisor builds it.
 
 ## GitHub / GHCR
 
-1. `./configure.sh <github-user> <email>`
-2. `./push.sh <github-user> <email>`
-3. GitHub → Actions: the builder workflows have `packages: write` and publish
+1. Push the repository to GitHub with your normal Git workflow. The manifests
+   already contain the final repository URLs; no placeholder configuration
+   script is required.
+2. GitHub → Actions: the builder workflows have `packages: write` and publish
    `ghcr.io/<user>/{arch}-meross_local_broker`.
-4. GitHub → Packages → each arch image → Package settings → **Public**.
-5. Add the repository URL in HA → Add-ons → Add-on Store → Repositories.
+3. GitHub → Packages → each arch image → Package settings → **Public**.
+4. Add the repository URL in HA → Settings → Apps → App store → Repositories.
 
 ## Tests
 
