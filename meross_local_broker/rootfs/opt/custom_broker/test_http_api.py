@@ -578,10 +578,14 @@ class HttpApiCompatibilityTest(unittest.TestCase):
                 started = self.client.post(
                     '/_admin_/capture/start',
                     json={'uuid': '0123456789abcdef0123456789abcdef',
-                          'type': 'mrs100'},
+                          'type': 'mrs100', 'duration_s': 0,
+                          'max_bytes': 50_000_000},
                     headers=self.INGRESS)
                 self.assertEqual(started.status_code, 200)
                 self.assertIn('session_id', started.get_json())
+                self.assertIsNone(started.get_json()['deadline'])
+                self.assertEqual(started.get_json()['max_bytes'],
+                                 50_000_000)
 
                 status = self.client.get(
                     '/_admin_/capture/status', headers=self.INGRESS)
