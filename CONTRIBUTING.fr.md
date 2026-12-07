@@ -125,6 +125,20 @@ Parcourir les [good first issues ouvertes](https://github.com/mazkagaz/meross-lo
 dépôt, ou les listes de [l’intégration](https://github.com/mazkagaz/meross-local-cloud/issues?q=is%3Aopen+label%3A%22good+first+issue%22) et du
 [pairer](https://github.com/mazkagaz/meross-local-pairer/issues?q=is%3Aopen+label%3A%22good+first+issue%22).
 
+## Contrôles avant push
+
+Installez le hook suivi une fois par clone :
+
+```bash
+python3 tools/install_hooks.py
+```
+
+Le hook `pre-push` exécute les contrôles de documentation, de lint des profils
+et de parité des fixtures/pin décrits dans
+[PREFLIGHT](docs/guides/PREFLIGHT.md). Lancez
+`python3 tools/preflight.py --fix` après une modification du registre de
+validation, des options, des versions ou des blocs traduits générés.
+
 ## Tests et style
 
 - tests unitaires et fonctionnels avant toute PR de comportement ;

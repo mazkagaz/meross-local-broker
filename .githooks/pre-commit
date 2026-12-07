@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+root=$(git rev-parse --show-toplevel)
+ui="$root/meross_local_broker/addon_web_ui"
+if [ -x "$ui/node_modules/.bin/pretty-quick" ]; then
+    cd "$ui"
+    exec ./node_modules/.bin/pretty-quick --staged
+fi
+echo "pre-commit: pretty-quick not installed; formatting skipped" >&2
