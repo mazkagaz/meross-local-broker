@@ -5,6 +5,41 @@
 English add-on changelog. Entries before 1.10.0 remain in
 [CHANGELOG.fr.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md).
 
+## 1.10.3 — MSXH0 profile and capture lifecycle
+
+### Device profile
+
+- the **MSXH0** spray namespace now accepts both the PUSH list and the GETACK
+  object;
+- the spray switch is mapped to `onoff`, so it follows the device state;
+- a new `spray_mode` number exposes mode `0` (off), `1` (continuous) and
+  `2` (intermittent);
+- light commands now send `onoff: 1` and the required `capacity` (RGB `1`,
+  luminance `4`), so colour and brightness changes are applied.
+
+### Capture
+
+- capture duration `0` or `null` means no time limit;
+- the size limit is configurable, defaults to 100 MB and is capped at 2 GB;
+- capture stops before the free-disk reserve is exhausted, with no fixed frame
+  cap;
+- the status exposes elapsed time, frame count, current size and limits;
+- **Stop & download** replaces separate Stop and Download actions;
+- a successful export deletes the capture, and unexported captures are removed
+  when the broker starts. Captures are diagnostic data, not persistent
+  storage.
+
+### Tests
+
+- broker suite: **437 passed, 1 skipped, 45 subtests**;
+- Angular suite: **80 SUCCESS**;
+- cloud suite: **656 passed**;
+- profile lint: 0 error, 0 warning;
+- image build, Docker E2E, Supervisor, Standalone and Web UI CI green.
+
+No data migration. Updating the add-on is enough. The integration must be
+**4.1.2 or newer**; no new integration release is required for this profile.
+
 ## 1.10.2 — Local Agent TLS serialization fix
 
 ### Reliability
