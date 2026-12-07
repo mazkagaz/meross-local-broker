@@ -123,6 +123,19 @@ Browse the open [good first issues](https://github.com/mazkagaz/meross-local-bro
 repository, or the [integration](https://github.com/mazkagaz/meross-local-cloud/issues?q=is%3Aopen+label%3A%22good+first+issue%22) and
 [pairer](https://github.com/mazkagaz/meross-local-pairer/issues?q=is%3Aopen+label%3A%22good+first+issue%22) lists.
 
+## Checks before pushing
+
+Install the tracked hook once per clone:
+
+```bash
+python3 tools/install_hooks.py
+```
+
+The pre-push hook runs the documentation, profile-lint and cross-repository
+fixture/pin checks described in [PREFLIGHT](docs/guides/PREFLIGHT.md). Run
+`python3 tools/preflight.py --fix` after changing the validation registry,
+options, versions or translated generated blocks.
+
 ## Tests and style
 
 - add unit and functional tests before any behaviour-changing pull request;

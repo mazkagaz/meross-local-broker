@@ -40,8 +40,8 @@
     {
       "source": "CONTRIBUTING.fr.md",
       "translation": "CONTRIBUTING.md",
-      "source_sha256": "fdd86e04fb6c8436cd2d6037d17051c6d75ce3af00ffe56da9bf0436735ca6d7",
-      "translation_sha256": "0f1e6c4002de374f72267ea5be33575b6825380e8ecbc63f1696e2363bb941aa"
+      "source_sha256": "c773cdd6b1e058152c3c56d20ef8667697c83160b92a3f75676bfe93051c8bed",
+      "translation_sha256": "4f820620e88e910ff7b6671be9c9b45977ddef8a8de9ac58b723130840ca7535"
     },
     {
       "source": "docs/specs/PROFILE-AUTHORING.md",
