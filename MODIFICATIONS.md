@@ -55,7 +55,7 @@ prominent fork notice at the top; the full list of behaviour changes is in
 - Documentation: `README.md`, `docs/specs/MRS100.md`, `docs/design/MRS100_PATCH.md`, `docs/design/TUNING-PAGE.md`,
   `docs/guides/DEVICE-TUNING.md`, `docs/architecture/ADR-001-shared-profile-engine.md`,
   `docs/testing/TESTING.md`, `docs/operations/BUILDING.md`, `RELEASE_NOTES.md`, `MODIFICATIONS.md`, `LEGAL.md`, `NOTICE`.
-- Tooling: `configure.sh`, `push.sh`, `branding/`, `tools/sync_profile_engine.py`.
+- Tooling: `branding/`, `tools/sync_profile_engine.py`.
 
 New files are copyright 2026 the MRS100 fork contributors and licensed under
 the Apache License, Version 2.0.
