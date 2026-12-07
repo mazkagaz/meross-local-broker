@@ -1,6 +1,6 @@
 # Supported devices
 
-**Last verified:** 2026-12-06
+**Last verified:** 2026-12-07
 
 The project supports the families with a shipped broker profile. The MRS100 is
 the reference device, not the only supported one.
@@ -13,6 +13,7 @@ the reference device, not the only supported one.
 | MSS110 (plugs)           | Plugs                  | Yes             | Validated (firmware 2.2.4)    | [#31](https://github.com/mazkagaz/meross-local-cloud/issues/31) |
 | MSL610 (light)           | Lighting               | Yes             | Validated                     | —                                                               |
 | MSS310 (plugs)           | Plugs                  | Yes             | In progress                   | [#45](https://github.com/mazkagaz/meross-local-cloud/issues/45) |
+| MSXH0 (diffuser)         | Diffusers              | Yes             | In progress                   | —                                                               |
 | MSS305 (plugs)           | Plugs                  | Yes             | Validated (firmware 8.3.15)   | [#52](https://github.com/mazkagaz/meross-local-cloud/issues/52) |
 | MSS510X (plugs)          | Plugs                  | Yes             | Reported working (2026-12-04) | —                                                               |
 | MSG100 (garage doors)    | Garage doors           | Yes             | Reported working (2026-12-04) | —                                                               |
