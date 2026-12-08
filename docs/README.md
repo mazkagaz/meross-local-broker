@@ -35,6 +35,7 @@ pour les formats et les contrats.
 - [Profils, télémétrie, horloge et énergie](design/PROFILE-TELEMETRY.md)
 - [D2.2 — Chemins, matching, compilation](design/D2.2-PLAN.md)
 - [D2b — Parité du catalogue](design/D2b-PARITY.md)
+- [MSS par familles et calibration électrique](design/MSS-FAMILIES-AND-ELECTRICITY.md)
 - [D4 — Surcharges, capture, rechargement](design/D4-GUIDE.md)
 - [Page de tuning des appareils — plan V1 → V2](design/TUNING-PAGE.md)
 - [Broker autonome pour HA Container — plan](design/DOCKER-STANDALONE.md)
