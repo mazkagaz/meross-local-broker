@@ -1,4 +1,4 @@
-# MSS par familles et calibration électrique
+# MSS : profil générique et capacités optionnelles
 
 **Statut : pré-conception. Aucun code dans ce document.**
 **Date : 2026-12-08.**
@@ -10,8 +10,8 @@ relèvent du pays, du format physique ou de la révision matérielle, tout en
 gardant la possibilité d’un profil exact ou d’une surcharge broker.
 
 Le document couvre aussi l’exposition des mesures électriques lorsqu’une
-famille annonce `Appliance.Control.Electricity` mais que l’échelle exacte n’est
-pas encore validée.
+appareil annonce `Appliance.Control.Electricity` mais que l’échelle exacte
+n’est pas encore validée.
 
 ## Constat
 
@@ -27,61 +27,181 @@ pas encore validée.
 
 ## Modèle cible
 
-### Familles
+### Un profil générique, des entités optionnelles
 
-Définir une famille par préfixe stable, par exemple :
+L’approche retenue est :
 
-| Famille | Portée             | Socle                         |
-| ------- | ------------------ | ----------------------------- |
-| `mss1`  | prises simples     | switch ToggleX                |
-| `mss3`  | prises avec mesure | switch + Electricity          |
-| `mss6`  | prises récentes    | switch, capacités à confirmer |
-| `mss5`  | variateur          | exception light               |
-| `mss`   | repli générique    | switch                        |
+- un seul profil générique `meross.mss` ;
+- le switch ToggleX comme socle ;
+- les entités électriques ajoutées **uniquement si** l’appareil annonce les
+  abilities correspondantes ;
+- les profils exacts `meross.mss305` et `meross.mss310` restent prioritaires ;
+- un profil exact `mss620` n’est créé que si le comportement réel l’exige.
 
-Les frontières exactes restent à confirmer par les captures. Un modèle inconnu
-ne doit pas rester sans profil : il doit tomber sur le socle de sa famille ou,
-à défaut, sur `meross.mss`.
+| Profil              | Rôle                                       | Priorité          |
+| ------------------- | ------------------------------------------ | ----------------- |
+| `meross.mss305`     | modèle validé, mesures et échelles connues | exact             |
+| `meross.mss310`     | modèle en cours de validation              | exact             |
+| `meross.mss`        | socle switch + capacités optionnelles      | préfixe générique |
+| profil exact MSS620 | exception future éventuelle                | exact             |
 
-### Capacités
+Il n’y a pas de profil `mss6` séparé dans cette conception. Un profil
+`mss6 + abilities` gagnerait par préfixe plus long, mais multiplierait les
+familles et les profils. À l’inverse, un second profil `mss + abilities` ne
+pourrait pas remplacer le `mss` de base sans modification du score : les deux
+auraient le même préfixe et le moteur ne sait pas encore départager deux
+profils de même préfixe par la spécificité des abilities.
 
-Le profil de famille porte le socle. Les capacités sont sélectionnées par les
-abilities :
+### Contrat de capacité optionnelle
+
+Le profil générique déclare les entités et les namespaces avec un `requires` :
 
 ```yaml
-match:
-  type: [mss6]
-  abilities:
-    all: [Appliance.Control.ToggleX]
-    any: [Appliance.Control.Electricity]
+entities:
+  - key: switch
+    platform: switch
+    state: ...
+
+  - key: power
+    platform: sensor
+    requires:
+      abilities: [Appliance.Control.Electricity]
+    state: ...
+
+payloads:
+  Appliance.Control.Electricity:
+    requires:
+      abilities: [Appliance.Control.Electricity]
 ```
 
-Un profil `mss6.energy` peut ainsi être choisi sans créer `mss620`,
-`mss620r`, etc.
+Deux niveaux sont nécessaires :
+
+- `requires` sur l’entité filtre la création des entités ;
+- `requires` sur le payload évite de planifier des GET d’un namespace absent.
+
+Le profil `meross.mss` reste un profil unique. Ses entités optionnelles sont
+compilées avec une condition, puis filtrées selon les abilities du descripteur.
 
 ### Précédence
 
 1. type exact + sous-type/MAC ;
 2. type exact ;
-3. famille + capacités ;
-4. famille de base ;
-5. générique ;
-6. aucun profil, avec avertissement.
+3. profil générique `mss` ;
+4. aucun profil, avec avertissement.
 
-Une surcharge broker reste prioritaire sur le profil résolu. Un profil exact
-`mss620` n’est créé que si le modèle a un comportement réellement différent.
+Une surcharge broker reste prioritaire sur le profil résolu. Les profils
+exacts ne changent pas : `mss305` et `mss310` gagnent toujours sur `mss`.
 
-### Composition
+### Pourquoi cette approche plutôt qu’un profil par famille
 
-Deux options :
+- pas de prolifération de préfixes `mss1`, `mss3`, `mss6` ;
+- un MSS620, MSS620r ou un futur `mss*` avec électricité est couvert ;
+- un MSS sans électricité reste sur le switch seul ;
+- les profils exacts conservent leurs échelles et leurs quirks ;
+- le matching ne change pas ;
+- le prix est dans le schéma et le compilateur, pas dans le moteur de matching.
 
-- **composition à la construction** : fragments `base`, `energy`, etc.
-  génèrent des profils complets, signés et testés ;
-- **héritage runtime** : moins de duplication dans le dépôt, mais changement
-  du moteur, de la signature et de la précédence des surcharges.
+### Quand le matching a lieu
 
-La première option est retenue pour la pré-conception : le runtime continue de
-recevoir des profils complets et déterministes.
+Le matching n’est pas continu. Il se produit à des moments précis.
+
+#### Intégration Home Assistant
+
+Dans `broker_adapter.async_setup()` :
+
+1. la liste des appareils est récupérée ;
+2. chaque appareil est décrit avec `async_describe()` ;
+3. `async_identify()` attend successivement :
+   - `Appliance.System.All` ;
+   - puis `Appliance.System.Ability` ;
+4. le descripteur est construit avec ces deux réponses ;
+5. `_match_profiles()` est appelé **après** la boucle de description.
+
+Le délai de description est de **5 secondes** (`_DESCRIBE_TIMEOUT`).
+`_match_profiles()` utilise ensuite `frozenset(descriptor["abilities"])`
+comme source des abilities.
+
+Si un appareil ne répond pas à `System.All` ou `System.Ability`, sa description
+échoue ; il n’entre pas dans les descripteurs et n’est pas matché. Ce n’est pas
+un cas d’ability « arrivée plus tard » : c’est une description incomplète.
+
+Si l’appareil répond à `System.Ability` avec un payload vide, la description
+peut réussir avec `abilities = frozenset()`. Dans ce cas, le profil générique
+qui exige `ToggleX`/`Electricity` ne matchera pas ; seul un profil exact sans
+contrainte d’ability pourrait encore matcher.
+
+#### Changement de catalogue
+
+L’intégration vérifie la révision du catalogue toutes les **60 secondes**
+(`CATALOG_CHECK_INTERVAL`). Quand elle change :
+
+- le catalogue est rechargé ;
+- les mises à jour sont signalées ;
+- le matching n’est pas réappliqué automatiquement ;
+- un rechargement de l’intégration ou l’installation du profil relance le
+  setup et donc le matching.
+
+#### Broker
+
+Le broker demande `System.All` et `System.Ability` lors de la découverte et
+rafraîchit les abilities si elles ont plus de **24 heures**
+(`_ABILITY_REFRESH_INTERVAL_SECONDS`), avec un cooldown de **300 secondes**
+(`_ABILITY_REQUEST_COOLDOWN_SECONDS`).
+
+Le broker ne pousse pas un profil vers l’intégration. Il utilise le matching :
+
+- pour la politique d’horloge, avec un cache indexé par révision du catalogue,
+  date de mise à jour des abilities, type et sous-type ;
+- dans l’admin et le tuning, à la demande.
+
+#### Conséquence pour le profil générique
+
+Pour tout appareil décrit avec succès, les abilities sont nécessairement
+présentes au moment du matching. L’approche `mss` + entités optionnelles n’est
+donc pas fragilisée par un ordre d’arrivée des messages.
+
+Le vrai cas limites est l’échec de description : appareil hors ligne, timeout
+de 5 s ou réponse invalide. Dans ce cas, il n’y a pas de profil à appliquer
+tant que le setup n’est pas relancé.
+
+Une ability qui change après le setup ne déclenche pas de re-matching des
+entités de l’intégration : le broker peut réévaluer sa politique d’horloge,
+mais l’intégration doit être rechargée pour recréer les entités selon le
+nouveau profil.
+
+### Schéma et compilation
+
+Le schéma doit ajouter un champ `requires` :
+
+```yaml
+requires:
+  abilities:
+    - Appliance.Control.Electricity
+```
+
+Emplacements possibles :
+
+- sur une entité ;
+- sur un namespace/payload.
+
+Le compilateur doit :
+
+1. conserver la condition dans l’entité compilée ;
+2. exclure les entités dont l’ability est absente ;
+3. exclure le polling des namespaces optionnels absents ;
+4. ne pas créer d’entités mortes pour les MSS sans `Electricity`.
+
+Le filtrage peut se faire :
+
+- à la compilation, en passant les abilities du descripteur ;
+- ou après compilation, dans l’adaptateur, avant la création du runtime.
+
+La première option est préférable : elle évite de compiler des entités qui ne
+seront jamais utilisées et rend le résultat déterministe.
+
+Les `unique_id` restent ceux du profil générique ; une entité optionnelle
+apparaît seulement quand sa capacité est présente. Un rechargement est
+nécessaire si les abilities changent après le setup.
 
 ## Électricité sans échelle validée
 
@@ -90,7 +210,8 @@ Une ability `Electricity` prouve l’existence du namespace, pas la justesse des
 
 Proposition :
 
-- exposer les entités avec une échelle par défaut fournie par la famille ;
+- exposer les entités avec une échelle par défaut fournie par le profil
+  générique ;
 - marquer la mesure comme `default` / `provisional` ;
 - ne jamais la présenter comme validée matériellement ;
 - permettre une calibration locale ;
@@ -425,7 +546,8 @@ métadonnées de diagnostic et non une correction.
 
 ## Décisions proposées
 
-- famille + capacités plutôt que profil par numéro de série ;
+- profil générique `mss` + capacités optionnelles, plutôt qu’un profil par
+  numéro de série ;
 - composition générée à la construction ;
 - pas de sonde active dans le flux normal ;
 - électricité exposée avec échelle par défaut et état provisoire ;
@@ -436,10 +558,13 @@ métadonnées de diagnostic et non une correction.
 
 ## Questions ouvertes
 
-- Quelles familles exactes : `mss1`, `mss3`, `mss6` ou un découpage différent ?
+- Les entités optionnelles doivent-elles être filtrées à la compilation ou à
+  la création du runtime ?
+- Quelles capacités doivent rester optionnelles : `Electricity`, `ConsumptionX`,
+  `ConsumptionConfig`, autres ?
 - Les abilities suffisent-elles à choisir le profil énergie pour tous les MSS ?
-- Les échelles par défaut doivent-elles être par famille ou par révision
-  matérielle ?
+- Les échelles par défaut doivent-elles être portées par le profil générique
+  ou par des profils exacts ?
 - Faut-il exposer l’énergie dérivée si la puissance est seulement provisoire ?
 - La calibration doit-elle être stockée côté intégration ou côté broker pour
   être partagée entre consommateurs ?
