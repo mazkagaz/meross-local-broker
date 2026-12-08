@@ -48,6 +48,39 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | Test suite review                    | done        | Complete audit of unit, functional, E2E and CI gates       | [Report](docs/testing/TEST-REVIEW.md)                                                                                                                                                                                                                                                                         |
 | Profile telemetry                    | done        | Mandatory content, polling policy, clock sync, energy      | [Architecture and decisions](design/PROFILE-TELEMETRY.md); PT-1…PT-9 done ; la validation matérielle MSS310 reste suivie séparément                                                                                                                                                                           |
 
+## MSS capabilities — livraisons compatibles
+
+Objectif : livrer le profil générique à entités optionnelles sans casser les
+profils existants ni les intégrations plus anciennes. Le plan de test détaillé
+est dans [MSS-CAPABILITIES-REGRESSION](testing/MSS-CAPABILITIES-REGRESSION.md).
+
+| ID    | Priorité | Statut   | Release     | Contenu                                                                                                       |
+| ----- | -------- | -------- | ----------- | ------------------------------------------------------------------------------------------------------------- |
+| MSP-1 | P0       | planned  | intégration | support `requires` sur entités/namespaces, filtrage du polling et priorité de matching ; aucun profil modifié |
+| MSP-2 | P0       | planned  | broker      | synchronisation du moteur et ajout de `requires` au schéma ; aucun profil modifié                             |
+| MSP-3 | P0       | planned  | broker      | ajout de `mss.optional` avec `requires_engine` ; `mss`, `mss305` et `mss310` inchangés                        |
+| MSP-4 | P1       | blocked  | validation  | capture MSS620, abilities, ON/OFF et payload `Electricity` ; décision sur un profil exact                     |
+| MSP-5 | P2       | deferred | nettoyage   | fusion éventuelle des entités optionnelles dans `mss`, seulement après politique de version minimale          |
+
+### Portes de compatibilité
+
+- une ancienne intégration doit ignorer `mss.optional` via `requires_engine` ;
+- `mss` doit rester le repli pour les anciennes intégrations ;
+- `mss305`/`mss310` doivent rester strictement prioritaires ;
+- aucune entité ni polling `Electricity` sans ability ;
+- aucun profil existant ne doit changer avant MSP-3 ;
+- aucune fusion dans `mss` avant MSP-5.
+
+### Tests de non-régression
+
+- compilation de tous les profils existants et comparaison des entités,
+  namespaces et polling ;
+- matrice ancien/nouveau broker × ancienne/nouvelle intégration ;
+- `mss.optional` ignoré par l’ancien moteur ;
+- absence d’entités et de polling sans `Electricity` ;
+- profils exacts MSS305/MSS310/MSS110/MSXH0 inchangés ;
+- parité broker/cloud et tests fonctionnels MSS620.
+
 ## Test review actions
 
 | ID   | Priority | Status | Scope                                                                                                        | Validation / notes                                                                                                                                    |
