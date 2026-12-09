@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: mazkagaz/meross-local-cloud
-          ref: 8ce2c590c14d6cda7d1aadee6af2e39357800426
+          ref: a21f5921016e42f35bb3f10b57570dece1af4e60
           path: cloud-src
 
       - uses: actions/setup-python@v7
