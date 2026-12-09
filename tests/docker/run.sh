@@ -67,6 +67,7 @@ docker run --rm --entrypoint python3 -e PYTHONPATH=/opt/custom_broker \
     "$BROKER_IMAGE" - <<'PYENGINE'
 import profile_engine
 assert profile_engine.ENGINE_VERSION == "2.8.0"
+assert profile_engine.DEFAULT_REGISTRY.get("meross.energy", "1") is not None
 print("engine version: OK")
 PYENGINE
 
