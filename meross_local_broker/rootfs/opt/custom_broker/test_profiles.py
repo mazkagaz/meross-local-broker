@@ -47,7 +47,7 @@ class ProfileCatalogTest(unittest.TestCase):
         second = ProfileCatalog(str(PROFILES))
 
         self.assertEqual(first.errors, [])
-        self.assertEqual(len(first.profiles), 21)
+        self.assertEqual(len(first.profiles), 22)
         self.assertEqual(first.revision, second.revision)
         self.assertEqual(len(first.revision), 64)
         self.assertIn("meross.mrs100", first.profiles)
@@ -57,7 +57,7 @@ class ProfileCatalogTest(unittest.TestCase):
 
         revision = catalog.revision_payload()
         self.assertEqual(revision["schema_version"], 2)
-        self.assertEqual(revision["count"], 21)
+        self.assertEqual(revision["count"], 22)
         self.assertEqual(revision["errors"], 0)
 
         payload = catalog.payload()
@@ -66,13 +66,31 @@ class ProfileCatalogTest(unittest.TestCase):
         self.assertEqual(ids, [
             "meross.em", "meross.garage", "meross.hp110", "meross.map100",
             "meross.mfc", "meross.mod", "meross.mrs", "meross.mrs100",
-            "meross.ms600", "meross.msh300", "meross.msl", "meross.msl120", "meross.msl610", "meross.mss",
+            "meross.ms600", "meross.msh300", "meross.msl", "meross.msl120", "meross.msl610", "meross.mss", "meross.mss.optional",
             "meross.mss305", "meross.mss310", "meross.mss425", "meross.mss5", "meross.msxh0", "meross.mts200", "meross.mts300"])
         for item in payload["profiles"]:
             self.assertEqual(item["source"], "bundled")
             self.assertEqual(len(item["hash"]), 64)
             self.assertIn("profile", item)
 
+
+    def test_mss_optional_profile_contract(self):
+        catalog = ProfileCatalog(str(PROFILES))
+        data = catalog.profiles["meross.mss.optional"]
+
+        self.assertEqual(data["profile"]["requires_engine"], ">=2.7.1")
+        self.assertEqual(data["match"]["priority"], 10)
+        self.assertEqual(data["match"]["type"][0], "mss")
+        self.assertIn(
+            "Appliance.Control.Electricity",
+            data["match"]["abilities"]["all"])
+        self.assertTrue(any(
+            entity.get("requires", {}).get("abilities") == [
+                "Appliance.Control.Electricity"]
+            for entity in data["entities"]))
+        self.assertEqual(
+            data["payloads"]["Appliance.Control.Electricity"]["requires"],
+            {"abilities": ["Appliance.Control.Electricity"]})
 
     def test_msl610_profile_matches_light_and_togglex(self):
         catalog = ProfileCatalog(str(PROFILES))
