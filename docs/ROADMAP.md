@@ -107,15 +107,15 @@ Principes validés :
 - hub hybride avec découverte contrôlée ;
 - Matter/BLE hors périmètre.
 
-| ID   | Priority | Status      | Scope                                      | Validation / notes                                                                                                                          |
-| ---- | -------- | ----------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| BM-0 | P0       | done        | Conception, ADR, contrat et plan de test   | Documents fusionnés ; aucun code, aucun profil modifié                                                                                      |
-| BM-1 | P0       | done        | Module factice et conformité du contrat    | Contrat, runtimes, manifeste et notification N-1 fusionnés ; PR cloud #112 et broker #207 ; aucun profil modifié                            |
-| BM-2 | P0       | done        | Module énergie et pilote limité            | Module `meross.energy` + pilote MSS305 simulé ; identités vérifiées ; activation production après release 2.8.0 ; `ConsumptionX/H` différés |
-| BM-3 | P1       | in-progress | Module thermostat                          | Climate, configuration, diagnostics, calendrier MTS200 éditable et MTS300 lecture ; activation/validation restantes                         |
-| BM-4 | P1       | planned     | Module hub et découverte contrôlée         | Templates statiques conservés ; étude matérielle avant extension ; `ma151` et variantes à confirmer                                         |
-| BM-5 | P2       | planned     | Modules volets, garage et lumières         | Comportements de configuration encore absents ; un module par famille, pas par modèle                                                       |
-| BM-6 | P2       | planned     | Généralisation mesurée aux autres familles | Chaque famille passe le manifeste compilé, les tests de non-régression et la validation matérielle                                          |
+| ID   | Priority | Status  | Scope                                      | Validation / notes                                                                                                                                                              |
+| ---- | -------- | ------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| BM-0 | P0       | done    | Conception, ADR, contrat et plan de test   | Documents fusionnés ; aucun code, aucun profil modifié                                                                                                                          |
+| BM-1 | P0       | done    | Module factice et conformité du contrat    | Contrat, runtimes, manifeste et notification N-1 fusionnés ; PR cloud #112 et broker #207 ; aucun profil modifié                                                                |
+| BM-2 | P0       | done    | Module énergie et pilote limité            | Module `meross.energy` + pilote MSS305 simulé ; identités vérifiées ; activation production après release 2.8.0 ; `ConsumptionX/H` différés                                     |
+| BM-3 | P1       | done    | Module thermostat                          | Climate, configuration, diagnostics et calendrier : MTS200 éditable, MTS300 lecture seule ; activation pilote et validation matérielle différées ; PR cloud #114 et broker #209 |
+| BM-4 | P1       | planned | Module hub et découverte contrôlée         | Templates statiques conservés ; étude matérielle avant extension ; `ma151` et variantes à confirmer                                                                             |
+| BM-5 | P2       | planned | Modules volets, garage et lumières         | Comportements de configuration encore absents ; un module par famille, pas par modèle                                                                                           |
+| BM-6 | P2       | planned | Généralisation mesurée aux autres familles | Chaque famille passe le manifeste compilé, les tests de non-régression et la validation matérielle                                                                              |
 
 ### Portes de compatibilité
 
