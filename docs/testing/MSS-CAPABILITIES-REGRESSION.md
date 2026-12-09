@@ -1,7 +1,11 @@
 # MSS capabilities — plan de non-régression
 
-**Statut : plan de test, aucun code.**
-**Date : 2026-12-08.**
+**Statut : MSP-3 livré ; MSP-4 en cours de validation matérielle.**
+**Date : 2026-12-09.**
+
+> Campagne MSS620 : sollicitation testeur envoyée le 2026-12-09. Le profil
+> `mss.optional` est livré dans le broker 1.10.5 ; aucune validation
+> matérielle n’est encore prononcée.
 
 ## Objectif
 
