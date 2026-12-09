@@ -67,7 +67,7 @@ class ProfileCatalogTest(unittest.TestCase):
             len(payload["engine"]["module_registry"]), 64)
         self.assertEqual(
             [item["name"] for item in payload["engine"]["modules"]],
-            ["meross.energy"])
+            ["meross.energy", "meross.thermostat"])
         ids = sorted(item["id"] for item in payload["profiles"])
         self.assertEqual(ids, [
             "meross.em", "meross.garage", "meross.hp110", "meross.map100",
