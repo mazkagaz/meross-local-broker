@@ -1,7 +1,7 @@
 # Meross Local Broker — Roadmap
 
 **Last verified:** 2026-12-08
-**Current version:** 1.10.4
+**Current version:** 1.10.5
 
 ## Déjà livré
 
@@ -21,7 +21,7 @@ Cette section est une synthèse. L’historique exhaustif reste dans le changelo
 - secret du Local Agent persistant, réparation automatique et rotation depuis le WebUI ;
 - services applicatifs non-root (API, Local Agent, nginx, Mosquitto), s6 restant superviseur root ;
 - téléchargement des logs courants complets depuis le WebUI ;
-- durcissement des accès au broker et releases jusqu’à **1.10.4** ;
+- durcissement des accès au broker et releases jusqu’à **1.10.5** ;
 - correctif de sérialisation TLS du Local Agent, validé sans drop `_agent` sur 54 minutes ;
 - Web UI sous Angular 22.3 et Node 24.
 
@@ -54,13 +54,13 @@ Objectif : livrer le profil générique à entités optionnelles sans casser les
 profils existants ni les intégrations plus anciennes. Le plan de test détaillé
 est dans [MSS-CAPABILITIES-REGRESSION](testing/MSS-CAPABILITIES-REGRESSION.md).
 
-| ID    | Priorité | Statut      | Release     | Contenu                                                                                                       |
-| ----- | -------- | ----------- | ----------- | ------------------------------------------------------------------------------------------------------------- |
-| MSP-1 | P0       | done        | intégration | support `requires` sur entités/namespaces, filtrage du polling et priorité de matching ; aucun profil modifié |
-| MSP-2 | P0       | done        | broker      | synchronisation du moteur et ajout de `requires` au schéma ; aucun profil modifié                             |
-| MSP-3 | P0       | in-progress | broker      | ajout de `mss.optional` avec `requires_engine` ; `mss`, `mss305` et `mss310` inchangés                        |
-| MSP-4 | P1       | blocked     | validation  | capture MSS620, abilities, ON/OFF et payload `Electricity` ; décision sur un profil exact                     |
-| MSP-5 | P2       | deferred    | nettoyage   | fusion éventuelle des entités optionnelles dans `mss`, seulement après politique de version minimale          |
+| ID    | Priorité | Statut   | Release     | Contenu                                                                                                       |
+| ----- | -------- | -------- | ----------- | ------------------------------------------------------------------------------------------------------------- |
+| MSP-1 | P0       | done     | intégration | support `requires` sur entités/namespaces, filtrage du polling et priorité de matching ; aucun profil modifié |
+| MSP-2 | P0       | done     | broker      | synchronisation du moteur et ajout de `requires` au schéma ; aucun profil modifié                             |
+| MSP-3 | P0       | done     | broker      | ajout de `mss.optional` avec `requires_engine` ; `mss`, `mss305` et `mss310` inchangés                        |
+| MSP-4 | P1       | blocked  | validation  | capture MSS620, abilities, ON/OFF et payload `Electricity` ; décision sur un profil exact                     |
+| MSP-5 | P2       | deferred | nettoyage   | fusion éventuelle des entités optionnelles dans `mss`, seulement après politique de version minimale          |
 
 ### Portes de compatibilité
 
