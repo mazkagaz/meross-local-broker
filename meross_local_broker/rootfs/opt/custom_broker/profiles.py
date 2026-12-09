@@ -15,7 +15,7 @@ import yaml
 
 from logger import get_logger
 from profile_engine import ENGINE_VERSION
-from profile_engine.modules import DEFAULT_REGISTRY
+from profile_engine.builtin import DEFAULT_REGISTRY
 from profile_signing import ALGORITHM, sign
 
 _LOG = get_logger(__name__)

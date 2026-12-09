@@ -19,8 +19,10 @@ import sys
 from pathlib import Path
 
 FILES = (
+    "builtin.py",
     "compiler.py",
     "constants.py",
+    "energy.py",
     "match.py",
     "models.py",
     "modules.py",

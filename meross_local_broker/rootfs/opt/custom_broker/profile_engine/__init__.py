@@ -11,10 +11,10 @@ from .compiler import (
 )
 from .constants import ENGINE_VERSION
 from .match import MatchContext, MatchResult, match_candidates, match_profile
+from .builtin import DEFAULT_REGISTRY
 from .modules import (
     CommandRequest,
     CompileContext,
-    DEFAULT_REGISTRY,
     EMPTY_REGISTRY,
     ModuleContractError,
     ModuleDefinition,
