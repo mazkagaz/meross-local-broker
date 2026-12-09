@@ -93,6 +93,12 @@
     ],
     "overrides": [
       {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/__init__.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_modules.py"
+        ]
+      },
+      {
         "source": "meross_local_broker/rootfs/opt/custom_broker/blueprints/tuning.py",
         "tests": [
           "meross_local_broker/rootfs/opt/custom_broker/test_tuning_api.py"

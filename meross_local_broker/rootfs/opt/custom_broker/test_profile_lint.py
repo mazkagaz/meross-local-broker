@@ -327,3 +327,31 @@ class RequiresSchemaTest(unittest.TestCase):
         errors, _ = self.lint(("priority-invalid.yaml", data))
 
         self.assertTrue(errors)
+
+
+class BehaviorSchemaTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.validator = load_schema(DEFAULT_SCHEMA)
+
+    def lint(self, *documents):
+        return lint_documents(documents, self.validator)
+
+    def test_behavior_is_accepted_with_requires_and_options(self):
+        data = profile(behavior=[{
+            "name": "test.module",
+            "version": "1",
+            "requires": {"abilities": ["Appliance.Control.ToggleX"]},
+            "options": {"mode": "a"},
+        }])
+
+        errors, _ = self.lint(("behavior.yaml", data))
+
+        self.assertEqual(errors, [])
+
+    def test_behavior_requires_name_and_version(self):
+        data = profile(behavior=[{"name": "test.module"}])
+
+        errors, _ = self.lint(("behavior-invalid.yaml", data))
+
+        self.assertTrue(errors)

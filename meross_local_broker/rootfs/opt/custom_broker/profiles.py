@@ -14,6 +14,8 @@ import jsonschema
 import yaml
 
 from logger import get_logger
+from profile_engine import ENGINE_VERSION
+from profile_engine.modules import DEFAULT_REGISTRY
 from profile_signing import ALGORITHM, sign
 
 _LOG = get_logger(__name__)
@@ -121,6 +123,14 @@ class ProfileCatalog:
             "errors": len(self.errors),
         }
 
+    @staticmethod
+    def _engine_manifest() -> Dict[str, Any]:
+        return {
+            "version": ENGINE_VERSION,
+            "module_registry": DEFAULT_REGISTRY.fingerprint,
+            "modules": list(DEFAULT_REGISTRY.manifest()),
+        }
+
     def _body(self) -> Dict[str, Any]:
         profiles = []
         for profile_id in sorted(self.profiles):
@@ -136,6 +146,7 @@ class ProfileCatalog:
         return {
             "schema_version": self.schema_version,
             "revision": self.revision,
+            "engine": self._engine_manifest(),
             "profiles": profiles,
             "errors": list(self.errors),
         }
