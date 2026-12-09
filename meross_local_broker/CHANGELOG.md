@@ -5,6 +5,29 @@
 English add-on changelog. Entries before 1.10.0 remain in
 [CHANGELOG.fr.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md).
 
+## 1.10.6 — profile behavior module engine
+
+### Profile engine
+
+- shared profile engine updated to **2.8.0**;
+- closed typed behavior-module registry;
+- signed engine and module manifest in the catalog;
+- module runtime integration for deterministic entities and calendar support;
+- built-in **`meross.energy@1`** and **`meross.thermostat@1`** modules.
+
+### Compatibility
+
+- no broker profile, catalog entity or polling change;
+- existing profiles compile and behave exactly as before;
+- integration **4.1.4 or newer** is recommended for the 2.8.0 module contract;
+- no data migration; updating the add-on is enough.
+
+### Tests
+
+- broker suite: **456 passed, 1 skipped, 46 subtests**;
+- profile lint and engine parity: OK;
+- Docker E2E, Supervisor, Standalone, Image, Web UI, Docs and Quality CI green.
+
 ## 1.10.5 — optional MSS electricity profile
 
 ### Device profile
