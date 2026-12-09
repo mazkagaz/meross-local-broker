@@ -1,17 +1,17 @@
 # Shared profile engine — provenance
 
 Source: `mazkagaz/meross-local-cloud`, `custom_components/meross_local_cloud/profiles/`.
-Pinned commit: `4fd0ca00fb001f9f5d6a9211ad693ba7cd4a7367`.
+Pinned commit: `46d84ccae9b6bdafc81a98afff97f9c25149bd4e`.
 
 These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not edit them here; update the integration, then re-run the sync tool.
 
 | File           | SHA-256                                                            |
 | -------------- | ------------------------------------------------------------------ |
-| `compiler.py`  | `987e7320e9b16aa4a973b6ba3fa4cb27d71436361d1ed2cf87e8d925a2d560f3` |
+| `compiler.py`  | `394fd18ca2538a23ce8bc70a0a99289f1a83e84c0195c6d75f1097935dace02a` |
 | `constants.py` | `103b5eac4b94b677f3effcfebc8edb3f0283013103980ffb4c20a8ef25f9eb0c` |
 | `match.py`     | `afb58aeabc902cd44ec3619977ec66014046b6e29a6ae24a0968abf1eb278300` |
-| `models.py`    | `84ba5a628cdaa3b9af8c241ffc7f93ed5b0b86360599d195054957cce89fe75f` |
-| `modules.py`   | `3ba5b553d3078b74a0f01d1334783acdca29812d233d2b07467ca546f46f8bed` |
+| `models.py`    | `3b0f49d80a5978cc3ead433d03451d0c306fc9ad37af43f72355a3dd16f39e6d` |
+| `modules.py`   | `58208732e315af318e37b4cc9072abb229e74bcbc6ad8f83b860c3e8b77bcf40` |
 | `paths.py`     | `f60c0c523817f78fb2ef9ade535a164efac1c4e2ba8d062fc1bca98f11fb0876` |
-| `registry.py`  | `1a74ca8cf9891a1dfbab310a485aac44ab348538b9714b417652eb2b8f207028` |
-| `runtime.py`   | `865c1ee7f05ce9bb0c730b74ed69079a101bc6c32ce20d18dd94b2224230a42a` |
+| `registry.py`  | `90390fa3f73e410ed28d2e2743276be114ddc1726bce9c770b0eda7dfcf4b7c4` |
+| `runtime.py`   | `25b693e7e9ac8117232780270ecf143df4a015960bcd7dc0d3897641f958b67b` |

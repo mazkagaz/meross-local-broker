@@ -14,6 +14,8 @@ from .match import MatchContext, MatchResult, match_candidates, match_profile
 from .modules import (
     CommandRequest,
     CompileContext,
+    DEFAULT_REGISTRY,
+    EMPTY_REGISTRY,
     ModuleContractError,
     ModuleDefinition,
     ModuleRegistry,
@@ -39,6 +41,8 @@ __all__ = [
     "ENGINE_VERSION",
     "CommandRequest",
     "CommandSpec",
+    "DEFAULT_REGISTRY",
+    "EMPTY_REGISTRY",
     "CompileContext",
     "CompiledProfile",
     "DeviceRuntime",
