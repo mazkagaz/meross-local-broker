@@ -76,3 +76,46 @@ class ProfileMatchTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MatchPriorityTest(unittest.TestCase):
+    def test_explicit_priority_breaks_a_same_prefix_tie(self):
+        from profile_engine import MatchContext, ProfileMeta, match_candidates
+
+        def entry(profile_id, priority):
+            return ProfileMeta(
+                id=profile_id,
+                version="1",
+                source="test",
+                digest=None,
+                requires_engine=None,
+                data={"match": {"type": ["mss"], "priority": priority}},
+            )
+
+        result = match_candidates(
+            [entry("mss", 0), entry("mss-optional", 10)],
+            MatchContext(type="mss620", abilities=frozenset()),
+        )
+
+        self.assertEqual(result.profile.id, "mss-optional")
+        self.assertFalse(result.ambiguous)
+
+    def test_exact_type_still_wins_over_priority(self):
+        from profile_engine import MatchContext, ProfileMeta, match_candidates
+
+        def entry(profile_id, profile_type, priority=0):
+            return ProfileMeta(
+                id=profile_id,
+                version="1",
+                source="test",
+                digest=None,
+                requires_engine=None,
+                data={"match": {"type": [profile_type], "priority": priority}},
+            )
+
+        result = match_candidates(
+            [entry("mss-optional", "mss", 100), entry("mss310", "mss310")],
+            MatchContext(type="mss310", abilities=frozenset()),
+        )
+
+        self.assertEqual(result.profile.id, "mss310")
