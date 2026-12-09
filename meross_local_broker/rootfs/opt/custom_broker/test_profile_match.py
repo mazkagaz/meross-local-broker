@@ -78,6 +78,46 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class MssOptionalMatchTest(unittest.TestCase):
+    def setUp(self):
+        self.catalog = ProfileCatalog(str(PROFILES))
+
+    def test_optional_profile_wins_for_electricity_capable_mss(self):
+        plug = device("mss620", "mss620", {
+            "Appliance.Control.ToggleX": {},
+            "Appliance.Control.Electricity": {},
+        })
+        matches = profile_match.match_devices(
+            self.catalog, [plug], ability_getter({
+                "Appliance.Control.ToggleX": {},
+                "Appliance.Control.Electricity": {},
+            }))
+        self.assertEqual(matches["mss620"]["id"], "meross.mss.optional")
+
+    def test_optional_profile_falls_back_without_electricity(self):
+        plug = device("mss620", "mss620", {
+            "Appliance.Control.ToggleX": {},
+        })
+        matches = profile_match.match_devices(
+            self.catalog, [plug], ability_getter({
+                "Appliance.Control.ToggleX": {},
+            }))
+        self.assertEqual(matches["mss620"]["id"], "meross.mss")
+
+    def test_exact_mss310_still_wins_over_optional_profile(self):
+        plug = device("mss310", "mss310", {
+            "Appliance.Control.ToggleX": {},
+            "Appliance.Control.Electricity": {},
+        })
+        matches = profile_match.match_devices(
+            self.catalog, [plug], ability_getter({
+                "Appliance.Control.ToggleX": {},
+                "Appliance.Control.Electricity": {},
+            }))
+        self.assertEqual(matches["mss310"]["id"], "meross.mss310")
+
+
+
 class MatchPriorityTest(unittest.TestCase):
     def test_explicit_priority_breaks_a_same_prefix_tie(self):
         from profile_engine import MatchContext, ProfileMeta, match_candidates

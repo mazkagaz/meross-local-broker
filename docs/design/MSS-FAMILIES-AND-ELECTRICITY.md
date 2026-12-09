@@ -1,7 +1,13 @@
 # MSS : profil générique et capacités optionnelles
 
-**Statut : pré-conception. Aucun code dans ce document.**
-**Date : 2026-12-08.**
+**Statut : MSP-3 implémenté avec un profil séparé ; validation matérielle MSS620 en MSP-4.**
+**Date : 2026-12-09.**
+
+> **Mise à jour MSP-3.** Pour préserver les intégrations antérieures, le
+> déploiement utilise un profil distinct `meross.mss.optional`, sélectionné
+> uniquement par les moteurs `>=2.7.1` et avec une priorité explicite au-dessus
+> de `meross.mss`. Les profils `mss`, `mss305` et `mss310` restent inchangés.
+> La fusion éventuelle des entités optionnelles dans `mss` reste MSP-5.
 
 ## Objet
 

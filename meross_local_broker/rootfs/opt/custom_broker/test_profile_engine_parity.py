@@ -156,3 +156,36 @@ class SharedProfileEngineTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MssOptionalCompilationTest(unittest.TestCase):
+    def setUp(self):
+        self.data = ProfileCatalog(str(PROFILES)).profiles["meross.mss.optional"]
+
+    def compile(self, abilities):
+        return profile_engine.compile_profile(profile_engine.ProfileMeta(
+            id="meross.mss.optional", version="test", source="test",
+            digest=None, requires_engine=None, data=self.data,
+        ), abilities)
+
+    def test_optional_electricity_is_absent_without_its_ability(self):
+        compiled = self.compile({"Appliance.Control.ToggleX"})
+
+        self.assertEqual(set(compiled.entities), {"switch"})
+        self.assertNotIn(
+            "Appliance.Control.Electricity", compiled.namespaces)
+        self.assertIsNone(compiled.energy)
+
+    def test_optional_electricity_is_present_with_its_ability(self):
+        compiled = self.compile({
+            "Appliance.Control.ToggleX",
+            "Appliance.Control.Electricity",
+        })
+
+        self.assertIn("power", compiled.entities)
+        self.assertIn("voltage", compiled.entities)
+        self.assertIn("current", compiled.entities)
+        self.assertIn("consumption", compiled.entities)
+        self.assertIn("energy_total", compiled.entities)
+        self.assertIn("Appliance.Control.Electricity", compiled.namespaces)
+        self.assertIsNotNone(compiled.energy)

@@ -36,29 +36,30 @@ et les issues liées suivent l'état réel des appareils.
 
 <!-- BEGIN PROFILE TABLE -->
 
-| Profil        | Types de modèles                         |
-| ------------- | ---------------------------------------- |
-| meross.em     | em, em06                                 |
-| meross.garage | msg, rsg                                 |
-| meross.hp110  | hp110                                    |
-| meross.map100 | map                                      |
-| meross.mfc    | mfc                                      |
-| meross.mod    | mod                                      |
-| meross.mrs    | mrs                                      |
-| meross.mrs100 | mrs100                                   |
-| meross.ms600  | ms600                                    |
-| meross.msh300 | msh                                      |
-| meross.msl    | msl, msl100, msl320, msl320cp            |
-| meross.msl120 | msl120                                   |
-| meross.msl610 | msl610                                   |
-| meross.mss    | mss, mss2, mss3, mop, p11, r10, r11, r21 |
-| meross.mss305 | mss305                                   |
-| meross.mss310 | mss310                                   |
-| meross.mss425 | mss425, msp844                           |
-| meross.mss5   | mss5                                     |
-| meross.msxh0  | msxh0                                    |
-| meross.mts200 | mts2                                     |
-| meross.mts300 | mts3, mts9                               |
+| Profil              | Types de modèles                         |
+| ------------------- | ---------------------------------------- |
+| meross.em           | em, em06                                 |
+| meross.garage       | msg, rsg                                 |
+| meross.hp110        | hp110                                    |
+| meross.map100       | map                                      |
+| meross.mfc          | mfc                                      |
+| meross.mod          | mod                                      |
+| meross.mrs          | mrs                                      |
+| meross.mrs100       | mrs100                                   |
+| meross.ms600        | ms600                                    |
+| meross.msh300       | msh                                      |
+| meross.msl          | msl, msl100, msl320, msl320cp            |
+| meross.msl120       | msl120                                   |
+| meross.msl610       | msl610                                   |
+| meross.mss          | mss, mss2, mss3, mop, p11, r10, r11, r21 |
+| meross.mss305       | mss305                                   |
+| meross.mss310       | mss310                                   |
+| meross.mss425       | mss425, msp844                           |
+| meross.mss5         | mss5                                     |
+| meross.mss.optional | mss, mss2, mss3, mop, p11, r10, r11, r21 |
+| meross.msxh0        | msxh0                                    |
+| meross.mts200       | mts2                                     |
+| meross.mts300       | mts3, mts9                               |
 
 <!-- END PROFILE TABLE -->
 
