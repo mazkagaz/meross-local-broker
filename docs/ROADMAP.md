@@ -110,7 +110,7 @@ Principes validés :
 | ID   | Priority | Status  | Scope                                      | Validation / notes                                                                                                                          |
 | ---- | -------- | ------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | BM-0 | P0       | done    | Conception, ADR, contrat et plan de test   | Documents fusionnés ; aucun code, aucun profil modifié                                                                                      |
-| BM-1 | P0       | planned | Module factice et conformité du contrat    | Doit précéder tout module métier ; tests de collision, identité, erreurs et manifeste                                                       |
+| BM-1 | P0       | done    | Module factice et conformité du contrat    | Contrat, runtimes, manifeste et notification N-1 fusionnés ; PR cloud #112 et broker #207 ; aucun profil modifié                            |
 | BM-2 | P0       | done    | Module énergie et pilote limité            | Module `meross.energy` + pilote MSS305 simulé ; identités vérifiées ; activation production après release 2.8.0 ; `ConsumptionX/H` différés |
 | BM-3 | P1       | planned | Module thermostat                          | Climate, configuration, calendriers et diagnostics ; profils existants inchangés sans activation                                            |
 | BM-4 | P1       | planned | Module hub et découverte contrôlée         | Templates statiques conservés ; étude matérielle avant extension ; `ma151` et variantes à confirmer                                         |
