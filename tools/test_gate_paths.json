@@ -161,7 +161,14 @@
       {
         "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/compiler.py",
         "tests": [
-          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_parity.py"
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_parity.py",
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_energy.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/builtin.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_energy.py"
         ]
       },
       {
