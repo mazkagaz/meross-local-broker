@@ -1,3 +1,24 @@
+# Notes de version — 1.10.4
+
+## 1.10.4 — fondation des capacités de profil
+
+- le moteur de profils partagé est synchronisé depuis l’intégration **4.1.3**
+  et passe en **2.7.1** ;
+- les profils peuvent déclarer `requires.abilities` sur les entités, les
+  namespaces, l’énergie et les templates de sous-appareils ;
+- les déclarations optionnelles sont filtrées avant la création des entités et
+  du polling ;
+- ajout de `match.priority` pour départager deux profils de même préfixe ;
+- le schéma accepte ces nouvelles déclarations ;
+- aucun profil broker, aucune entité et aucun comportement de catalogue ne
+  change dans cette version ;
+- préparation de MSP-3 : un profil `mss` à capacités optionnelles pourra être
+  introduit sans casser les intégrations anciennes ;
+- intégration **4.1.3 ou plus récente** recommandée pour le contrat du moteur ;
+- tests broker : **442 passed, 1 skipped, 45 subtests** ; lint profils : 0
+  erreur, 0 warning ; CI Docker E2E, Supervisor, Standalone, Image, Web UI,
+  Docs et Quality verte.
+
 # Notes de version — 1.10.3
 
 ## 1.10.3 — profil MSXH0 et cycle de vie des captures

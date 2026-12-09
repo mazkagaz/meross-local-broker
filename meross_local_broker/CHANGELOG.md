@@ -5,6 +5,34 @@
 English add-on changelog. Entries before 1.10.0 remain in
 [CHANGELOG.fr.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md).
 
+## 1.10.4 — profile capability foundation
+
+### Profile engine
+
+- the shared profile engine is synchronized from integration **4.1.3** and
+  moves to **2.7.1**;
+- profiles can declare `requires.abilities` on entities, namespaces, energy
+  and subdevice templates;
+- optional declarations are filtered before entity creation and polling;
+- profiles can declare an explicit `match.priority` tie-break;
+- the schema accepts the new declarations.
+
+### Compatibility
+
+- no broker profile, catalog or entity changes in this release;
+- existing profiles compile and behave exactly as before;
+- this release prepares MSP-3, where a capability-gated `mss` profile can be
+  introduced without breaking older integrations.
+
+### Tests
+
+- broker suite: **442 passed, 1 skipped, 45 subtests**;
+- profile lint: 0 error, 0 warning;
+- Docker E2E, Supervisor, Standalone, Image, Web UI, Docs and Quality CI green.
+
+No data migration. Updating the add-on is enough. Integration **4.1.3 or
+newer** is recommended for the shared profile-engine contract.
+
 ## 1.10.3 — MSXH0 profile and capture lifecycle
 
 ### Device profile
