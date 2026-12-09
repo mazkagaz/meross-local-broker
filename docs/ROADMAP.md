@@ -1,6 +1,6 @@
 # Meross Local Broker — Roadmap
 
-**Last verified:** 2026-12-08
+**Last verified:** 2026-12-09
 **Current version:** 1.10.5
 
 ## Déjà livré
@@ -80,6 +80,65 @@ est dans [MSS-CAPABILITIES-REGRESSION](testing/MSS-CAPABILITIES-REGRESSION.md).
 - absence d’entités et de polling sans `Electricity` ;
 - profils exacts MSS305/MSS310/MSS110/MSXH0 inchangés ;
 - parité broker/cloud et tests fonctionnels MSS620.
+
+## Behavior modules — profil noyau et modules typés
+
+Objectif : rapprocher le comportement du broker de meross_lan sans perdre le
+catalogue signé, les identités stables ni la séparation broker/intégration.
+
+Décisions et contrats :
+
+- [Conception avant/après](design/PROFILE-BEHAVIOR-MODULES.md)
+- [Contrat de module](specs/MODULE-BEHAVIOR-CONTRACT.md)
+- [ADR 002](architecture/ADR-002-behavior-modules.md)
+- [Plan de test](testing/BEHAVIOR-MODULES.md)
+
+Principes validés :
+
+- un seul moteur, plusieurs générations de profils ;
+- notification si un profil N-1 est utilisé ;
+- le profil liste les modules et les conditions `behavior.requires` ;
+- le profil possède ses namespaces et son polling ; le module possède ceux
+  qu’il ajoute ;
+- une entité de profil ne peut pas être remplacée par un module ;
+- aucun appareil validé ne perd son identité ou ses entités ;
+- manifeste signé des modules ;
+- manifeste compilé et rapport runtime séparé ;
+- hub hybride avec découverte contrôlée ;
+- Matter/BLE hors périmètre.
+
+| ID   | Priority | Status      | Scope                                      | Validation / notes                                                                                  |
+| ---- | -------- | ----------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| BM-0 | P0       | in-progress | Conception, ADR, contrat et plan de test   | Documents en revue ; aucun code, aucun profil modifié                                               |
+| BM-1 | P0       | planned     | Module factice et conformité du contrat    | Doit précéder tout module métier ; tests de collision, identité, erreurs et manifeste               |
+| BM-2 | P0       | planned     | Module énergie et pilote limité            | Périmètre et appareil pilote à figer ; comparaison meross_lan et validation matérielle              |
+| BM-3 | P1       | planned     | Module thermostat                          | Climate, configuration, calendriers et diagnostics ; profils existants inchangés sans activation    |
+| BM-4 | P1       | planned     | Module hub et découverte contrôlée         | Templates statiques conservés ; étude matérielle avant extension ; `ma151` et variantes à confirmer |
+| BM-5 | P2       | planned     | Modules volets, garage et lumières         | Comportements de configuration encore absents ; un module par famille, pas par modèle               |
+| BM-6 | P2       | planned     | Généralisation mesurée aux autres familles | Chaque famille passe le manifeste compilé, les tests de non-régression et la validation matérielle  |
+
+### Portes de compatibilité
+
+- aucun profil existant ne change sans activation explicite ;
+- un profil sans module doit compiler exactement comme aujourd’hui ;
+- un profil N-1 doit rester fonctionnel et déclencher une notification ;
+- un module absent ou incompatible ne doit jamais produire une application
+  partielle ;
+- aucun changement d’identité, de plateforme ou de commande validée ;
+- `requires` et propriété des namespaces validés par le linter ;
+- le manifeste de modules est signé avec le catalogue.
+
+### Tests obligatoires
+
+- module factice et tests de conformité ;
+- compilation et manifeste compilé ;
+- dispatch runtime et commandes ;
+- compatibilité ancien/nouveau broker et intégration ;
+- notification N-1 ;
+- non-régression des identités et des entités ;
+- hub statique et découverte contrôlée ;
+- parité broker/cloud ;
+- validation matérielle du pilote.
 
 ## Test review actions
 

@@ -7,6 +7,10 @@
 > `mss.optional` est livré dans le broker 1.10.5 ; aucune validation
 > matérielle n’est encore prononcée.
 
+> **Évolution 2026-12-09.** Le plan général des modules de comportement est
+> dans [BEHAVIOR-MODULES](BEHAVIOR-MODULES.md). Le plan MSS620 reste suivi
+> séparément.
+
 ## Objectif
 
 Garantir qu’une release intermédiaire du support `mss` optionnel ne modifie

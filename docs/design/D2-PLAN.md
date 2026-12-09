@@ -6,6 +6,11 @@ de trames réelles (détails : [D2.2-PLAN.md]D2.2-PLAN.md et
 [D2b-PARITY.md]D2b-PARITY.md).
 **Prérequis** : D1 terminé (broker 1.1.3, intégration 2.4.4/2.4.5).
 
+> **Évolution 2026-12-09.** Les modules de comportement prolongent ce moteur
+> sans changer les décisions D2. Voir
+> [ADR 002](../architecture/ADR-002-behavior-modules.md) et le
+> [contrat de module](../specs/MODULE-BEHAVIOR-CONTRACT.md).
+
 ## Décisions
 
 1. **`schema_version: 2`** adopté, avec une politique d’évolution additive.
