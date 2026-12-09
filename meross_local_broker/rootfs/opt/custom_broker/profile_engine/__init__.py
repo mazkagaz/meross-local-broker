@@ -13,6 +13,7 @@ from .constants import ENGINE_VERSION
 from .match import MatchContext, MatchResult, match_candidates, match_profile
 from .builtin import DEFAULT_REGISTRY
 from .modules import (
+    CalendarEventView,
     CommandRequest,
     CompileContext,
     EMPTY_REGISTRY,
@@ -39,6 +40,7 @@ from .runtime import DeviceRuntime, EntityState, SubDeviceRuntime
 
 __all__ = [
     "ENGINE_VERSION",
+    "CalendarEventView",
     "CommandRequest",
     "CommandSpec",
     "DEFAULT_REGISTRY",

@@ -29,6 +29,7 @@ FILES = (
     "paths.py",
     "registry.py",
     "runtime.py",
+    "thermostat.py",
 )
 TARGET = (
     Path(__file__).resolve().parents[1]

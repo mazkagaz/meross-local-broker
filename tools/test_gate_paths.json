@@ -96,7 +96,8 @@
         "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/__init__.py",
         "tests": [
           "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_modules.py",
-          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_energy.py"
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_energy.py",
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_thermostat.py"
         ]
       },
       {
@@ -169,7 +170,8 @@
       {
         "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/builtin.py",
         "tests": [
-          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_energy.py"
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_energy.py",
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_thermostat.py"
         ]
       },
       {
