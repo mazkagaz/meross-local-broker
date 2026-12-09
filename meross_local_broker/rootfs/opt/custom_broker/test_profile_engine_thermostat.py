@@ -44,3 +44,27 @@ def test_thermostat_module_creates_climate_entity():
     assert compiled.errors == []
     assert "climate" in compiled.entities
     assert compiled.entities["climate"].state.namespace == MODE
+
+
+def test_thermostat_calendar_reads_schedule():
+    from datetime import datetime, timezone
+    from profile_engine.runtime import DeviceRuntime
+
+    data = _profile()
+    data["behavior"][0]["options"]["calendar"] = True
+    compiled = compile_profile(
+        ProfileMeta("test.thermostat", "1", "test", None, None, data))
+    assert compiled.errors == []
+    assert "schedule" in compiled.entities
+
+    runtime = DeviceRuntime("u1", compiled)
+    runtime.dispatch("Appliance.Control.Thermostat.Schedule", "PUSH", {
+        "mon": [[60, 210]],
+    })
+    thermostat = next(
+        item for item in runtime.module_runtimes
+        if hasattr(item, "calendar_events"))
+    start = datetime(2026, 1, 5, tzinfo=timezone.utc)
+    events = thermostat.calendar_events(start, start.replace(hour=23))
+    assert events[0].summary == "21 °C"
+    assert events[0].uid == "mon#0"
