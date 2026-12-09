@@ -103,11 +103,29 @@
         },
         "hour": {
           "$ref": "#/$defs/energy_meter"
+        },
+        "requires": {
+          "$ref": "#/$defs/requires"
         }
       }
     }
   },
   "$defs": {
+    "requires": {
+      "type": "object",
+      "description": "Optional abilities required before this declaration is compiled.",
+      "additionalProperties": false,
+      "properties": {
+        "abilities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
     "match": {
       "type": "object",
       "required": ["type"],
@@ -139,6 +157,10 @@
             "type": "string",
             "pattern": "^[0-9A-Fa-f]{2}([0-9A-Fa-f]{2})*$"
           }
+        },
+        "priority": {
+          "type": "integer",
+          "description": "Optional tie-break for profiles with the same match tier and prefix."
         },
         "abilities": {
           "type": "object",
@@ -269,6 +291,9 @@
               "history"
             ],
             "description": "Semantic polling class for this namespace; required by schema v3."
+          },
+          "requires": {
+            "$ref": "#/$defs/requires"
           }
         }
       }
@@ -302,6 +327,9 @@
         },
         "quirks": {
           "$ref": "#/$defs/quirks"
+        },
+        "requires": {
+          "$ref": "#/$defs/requires"
         }
       }
     },
@@ -577,6 +605,9 @@
         },
         "quirks": {
           "$ref": "#/$defs/quirks"
+        },
+        "requires": {
+          "$ref": "#/$defs/requires"
         }
       }
     },

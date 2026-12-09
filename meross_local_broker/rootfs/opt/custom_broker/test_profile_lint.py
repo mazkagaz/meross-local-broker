@@ -275,3 +275,55 @@ class ProfileLintTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RequiresSchemaTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.validator = load_schema(DEFAULT_SCHEMA)
+
+    def lint(self, *documents):
+        return lint_documents(documents, self.validator)
+
+    def test_requires_is_accepted_on_entities_namespaces_and_energy(self):
+        data = profile(entities=[{
+            "key": "power",
+            "platform": "sensor",
+            "requires": {"abilities": ["Appliance.Control.Electricity"]},
+            "state": {
+                "namespace": "Appliance.Control.ToggleX",
+                "fields": {"value": "onoff"},
+            },
+        }])
+        data["payloads"]["Appliance.Control.ToggleX"]["requires"] = {
+            "abilities": ["Appliance.Control.Electricity"]}
+        data["energy"] = {
+            "requires": {"abilities": ["Appliance.Control.Electricity"]},
+            "source": "power",
+            "total": {"key": "energy_total"},
+            "today": {"key": "energy_today"},
+            "hour": {"key": "energy_hour"},
+        }
+
+        errors, _ = self.lint(("requires.yaml", data))
+
+        self.assertEqual(errors, [])
+
+    def test_requires_abilities_must_be_non_empty_strings(self):
+        data = profile(entities=[{
+            "key": "switch",
+            "platform": "switch",
+            "requires": {"abilities": []},
+        }])
+
+        errors, _ = self.lint(("requires-invalid.yaml", data))
+
+        self.assertTrue(errors)
+
+    def test_match_priority_must_be_an_integer(self):
+        data = profile()
+        data["match"]["priority"] = "high"
+
+        errors, _ = self.lint(("priority-invalid.yaml", data))
+
+        self.assertTrue(errors)
