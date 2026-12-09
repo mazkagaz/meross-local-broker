@@ -1,3 +1,17 @@
+# Notes de version — 1.10.6
+
+## 1.10.6 — moteur des modules de comportement
+
+- moteur de profils partagé porté en **2.8.0** ;
+- registre fermé de modules typés ;
+- manifeste moteur/modules signé dans le catalogue ;
+- raccordement des runtimes de modules aux entités déterministes et au calendrier ;
+- modules intégrés **`meross.energy@1`** et **`meross.thermostat@1`** ;
+- aucun profil broker, aucune entité et aucun polling modifiés ;
+- intégration **4.1.4 ou plus récente** recommandée pour le contrat 2.8.0 ;
+- aucune migration ; mise à jour de l’add-on suffisante ;
+- tests broker : **456 passed, 1 skipped, 46 subtests**.
+
 # Notes de version — 1.10.5
 
 ## 1.10.5 — profil MSS à électricité optionnelle
