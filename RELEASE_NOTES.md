@@ -1,3 +1,25 @@
+# Notes de version — 1.10.5
+
+## 1.10.5 — profil MSS à électricité optionnelle
+
+- ajout de **`meross.mss.optional`**, conditionné à `requires_engine: ">=2.7.1"` ;
+- sélectionné pour les MSS génériques qui annoncent ToggleX et Electricity ;
+- `match.priority: 10`, au-dessus du profil générique `meross.mss` ;
+- entités optionnelles puissance, tension, courant, consommation et énergie
+  dérivée ;
+- payload Electricity, entités optionnelles et bloc énergie conditionnés par
+  `requires.abilities` ;
+- `meross.mss`, `meross.mss305` et `meross.mss310` restent inchangés ;
+- les intégrations antérieures ignorent le nouveau profil et continuent avec
+  `meross.mss` ;
+- aucune migration ; mise à jour de l’add-on suffisante ;
+- intégration **4.1.3 ou plus récente** requise pour sélectionner le profil ;
+- MSS620 et les autres variantes MSS génériques ne sont pas encore validés
+  matériellement : les échelles Meross par défaut sont exposées, MSP-4 validera
+  la capture, les abilities et la charge utile électrique ;
+- tests broker : **448 passed, 1 skipped, 46 subtests** ; lint profils : 0
+  erreur, 0 warning.
+
 # Notes de version — 1.10.4
 
 ## 1.10.4 — fondation des capacités de profil

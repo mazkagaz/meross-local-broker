@@ -5,6 +5,35 @@
 English add-on changelog. Entries before 1.10.0 remain in
 [CHANGELOG.fr.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md).
 
+## 1.10.5 — optional MSS electricity profile
+
+### Device profile
+
+- add **`meross.mss.optional`**, gated by `requires_engine: ">=2.7.1"`;
+- selected for generic MSS devices advertising both ToggleX and Electricity;
+- explicit `match.priority: 10`, above the generic `meross.mss` profile;
+- optional power, voltage, current, consumption and derived energy entities;
+- the Electricity payload, optional entities and energy block are gated by
+  `requires.abilities`;
+- `meross.mss`, `meross.mss305` and `meross.mss310` remain unchanged;
+- older integrations skip the new profile and keep using `meross.mss`.
+
+### Compatibility
+
+- no migration; updating the add-on is enough;
+- integration **4.1.3 or newer** is required to select the optional profile;
+- MSS620 and other generic MSS variants are not yet hardware-validated:
+  default Meross scales are exposed, and MSP-4 will validate capture, abilities
+  and electrical payloads.
+
+### Tests
+
+- broker suite: **448 passed, 1 skipped, 46 subtests**;
+- optional profile selection and fallback covered;
+- exact `mss310` precedence covered;
+- compilation with and without Electricity covered;
+- profile lint: 0 error, 0 warning.
+
 ## 1.10.4 — profile capability foundation
 
 ### Profile engine
