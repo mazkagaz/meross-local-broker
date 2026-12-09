@@ -20,6 +20,7 @@ pour les formats et les contrats.
 - [Vue d’ensemble](architecture/OVERVIEW.md)
 - [D0 — Architecture cible](architecture/D0-ARCHITECTURE.md)
 - [Diagramme](architecture/arch.drawio)
+- [ADR 002 — Modules de comportement](architecture/ADR-002-behavior-modules.md)
 
 ### Spécifications
 
@@ -28,10 +29,12 @@ pour les formats et les contrats.
 - [Format de capture](specs/CAPTURE-FORMAT.md)
 - [Volets MRS100](specs/MRS100.md)
 - [Prise MSS110](specs/MSS110.md)
+- [Contrat de module de comportement](specs/MODULE-BEHAVIOR-CONTRACT.md)
 
 ### Conception
 
 - [D2 — Schéma et moteur](design/D2-PLAN.md)
+- [Profils et modules de comportement — avant/après](design/PROFILE-BEHAVIOR-MODULES.md)
 - [Profils, télémétrie, horloge et énergie](design/PROFILE-TELEMETRY.md)
 - [D2.2 — Chemins, matching, compilation](design/D2.2-PLAN.md)
 - [D2b — Parité du catalogue](design/D2b-PARITY.md)
@@ -58,6 +61,7 @@ pour les formats et les contrats.
 - [Scénarios fonctionnels F1–F8](testing/FUNCTIONAL-TESTS.md)
 - [Matrice de traçabilité](testing/TRACEABILITY.md)
 - [MSS capabilities — non-régression](testing/MSS-CAPABILITIES-REGRESSION.md)
+- [Modules de comportement — plan de test](testing/BEHAVIOR-MODULES.md)
 - [Environnement de test Docker (HA Container + broker)](../tests/docker/README.md)
 - [Test E2E sous Supervisor réel](../tests/supervisor/README.md)
 

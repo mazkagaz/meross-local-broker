@@ -4,6 +4,12 @@
 **schéma 2 rédigé** (voir [D2-PLAN.md]../design/D2-PLAN.md).
 **Portée** : broker, intégration Home Assistant, pairer.
 
+> **Évolution 2026-12-09.** La cible ajoute des modules de comportement typés au
+> moteur de profils. Voir
+> [ADR 002](ADR-002-behavior-modules.md), la
+> [conception avant/après](../design/PROFILE-BEHAVIOR-MODULES.md) et le
+> [contrat de module](../specs/MODULE-BEHAVIOR-CONTRACT.md).
+
 ## Contexte
 
 La suite actuelle fonctionne de bout en bout sans cloud, mais :
