@@ -66,7 +66,7 @@ EOF
 docker run --rm --entrypoint python3 -e PYTHONPATH=/opt/custom_broker \
     "$BROKER_IMAGE" - <<'PYENGINE'
 import profile_engine
-assert profile_engine.ENGINE_VERSION == "2.7.0"
+assert profile_engine.ENGINE_VERSION == "2.7.1"
 print("engine version: OK")
 PYENGINE
 
