@@ -107,15 +107,15 @@ Principes validés :
 - hub hybride avec découverte contrôlée ;
 - Matter/BLE hors périmètre.
 
-| ID   | Priority | Status      | Scope                                      | Validation / notes                                                                                  |
-| ---- | -------- | ----------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| BM-0 | P0       | in-progress | Conception, ADR, contrat et plan de test   | Documents en revue ; aucun code, aucun profil modifié                                               |
-| BM-1 | P0       | planned     | Module factice et conformité du contrat    | Doit précéder tout module métier ; tests de collision, identité, erreurs et manifeste               |
-| BM-2 | P0       | planned     | Module énergie et pilote limité            | Périmètre et appareil pilote à figer ; comparaison meross_lan et validation matérielle              |
-| BM-3 | P1       | planned     | Module thermostat                          | Climate, configuration, calendriers et diagnostics ; profils existants inchangés sans activation    |
-| BM-4 | P1       | planned     | Module hub et découverte contrôlée         | Templates statiques conservés ; étude matérielle avant extension ; `ma151` et variantes à confirmer |
-| BM-5 | P2       | planned     | Modules volets, garage et lumières         | Comportements de configuration encore absents ; un module par famille, pas par modèle               |
-| BM-6 | P2       | planned     | Généralisation mesurée aux autres familles | Chaque famille passe le manifeste compilé, les tests de non-régression et la validation matérielle  |
+| ID   | Priority | Status  | Scope                                      | Validation / notes                                                                                  |
+| ---- | -------- | ------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| BM-0 | P0       | done    | Conception, ADR, contrat et plan de test   | Documents fusionnés ; aucun code, aucun profil modifié                                              |
+| BM-1 | P0       | planned | Module factice et conformité du contrat    | Doit précéder tout module métier ; tests de collision, identité, erreurs et manifeste               |
+| BM-2 | P0       | planned | Module énergie et pilote limité            | Périmètre et appareil pilote à figer ; comparaison meross_lan et validation matérielle              |
+| BM-3 | P1       | planned | Module thermostat                          | Climate, configuration, calendriers et diagnostics ; profils existants inchangés sans activation    |
+| BM-4 | P1       | planned | Module hub et découverte contrôlée         | Templates statiques conservés ; étude matérielle avant extension ; `ma151` et variantes à confirmer |
+| BM-5 | P2       | planned | Modules volets, garage et lumières         | Comportements de configuration encore absents ; un module par famille, pas par modèle               |
+| BM-6 | P2       | planned | Généralisation mesurée aux autres familles | Chaque famille passe le manifeste compilé, les tests de non-régression et la validation matérielle  |
 
 ### Portes de compatibilité
 

@@ -11,6 +11,15 @@ from .compiler import (
 )
 from .constants import ENGINE_VERSION
 from .match import MatchContext, MatchResult, match_candidates, match_profile
+from .modules import (
+    CommandRequest,
+    CompileContext,
+    ModuleContractError,
+    ModuleDefinition,
+    ModuleRegistry,
+    RuntimeContext,
+    SubDeviceDiscovery,
+)
 from .models import (
     CommandSpec,
     CompiledProfile,
@@ -28,7 +37,9 @@ from .runtime import DeviceRuntime, EntityState, SubDeviceRuntime
 
 __all__ = [
     "ENGINE_VERSION",
+    "CommandRequest",
     "CommandSpec",
+    "CompileContext",
     "CompiledProfile",
     "DeviceRuntime",
     "EntitySpec",
@@ -37,12 +48,17 @@ __all__ = [
     "MISSING",
     "MatchContext",
     "MatchResult",
+    "ModuleContractError",
+    "ModuleDefinition",
+    "ModuleRegistry",
     "NamespaceSpec",
     "PollingSpec",
     "ProfileCompiler",
     "ProfileMeta",
     "ProfileRegistry",
+    "RuntimeContext",
     "StateSpec",
+    "SubDeviceDiscovery",
     "SubDeviceRuntime",
     "SubDeviceTemplate",
     "compile_profile",

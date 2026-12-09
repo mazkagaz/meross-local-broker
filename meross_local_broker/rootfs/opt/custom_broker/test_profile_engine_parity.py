@@ -16,6 +16,7 @@ FILES = (
     "constants.py",
     "match.py",
     "models.py",
+    "modules.py",
     "paths.py",
     "registry.py",
     "runtime.py",
@@ -45,7 +46,7 @@ class SharedProfileEngineTest(unittest.TestCase):
                     f"{profile_id} exposes no entity or template")
 
     def test_release_engine_version_is_installed(self):
-        self.assertEqual(profile_engine.ENGINE_VERSION, "2.7.1")
+        self.assertEqual(profile_engine.ENGINE_VERSION, "2.8.0")
 
     def test_content_policy_is_compiled(self):
         data = ProfileCatalog(str(PROFILES)).profiles["meross.mss310"]

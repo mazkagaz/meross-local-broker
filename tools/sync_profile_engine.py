@@ -23,6 +23,7 @@ FILES = (
     "constants.py",
     "match.py",
     "models.py",
+    "modules.py",
     "paths.py",
     "registry.py",
     "runtime.py",
