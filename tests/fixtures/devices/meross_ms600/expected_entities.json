@@ -1,0 +1,119 @@
+[
+  {
+    "capabilities": null,
+    "channel": 0,
+    "channel_template": false,
+    "commands": {},
+    "device": "hub",
+    "device_class": "distance",
+    "entity_category": null,
+    "key": "distance",
+    "legacy_classifiers": [],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Presence distance",
+    "platform": "sensor",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": null,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": null,
+          "path": "latest[0].data.presence[0].distance",
+          "scale": 0.001
+        }
+      },
+      "namespace": "Appliance.Control.Sensor.LatestX",
+      "scale": null,
+      "select_key": null,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": null,
+    "uid": "distance",
+    "unit": "m"
+  },
+  {
+    "capabilities": null,
+    "channel": 0,
+    "channel_template": false,
+    "commands": {},
+    "device": "hub",
+    "device_class": "illuminance",
+    "entity_category": null,
+    "key": "illuminance",
+    "legacy_classifiers": [],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Illuminance",
+    "platform": "sensor",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": null,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": null,
+          "path": "latest[0].data.light[0].value",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Control.Sensor.LatestX",
+      "scale": null,
+      "select_key": null,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": null,
+    "uid": "illuminance",
+    "unit": "lx"
+  },
+  {
+    "capabilities": null,
+    "channel": 0,
+    "channel_template": false,
+    "commands": {},
+    "device": "hub",
+    "device_class": null,
+    "entity_category": "diagnostic",
+    "key": "presence",
+    "legacy_classifiers": [],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Presence",
+    "platform": "sensor",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": null,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": null,
+          "path": "latest[0].data.presence[0].value",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Control.Sensor.LatestX",
+      "scale": null,
+      "select_key": null,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": null,
+    "uid": "presence",
+    "unit": null
+  }
+]

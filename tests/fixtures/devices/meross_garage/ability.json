@@ -1,0 +1,6 @@
+{
+  "abilities": ["Appliance.GarageDoor.State"],
+  "namespaces": ["Appliance.GarageDoor.State"],
+  "source": "profile-declaration",
+  "status": "reported"
+}

@@ -1,0 +1,34 @@
+{
+  "light": {
+    "set_brightness": {
+      "namespace": "Appliance.Control.Light",
+      "payload": {
+        "channel": "$channel",
+        "light": {
+          "luminance": "$value"
+        }
+      },
+      "value_scale": null
+    },
+    "turn_off": {
+      "namespace": "Appliance.Control.Light",
+      "payload": {
+        "channel": "$channel",
+        "light": {
+          "onoff": 0
+        }
+      },
+      "value_scale": null
+    },
+    "turn_on": {
+      "namespace": "Appliance.Control.Light",
+      "payload": {
+        "channel": "$channel",
+        "light": {
+          "onoff": 1
+        }
+      },
+      "value_scale": null
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "abilities": [
+    "Appliance.RollerShutter.Position",
+    "Appliance.RollerShutter.State"
+  ],
+  "namespaces": [
+    "Appliance.RollerShutter.Position",
+    "Appliance.RollerShutter.State"
+  ],
+  "source": "profile-declaration",
+  "status": "reported"
+}

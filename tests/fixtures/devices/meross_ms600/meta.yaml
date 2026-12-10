@@ -1,0 +1,6 @@
+abilities:
+  - Appliance.Control.Sensor.LatestX
+namespaces:
+  - Appliance.Control.Sensor.LatestX
+source: profile-declaration
+status: reported

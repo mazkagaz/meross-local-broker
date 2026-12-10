@@ -1,0 +1,6 @@
+abilities:
+  - Appliance.Control.Fan
+namespaces:
+  - Appliance.Control.Fan
+source: profile-declaration
+status: reported

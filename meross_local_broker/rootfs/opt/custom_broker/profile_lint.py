@@ -9,20 +9,66 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Tuple
 
 import jsonschema
 import yaml
+from packaging.version import InvalidVersion, Version
 
 DEFAULT_SCHEMA = Path(__file__).with_name("device_profiles") / "schema.json"
+_PROFILE_LINT_PARENTS = Path(__file__).resolve().parents
+DEFAULT_SCHEMA_V4 = (
+    _PROFILE_LINT_PARENTS[4] / "docs" / "schemas" / "profile-v4.schema.json"
+    if len(_PROFILE_LINT_PARENTS) > 4
+    else Path(__file__).with_name("__no_schema4__")
+)
 DEFAULT_PROFILES = Path(__file__).with_name("device_profiles")
+_ENGINE_REQUIREMENT_RE = re.compile(r"^\s*>=\s*([0-9][0-9A-Za-z.\-]*)\s*$")
 
 
 def load_schema(path: Path) -> jsonschema.Draft202012Validator:
     schema = json.loads(path.read_text(encoding="utf-8"))
     jsonschema.Draft202012Validator.check_schema(schema)
     return jsonschema.Draft202012Validator(schema)
+
+
+def _check_entity_keys(entities: Iterable[dict], scope: str,
+                       errors: List[str]) -> None:
+    keys = set()
+    for entity in entities:
+        key = entity.get("key")
+        if key in keys:
+            errors.append(f"{scope}: duplicate entity key {key!r}")
+        keys.add(key)
+
+
+def _schema4_requires_engine(profile: Dict[str, Any]) -> bool:
+    requirement = (profile.get("profile") or {}).get("requires_engine")
+    if not isinstance(requirement, str):
+        return False
+    match = _ENGINE_REQUIREMENT_RE.fullmatch(requirement)
+    if match is None:
+        return False
+    try:
+        return Version(match.group(1)) >= Version("3.0")
+    except InvalidVersion:
+        return False
+
+
+def _check_schema4_guards(filename: str, profile: Dict[str, Any],
+                          errors: List[str]) -> None:
+    if not _schema4_requires_engine(profile):
+        errors.append(
+            f"{filename}: schema 4 requires profile.requires_engine >=3.0")
+    module_names = set()
+    for module in profile.get("modules") or []:
+        name = module.get("name")
+        if name in module_names:
+            errors.append(f"{filename}: duplicate module {name!r}")
+        module_names.add(name)
+    _check_entity_keys(profile.get("entities") or [], filename, errors)
 
 
 def _check_scope(entities: Iterable[dict], payloads: Dict[str, Any],
@@ -65,15 +111,24 @@ def _warn_legacy_content(filename: str, scope: str,
 
 def lint_documents(
         documents: Iterable[Tuple[str, dict]],
-        validator: jsonschema.Draft202012Validator
+        validator: jsonschema.Draft202012Validator,
+        schema4_validator: jsonschema.Draft202012Validator | None = None,
 ) -> Tuple[List[str], List[str]]:
     errors: List[str] = []
     warnings: List[str] = []
     profile_ids: Dict[str, str] = {}
 
     for filename, profile in documents:
+        version = profile.get("schema_version", 1)
+        selected = validator
+        if version == 4:
+            if schema4_validator is None:
+                errors.append(
+                    f"{filename}: schema 4 validator is not configured")
+                continue
+            selected = schema4_validator
         schema_errors = sorted(
-            validator.iter_errors(profile), key=lambda item: list(item.path))
+            selected.iter_errors(profile), key=lambda item: list(item.path))
         if schema_errors:
             for item in schema_errors:
                 path = "/".join(str(part) for part in item.path) or "<root>"
@@ -86,6 +141,19 @@ def lint_documents(
                 f"{filename}: duplicate profile id {profile_id!r} "
                 f"(already in {profile_ids[profile_id]})")
         profile_ids[profile_id] = filename
+
+        if version == 4:
+            _check_schema4_guards(filename, profile, errors)
+            subdevices = profile.get("subdevices") or []
+            if subdevices and profile.get("match", {}).get(
+                    "kind", "device") not in ("hub", "any"):
+                errors.append(
+                    f"{filename}: subdevices require match.kind hub or any")
+            for index, subdevice in enumerate(subdevices):
+                scope = f"{filename}:{profile_id}:subdevice[{index}]"
+                _check_entity_keys(
+                    subdevice.get("entities") or [], scope, errors)
+            continue
 
         payloads = profile.get("payloads") or {}
         if profile.get("schema_version", 1) < 3:
@@ -139,11 +207,16 @@ def main(argv: List[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Lint Meross device profiles")
     parser.add_argument("paths", nargs="*", default=[str(DEFAULT_PROFILES)])
     parser.add_argument("--schema", default=str(DEFAULT_SCHEMA))
+    parser.add_argument("--schema-v4", default=str(DEFAULT_SCHEMA_V4))
     args = parser.parse_args(argv)
 
     validator = load_schema(Path(args.schema))
+    schema4_path = Path(args.schema_v4)
+    schema4_validator = (
+        load_schema(schema4_path) if schema4_path.is_file() else None)
     errors, warnings = lint_documents(
-        load_documents(expand_paths(args.paths)), validator)
+        load_documents(expand_paths(args.paths)), validator,
+        schema4_validator)
 
     for warning in warnings:
         print(f"WARNING: {warning}")

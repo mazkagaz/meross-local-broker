@@ -154,8 +154,9 @@ Livrables :
 - arborescence `tests/fixtures/devices/<type>/` ;
 - fixtures pour tous les profils existants ;
 - statuts `validated/in-progress/reported/unsupported` ;
-- goldens `expected_entities.json`, `expected_commands.json`,
-  `expected_unique_ids.json` ;
+- broker : goldens `expected_entities.json`, `expected_commands.json` ;
+- cloud : `tests/fixtures/unique_ids/<profil>.json`, car le `unique_id`
+  dépend de l’UUID appareil et des règles HA ;
 - baseline générée depuis le compilateur schéma 3 actuel ;
 - waivers motivés pour les appareils non couverts.
 
@@ -163,7 +164,8 @@ Critères :
 
 - tous les profils existants ont une fixture ou un waiver ;
 - la baseline est identique avant/après M0 ;
-- un diff d’entité/commande/`unique_id` exige une revue ;
+- un diff d’entité/commande côté broker et un diff de `unique_id` côté cloud
+  exigent une revue ;
 - les appareils `validated` ne régressent pas.
 
 ### M0.6 — Compatibilité ancien/nouveau

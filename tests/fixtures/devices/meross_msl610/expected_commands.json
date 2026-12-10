@@ -1,0 +1,47 @@
+{
+  "light": {
+    "set_brightness": {
+      "namespace": "Appliance.Control.Light",
+      "payload": {
+        "channel": "$channel",
+        "light": {
+          "capacity": 4,
+          "luminance": "$value"
+        }
+      },
+      "value_scale": null
+    },
+    "set_color_temp": {
+      "namespace": "Appliance.Control.Light",
+      "payload": {
+        "channel": "$channel",
+        "light": {
+          "capacity": 6,
+          "luminance": "$brightness",
+          "temperature": "$value"
+        }
+      },
+      "value_scale": null
+    },
+    "turn_off": {
+      "namespace": "Appliance.Control.Light",
+      "payload": {
+        "channel": "$channel",
+        "light": {
+          "onoff": 0
+        }
+      },
+      "value_scale": null
+    },
+    "turn_on": {
+      "namespace": "Appliance.Control.Light",
+      "payload": {
+        "channel": "$channel",
+        "light": {
+          "onoff": 1
+        }
+      },
+      "value_scale": null
+    }
+  }
+}

@@ -400,10 +400,21 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
-      - name: Install validation-doc dependency
-        run: python3 -m pip install PyYAML==6.0.2
+      - name: Install validation-doc dependencies
+        run: python3 -m pip install PyYAML==6.0.2 jsonschema==4.23.0 packaging==26.3
       - name: Check documentation translations
         run: python3 tools/check_docs_translations.py
+      - name: Test and check schema 4 JSON files
+        run: |
+          python3 tools/test_check_json_schemas.py
+          python3 tools/check_json_schemas.py
+      - name: Test schema 4 tooling
+        run: |
+          python3 tools/test_generate_engine_manifest.py
+          python3 tools/test_check_capability_compat.py
+          python3 tools/test_check_coverage.py
+          python3 tools/test_check_device_fixtures.py
+          python3 tools/check_device_fixtures.py
       - name: Check generated SUPPORT tables
         run: |
           python3 tools/generate_support.py --check

@@ -67,3 +67,34 @@ def test_engine_manifest_direction():
     assert engine_manifest_is_newer("2.9.0") is True
     assert engine_manifest_is_newer("2.8.0") is False
     assert engine_manifest_is_newer("2.7.0") is False
+
+
+def test_schema4_profile_is_skipped_by_engine_2_8():
+    data = {
+        "schema_version": 4,
+        "profile": {
+            "id": "test.schema4",
+            "version": "1",
+            "requires_engine": ">=3.0",
+        },
+        "match": {"kind": "device", "type": ["test"]},
+        "entities": [],
+        "modules": [],
+    }
+    registry = ProfileRegistry.from_catalog({
+        "schema_version": 2,
+        "revision": "test",
+        "engine": {"version": ENGINE_VERSION, "modules": []},
+        "profiles": [{
+            "id": "test.schema4",
+            "version": "1",
+            "requires_engine": ">=3.0",
+            "source": "test",
+            "hash": "h",
+            "profile": data,
+        }],
+    })
+
+    assert registry.profiles == {}
+    assert registry.skipped[0].requires_newer_engine is True
+    assert registry.requires_integration_update is True

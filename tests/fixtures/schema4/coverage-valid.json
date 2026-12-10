@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "engine": "3.0.0",
+  "statuses": [
+    {
+      "namespace": "Appliance.Control.ToggleX",
+      "status": "covered",
+      "owner": {
+        "type": "capability",
+        "name": "meross.cap.onoff.togglex",
+        "version": "1"
+      },
+      "profiles": ["meross.mss310"]
+    }
+  ],
+  "devices": [
+    { "type": "mss310", "profile": "meross.mss310", "status": "covered" }
+  ],
+  "summary": {
+    "covered": 1,
+    "infrastructure": 0,
+    "exception": 0,
+    "unsupported": 0,
+    "unknown": 0,
+    "deprecated": 0
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "meross.msh300:subdevice:0:humidity": {},
+  "meross.msh300:subdevice:0:temperature": {},
+  "meross.msh300:subdevice:0:voltage": {},
+  "meross.msh300:subdevice:1:humidity": {},
+  "meross.msh300:subdevice:1:temperature": {},
+  "meross.msh300:subdevice:2:climate": {
+    "set_temperature": {
+      "namespace": "Appliance.Hub.Mts100.Temperature",
+      "payload": {
+        "temperature": [
+          {
+            "currentSet": "$value",
+            "id": "$id"
+          }
+        ]
+      },
+      "value_scale": 2.0
+    },
+    "turn_off": {
+      "namespace": "Appliance.Hub.Mts100.Mode",
+      "payload": {
+        "mode": [
+          {
+            "id": "$id",
+            "state": 0
+          }
+        ]
+      },
+      "value_scale": null
+    },
+    "turn_on": {
+      "namespace": "Appliance.Hub.Mts100.Mode",
+      "payload": {
+        "mode": [
+          {
+            "id": "$id",
+            "state": 1
+          }
+        ]
+      },
+      "value_scale": null
+    }
+  },
+  "meross.msh300:subdevice:3:window": {},
+  "meross.msh300:subdevice:4:water_leak": {},
+  "meross.msh300:subdevice:5:fault": {},
+  "meross.msh300:subdevice:5:interconnect": {},
+  "meross.msh300:subdevice:5:muted": {},
+  "meross.msh300:subdevice:5:smoke": {},
+  "meross.msh300:subdevice:6:duration": {
+    "set_value": {
+      "namespace": "Appliance.Config.DeviceCfg",
+      "payload": {
+        "config": [
+          {
+            "channel": 0,
+            "mstCfg": {
+              "dura": "$value"
+            },
+            "subId": "$id"
+          }
+        ]
+      },
+      "value_scale": null
+    }
+  },
+  "meross.msh300:subdevice:6:water_flow": {},
+  "meross.msh300:subdevice:6:watering": {
+    "turn_off": {
+      "namespace": "Appliance.Control.Water",
+      "payload": {
+        "control": [
+          {
+            "channel": 0,
+            "onoff": 2,
+            "subId": "$id"
+          }
+        ]
+      },
+      "value_scale": null
+    },
+    "turn_on": {
+      "namespace": "Appliance.Control.Water",
+      "payload": {
+        "control": [
+          {
+            "channel": 0,
+            "onoff": 1,
+            "subId": "$id"
+          }
+        ]
+      },
+      "value_scale": null
+    }
+  },
+  "online": {}
+}
