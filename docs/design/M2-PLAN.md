@@ -1,6 +1,6 @@
 # Plan M2 — activation pilote MSS et énergie
 
-- **Statut** : plan de conception ; implémentation non commencée.
+- **Statut** : implémenté ; release **5.1.0 / 2.1.0** en cours.
 - **Date** : 2026-12-10.
 - **Prérequis** : M1 livré en intégration **5.0.0**, broker **2.0.0**, moteur **3.0.0**.
 - **Portée** : capabilities d’énergie, entity module énergie, profils MSS110/MSS305/MSS310 en schéma 4.
@@ -63,8 +63,8 @@ Le module fournit :
 - `power` (sensor, W) ;
 - `voltage` (sensor, V) ;
 - `current` (sensor, A) ;
-- `consumption` (sensor, kWh) ;
-- `energy` (sensor, kWh), alimenté par l’accumulateur générique.
+- `consumption` (sensor, kWh), optionnel ;
+- `energy_total`, `energy_today` et `energy_hour` (sensors kWh), dérivés par l’accumulateur générique comme en schéma 3.
 
 Composition proposée :
 
@@ -85,7 +85,7 @@ M2 active uniquement des **profils exacts** pour les modèles validés.
 
 ### M2-C — `mss310` exact
 
-Profil schéma 4 `meross.mss310` :
+Profil schéma 4 additionnel `meross.mss310.v4` :
 
 - `modules: [meross.toggle, meross.energy]` ;
 - switch et entités énergie ;
@@ -94,7 +94,7 @@ Profil schéma 4 `meross.mss310` :
 
 ### M2-D — `mss305` exact
 
-Profil schéma 4 `meross.mss305` :
+Profil schéma 4 additionnel `meross.mss305.v4` :
 
 - switch + énergie ;
 - mêmes entités que le profil schéma 3 validé ;
@@ -102,7 +102,7 @@ Profil schéma 4 `meross.mss305` :
 
 ### M2-E — `mss110` exact
 
-Profil schéma 4 `meross.mss110` :
+Profil schéma 4 additionnel `meross.mss110.v4` :
 
 - **switch uniquement** ;
 - **aucune entité énergie** : la capture MSS110 du 2026-11-29 ne contient que
@@ -125,7 +125,9 @@ lorsque tous les types qu’il matche auront une fixture et une parité validée
 
 M2 introduit le moteur **3.1.0** :
 
-- les profils M2 portent `requires_engine: ">=3.1"` ;
+- les profils M2 portent `requires_engine: ">=3.1"` et `match.priority: 100` ;
+- les profils schéma 3 `mss305`, `mss310` et le profil générique `mss` restent dans le catalogue ;
+- l’intégration 5.1 sélectionne les profils v4 par priorité ; l’intégration 5.0 les saute et retombe sur le schéma 3 ;
 - l’intégration **5.0.0** (moteur 3.0.0) saute ces profils ;
 - l’intégration **5.1.0** (moteur 3.1.0) les charge ;
 - le broker **2.1.0** sert schéma 3 et 4 ;
@@ -214,9 +216,9 @@ puis comparés, pas recopiés à la main.
 | ---- | ---------------------------------------------- | --------- |
 | M2-A | capabilities énergie + tests                   | M1        |
 | M2-B | entity module `meross.energy` + tests          | M2-A      |
-| M2-C | profil `mss310` schéma 4 + goldens             | M2-B      |
-| M2-D | profil `mss305` schéma 4 + goldens             | M2-C      |
-| M2-E | profil `mss110` schéma 4 + goldens             | M2-D      |
+| M2-C | profil additionnel `mss310.v4` + goldens       | M2-B      |
+| M2-D | profil additionnel `mss305.v4` + goldens       | M2-C      |
+| M2-E | profil additionnel `mss110.v4` + goldens       | M2-D      |
 | M2-F | moteur 3.1.0, activation gate et compatibilité | M2-C/D/E  |
 | M2-G | release 5.1.0 / 2.1.0, changelogs, pins        | M2-F      |
 

@@ -5,6 +5,31 @@
 English add-on changelog. Entries before 1.10.0 remain in
 [CHANGELOG.fr.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md).
 
+## 2.1.0 — schema 4 MSS energy pilot
+
+### Profile engine
+
+- sync the shared engine with integration **5.1.0** and engine **3.1.0**;
+- add `meross.cap.energy.electricity`, `electricityx`, `consumptionx` and `consumptionh`;
+- add the `meross.energy` entity module with power, voltage, current, consumption and derived energy outputs;
+- add the exact schema 4 profiles `meross.mss310.v4`, `meross.mss305.v4` and `meross.mss110.v4`;
+- keep schema 3 profiles in the catalog as the fallback for older integrations and rollback;
+- select v4 profiles through `match.priority`; the generic `mss` profile remains on schema 3.
+
+### Compatibility
+
+- integration **5.1.0** activates the v4 MSS profiles;
+- integration **5.0.0** skips them and continues on schema 3;
+- MSS110 is switch-only because its capture has no `Electricity`; MSS305 has no consumption entity;
+- MSS entity keys, platforms, channels, classifiers and `unique_id` values are unchanged;
+- no data migration is required.
+
+### Tests
+
+- broker suite: **488 passed, 1 skipped, 49 subtests**;
+- schema 3/schema 4 EntitySpec parity for MSS110, MSS305 and MSS310;
+- Docker E2E, Supervisor, Standalone, Image, Web UI, Docs and Quality CI green.
+
 ## 2.0.0 — schema 4 socle: shared capabilities, engine 3.0 and manifest
 
 ### Profile engine
