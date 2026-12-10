@@ -5,6 +5,30 @@
 English add-on changelog. Entries before 1.10.0 remain in
 [CHANGELOG.fr.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md).
 
+## 2.0.0 — schema 4 socle: shared capabilities, engine 3.0 and manifest
+
+### Profile engine
+
+- sync the shared engine with integration **5.0.0**;
+- add the schema 4 capability registry and `meross.cap.onoff.togglex`;
+- add the entity-module registry and the `meross.toggle` pilot;
+- add the schema 4 pilot compiler and engine 3.0 dispatch;
+- load schema 4 profiles from the catalog and serve the generated engine manifest.
+
+### Compatibility
+
+- schema 3 profiles keep their existing compiler, entities and `unique_id` values;
+- no production schema 4 profile is activated in this release;
+- integration **5.0.0** is recommended; integration **4.1.7** remains compatible in schema 3 mode;
+- no data migration is required; updating the add-on is enough;
+- broker 2.0 serves schema 3 and schema 4 catalogs.
+
+### Tests
+
+- broker suite: **481 passed, 1 skipped, 46 subtests**;
+- Docker E2E, Supervisor, Standalone, Image, Web UI, Docs and Quality CI green;
+- schema 4 engine functional test included in Docker E2E.
+
 ## 1.10.9 — cover and garage modules, update-notification fix
 
 ### Profile engine

@@ -166,16 +166,16 @@ Décisions et contrats :
 - [Exceptions et quirks](specs/EXCEPTIONS-AND-QUIRKS.md)
 - [Compatibilité de release](specs/RELEASE-COMPATIBILITY.md)
 
-| ID   | Priority | Status      | Scope                                                                       | Validation / notes                                                                                                             |
-| ---- | -------- | ----------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| S4-0 | P0       | in-progress | ADR, specs, schémas JSON, journal de décisions                              | Docs et outillage M0 en place (schémas, manifeste, compatibilité, couverture, fixtures) ; PR en attente ; aucun profil modifié |
-| S4-1 | P0       | in-progress | Moteur 3.0, schéma 4, legacy v3, M1 socle 5.0/2.0                           | M1-A/B/C : capabilities, compilateur pilote, engine 3.0 et manifeste ; pas d’activation production                             |
-| S4-2 | P0       | planned     | Pilote `meross.toggle` + `meross.cap.onoff`, `meross.energy` + capabilities | MSS/MSS310, goldens entités/commandes/`unique_id`                                                                              |
-| S4-3 | P1       | planned     | `light`, `thermostat`, `hub`, `cover`, `garage`                             | Matrice complète, fixtures par appareil, validation matérielle                                                                 |
-| S4-4 | P1       | planned     | Retrait du chemin schéma 3, M4 6.0/3.0                                      | N-1, migration documentée                                                                                                      |
-| S4-5 | P0       | planned     | Matrice de compatibilité et garde `requires_engine`                         | Ancien/nouveau moteur, catalogue schéma 2, downgrade, pins                                                                     |
-| S4-6 | P1       | planned     | Fixtures `validated/in-progress/reported`                                   | Goldens par appareil, waivers motivés                                                                                          |
-| S4-7 | P1       | planned     | Matrice de couverture et gates CI                                           | `check_coverage.py`, rapport JSON/Markdown, hash signé                                                                         |
+| ID   | Priority | Status      | Scope                                                                       | Validation / notes                                                                                 |
+| ---- | -------- | ----------- | --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| S4-0 | P0       | done        | ADR, specs, schémas JSON, journal de décisions                              | Docs et outillage M0 livrés ; aucun profil modifié                                                 |
+| S4-1 | P0       | in-progress | Moteur 3.0, schéma 4, legacy v3, M1 socle 5.0/2.0                           | M1-A/B/C : capabilities, compilateur pilote, engine 3.0 et manifeste ; pas d’activation production |
+| S4-2 | P0       | planned     | Pilote `meross.toggle` + `meross.cap.onoff`, `meross.energy` + capabilities | MSS/MSS310, goldens entités/commandes/`unique_id`                                                  |
+| S4-3 | P1       | planned     | `light`, `thermostat`, `hub`, `cover`, `garage`                             | Matrice complète, fixtures par appareil, validation matérielle                                     |
+| S4-4 | P1       | planned     | Retrait du chemin schéma 3, M4 6.0/3.0                                      | N-1, migration documentée                                                                          |
+| S4-5 | P0       | planned     | Matrice de compatibilité et garde `requires_engine`                         | Ancien/nouveau moteur, catalogue schéma 2, downgrade, pins                                         |
+| S4-6 | P1       | planned     | Fixtures `validated/in-progress/reported`                                   | Goldens par appareil, waivers motivés                                                              |
+| S4-7 | P1       | planned     | Matrice de couverture et gates CI                                           | `check_coverage.py`, rapport JSON/Markdown, hash signé                                             |
 
 ### Portes de compatibilité
 
