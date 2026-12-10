@@ -88,7 +88,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: mazkagaz/meross-local-cloud
-          ref: 59096b676e913a68d0453fa3dd4ac1954ea82a26
+          ref: 217c687b337e15483353a226fd8d18886005c421
           path: cloud-src
 
       - uses: actions/setup-python@v7
@@ -160,7 +160,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: mazkagaz/meross-local-cloud
-          ref: 59096b676e913a68d0453fa3dd4ac1954ea82a26
+          ref: 217c687b337e15483353a226fd8d18886005c421
           path: cloud-src
 
       - uses: actions/setup-python@v7
@@ -260,7 +260,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: mazkagaz/meross-local-cloud
-          ref: 59096b676e913a68d0453fa3dd4ac1954ea82a26
+          ref: 217c687b337e15483353a226fd8d18886005c421
           path: cloud-src
 
       - uses: actions/setup-python@v7
