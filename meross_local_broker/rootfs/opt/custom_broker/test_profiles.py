@@ -84,7 +84,7 @@ class ProfileCatalogTest(unittest.TestCase):
         catalog = ProfileCatalog(str(PROFILES))
         data = catalog.profiles["meross.mss.optional"]
 
-        self.assertEqual(data["profile"]["requires_engine"], ">=2.7.1")
+        self.assertEqual(data["profile"]["requires_engine"], "<2.8")
         self.assertEqual(data["match"]["priority"], 10)
         self.assertEqual(data["match"]["type"][0], "mss")
         self.assertIn(

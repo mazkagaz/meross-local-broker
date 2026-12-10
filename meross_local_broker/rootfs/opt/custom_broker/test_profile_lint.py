@@ -355,3 +355,17 @@ class BehaviorSchemaTest(unittest.TestCase):
         errors, _ = self.lint(("behavior-invalid.yaml", data))
 
         self.assertTrue(errors)
+
+
+class RequiresEngineRangeTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.validator = load_schema(DEFAULT_SCHEMA)
+
+    def test_requires_engine_accepts_an_upper_bound(self):
+        data = profile()
+        data["profile"]["requires_engine"] = "<2.8"
+
+        errors, _ = lint_documents([("range.yaml", data)], self.validator)
+
+        self.assertEqual(errors, [])

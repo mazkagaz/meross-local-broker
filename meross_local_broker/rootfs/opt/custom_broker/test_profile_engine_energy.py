@@ -56,3 +56,19 @@ def test_energy_module_creates_and_updates_energy():
         "electricity": {"power": 1000},
     }, sample_time=1_700_000_000) == 4
     assert runtime.entities["energy_total"].values["value"] == 0
+
+
+def test_generic_mss_compiles_energy_through_the_module():
+    import yaml
+    from pathlib import Path
+    from profile_engine import ProfileMeta, compile_profile
+
+    data = yaml.safe_load((
+        Path(__file__).with_name("device_profiles") / "mss.yaml").read_text())
+    compiled = compile_profile(ProfileMeta(
+        "meross.mss", data["profile"]["version"], "test", None, None, data),
+        abilities=["Appliance.Control.ToggleX", ELECTRICITY])
+
+    assert compiled.errors == []
+    assert "energy_total" in compiled.entities
+    assert compiled.modules == ("meross.energy@1",)
