@@ -14,8 +14,7 @@ import jsonschema
 import yaml
 
 from logger import get_logger
-from profile_engine import ENGINE_VERSION
-from profile_engine.builtin import DEFAULT_REGISTRY
+from profile_engine import build_engine_manifest
 from profile_signing import ALGORITHM, sign
 
 _LOG = get_logger(__name__)
@@ -60,23 +59,28 @@ class ProfileCatalog:
         self._load()
 
     def _load(self) -> None:
-        schema_path = os.path.join(self.directory, "schema.json")
-        try:
-            with open(schema_path, "r", encoding="utf-8") as handle:
-                schema = json.load(handle)
-            jsonschema.Draft202012Validator.check_schema(schema)
-            validator = jsonschema.Draft202012Validator(schema)
-        except Exception as ex:  # noqa: BLE001 - keep the broker available
-            self.errors.append({"file": "schema.json", "error": str(ex)})
-            _LOG.error("Device profile schema is unusable: %s", ex)
-            self.revision = hashlib.sha256(_canonical({})).hexdigest()
-            return
+        validators = {}
+        for version, filename in ((3, "schema.json"), (4, "schema_v4.json")):
+            schema_path = os.path.join(self.directory, filename)
+            if version == 4 and not os.path.isfile(schema_path):
+                continue
+            try:
+                with open(schema_path, "r", encoding="utf-8") as handle:
+                    schema = json.load(handle)
+                jsonschema.Draft202012Validator.check_schema(schema)
+                validators[version] = jsonschema.Draft202012Validator(schema)
+            except Exception as ex:  # noqa: BLE001 - keep the broker available
+                self.errors.append({"file": filename, "error": str(ex)})
+                _LOG.error("Device profile schema is unusable: %s", ex)
+                if version == 3:
+                    self.revision = hashlib.sha256(_canonical({})).hexdigest()
+                    return
 
-        self._load_directory(self.directory, "bundled", validator)
+        self._load_directory(self.directory, "bundled", validators)
         if (self.overrides_directory
                 and os.path.isdir(self.overrides_directory)):
             self._load_directory(
-                self.overrides_directory, "override", validator)
+                self.overrides_directory, "override", validators)
 
         self.revision = hashlib.sha256(_canonical(self.profiles)).hexdigest()
         _LOG.info(
@@ -85,7 +89,8 @@ class ProfileCatalog:
             sum(1 for source in self.sources.values() if source == "override"),
             self.revision[:16])
 
-    def _load_directory(self, directory: str, source: str, validator) -> None:
+    def _load_directory(self, directory: str, source: str,
+                        validators: Dict[int, Any]) -> None:
         try:
             names = sorted(os.listdir(directory))
         except OSError as ex:
@@ -100,6 +105,14 @@ class ProfileCatalog:
             try:
                 with open(path, "r", encoding="utf-8") as handle:
                     data = yaml.safe_load(handle)
+                schema_version = data.get("schema_version", 1)
+                if schema_version >= 4:
+                    validator = validators.get(4)
+                else:
+                    validator = validators.get(3)
+                if validator is None:
+                    raise ValueError(
+                        f"no schema validator for version {schema_version}")
                 validator.validate(data)
                 profile_id = data["profile"]["id"]
                 if self.sources.get(profile_id) == source:
@@ -125,11 +138,7 @@ class ProfileCatalog:
 
     @staticmethod
     def _engine_manifest() -> Dict[str, Any]:
-        return {
-            "version": ENGINE_VERSION,
-            "module_registry": DEFAULT_REGISTRY.fingerprint,
-            "modules": list(DEFAULT_REGISTRY.manifest()),
-        }
+        return build_engine_manifest()
 
     def _body(self) -> Dict[str, Any]:
         profiles = []

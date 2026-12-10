@@ -11,7 +11,27 @@ from .compiler import (
 )
 from .constants import ENGINE_VERSION
 from .match import MatchContext, MatchResult, match_candidates, match_profile
-from .builtin import DEFAULT_REGISTRY
+from .builtin import (
+    DEFAULT_CAPABILITIES,
+    DEFAULT_ENTITY_MODULES,
+    DEFAULT_REGISTRY,
+)
+from .capabilities import (
+    CapabilityContractError,
+    CapabilityDefinition,
+    CapabilityRegistry,
+    EMPTY_CAPABILITIES,
+)
+from .entity_modules import (
+    CapabilityCandidate,
+    CapabilityGroup,
+    EMPTY_ENTITY_MODULES,
+    EntityModuleContractError,
+    EntityModuleDefinition,
+    EntityModuleRegistry,
+    EntityTemplate,
+)
+from .manifest import build_engine_manifest
 from .modules import (
     CalendarEventView,
     CommandRequest,
@@ -40,6 +60,20 @@ from .runtime import DeviceRuntime, EntityState, SubDeviceRuntime
 
 __all__ = [
     "ENGINE_VERSION",
+    "CapabilityContractError",
+    "CapabilityDefinition",
+    "CapabilityRegistry",
+    "DEFAULT_CAPABILITIES",
+    "DEFAULT_ENTITY_MODULES",
+    "EMPTY_CAPABILITIES",
+    "EMPTY_ENTITY_MODULES",
+    "EntityModuleContractError",
+    "EntityModuleDefinition",
+    "EntityModuleRegistry",
+    "EntityTemplate",
+    "CapabilityCandidate",
+    "CapabilityGroup",
+    "build_engine_manifest",
     "CalendarEventView",
     "CommandRequest",
     "CommandSpec",

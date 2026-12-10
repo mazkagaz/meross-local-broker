@@ -107,7 +107,10 @@
         "tests": [
           "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_modules.py",
           "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_energy.py",
-          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_thermostat.py"
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_thermostat.py",
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_capabilities.py",
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_compiler_v4.py",
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_parity.py"
         ]
       },
       {
@@ -174,7 +177,8 @@
         "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/compiler.py",
         "tests": [
           "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_parity.py",
-          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_energy.py"
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_energy.py",
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_compiler_v4.py"
         ]
       },
       {
@@ -184,7 +188,9 @@
           "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_energy.py",
           "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_garage.py",
           "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_thermostat.py",
-          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_hub.py"
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_hub.py",
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_capabilities.py",
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_compiler_v4.py"
         ]
       },
       {
@@ -238,6 +244,55 @@
         "tests": [
           "meross_local_broker/addon_web_ui/src/app/tuning/tuning.service.spec.ts",
           "meross_local_broker/addon_web_ui/src/app/tuning/tuning.component.spec.ts"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/capabilities.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_capabilities.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/onoff.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_capabilities.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/entity_modules.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_capabilities.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/toggle.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_capabilities.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/manifest.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_capabilities.py",
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_compiler_v4.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/compiler_v4.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_compiler_v4.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/device_profiles/schema_v4.json",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profiles.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/engine_manifest.json",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profiles.py"
         ]
       }
     ]

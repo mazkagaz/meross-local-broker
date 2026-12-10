@@ -1,0 +1,92 @@
+{
+  "capabilities": [
+    {
+      "consumes": {
+        "namespaces": ["Appliance.Control.ToggleX"]
+      },
+      "contract_hash": "0dc1f7defb2cf6d6179c8665ca7f2d31c9f20f9aa8059e6e76687e3633b8f606",
+      "name": "meross.cap.onoff.togglex",
+      "options_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "payload_shape": {
+            "enum": ["object", "array"],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "priority": 20,
+      "provides": {
+        "commands": {
+          "turn_off": {
+            "namespace": "Appliance.Control.ToggleX",
+            "payload": {
+              "togglex": {
+                "channel": "$channel",
+                "onoff": 0
+              }
+            }
+          },
+          "turn_on": {
+            "namespace": "Appliance.Control.ToggleX",
+            "payload": {
+              "togglex": {
+                "channel": "$channel",
+                "onoff": 1
+              }
+            }
+          }
+        },
+        "fields": {
+          "onoff": {
+            "type": "integer",
+            "values": [0, 1]
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.Control.ToggleX"]
+        }
+      },
+      "state": {
+        "fields": {
+          "onoff": "onoff"
+        },
+        "namespace": "Appliance.Control.ToggleX",
+        "select_key": "channel",
+        "select_path": "togglex"
+      },
+      "version": "1.0.0"
+    }
+  ],
+  "capability_fingerprint": "b91a71508c92d610d43195416d3a9a00cfa87628287925e320a01718f8ad2a4b",
+  "engine": "3.0.0",
+  "module_fingerprint": "710dd5276d7974e3261b767bd0cd2d6658552d8be6286512f8fb338e40966289",
+  "module_registry": "710dd5276d7974e3261b767bd0cd2d6658552d8be6286512f8fb338e40966289",
+  "modules": [
+    {
+      "composes": [
+        {
+          "candidates": [
+            {
+              "name": "meross.cap.onoff.togglex",
+              "priority": 20,
+              "range": "^1"
+            }
+          ],
+          "group": "onoff"
+        }
+      ],
+      "contract_hash": "61066466136b412604d88fb64285e3e12a46c1ca5b105a98f3397ab77d813398",
+      "min_engine": ">=3.0",
+      "name": "meross.toggle",
+      "provides": ["switch"],
+      "quirks": [],
+      "version": "2"
+    }
+  ],
+  "schema": 4,
+  "version": "3.0.0"
+}

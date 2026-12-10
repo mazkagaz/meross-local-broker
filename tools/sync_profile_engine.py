@@ -20,7 +20,10 @@ from pathlib import Path
 
 FILES = (
     "builtin.py",
+    "capabilities.py",
     "compiler.py",
+    "compiler_v4.py",
+    "entity_modules.py",
     "constants.py",
     "cover.py",
     "energy.py",
@@ -28,11 +31,14 @@ FILES = (
     "hub.py",
     "match.py",
     "models.py",
+    "manifest.py",
     "modules.py",
+    "onoff.py",
     "paths.py",
     "registry.py",
     "runtime.py",
     "thermostat.py",
+    "toggle.py",
 )
 TARGET = (
     Path(__file__).resolve().parents[1]

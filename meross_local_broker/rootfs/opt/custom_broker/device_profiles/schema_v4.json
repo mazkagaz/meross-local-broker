@@ -1,0 +1,476 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mazkagaz/meross-local-broker/docs/schemas/profile-v4.schema.json",
+  "title": "Meross Local device profile (v4)",
+  "description": "Declarative schema 4 profile: identity, modules, shared capabilities, signed exceptions and hub templates. Engine 3.0+ only. Every schema 4 profile must declare profile.requires_engine >=3.0.",
+  "type": "object",
+  "required": ["schema_version", "profile", "match", "entities", "modules"],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": true
+  },
+  "properties": {
+    "schema_version": {
+      "const": 4
+    },
+    "profile": {
+      "type": "object",
+      "required": ["id", "version", "requires_engine"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requires_engine": {
+          "type": "string",
+          "description": "Must satisfy >=3.0 for schema 4."
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "match": {
+      "$ref": "#/$defs/match"
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/entity"
+      }
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/module"
+      }
+    },
+    "exceptions": {
+      "$ref": "#/$defs/exceptions"
+    },
+    "payloads": {
+      "type": "object",
+      "description": "Infrastructure or profile-specific namespaces not owned by a capability.",
+      "additionalProperties": {
+        "$ref": "#/$defs/payload"
+      }
+    },
+    "subdevices": {
+      "type": "array",
+      "description": "Hub subdevice templates only.",
+      "items": {
+        "$ref": "#/$defs/subdevice"
+      }
+    }
+  },
+  "$defs": {
+    "abilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "all": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "any": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "none": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "match": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "properties": {
+        "kind": {
+          "enum": ["device", "hub", "any"],
+          "description": "Defaults to device when omitted; hub templates are device-scoped."
+        },
+        "type": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sub_type": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mac_prefix": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "abilities": {
+          "$ref": "#/$defs/abilities"
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "required": ["key", "platform"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "properties": {
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "platform": {
+          "enum": [
+            "light",
+            "switch",
+            "sensor",
+            "binary_sensor",
+            "cover",
+            "climate",
+            "fan",
+            "humidifier",
+            "number",
+            "select",
+            "button",
+            "calendar",
+            "update",
+            "media_player",
+            "siren"
+          ]
+        },
+        "channel": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "legacy_classifiers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "name": {
+          "type": "string"
+        },
+        "device": {
+          "enum": ["hub", "subdevice"]
+        },
+        "device_class": {
+          "type": "string"
+        },
+        "entity_category": {
+          "enum": ["config", "diagnostic"]
+        },
+        "unit": {
+          "type": "string"
+        },
+        "min_value": {
+          "type": "number"
+        },
+        "max_value": {
+          "type": "number"
+        },
+        "step": {
+          "type": "number"
+        },
+        "mode": {
+          "enum": ["slider", "box"]
+        },
+        "capabilities": {
+          "type": "object"
+        },
+        "raw": {
+          "type": "boolean",
+          "description": "Transitional entity without a module owner."
+        },
+        "state": {
+          "type": "object",
+          "description": "Allowed only with raw: true."
+        },
+        "commands": {
+          "type": "object",
+          "description": "Allowed only with raw: true."
+        },
+        "movement": {
+          "type": "object",
+          "description": "Allowed only with raw: true."
+        },
+        "quirks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "capabilityOptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "select": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "options": {
+          "type": "object"
+        }
+      }
+    },
+    "module": {
+      "type": "object",
+      "required": ["name", "version"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^meross\\.[a-z0-9._-]+$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "options": {
+          "type": "object",
+          "properties": {
+            "entity": {
+              "type": "string"
+            },
+            "entities": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "capabilities": {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/capabilityOptions"
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "quirks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/quirkInvocation"
+          }
+        }
+      }
+    },
+    "quirkInvocation": {
+      "type": "object",
+      "required": ["name"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["kind", "id", "date"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": ["issue", "capture", "document"]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "url": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "exceptionEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ability": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        },
+        "firmware": {
+          "type": "string"
+        },
+        "activate": {
+          "type": "string"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": ["ability"]
+        },
+        {
+          "required": ["namespace"]
+        }
+      ],
+      "required": ["reason", "evidence"]
+    },
+    "exceptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "abilities": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "add": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/exceptionEntry"
+              }
+            },
+            "ignore": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/exceptionEntry"
+              }
+            }
+          }
+        },
+        "namespaces": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "observe": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/exceptionEntry"
+              }
+            },
+            "ignore": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/exceptionEntry"
+              }
+            }
+          }
+        }
+      }
+    },
+    "payload": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "methods": {
+          "type": "array",
+          "items": {
+            "enum": ["GET", "SET", "GETACK", "SETACK", "PUSH"]
+          }
+        },
+        "content": {
+          "enum": [
+            "control",
+            "state",
+            "sensor_fast",
+            "sensor_slow",
+            "history",
+            "constant"
+          ]
+        }
+      }
+    },
+    "subdevice": {
+      "type": "object",
+      "required": ["match", "entities"],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x-": true
+      },
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "match": {
+          "$ref": "#/$defs/match"
+        },
+        "entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entity"
+          }
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/module"
+          }
+        },
+        "exceptions": {
+          "$ref": "#/$defs/exceptions"
+        },
+        "payloads": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/payload"
+          }
+        }
+      }
+    }
+  }
+}

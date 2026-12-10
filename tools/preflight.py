@@ -64,6 +64,7 @@ def docs_checks(fix: bool) -> None:
     run(["tools/check_options_docs.py"])
     run(["tools/check_json_schemas.py"])
     run(["tools/check_device_fixtures.py"])
+    run(["tools/generate_engine_manifest.py", "--check"])
     if CLOUD.is_dir() and PAIRER.is_dir():
         run(["tools/check_compat_tables.py",
              "--broker-root", str(ROOT),

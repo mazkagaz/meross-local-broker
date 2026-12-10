@@ -23,9 +23,13 @@ class EngineManifestTest(unittest.TestCase):
 
         self.assertEqual(manifest["schema"], 4)
         self.assertTrue(manifest["modules"])
-        for module in manifest["modules"]:
-            self.assertIn("contract_hash", module)
-            self.assertEqual(len(module["contract_hash"]), 64)
+        self.assertEqual(manifest["modules"][0]["name"], "meross.toggle")
+        self.assertEqual(
+            manifest["capabilities"][0]["name"],
+            "meross.cap.onoff.togglex")
+        for entry in manifest["modules"] + manifest["capabilities"]:
+            self.assertIn("contract_hash", entry)
+            self.assertEqual(len(entry["contract_hash"]), 64)
 
     def test_write_then_check(self):
         with tempfile.TemporaryDirectory() as directory:

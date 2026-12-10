@@ -52,6 +52,37 @@ class ProfileCatalogTest(unittest.TestCase):
         self.assertEqual(len(first.revision), 64)
         self.assertIn("meross.mrs100", first.profiles)
 
+    def test_schema4_profile_is_loaded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shutil.copy(PROFILES / "schema.json", root / "schema.json")
+            shutil.copy(PROFILES / "schema_v4.json", root / "schema_v4.json")
+            (root / "schema4.yaml").write_text("""
+schema_version: 4
+profile:
+  id: test.schema4
+  version: "1"
+  requires_engine: ">=3.0"
+match:
+  kind: device
+  type: [test]
+entities:
+  - key: switch
+    platform: switch
+    channel: 0
+modules:
+  - name: meross.toggle
+    version: "2"
+    options:
+      entity: switch
+""", encoding="utf-8")
+
+            catalog = ProfileCatalog(str(root), overrides_directory=str(root))
+
+        self.assertEqual(catalog.errors, [])
+        self.assertIn("test.schema4", catalog.profiles)
+        self.assertEqual(catalog.profiles["test.schema4"]["schema_version"], 4)
+
     def test_revision_payload_and_catalog_shape(self):
         catalog = ProfileCatalog(str(PROFILES))
 
@@ -67,8 +98,10 @@ class ProfileCatalogTest(unittest.TestCase):
             len(payload["engine"]["module_registry"]), 64)
         self.assertEqual(
             [item["name"] for item in payload["engine"]["modules"]],
-            ["meross.cover", "meross.energy", "meross.garage",
-             "meross.hub", "meross.thermostat"])
+            ["meross.toggle"])
+        self.assertEqual(
+            [item["name"] for item in payload["engine"]["capabilities"]],
+            ["meross.cap.onoff.togglex"])
         ids = sorted(item["id"] for item in payload["profiles"])
         self.assertEqual(ids, [
             "meross.em", "meross.garage", "meross.hp110", "meross.map100",
