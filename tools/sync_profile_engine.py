@@ -23,6 +23,7 @@ FILES = (
     "compiler.py",
     "constants.py",
     "energy.py",
+    "hub.py",
     "match.py",
     "models.py",
     "modules.py",
