@@ -70,17 +70,17 @@ schéma 4 sans cette garde.
 | 3   | 4.1.7       | 1.11   | 2.8    | schéma 3           | baseline                    |
 | 4   | 4.1.7       | 2.0    | 2.8    | schéma 3 + 4       | schéma 4 sauté, schéma 3 OK |
 | 5   | 5.0         | 2.0    | 3.0    | schéma 3 seul      | legacy via moteur 3.0       |
-| 6   | 5.0         | 2.0    | 3.0    | schéma 4 seul      | pilote M2/M3                |
+| 6   | 5.1         | 2.1    | 3.1    | schéma 4 pilote    | pilote M2                   |
 | 7   | 5.0         | 2.0    | 3.0    | catalogue schéma 4 | interdit                    |
 
 ### Découpage des releases
 
-| Étape       | Intégration | Broker | Moteur           | Contenu                                                                           |
-| ----------- | ----------- | ------ | ---------------- | --------------------------------------------------------------------------------- |
-| M1 socle    | 5.0.0       | 2.0.0  | 3.0.0 / schéma 4 | schéma, manifestes, outils ; aucune activation production                         |
-| M2 pilote   | 5.1.0       | 2.1.0  | 3.0              | `meross.toggle` + `meross.cap.onoff`, `meross.energy` + capabilities ; MSS/MSS310 |
-| M3 familles | 5.2.0       | 2.2.0  | 3.x              | light, thermostat, hub, cover, garage                                             |
-| M4 legacy   | 6.0.0       | 3.0.0  | 4.0              | retrait du chemin schéma 3                                                        |
+| Étape       | Intégration | Broker | Moteur           | Contenu                                                                                     |
+| ----------- | ----------- | ------ | ---------------- | ------------------------------------------------------------------------------------------- |
+| M1 socle    | 5.0.0       | 2.0.0  | 3.0.0 / schéma 4 | schéma, manifestes, outils ; aucune activation production                                   |
+| M2 pilote   | 5.1.0       | 2.1.0  | 3.1.0            | `meross.toggle` + `meross.cap.onoff`, `meross.energy` + capabilities ; MSS110/MSS305/MSS310 |
+| M3 familles | 5.2.0       | 2.2.0  | 3.x              | light, thermostat, hub, cover, garage                                                       |
+| M4 legacy   | 6.0.0       | 3.0.0  | 4.0              | retrait du chemin schéma 3                                                                  |
 
 ### Ordre et pins
 

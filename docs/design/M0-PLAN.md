@@ -255,13 +255,13 @@ Le plan complet reste normatif dans
 [ADR 004](../architecture/ADR-004-schema4-compatibility.md). Il est rappelé ici
 pour que M0 ne soit pas lu isolément.
 
-| Étape  | Intégration | Broker | Moteur           | Profils             | Contenu                                                                           |
-| ------ | ----------- | ------ | ---------------- | ------------------- | --------------------------------------------------------------------------------- |
-| **M0** | —           | —      | —                | —                   | socle contractuel, schémas, manifeste, outils, fixtures                           |
-| **M1** | 5.0.0       | 2.0.0  | 3.0.0 / schéma 4 | schéma 3 + 4        | moteur, manifeste, catalogue ; **aucune activation production**                   |
-| **M2** | 5.1.0       | 2.1.0  | 3.0              | pilote schéma 4     | `meross.toggle` + `meross.cap.onoff`, `meross.energy` + capabilities ; MSS/MSS310 |
-| **M3** | 5.2.0       | 2.2.0  | 3.x              | familles            | light, thermostat, hub, cover, garage                                             |
-| **M4** | 6.0.0       | 3.0.0  | 4.0              | schéma 4 généralisé | retrait du chemin schéma 3                                                        |
+| Étape  | Intégration | Broker | Moteur           | Profils             | Contenu                                                                                     |
+| ------ | ----------- | ------ | ---------------- | ------------------- | ------------------------------------------------------------------------------------------- |
+| **M0** | —           | —      | —                | —                   | socle contractuel, schémas, manifeste, outils, fixtures                                     |
+| **M1** | 5.0.0       | 2.0.0  | 3.0.0 / schéma 4 | schéma 3 + 4        | moteur, manifeste, catalogue ; **aucune activation production**                             |
+| **M2** | 5.1.0       | 2.1.0  | 3.1.0            | pilote schéma 4     | `meross.toggle` + `meross.cap.onoff`, `meross.energy` + capabilities ; MSS110/MSS305/MSS310 |
+| **M3** | 5.2.0       | 2.2.0  | 3.x              | familles            | light, thermostat, hub, cover, garage                                                       |
+| **M4** | 6.0.0       | 3.0.0  | 4.0              | schéma 4 généralisé | retrait du chemin schéma 3                                                                  |
 
 ### Ordre M1
 

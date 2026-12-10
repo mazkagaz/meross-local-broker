@@ -54,6 +54,7 @@ pour les formats et les contrats.
 - [Profils et modules de comportement — avant/après](design/PROFILE-BEHAVIOR-MODULES.md)
 - [Journal des décisions schéma 4](design/SCHEMA4-DECISION-LOG.md)
 - [Plan M0 — socle contractuel et outillage](design/M0-PLAN.md)
+- [Plan M2 — activation pilote MSS et énergie](design/M2-PLAN.md)
 - [Profils, télémétrie, horloge et énergie](design/PROFILE-TELEMETRY.md)
 - [D2.2 — Chemins, matching, compilation](design/D2.2-PLAN.md)
 - [D2b — Parité du catalogue](design/D2b-PARITY.md)
@@ -83,6 +84,7 @@ pour les formats et les contrats.
 - [Modules de comportement — plan de test](testing/BEHAVIOR-MODULES.md)
 - [Compatibilité schéma 4](testing/SCHEMA4-COMPATIBILITY.md)
 - [Fixtures et non-régression par appareil](testing/DEVICE-FIXTURES.md)
+- [Parité de migration schéma 3 → 4](testing/SCHEMA4-MIGRATION-PARITY.md)
 - [Environnement de test Docker (HA Container + broker)](../tests/docker/README.md)
 - [Test E2E sous Supervisor réel](../tests/supervisor/README.md)
 

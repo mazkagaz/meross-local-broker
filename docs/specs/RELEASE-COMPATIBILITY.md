@@ -35,7 +35,7 @@ refusent un profil schéma 4 sans cette garde.
 | 3   | 4.1.7       | 1.11   | 2.8    | schéma 3           | baseline                    |
 | 4   | 4.1.7       | 2.0    | 2.8    | schéma 3 + 4       | schéma 4 sauté, schéma 3 OK |
 | 5   | 5.0         | 2.0    | 3.0    | schéma 3 seul      | legacy via moteur 3.0       |
-| 6   | 5.0         | 2.0    | 3.0    | schéma 4 seul      | pilote M2/M3                |
+| 6   | 5.1         | 2.1    | 3.1    | schéma 4 pilote    | pilote M2                   |
 | 7   | 5.0         | 2.0    | 3.0    | catalogue schéma 4 | interdit                    |
 
 ## 4. Conditions de non-casse
@@ -53,6 +53,9 @@ refusent un profil schéma 4 sans cette garde.
 9. La configuration broker ne change pas en M1 ; sauvegarde/restauration
    testées.
 10. Les identités d’entités ne changent pas pour le schéma 3.
+11. Tout profil schéma 4 qui remplace un profil schéma 3 validé passe le test
+    de [parité de migration](../testing/SCHEMA4-MIGRATION-PARITY.md) avant
+    activation production.
 
 ## 5. Ordre de release
 
@@ -73,7 +76,7 @@ Pins :
 | Étape       | Intégration | Broker | Moteur | Contenu                                                   |
 | ----------- | ----------- | ------ | ------ | --------------------------------------------------------- |
 | M1 socle    | 5.0.0       | 2.0.0  | 3.0.0  | schéma, manifestes, outils ; aucune activation production |
-| M2 pilote   | 5.1.0       | 2.1.0  | 3.0    | toggle/onoff + energy ; MSS/MSS310                        |
+| M2 pilote   | 5.1.0       | 2.1.0  | 3.1.0  | toggle/onoff + energy ; MSS110/MSS305/MSS310              |
 | M3 familles | 5.2.0       | 2.2.0  | 3.x    | light, thermostat, hub, cover, garage                     |
 | M4 legacy   | 6.0.0       | 3.0.0  | 4.0    | retrait du chemin schéma 3                                |
 
