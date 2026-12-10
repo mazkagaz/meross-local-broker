@@ -127,6 +127,10 @@
         },
         "abilities": {
           "$ref": "#/$defs/abilities"
+        },
+        "priority": {
+          "type": "integer",
+          "description": "Higher priority wins when profiles match the same device."
         }
       }
     },
