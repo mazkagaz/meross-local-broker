@@ -19,10 +19,14 @@ from packaging.version import InvalidVersion, Version
 
 DEFAULT_SCHEMA = Path(__file__).with_name("device_profiles") / "schema.json"
 _PROFILE_LINT_PARENTS = Path(__file__).resolve().parents
-DEFAULT_SCHEMA_V4 = (
+_DOCS_SCHEMA_V4 = (
     _PROFILE_LINT_PARENTS[4] / "docs" / "schemas" / "profile-v4.schema.json"
     if len(_PROFILE_LINT_PARENTS) > 4
     else Path(__file__).with_name("__no_schema4__")
+)
+DEFAULT_SCHEMA_V4 = (
+    _DOCS_SCHEMA_V4 if _DOCS_SCHEMA_V4.is_file()
+    else Path(__file__).with_name("device_profiles") / "schema_v4.json"
 )
 DEFAULT_PROFILES = Path(__file__).with_name("device_profiles")
 _ENGINE_REQUIREMENT_RE = re.compile(r"^\s*>=\s*([0-9][0-9A-Za-z.\-]*)\s*$")

@@ -460,3 +460,9 @@ class Schema4ProfileTest(unittest.TestCase):
 
         self.assertTrue(any("validator is not configured" in error
                             for error in errors))
+
+
+def test_default_schema_v4_is_available():
+    from profile_lint import DEFAULT_SCHEMA_V4
+
+    assert DEFAULT_SCHEMA_V4.is_file()
