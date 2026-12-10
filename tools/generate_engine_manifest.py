@@ -18,8 +18,7 @@ CUSTOM = ROOT / "meross_local_broker" / "rootfs" / "opt" / "custom_broker"
 DEFAULT_OUTPUT = CUSTOM / "engine_manifest.json"
 sys.path.insert(0, str(CUSTOM))
 
-from profile_engine import ENGINE_VERSION  # noqa: E402
-from profile_engine.builtin import DEFAULT_REGISTRY  # noqa: E402
+from profile_engine import build_engine_manifest  # noqa: E402
 
 
 def canonical(value: Any) -> bytes:
@@ -32,33 +31,12 @@ def contract_hash(value: Any) -> str:
     return hashlib.sha256(canonical(value)).hexdigest()
 
 
-def _module_entry(entry: Dict[str, Any]) -> Dict[str, Any]:
-    module = {
-        "name": entry["name"],
-        "version": entry["version"],
-        "min_engine": entry["min_engine"],
-        "provides": [],
-        "composes": [],
-        "quirks": [],
-    }
-    module["contract_hash"] = contract_hash(module)
-    return module
-
-
 def build_manifest(
         capabilities: Iterable[Dict[str, Any]] = (),
         coverage_hash: str | None = None,
 ) -> Dict[str, Any]:
-    modules = [_module_entry(entry) for entry in DEFAULT_REGISTRY.manifest()]
-    manifest: Dict[str, Any] = {
-        "engine": ENGINE_VERSION,
-        "schema": 4,
-        "modules": modules,
-        "capabilities": list(capabilities),
-    }
-    if coverage_hash is not None:
-        manifest["coverage_hash"] = coverage_hash
-    return manifest
+    del capabilities  # capabilities are owned by the shared registry
+    return build_engine_manifest(coverage_hash=coverage_hash)
 
 
 def render(manifest: Dict[str, Any]) -> str:
@@ -68,8 +46,11 @@ def render(manifest: Dict[str, Any]) -> str:
 def check(output: Path, manifest: Dict[str, Any]) -> List[str]:
     if not output.is_file():
         return [f"missing {output}"]
-    expected = render(manifest)
-    if output.read_text(encoding="utf-8") != expected:
+    try:
+        actual = json.loads(output.read_text(encoding="utf-8"))
+    except Exception as error:  # noqa: BLE001 - report the manifest
+        return [f"{output}: {error}"]
+    if actual != json.loads(render(manifest)):
         return [f"{output} is stale; run tools/generate_engine_manifest.py --write"]
     return []
 

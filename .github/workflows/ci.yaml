@@ -88,7 +88,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: mazkagaz/meross-local-cloud
-          ref: 0101b1acdb7d479d28b51a357da13996f60c14b1
+          ref: bbf71fe9148b24296a4514386a0e6723d6325201
           path: cloud-src
 
       - uses: actions/setup-python@v7
@@ -160,7 +160,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: mazkagaz/meross-local-cloud
-          ref: 0101b1acdb7d479d28b51a357da13996f60c14b1
+          ref: bbf71fe9148b24296a4514386a0e6723d6325201
           path: cloud-src
 
       - uses: actions/setup-python@v7
@@ -260,7 +260,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: mazkagaz/meross-local-cloud
-          ref: 0101b1acdb7d479d28b51a357da13996f60c14b1
+          ref: bbf71fe9148b24296a4514386a0e6723d6325201
           path: cloud-src
 
       - uses: actions/setup-python@v7
@@ -268,7 +268,7 @@ jobs:
           python-version: "3.13"
 
       - name: Install the HA test client
-        run: python -m pip install --quiet aiohttp paho-mqtt==2.2.0
+        run: python -m pip install --quiet aiohttp paho-mqtt==2.2.0 packaging==26.3
 
       - name: Run the Docker end-to-end test
         env:
@@ -411,6 +411,7 @@ jobs:
       - name: Test schema 4 tooling
         run: |
           python3 tools/test_generate_engine_manifest.py
+          python3 tools/generate_engine_manifest.py --check
           python3 tools/test_check_capability_compat.py
           python3 tools/test_check_coverage.py
           python3 tools/test_check_device_fixtures.py

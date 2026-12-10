@@ -30,6 +30,18 @@
     },
     "coverage_hash": {
       "type": "string"
+    },
+    "module_fingerprint": {
+      "type": "string"
+    },
+    "capability_fingerprint": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "module_registry": {
+      "type": "string"
     }
   },
   "$defs": {
@@ -52,7 +64,9 @@
         },
         "provides": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "composes": {
           "type": "array",

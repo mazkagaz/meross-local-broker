@@ -1,0 +1,24 @@
+"""Tests for shared schema 4 capability definitions."""
+from profile_engine.capabilities import CapabilityRegistry
+from profile_engine.onoff import TOGGLEX_ONOFF
+
+
+def test_togglex_capability_manifest():
+    manifest = TOGGLEX_ONOFF.manifest()
+
+    assert manifest["name"] == "meross.cap.onoff.togglex"
+    assert "onoff" in manifest["provides"]["fields"]
+    assert len(manifest["contract_hash"]) == 64
+
+
+def test_togglex_parse_and_build():
+    assert TOGGLEX_ONOFF.parse({"togglex": {"onoff": 1}}) == {"onoff": 1}
+    assert TOGGLEX_ONOFF.build("turn_off", channel=2) == {
+        "togglex": {"channel": 2, "onoff": 0}}
+
+
+def test_entity_module_registry():
+    from profile_engine.builtin import DEFAULT_ENTITY_MODULES
+
+    assert DEFAULT_ENTITY_MODULES.get("meross.toggle", "2") is not None
+    assert DEFAULT_ENTITY_MODULES.manifest()[0]["provides"]["entities"][0]["key"] == "switch"

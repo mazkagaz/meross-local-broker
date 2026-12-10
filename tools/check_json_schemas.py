@@ -42,6 +42,16 @@ def check_schema_files(schema_dir: Path = SCHEMA_DIR) -> List[str]:
             load_schema(path)
         except Exception as error:  # noqa: BLE001 - report every schema
             errors.append(f"{path.name}: {error}")
+    runtime = (ROOT / "meross_local_broker" / "rootfs" / "opt" /
+               "custom_broker" / "device_profiles" / "schema_v4.json")
+    docs = schema_dir / "profile-v4.schema.json"
+    if runtime.is_file() and docs.is_file():
+        try:
+            if json.loads(runtime.read_text(encoding="utf-8")) != json.loads(
+                    docs.read_text(encoding="utf-8")):
+                errors.append("device_profiles/schema_v4.json is stale")
+        except Exception as error:  # noqa: BLE001 - report the copy
+            errors.append(f"schema_v4.json: {error}")
     return errors
 
 
