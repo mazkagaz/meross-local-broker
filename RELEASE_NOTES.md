@@ -1,3 +1,19 @@
+# Notes de version — 1.10.8
+
+## 1.10.8 — énergie MSS générique et retrait de mss.optional
+
+- le profil générique **`meross.mss`** utilise désormais le module **`meross.energy`** ;
+- les entités puissance, tension, courant, consommation et énergie dérivée
+  sont ajoutées uniquement si `Appliance.Control.Electricity` est annoncée ;
+- sans Electricity, `mss` ne conserve que le switch ;
+- les profils exacts `mss305` et `mss310` restent inchangés et prioritaires ;
+- `meross.mss.optional` devient legacy avec `requires_engine: "<2.8"` ;
+- les intégrations en moteur **2.8+** l’ignorent et utilisent `meross.mss` ;
+- les installations qui utilisaient `mss.optional` peuvent voir leurs entités
+  changer d’identité ; aucune migration de données n’est faite par le broker ;
+- intégration **4.1.5 ou plus récente** recommandée ;
+- tests broker : **459 passed, 1 skipped, 46 subtests**.
+
 # Notes de version — 1.10.7
 
 ## 1.10.7 — découverte contrôlée des hubs

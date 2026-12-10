@@ -5,6 +5,35 @@
 English add-on changelog. Entries before 1.10.0 remain in
 [CHANGELOG.fr.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md).
 
+## 1.10.8 — generic MSS energy and mss.optional retirement
+
+### Device profile
+
+- the generic `meross.mss` profile now uses the **`meross.energy`** module;
+- optional power, voltage, current, consumption and derived energy entities
+  are exposed only when `Appliance.Control.Electricity` is advertised;
+- without Electricity, `mss` still exposes only the switch;
+- exact `mss305` and `mss310` profiles remain unchanged and higher priority.
+
+### Migration
+
+- `meross.mss.optional` is now legacy-only with `requires_engine: "<2.8"`;
+- integrations running engine **2.8+** ignore it and use `meross.mss`;
+- installations that used `mss.optional` may see entity identities change;
+- no data migration is performed by the broker.
+
+### Compatibility
+
+- integration **4.1.5 or newer** is recommended;
+- broker **1.10.7** remains compatible with existing profiles;
+- no other profile or catalog behavior change.
+
+### Tests
+
+- broker suite: **459 passed, 1 skipped, 46 subtests**;
+- profile lint and engine parity: OK;
+- Docker E2E, Supervisor, Standalone, Image, Web UI, Docs and Quality CI green.
+
 ## 1.10.7 — controlled hub discovery
 
 ### Hub module
