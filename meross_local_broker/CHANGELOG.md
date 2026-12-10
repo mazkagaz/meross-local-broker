@@ -5,6 +5,29 @@
 English add-on changelog. Entries before 1.10.0 remain in
 [CHANGELOG.fr.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md).
 
+## 1.10.7 — controlled hub discovery
+
+### Hub module
+
+- add the built-in **`meross.hub@1`** module;
+- allow discovery only through templates already declared by the profile;
+- support controlled discovery on hub sensor and bind namespaces;
+- create runtime subdevices for discovered registered types;
+- ignore unknown subdevice types and never remove discovered subdevices automatically;
+- no production profile, catalog entity or polling change.
+
+### Compatibility
+
+- integration **4.1.5 or newer** is recommended for dynamic hub entities;
+- broker **1.10.6** remains compatible for existing profiles;
+- no data migration; updating the add-on is enough.
+
+### Tests
+
+- broker suite: **458 passed, 1 skipped, 46 subtests**;
+- profile lint and engine parity: OK;
+- Docker E2E, Supervisor, Standalone, Image, Web UI, Docs and Quality CI green.
+
 ## 1.10.6 — profile behavior module engine
 
 ### Profile engine
