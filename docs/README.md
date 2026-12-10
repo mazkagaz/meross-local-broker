@@ -53,6 +53,7 @@ pour les formats et les contrats.
 - [D2 — Schéma et moteur](design/D2-PLAN.md)
 - [Profils et modules de comportement — avant/après](design/PROFILE-BEHAVIOR-MODULES.md)
 - [Journal des décisions schéma 4](design/SCHEMA4-DECISION-LOG.md)
+- [Plan M0 — socle contractuel et outillage](design/M0-PLAN.md)
 - [Profils, télémétrie, horloge et énergie](design/PROFILE-TELEMETRY.md)
 - [D2.2 — Chemins, matching, compilation](design/D2.2-PLAN.md)
 - [D2b — Parité du catalogue](design/D2b-PARITY.md)
