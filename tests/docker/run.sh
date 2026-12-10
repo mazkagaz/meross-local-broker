@@ -65,12 +65,18 @@ EOF
 # engine version. Update this pin together with the shared engine.
 docker run --rm --entrypoint python3 -e PYTHONPATH=/opt/custom_broker \
     "$BROKER_IMAGE" - <<'PYENGINE'
+import yaml
+from pathlib import Path
 import profile_engine
 assert profile_engine.ENGINE_VERSION == "2.8.0"
 assert profile_engine.DEFAULT_REGISTRY.get("meross.energy", "1") is not None
 assert profile_engine.DEFAULT_REGISTRY.get("meross.thermostat", "1") is not None
 assert profile_engine.DEFAULT_REGISTRY.get("meross.hub", "1") is not None
-print("engine version: OK")
+mss = yaml.safe_load(Path("/opt/custom_broker/device_profiles/mss.yaml").read_text())
+assert mss["behavior"][0]["name"] == "meross.energy"
+legacy = yaml.safe_load(Path("/opt/custom_broker/device_profiles/mss_optional.yaml").read_text())
+assert legacy["profile"]["requires_engine"] == "<2.8"
+print("engine version and generic MSS: OK")
 PYENGINE
 
 # Capture lifecycle: a successful export deletes the transient session.
