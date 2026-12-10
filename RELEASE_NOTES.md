@@ -9,8 +9,10 @@
 - les profils exacts `mss305` et `mss310` restent inchangés et prioritaires ;
 - `meross.mss.optional` devient legacy avec `requires_engine: "<2.8"` ;
 - les intégrations en moteur **2.8+** l’ignorent et utilisent `meross.mss` ;
-- les installations qui utilisaient `mss.optional` peuvent voir leurs entités
-  changer d’identité ; aucune migration de données n’est faite par le broker ;
+- les entités MSS existantes conservent le même `unique_id` Home Assistant,
+  car plateforme, canal et classificateurs historiques sont inchangés ; seules
+  des entités énergie optionnelles peuvent être ajoutées ; aucune migration de
+  données n’est faite par le broker ;
 - intégration **4.1.5 ou plus récente** recommandée ;
 - tests broker : **459 passed, 1 skipped, 46 subtests**.
 

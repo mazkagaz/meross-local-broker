@@ -19,7 +19,9 @@ English add-on changelog. Entries before 1.10.0 remain in
 
 - `meross.mss.optional` is now legacy-only with `requires_engine: "<2.8"`;
 - integrations running engine **2.8+** ignore it and use `meross.mss`;
-- installations that used `mss.optional` may see entity identities change;
+- existing MSS entities keep the same Home Assistant `unique_id` because their
+  platform, channel and historical classifiers are unchanged; only optional
+  energy entities may be added;
 - no data migration is performed by the broker.
 
 ### Compatibility
