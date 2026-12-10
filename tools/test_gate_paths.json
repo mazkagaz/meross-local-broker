@@ -9,6 +9,16 @@
       "functional": false
     },
     {
+      "name": "broker-profile-schema",
+      "include": [
+        "meross_local_broker/rootfs/opt/custom_broker/device_profiles/schema.json",
+        "meross_local_broker/rootfs/opt/custom_broker/profile_lint.py"
+      ],
+      "unit": true,
+      "functional": false,
+      "test_link": true
+    },
+    {
       "name": "broker-python",
       "include": ["meross_local_broker/rootfs/opt/custom_broker/*"],
       "exclude": [

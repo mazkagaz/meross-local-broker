@@ -1,0 +1,6 @@
+{
+  "abilities": ["Appliance.Control.Light", "Appliance.Control.Spray"],
+  "namespaces": ["Appliance.Control.Light", "Appliance.Control.Spray"],
+  "source": "profile-declaration",
+  "status": "reported"
+}

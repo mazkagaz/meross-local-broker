@@ -1,0 +1,119 @@
+[
+  {
+    "capabilities": {
+      "hvac_modes": ["off", "heat", "cool", "auto"],
+      "max_temp": 35,
+      "min_temp": 5,
+      "temp_step": 0.5
+    },
+    "channel": 0,
+    "channel_template": false,
+    "commands": {
+      "set_temperature": {
+        "namespace": "Appliance.Control.Thermostat.Mode",
+        "payload": {
+          "mode": [
+            {
+              "channel": "$channel",
+              "targetTemp": "$value"
+            }
+          ]
+        },
+        "value_scale": 100.0
+      },
+      "turn_off": {
+        "namespace": "Appliance.Control.Thermostat.Mode",
+        "payload": {
+          "mode": [
+            {
+              "channel": "$channel",
+              "onoff": 0
+            }
+          ]
+        },
+        "value_scale": null
+      },
+      "turn_on": {
+        "namespace": "Appliance.Control.Thermostat.Mode",
+        "payload": {
+          "mode": [
+            {
+              "channel": "$channel",
+              "onoff": 1
+            }
+          ]
+        },
+        "value_scale": null
+      }
+    },
+    "device": "hub",
+    "device_class": null,
+    "entity_category": null,
+    "key": "climate",
+    "legacy_classifiers": [],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Thermostat",
+    "platform": "climate",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": 0,
+      "digest": null,
+      "fields": {
+        "current_temperature": {
+          "offset": null,
+          "on_values": null,
+          "path": "mode[0].currentTemp",
+          "scale": 0.01
+        },
+        "max_temp": {
+          "offset": null,
+          "on_values": null,
+          "path": "mode[0].max",
+          "scale": 0.01
+        },
+        "min_temp": {
+          "offset": null,
+          "on_values": null,
+          "path": "mode[0].min",
+          "scale": 0.01
+        },
+        "mode": {
+          "offset": null,
+          "on_values": null,
+          "path": "mode[0].mode",
+          "scale": null
+        },
+        "onoff": {
+          "offset": null,
+          "on_values": null,
+          "path": "mode[0].onoff",
+          "scale": null
+        },
+        "state": {
+          "offset": null,
+          "on_values": null,
+          "path": "mode[0].state",
+          "scale": null
+        },
+        "target_temperature": {
+          "offset": null,
+          "on_values": null,
+          "path": "mode[0].targetTemp",
+          "scale": 0.01
+        }
+      },
+      "namespace": "Appliance.Control.Thermostat.Mode",
+      "scale": null,
+      "select_key": null,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": null,
+    "uid": "climate",
+    "unit": null
+  }
+]

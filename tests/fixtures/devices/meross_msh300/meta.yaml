@@ -1,0 +1,6 @@
+abilities:
+  - Appliance.System.Online
+namespaces:
+  - Appliance.System.Online
+source: profile-declaration
+status: reported

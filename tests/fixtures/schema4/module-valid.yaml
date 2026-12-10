@@ -1,0 +1,14 @@
+name: meross.toggle
+version: "2"
+min_engine: ">=3.0"
+provides:
+  entities:
+    - key: switch
+      platform: switch
+composes:
+  - group: onoff
+    candidates:
+      - { name: meross.cap.onoff.togglex, range: "^1", priority: 20 }
+options_schema:
+  type: object
+runtime: toggle_runtime@1

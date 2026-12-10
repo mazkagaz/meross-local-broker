@@ -1,0 +1,82 @@
+[
+  {
+    "capabilities": null,
+    "channel": 0,
+    "channel_template": false,
+    "commands": {
+      "close": {
+        "namespace": "Appliance.RollerShutter.Position",
+        "payload": {
+          "position": {
+            "channel": "$channel",
+            "position": 0
+          }
+        },
+        "value_scale": null
+      },
+      "open": {
+        "namespace": "Appliance.RollerShutter.Position",
+        "payload": {
+          "position": {
+            "channel": "$channel",
+            "position": 100
+          }
+        },
+        "value_scale": null
+      },
+      "set_position": {
+        "namespace": "Appliance.RollerShutter.Position",
+        "payload": {
+          "position": {
+            "channel": "$channel",
+            "position": "$value"
+          }
+        },
+        "value_scale": null
+      },
+      "stop": {
+        "namespace": "Appliance.RollerShutter.Position",
+        "payload": {
+          "position": {
+            "channel": "$channel",
+            "position": -1
+          }
+        },
+        "value_scale": null
+      }
+    },
+    "device": "hub",
+    "device_class": null,
+    "entity_category": null,
+    "key": "cover",
+    "legacy_classifiers": [],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": null,
+    "platform": "cover",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": 0,
+      "digest": null,
+      "fields": {
+        "position": {
+          "offset": null,
+          "on_values": null,
+          "path": "position[0].position",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.RollerShutter.Position",
+      "scale": null,
+      "select_key": null,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": null,
+    "uid": "cover",
+    "unit": null
+  }
+]

@@ -1,0 +1,82 @@
+{
+  "light": {
+    "set_brightness": {
+      "namespace": "Appliance.Control.Light",
+      "payload": {
+        "channel": "$channel",
+        "light": {
+          "capacity": 4,
+          "luminance": "$value",
+          "onoff": 1
+        }
+      },
+      "value_scale": null
+    },
+    "set_rgb": {
+      "namespace": "Appliance.Control.Light",
+      "payload": {
+        "channel": "$channel",
+        "light": {
+          "capacity": 1,
+          "onoff": 1,
+          "rgb": "$value"
+        }
+      },
+      "value_scale": null
+    },
+    "turn_off": {
+      "namespace": "Appliance.Control.Light",
+      "payload": {
+        "channel": "$channel",
+        "light": {
+          "onoff": 0
+        }
+      },
+      "value_scale": null
+    },
+    "turn_on": {
+      "namespace": "Appliance.Control.Light",
+      "payload": {
+        "channel": "$channel",
+        "light": {
+          "onoff": 1
+        }
+      },
+      "value_scale": null
+    }
+  },
+  "spray": {
+    "turn_off": {
+      "namespace": "Appliance.Control.Spray",
+      "payload": {
+        "spray": {
+          "channel": "$channel",
+          "mode": 0
+        }
+      },
+      "value_scale": null
+    },
+    "turn_on": {
+      "namespace": "Appliance.Control.Spray",
+      "payload": {
+        "spray": {
+          "channel": "$channel",
+          "mode": 2
+        }
+      },
+      "value_scale": null
+    }
+  },
+  "spray_mode": {
+    "set_value": {
+      "namespace": "Appliance.Control.Spray",
+      "payload": {
+        "spray": {
+          "channel": "$channel",
+          "mode": "$value"
+        }
+      },
+      "value_scale": 1.0
+    }
+  }
+}

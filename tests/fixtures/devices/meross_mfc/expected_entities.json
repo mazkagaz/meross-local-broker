@@ -1,0 +1,63 @@
+[
+  {
+    "capabilities": {
+      "fan_modes": ["auto", "low", "medium", "high"],
+      "features": ["set_speed"]
+    },
+    "channel": 0,
+    "channel_template": false,
+    "commands": {
+      "set_speed": {
+        "namespace": "Appliance.Control.Fan",
+        "payload": {
+          "fan": [
+            {
+              "channel": "$channel",
+              "speed": "$value"
+            }
+          ]
+        },
+        "value_scale": null
+      }
+    },
+    "device": "hub",
+    "device_class": null,
+    "entity_category": null,
+    "key": "fan",
+    "legacy_classifiers": [],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Fan",
+    "platform": "fan",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": 0,
+      "digest": null,
+      "fields": {
+        "max_speed": {
+          "offset": null,
+          "on_values": null,
+          "path": "fan[0].maxSpeed",
+          "scale": null
+        },
+        "speed": {
+          "offset": null,
+          "on_values": null,
+          "path": "fan[0].speed",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Control.Fan",
+      "scale": null,
+      "select_key": null,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": null,
+    "uid": "fan",
+    "unit": null
+  }
+]

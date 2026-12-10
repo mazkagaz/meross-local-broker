@@ -1,0 +1,24 @@
+{
+  "door": {
+    "close": {
+      "namespace": "Appliance.GarageDoor.State",
+      "payload": {
+        "state": {
+          "channel": "$channel",
+          "open": 0
+        }
+      },
+      "value_scale": null
+    },
+    "open": {
+      "namespace": "Appliance.GarageDoor.State",
+      "payload": {
+        "state": {
+          "channel": "$channel",
+          "open": 1
+        }
+      },
+      "value_scale": null
+    }
+  }
+}

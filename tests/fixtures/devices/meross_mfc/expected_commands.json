@@ -1,0 +1,16 @@
+{
+  "fan": {
+    "set_speed": {
+      "namespace": "Appliance.Control.Fan",
+      "payload": {
+        "fan": [
+          {
+            "channel": "$channel",
+            "speed": "$value"
+          }
+        ]
+      },
+      "value_scale": null
+    }
+  }
+}

@@ -1,0 +1,6 @@
+abilities:
+  - Appliance.Control.Thermostat.Mode
+namespaces:
+  - Appliance.Control.Thermostat.Mode
+source: profile-declaration
+status: reported

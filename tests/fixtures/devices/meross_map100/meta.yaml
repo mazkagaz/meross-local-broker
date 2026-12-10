@@ -1,0 +1,8 @@
+abilities:
+  - Appliance.Control.Fan
+  - Appliance.Control.FilterMaintenance
+namespaces:
+  - Appliance.Control.Fan
+  - Appliance.Control.FilterMaintenance
+source: profile-declaration
+status: reported

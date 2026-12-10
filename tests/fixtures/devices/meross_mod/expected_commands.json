@@ -1,0 +1,66 @@
+{
+  "light": {
+    "set_brightness": {
+      "namespace": "Appliance.Control.Diffuser.Light",
+      "payload": {
+        "channel": "$channel",
+        "light": {
+          "luminance": "$value"
+        }
+      },
+      "value_scale": null
+    },
+    "set_rgb": {
+      "namespace": "Appliance.Control.Diffuser.Light",
+      "payload": {
+        "channel": "$channel",
+        "light": {
+          "rgb": "$value"
+        }
+      },
+      "value_scale": null
+    },
+    "turn_off": {
+      "namespace": "Appliance.Control.Diffuser.Light",
+      "payload": {
+        "channel": "$channel",
+        "light": {
+          "onoff": 0
+        }
+      },
+      "value_scale": null
+    },
+    "turn_on": {
+      "namespace": "Appliance.Control.Diffuser.Light",
+      "payload": {
+        "channel": "$channel",
+        "light": {
+          "onoff": 1
+        }
+      },
+      "value_scale": null
+    }
+  },
+  "spray": {
+    "turn_off": {
+      "namespace": "Appliance.Control.Diffuser.Spray",
+      "payload": {
+        "spray": {
+          "channel": "$channel",
+          "mode": 0
+        }
+      },
+      "value_scale": null
+    },
+    "turn_on": {
+      "namespace": "Appliance.Control.Diffuser.Spray",
+      "payload": {
+        "spray": {
+          "channel": "$channel",
+          "mode": 1
+        }
+      },
+      "value_scale": null
+    }
+  }
+}

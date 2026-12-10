@@ -1,0 +1,68 @@
+[
+  {
+    "capabilities": null,
+    "channel": null,
+    "channel_template": true,
+    "commands": {
+      "turn_off": {
+        "namespace": "Appliance.Control.ToggleX",
+        "payload": {
+          "channel": "$channel",
+          "togglex": [
+            {
+              "channel": "$channel",
+              "onoff": 0
+            }
+          ]
+        },
+        "value_scale": null
+      },
+      "turn_on": {
+        "namespace": "Appliance.Control.ToggleX",
+        "payload": {
+          "channel": "$channel",
+          "togglex": [
+            {
+              "channel": "$channel",
+              "onoff": 1
+            }
+          ]
+        },
+        "value_scale": null
+      }
+    },
+    "device": "hub",
+    "device_class": null,
+    "entity_category": null,
+    "key": "outlet",
+    "legacy_classifiers": [],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Outlet $channel_number",
+    "platform": "switch",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": null,
+      "digest": null,
+      "fields": {
+        "onoff": {
+          "offset": null,
+          "on_values": null,
+          "path": "onoff",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Control.ToggleX",
+      "scale": null,
+      "select_key": "channel",
+      "select_path": "togglex"
+    },
+    "step": null,
+    "subdevice": null,
+    "uid": "outlet",
+    "unit": null
+  }
+]

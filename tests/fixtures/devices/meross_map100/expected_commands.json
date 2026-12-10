@@ -1,0 +1,41 @@
+{
+  "fan": {
+    "set_speed": {
+      "namespace": "Appliance.Control.Fan",
+      "payload": {
+        "fan": [
+          {
+            "channel": "$channel",
+            "speed": "$value"
+          }
+        ]
+      },
+      "value_scale": null
+    },
+    "turn_off": {
+      "namespace": "Appliance.Control.Fan",
+      "payload": {
+        "fan": [
+          {
+            "channel": "$channel",
+            "speed": 0
+          }
+        ]
+      },
+      "value_scale": null
+    },
+    "turn_on": {
+      "namespace": "Appliance.Control.Fan",
+      "payload": {
+        "fan": [
+          {
+            "channel": "$channel",
+            "speed": 1
+          }
+        ]
+      },
+      "value_scale": null
+    }
+  },
+  "filter": {}
+}

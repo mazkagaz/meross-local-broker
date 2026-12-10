@@ -9,13 +9,20 @@
 Chaque appareil du corpus a une fixture de compilation, pas seulement les
 appareils validés matériellement.
 
+Broker :
+
 ```text
 tests/fixtures/devices/<type>/
 ├── ability.json
 ├── frames.jsonl
 ├── expected_entities.json
-├── expected_commands.json
-└── expected_unique_ids.json
+└── expected_commands.json
+```
+
+Cloud, car le `unique_id` dépend de l’UUID appareil et des règles HA :
+
+```text
+tests/fixtures/unique_ids/<profil>.json
 ```
 
 ## 2. Statuts
@@ -41,20 +48,28 @@ tests/fixtures/devices/<type>/
 - tout appareil de `docs/SUPPORT.md` a une fixture ou un waiver ;
 - toute modification de profil/module/capability recompile toutes les
   fixtures ;
-- un diff d’entités, de commandes ou de `unique_id` exige une mise à jour
-  explicite et une revue ;
+- un diff d’entités/commandes côté broker, ou de `unique_id` côté cloud,
+  exige une mise à jour explicite et une revue ;
 - un appareil `validated` ne régresse pas sans revue bloquante ;
 - un `in-progress`/`reported` peut évoluer, mais le diff est justifié par une
   preuve ;
-- les fixtures tournent en CI et dans le preflight broker.
+- les fixtures tournent en CI et dans le preflight broker ;
+- les fixtures `unique_id` tournent dans la CI cloud.
 
 ## 5. Contenu des goldens
 
+Broker :
+
 - entités : clé, plateforme, canal, classifiers, métadonnées ;
 - commandes : nom, namespace, payload compilé ;
-- `unique_id` : identifiant stable attendu ;
 - polling et namespaces consommés ;
 - modules/capabilities actifs et provenance.
+
+Cloud :
+
+- UUID de référence, identité plateforme/canal/classifiers ;
+- `unique_id` final calculé par `calculate_id` ;
+- sous-appareils avec leur UUID de référence.
 
 ## 6. Mise à jour
 

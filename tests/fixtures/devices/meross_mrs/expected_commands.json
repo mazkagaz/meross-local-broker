@@ -1,0 +1,44 @@
+{
+  "cover": {
+    "close": {
+      "namespace": "Appliance.RollerShutter.Position",
+      "payload": {
+        "position": {
+          "channel": "$channel",
+          "position": 0
+        }
+      },
+      "value_scale": null
+    },
+    "open": {
+      "namespace": "Appliance.RollerShutter.Position",
+      "payload": {
+        "position": {
+          "channel": "$channel",
+          "position": 100
+        }
+      },
+      "value_scale": null
+    },
+    "set_position": {
+      "namespace": "Appliance.RollerShutter.Position",
+      "payload": {
+        "position": {
+          "channel": "$channel",
+          "position": "$value"
+        }
+      },
+      "value_scale": null
+    },
+    "stop": {
+      "namespace": "Appliance.RollerShutter.Position",
+      "payload": {
+        "position": {
+          "channel": "$channel",
+          "position": -1
+        }
+      },
+      "value_scale": null
+    }
+  }
+}

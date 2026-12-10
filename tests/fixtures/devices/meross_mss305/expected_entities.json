@@ -1,0 +1,251 @@
+[
+  {
+    "capabilities": null,
+    "channel": 0,
+    "channel_template": false,
+    "commands": {},
+    "device": "hub",
+    "device_class": "current",
+    "entity_category": null,
+    "key": "current",
+    "legacy_classifiers": ["current", "A"],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Current",
+    "platform": "sensor",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": 0,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": null,
+          "path": "electricity.current",
+          "scale": 0.001
+        }
+      },
+      "namespace": "Appliance.Control.Electricity",
+      "scale": null,
+      "select_key": null,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": null,
+    "uid": "current",
+    "unit": "A"
+  },
+  {
+    "capabilities": null,
+    "channel": 0,
+    "channel_template": false,
+    "commands": {},
+    "device": "hub",
+    "device_class": "energy",
+    "entity_category": null,
+    "key": "energy_hour",
+    "legacy_classifiers": ["energy_hour"],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Energy hour",
+    "platform": "sensor",
+    "quirks": [],
+    "requires": [],
+    "state": null,
+    "step": null,
+    "subdevice": null,
+    "uid": "energy_hour",
+    "unit": "kWh"
+  },
+  {
+    "capabilities": null,
+    "channel": 0,
+    "channel_template": false,
+    "commands": {},
+    "device": "hub",
+    "device_class": "energy",
+    "entity_category": null,
+    "key": "energy_today",
+    "legacy_classifiers": ["energy_today"],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Energy today",
+    "platform": "sensor",
+    "quirks": [],
+    "requires": [],
+    "state": null,
+    "step": null,
+    "subdevice": null,
+    "uid": "energy_today",
+    "unit": "kWh"
+  },
+  {
+    "capabilities": null,
+    "channel": 0,
+    "channel_template": false,
+    "commands": {},
+    "device": "hub",
+    "device_class": "energy",
+    "entity_category": null,
+    "key": "energy_total",
+    "legacy_classifiers": ["energy_total"],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Energy total",
+    "platform": "sensor",
+    "quirks": [],
+    "requires": [],
+    "state": null,
+    "step": null,
+    "subdevice": null,
+    "uid": "energy_total",
+    "unit": "kWh"
+  },
+  {
+    "capabilities": null,
+    "channel": 0,
+    "channel_template": false,
+    "commands": {},
+    "device": "hub",
+    "device_class": "power",
+    "entity_category": null,
+    "key": "power",
+    "legacy_classifiers": ["power", "W"],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Power",
+    "platform": "sensor",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": 0,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": null,
+          "path": "electricity.power",
+          "scale": 0.001
+        }
+      },
+      "namespace": "Appliance.Control.Electricity",
+      "scale": null,
+      "select_key": null,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": null,
+    "uid": "power",
+    "unit": "W"
+  },
+  {
+    "capabilities": null,
+    "channel": 0,
+    "channel_template": false,
+    "commands": {
+      "turn_off": {
+        "namespace": "Appliance.Control.ToggleX",
+        "payload": {
+          "togglex": {
+            "channel": "$channel",
+            "onoff": 0
+          }
+        },
+        "value_scale": null
+      },
+      "turn_on": {
+        "namespace": "Appliance.Control.ToggleX",
+        "payload": {
+          "togglex": {
+            "channel": "$channel",
+            "onoff": 1
+          }
+        },
+        "value_scale": null
+      }
+    },
+    "device": "hub",
+    "device_class": null,
+    "entity_category": null,
+    "key": "switch",
+    "legacy_classifiers": [],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": null,
+    "platform": "switch",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": 0,
+      "digest": null,
+      "fields": {
+        "onoff": {
+          "offset": null,
+          "on_values": null,
+          "path": "togglex[0].onoff",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Control.ToggleX",
+      "scale": null,
+      "select_key": null,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": null,
+    "uid": "switch",
+    "unit": null
+  },
+  {
+    "capabilities": null,
+    "channel": 0,
+    "channel_template": false,
+    "commands": {},
+    "device": "hub",
+    "device_class": "voltage",
+    "entity_category": null,
+    "key": "voltage",
+    "legacy_classifiers": ["voltage", "V"],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Voltage",
+    "platform": "sensor",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": 0,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": null,
+          "path": "electricity.voltage",
+          "scale": 0.1
+        }
+      },
+      "namespace": "Appliance.Control.Electricity",
+      "scale": null,
+      "select_key": null,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": null,
+    "uid": "voltage",
+    "unit": "V"
+  }
+]

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/mazkagaz/meross-local-broker/docs/device-profiles.schema.json",
-  "title": "Meross Local device profile (v3)",
-  "description": "Declarative description of a Meross device: identity, payloads, entities, polling and typed quirks. Data only: never executed. Evolution policy: additive optional fields keep the major version; only breaking changes increment schema_version. Profiles may declare schema_version 1, 2 or 3; v3 requires a content classification for every namespace. Unknown x-* keys are preserved; unknown core keys are rejected.",
+  "title": "Meross Local device profile (v3 legacy)",
+  "description": "Legacy schema 3 profile: identity, payloads, entities, polling and typed quirks. Schema 4 (entity modules, shared capabilities, signed exceptions) is described in docs/schemas/profile-v4.schema.json and docs/specs/PROFILE-SCHEMA-4.md. Data only: never executed. Evolution policy: additive optional fields keep the major version; only breaking changes increment schema_version. Profiles may declare schema_version 1, 2 or 3; v3 requires a content classification for every namespace. Unknown x-* keys are preserved; unknown core keys are rejected.",
   "type": "object",
   "required": ["schema_version", "profile", "match", "entities"],
   "additionalProperties": false,

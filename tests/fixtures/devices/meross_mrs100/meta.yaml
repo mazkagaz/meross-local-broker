@@ -1,0 +1,14 @@
+abilities:
+  - Appliance.Control.Light
+  - Appliance.RollerShutter.Adjust
+  - Appliance.RollerShutter.Config
+  - Appliance.RollerShutter.Position
+  - Appliance.RollerShutter.State
+namespaces:
+  - Appliance.Control.Light
+  - Appliance.RollerShutter.Adjust
+  - Appliance.RollerShutter.Config
+  - Appliance.RollerShutter.Position
+  - Appliance.RollerShutter.State
+source: profile-declaration
+status: reported

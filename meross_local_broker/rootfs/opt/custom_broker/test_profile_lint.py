@@ -12,6 +12,7 @@ from pathlib import Path
 from profile_lint import (
     DEFAULT_PROFILES,
     DEFAULT_SCHEMA,
+    DEFAULT_SCHEMA_V4,
     expand_paths,
     lint_documents,
     load_documents,
@@ -369,3 +370,92 @@ class RequiresEngineRangeTest(unittest.TestCase):
         errors, _ = lint_documents([("range.yaml", data)], self.validator)
 
         self.assertEqual(errors, [])
+
+
+class Schema4ProfileTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.validator = load_schema(DEFAULT_SCHEMA)
+        cls.validator4 = load_schema(DEFAULT_SCHEMA_V4)
+
+    def schema4_profile(self, **overrides):
+        data = {
+            "schema_version": 4,
+            "profile": {
+                "id": "test.schema4",
+                "version": "1",
+                "requires_engine": ">=3.0",
+            },
+            "match": {"kind": "device", "type": ["test"]},
+            "entities": [{
+                "key": "switch",
+                "platform": "switch",
+                "channel": 0,
+            }],
+            "modules": [{
+                "name": "meross.toggle",
+                "version": "2",
+                "options": {
+                    "entity": "switch",
+                    "capabilities": {
+                        "onoff": {
+                            "select": "meross.cap.onoff.togglex",
+                        },
+                    },
+                },
+            }],
+        }
+        data.update(overrides)
+        return data
+
+    def lint(self, *documents):
+        return lint_documents(documents, self.validator, self.validator4)
+
+    def test_schema4_valid_profile_is_accepted(self):
+        errors, warnings = self.lint(("schema4.yaml", self.schema4_profile()))
+
+        self.assertEqual(errors, [])
+        self.assertEqual(warnings, [])
+
+    def test_schema4_requires_engine_is_required(self):
+        data = self.schema4_profile()
+        data["profile"].pop("requires_engine")
+
+        errors, _ = self.lint(("schema4.yaml", data))
+
+        self.assertTrue(any("requires_engine" in error for error in errors))
+
+    def test_schema4_requires_engine_must_be_at_least_3(self):
+        data = self.schema4_profile()
+        data["profile"]["requires_engine"] = ">=2.8"
+
+        errors, _ = self.lint(("schema4.yaml", data))
+
+        self.assertTrue(any("requires_engine >=3.0" in error
+                            for error in errors))
+
+    def test_schema4_duplicate_module_is_rejected(self):
+        data = self.schema4_profile()
+        data["modules"].append(dict(data["modules"][0]))
+
+        errors, _ = self.lint(("schema4.yaml", data))
+
+        self.assertTrue(any("duplicate module" in error for error in errors))
+
+    def test_schema4_subdevices_require_hub_kind(self):
+        data = self.schema4_profile()
+        data["subdevices"] = [{
+            "match": {"type": ["sub"]},
+            "entities": [{"key": "temp", "platform": "sensor"}],
+        }]
+
+        errors, _ = self.lint(("schema4.yaml", data))
+
+        self.assertTrue(any("match.kind hub" in error for error in errors))
+
+    def test_schema4_without_validator_is_rejected(self):
+        errors, _ = lint_documents(
+            [("schema4.yaml", self.schema4_profile())], self.validator)
+
+        self.assertTrue(any("validator is not configured" in error
+                            for error in errors))

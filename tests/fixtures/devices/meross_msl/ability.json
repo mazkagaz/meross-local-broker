@@ -1,0 +1,6 @@
+{
+  "abilities": ["Appliance.Control.Light"],
+  "namespaces": ["Appliance.Control.Light"],
+  "source": "profile-declaration",
+  "status": "reported"
+}
