@@ -24,8 +24,8 @@ components:
         key: version,
       }
     notes:
-      en: "Profile engine **3.0.0** and schema 4 socle; **5.0.0** adds capabilities, the pilot compiler and the engine manifest with no production activation; **4.1.7** remains the schema 3 line."
-      fr: "Moteur de profils **3.0.0** et socle schéma 4 ; **5.0.0** ajoute les capabilities, le compilateur pilote et le manifeste moteur sans activation production ; **4.1.7** reste la ligne schéma 3."
+      en: "Profile engine **3.1.0** and schema 4 socle; **5.0.0** adds capabilities and the pilot compiler; **5.1.0** activates the MSS energy pilot on MSS110/MSS305/MSS310 with schema 3 fallback; **4.1.7** remains the schema 3 line."
+      fr: "Moteur de profils **3.1.0** et socle schéma 4 ; **5.0.0** ajoute les capabilities et le compilateur pilote ; **5.1.0** active le pilote énergie MSS sur MSS110/MSS305/MSS310 avec repli schéma 3 ; **4.1.7** reste la ligne schéma 3."
   pairer:
     labels: { en: Meross Local Pairer, fr: Meross Local Pairer }
     version:
