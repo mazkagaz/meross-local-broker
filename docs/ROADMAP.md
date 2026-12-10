@@ -41,7 +41,7 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | 6 — Web UI toolchain                 | done        | Angular 22.3 and Node 24 adopted                           | [PR #104](https://github.com/mazkagaz/meross-local-broker/pull/104), CI run 46738478764                                                                                                                                                                                                                       |
 | MSS305 support                       | done        | Profile/entities, content, polling and energy              | Validated on real hardware 2026-12-04, firmware 8.3.15, broker 1.9.2; active timeRule fix; [issue #52](https://github.com/mazkagaz/meross-local-cloud/issues/52) closed                                                                                                                                       |
 | MSS310 measurements                  | in-progress | Validate electricity polling, consumption and hardware     | Profil aligné sur la variante MSS305 (`requires_engine >=2.6`, consommation conservée) ; capture avec charge cohérente ; capture à vide, ON/OFF et confirmation matérielle encore en attente (#45)                                                                                                            |
-| MSS generic capabilities             | in-progress | Separate `mss.optional` profile with gated entities        | [Pré-conception](design/MSS-FAMILIES-AND-ELECTRICITY.md) : `mss.optional` livré en 1.10.5 avec `requires_engine` et priorité ; `mss`, `mss305` et `mss310` inchangés ; fusion dans `mss` repoussée à MSP-5                                                                                                    |
+| MSS generic capabilities             | in-progress | Separate `mss.optional` profile with gated entities        | [Pré-conception](design/MSS-FAMILIES-AND-ELECTRICITY.md) : `mss.optional` livré en 1.10.5 avec `requires_engine` et priorité ; `mss`, `mss305` et `mss310` inchangés ; fusion dans `mss` abandonnée au profit de S4-2/S4-3 (capabilities partagées)                                                           |
 | MSS620 support                       | in-progress | Generic switch, optional electricity, hardware validation  | `mss.optional` sélectionné si ToggleX + Electricity ; échelles Meross par défaut ; aucune validation matérielle à ce jour ; sollicitation testeur envoyée le 2026-12-09                                                                                                                                       |
 | MSS electricity calibration          | planned     | Default scales, editable calibration and HLW8032 analysis  | [Pré-conception](design/MSS-FAMILIES-AND-ELECTRICITY.md) ; `voltageRatio`/`electricityRatio` identifiés comme centièmes fixes ; calibration locale et validation par référence à définir                                                                                                                      |
 | MSXH0 support                        | in-progress | Spray switch/mode and light commands on real hardware      | Profil corrigé pour les payloads Spray en liste/objet, `onoff`, `capacity` et `spray_mode` 0–2 ; [#193](https://github.com/mazkagaz/meross-local-broker/pull/193) fusionnée ; validation testeur [#192](https://github.com/mazkagaz/meross-local-broker/issues/192) en attente (capture longue + quatre logs) |
@@ -54,13 +54,13 @@ Objectif : livrer le profil générique à entités optionnelles sans casser les
 profils existants ni les intégrations plus anciennes. Le plan de test détaillé
 est dans [MSS-CAPABILITIES-REGRESSION](testing/MSS-CAPABILITIES-REGRESSION.md).
 
-| ID    | Priorité | Statut      | Release     | Contenu                                                                                                       |
-| ----- | -------- | ----------- | ----------- | ------------------------------------------------------------------------------------------------------------- |
-| MSP-1 | P0       | done        | intégration | support `requires` sur entités/namespaces, filtrage du polling et priorité de matching ; aucun profil modifié |
-| MSP-2 | P0       | done        | broker      | synchronisation du moteur et ajout de `requires` au schéma ; aucun profil modifié                             |
-| MSP-3 | P0       | done        | broker      | ajout de `mss.optional` avec `requires_engine` ; `mss`, `mss305` et `mss310` inchangés                        |
-| MSP-4 | P1       | in-progress | validation  | capture MSS620, abilities, ON/OFF et payload `Electricity` ; décision sur un profil exact                     |
-| MSP-5 | P2       | deferred    | nettoyage   | fusion éventuelle des entités optionnelles dans `mss`, seulement après politique de version minimale          |
+| ID    | Priorité | Statut      | Release     | Contenu                                                                                                                 |
+| ----- | -------- | ----------- | ----------- | ----------------------------------------------------------------------------------------------------------------------- |
+| MSP-1 | P0       | done        | intégration | support `requires` sur entités/namespaces, filtrage du polling et priorité de matching ; aucun profil modifié           |
+| MSP-2 | P0       | done        | broker      | synchronisation du moteur et ajout de `requires` au schéma ; aucun profil modifié                                       |
+| MSP-3 | P0       | done        | broker      | ajout de `mss.optional` avec `requires_engine` ; `mss`, `mss305` et `mss310` inchangés                                  |
+| MSP-4 | P1       | in-progress | validation  | capture MSS620, abilities, ON/OFF et payload `Electricity` ; décision sur un profil exact                               |
+| MSP-5 | P2       | deferred    | nettoyage   | **Abandonné** : la fusion des entités optionnelles dans `mss` est remplacée par les capabilities partagées de S4-2/S4-3 |
 
 ### Portes de compatibilité
 
@@ -69,7 +69,8 @@ est dans [MSS-CAPABILITIES-REGRESSION](testing/MSS-CAPABILITIES-REGRESSION.md).
 - `mss305`/`mss310` doivent rester strictement prioritaires ;
 - aucune entité ni polling `Electricity` sans ability ;
 - aucun profil existant ne doit changer avant MSP-3 ;
-- aucune fusion dans `mss` avant MSP-5.
+- aucune fusion dans `mss` : la cible est désormais S4-2/S4-3, via les
+  capabilities partagées.
 
 ### Tests de non-régression
 
@@ -81,10 +82,19 @@ est dans [MSS-CAPABILITIES-REGRESSION](testing/MSS-CAPABILITIES-REGRESSION.md).
 - profils exacts MSS305/MSS310/MSS110/MSXH0 inchangés ;
 - parité broker/cloud et tests fonctionnels MSS620.
 
-## Behavior modules — profil noyau et modules typés
+## Behavior modules — profil noyau et modules typés (legacy v1)
 
-Objectif : rapprocher le comportement du broker de meross_lan sans perdre le
-catalogue signé, les identités stables ni la séparation broker/intégration.
+> **Section legacy v1.** L’orientation « profil noyau + modules typés » est
+> remplacée par le schéma 4 : capabilities partagées, entités possédées par
+> les modules, identité possédée par le profil. Les lignes BM-0 à BM-5 sont
+> historiques ; BM-6 est absorbé par S4-3/S4-4. Voir
+> [ADR 003](architecture/ADR-003-capability-modules.md),
+> [ADR 004](architecture/ADR-004-schema4-compatibility.md) et
+> [PROFILE-SCHEMA-4](specs/PROFILE-SCHEMA-4.md).
+
+Objectif initial : rapprocher le comportement du broker de meross_lan sans
+perdre le catalogue signé, les identités stables ni la séparation
+broker/intégration.
 
 Décisions et contrats :
 
@@ -97,7 +107,8 @@ Principes validés :
 
 - un seul moteur, plusieurs générations de profils ;
 - notification si un profil N-1 est utilisé ;
-- le profil liste les modules et les conditions `behavior.requires` ;
+- le profil liste les modules et les conditions `requires` ; `behavior` est
+  legacy et remplacé par `modules` en schéma 4 ;
 - le profil possède ses namespaces et son polling ; le module possède ceux
   qu’il ajoute ;
 - une entité de profil ne peut pas être remplacée par un module ;
