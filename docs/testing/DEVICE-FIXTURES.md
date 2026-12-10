@@ -83,5 +83,6 @@ Une fixture ne se met pas à jour pour faire passer la CI. La PR doit expliquer 
 ## 7. Références
 
 - [Matrice de couverture](../specs/COVERAGE-MATRIX.md)
+- [Parité de migration schéma 3 → 4](SCHEMA4-MIGRATION-PARITY.md)
 - [Tests de compatibilité](SCHEMA4-COMPATIBILITY.md)
 - [Stratégie de test](TESTING.md)
