@@ -1,8 +1,8 @@
 schema_version: 3
 profile:
   id: meross.mss.optional
-  version: "2026.12.0"
-  requires_engine: ">=2.7.1"
+  version: "2026.12.1"
+  requires_engine: "<2.8"
   description: >-
     Generic MSS plug with optional electrical measurements. Selected only when
     the device advertises both ToggleX and Electricity.

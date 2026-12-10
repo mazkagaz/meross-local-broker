@@ -30,7 +30,7 @@
         },
         "requires_engine": {
           "type": "string",
-          "description": "Minimum engine version, e.g. '>=2.0'."
+          "description": "Engine compatibility expression, e.g. '>=2.0' or '<2.8'."
         },
         "description": {
           "type": "string"
