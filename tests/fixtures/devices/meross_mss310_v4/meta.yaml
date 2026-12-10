@@ -1,0 +1,8 @@
+abilities:
+  - Appliance.Control.Electricity
+  - Appliance.Control.ToggleX
+namespaces:
+  - Appliance.Control.Electricity
+  - Appliance.Control.ToggleX
+source: profile-declaration
+status: reported

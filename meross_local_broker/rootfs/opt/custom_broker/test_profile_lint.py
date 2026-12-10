@@ -46,6 +46,7 @@ class ProfileLintTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.validator = load_schema(DEFAULT_SCHEMA)
+        cls.validator4 = load_schema(DEFAULT_SCHEMA_V4)
 
     def lint(self, *documents):
         return lint_documents(documents, self.validator)
@@ -53,7 +54,7 @@ class ProfileLintTest(unittest.TestCase):
     def test_bundled_profiles_are_clean(self):
         errors, warnings = lint_documents(
             load_documents(expand_paths([str(DEFAULT_PROFILES)])),
-            self.validator)
+            self.validator, self.validator4)
         self.assertEqual(errors, [])
         self.assertEqual(warnings, [])
 
@@ -204,9 +205,9 @@ class ProfileLintTest(unittest.TestCase):
         self.assertTrue(any("required for schema v3" in warning
                             for warning in warnings))
 
-    def test_bundled_profiles_use_schema_v3(self):
+    def test_bundled_profiles_use_schema_v3_or_v4(self):
         documents = load_documents(expand_paths([str(DEFAULT_PROFILES)]))
-        self.assertTrue(all(data.get("schema_version") == 3
+        self.assertTrue(all(data.get("schema_version") in (3, 4)
                             for _, data in documents))
 
     def test_energy_block_is_validated(self):
@@ -459,3 +460,9 @@ class Schema4ProfileTest(unittest.TestCase):
 
         self.assertTrue(any("validator is not configured" in error
                             for error in errors))
+
+
+def test_default_schema_v4_is_available():
+    from profile_lint import DEFAULT_SCHEMA_V4
+
+    assert DEFAULT_SCHEMA_V4.is_file()

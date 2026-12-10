@@ -33,7 +33,7 @@ def test_schema4_compiles_toggle_entity():
     assert compiled.errors == []
     entity = compiled.entities["switch"]
     assert entity.state.namespace == "Appliance.Control.ToggleX"
-    assert entity.state.select_path == "togglex"
+    assert entity.state.fields["onoff"].path == "togglex[0].onoff"
     assert entity.commands["turn_on"].payload["togglex"]["onoff"] == 1
 
 

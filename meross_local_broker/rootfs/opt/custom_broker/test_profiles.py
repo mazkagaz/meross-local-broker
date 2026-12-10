@@ -47,7 +47,7 @@ class ProfileCatalogTest(unittest.TestCase):
         second = ProfileCatalog(str(PROFILES))
 
         self.assertEqual(first.errors, [])
-        self.assertEqual(len(first.profiles), 22)
+        self.assertEqual(len(first.profiles), 25)
         self.assertEqual(first.revision, second.revision)
         self.assertEqual(len(first.revision), 64)
         self.assertIn("meross.mrs100", first.profiles)
@@ -88,7 +88,7 @@ modules:
 
         revision = catalog.revision_payload()
         self.assertEqual(revision["schema_version"], 2)
-        self.assertEqual(revision["count"], 22)
+        self.assertEqual(revision["count"], 25)
         self.assertEqual(revision["errors"], 0)
 
         payload = catalog.payload()
@@ -98,16 +98,20 @@ modules:
             len(payload["engine"]["module_registry"]), 64)
         self.assertEqual(
             [item["name"] for item in payload["engine"]["modules"]],
-            ["meross.toggle"])
+            ["meross.energy", "meross.toggle"])
         self.assertEqual(
             [item["name"] for item in payload["engine"]["capabilities"]],
-            ["meross.cap.onoff.togglex"])
+            ["meross.cap.energy.consumptionh", "meross.cap.energy.consumptionx",
+             "meross.cap.energy.electricity", "meross.cap.energy.electricityx",
+             "meross.cap.onoff.togglex"])
         ids = sorted(item["id"] for item in payload["profiles"])
         self.assertEqual(ids, [
             "meross.em", "meross.garage", "meross.hp110", "meross.map100",
             "meross.mfc", "meross.mod", "meross.mrs", "meross.mrs100",
             "meross.ms600", "meross.msh300", "meross.msl", "meross.msl120", "meross.msl610", "meross.mss", "meross.mss.optional",
-            "meross.mss305", "meross.mss310", "meross.mss425", "meross.mss5", "meross.msxh0", "meross.mts200", "meross.mts300"])
+            "meross.mss110.v4", "meross.mss305", "meross.mss305.v4",
+            "meross.mss310", "meross.mss310.v4", "meross.mss425",
+            "meross.mss5", "meross.msxh0", "meross.mts200", "meross.mts300"])
         for item in payload["profiles"]:
             self.assertEqual(item["source"], "bundled")
             self.assertEqual(len(item["hash"]), 64)

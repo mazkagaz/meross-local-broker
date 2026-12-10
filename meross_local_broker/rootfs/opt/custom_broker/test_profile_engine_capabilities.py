@@ -21,4 +21,5 @@ def test_entity_module_registry():
     from profile_engine.builtin import DEFAULT_ENTITY_MODULES
 
     assert DEFAULT_ENTITY_MODULES.get("meross.toggle", "2") is not None
-    assert DEFAULT_ENTITY_MODULES.manifest()[0]["provides"]["entities"][0]["key"] == "switch"
+    assert DEFAULT_ENTITY_MODULES.get("meross.energy", "2") is not None
+    assert any(item["name"] == "meross.toggle" for item in DEFAULT_ENTITY_MODULES.manifest())

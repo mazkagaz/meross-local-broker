@@ -24,6 +24,8 @@ FILES = (
     "compiler.py",
     "compiler_v4.py",
     "entity_modules.py",
+    "energy_caps.py",
+    "energy_entity.py",
     "constants.py",
     "cover.py",
     "energy.py",

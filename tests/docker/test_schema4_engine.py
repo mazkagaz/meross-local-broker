@@ -51,6 +51,95 @@ class Schema4EngineTest(unittest.TestCase):
         self.assertEqual(
             entity.commands["turn_on"].payload["togglex"]["onoff"], 1)
 
+    def _energy_profile(self, entities):
+        return {
+            "schema_version": 4,
+            "profile": {
+                "id": "meross.mss310.v4",
+                "version": "1",
+                "requires_engine": ">=3.1",
+            },
+            "match": {"kind": "device", "type": ["mss310"]},
+            "payloads": {
+                "Appliance.Control.ToggleX": {
+                    "methods": ["SET", "SETACK", "PUSH"],
+                    "content": "control",
+                    "fields": {},
+                },
+                "Appliance.Control.Electricity": {
+                    "methods": ["GETACK", "PUSH"],
+                    "content": "sensor_fast",
+                    "fields": {},
+                },
+            },
+            "entities": entities,
+            "modules": [
+                {"name": "meross.toggle", "version": "2",
+                 "options": {"entity": "switch"}},
+                {"name": "meross.energy", "version": "2",
+                 "options": {"source": "power"}},
+            ],
+        }
+
+    def _entities(self, with_consumption=True):
+        entities = [
+            {"key": "switch", "platform": "switch", "channel": 0},
+            {"key": "power", "platform": "sensor", "channel": 0},
+            {"key": "voltage", "platform": "sensor", "channel": 0},
+            {"key": "current", "platform": "sensor", "channel": 0},
+        ]
+        if with_consumption:
+            entities.append(
+                {"key": "consumption", "platform": "sensor", "channel": 0})
+        return entities
+
+    def _compile(self, data, abilities):
+        profile = ProfileMeta(
+            id=data["profile"]["id"],
+            version=data["profile"]["version"],
+            source="test",
+            digest=None,
+            requires_engine=data["profile"]["requires_engine"],
+            data=data,
+        )
+        return compile_profile(profile, abilities)
+
+    def test_mss310_energy_profile_compiles(self):
+        data = self._energy_profile(self._entities())
+        compiled = self._compile(
+            data, ["Appliance.Control.ToggleX",
+                   "Appliance.Control.Electricity"])
+
+        self.assertEqual(compiled.errors, [])
+        self.assertEqual(
+            set(compiled.entities),
+            {"switch", "power", "voltage", "current", "consumption",
+             "energy_total", "energy_today", "energy_hour"})
+        self.assertIsNotNone(compiled.energy)
+
+    def test_mss305_profile_skips_consumption(self):
+        data = self._energy_profile(self._entities(False))
+        compiled = self._compile(
+            data, ["Appliance.Control.ToggleX",
+                   "Appliance.Control.Electricity"])
+
+        self.assertEqual(compiled.errors, [])
+        self.assertNotIn("consumption", compiled.entities)
+        self.assertIn("energy_total", compiled.entities)
+
+    def test_mss110_switch_only_has_no_energy(self):
+        data = self._energy_profile(
+            [{"key": "switch", "platform": "switch", "channel": 0}])
+        data["modules"] = [{
+            "name": "meross.toggle", "version": "2",
+            "options": {"entity": "switch"},
+        }]
+        compiled = self._compile(data, ["Appliance.Control.ToggleX"])
+
+        self.assertEqual(compiled.errors, [])
+        self.assertEqual(set(compiled.entities), {"switch"})
+        self.assertIsNone(compiled.energy)
+
 
 if __name__ == "__main__":
     unittest.main()

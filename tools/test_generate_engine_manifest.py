@@ -23,10 +23,13 @@ class EngineManifestTest(unittest.TestCase):
 
         self.assertEqual(manifest["schema"], 4)
         self.assertTrue(manifest["modules"])
-        self.assertEqual(manifest["modules"][0]["name"], "meross.toggle")
-        self.assertEqual(
-            manifest["capabilities"][0]["name"],
-            "meross.cap.onoff.togglex")
+        modules = {item["name"]: item for item in manifest["modules"]}
+        capabilities = {item["name"]: item for item in manifest["capabilities"]}
+        assert modules["meross.toggle"]["provides"] == ["switch"]
+        assert modules["meross.energy"]["provides"] == [
+            "power", "voltage", "current", "consumption"]
+        assert "meross.cap.onoff.togglex" in capabilities
+        assert "meross.cap.energy.electricity" in capabilities
         for entry in manifest["modules"] + manifest["capabilities"]:
             self.assertIn("contract_hash", entry)
             self.assertEqual(len(entry["contract_hash"]), 64)

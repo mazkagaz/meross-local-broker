@@ -51,8 +51,11 @@ issues track real-device status.
 | meross.msl120       | msl120                                   |
 | meross.msl610       | msl610                                   |
 | meross.mss          | mss, mss2, mss3, mop, p11, r10, r11, r21 |
+| meross.mss110.v4    | mss110                                   |
 | meross.mss305       | mss305                                   |
+| meross.mss305.v4    | mss305                                   |
 | meross.mss310       | mss310                                   |
+| meross.mss310.v4    | mss310                                   |
 | meross.mss425       | mss425, msp844                           |
 | meross.mss5         | mss5                                     |
 | meross.mss.optional | mss, mss2, mss3, mop, p11, r10, r11, r21 |
