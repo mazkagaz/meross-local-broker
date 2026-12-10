@@ -2,9 +2,185 @@
   "capabilities": [
     {
       "consumes": {
+        "namespaces": ["Appliance.Control.ConsumptionH"]
+      },
+      "contract_hash": "d99febca10db90140e56177c78faec126af09b1685d2f488c6154a03bca8fa78",
+      "name": "meross.cap.energy.consumptionh",
+      "options_schema": {},
+      "priority": 10,
+      "provides": {
+        "commands": {},
+        "fields": {
+          "consumption": {
+            "type": "number",
+            "unit": "kWh"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.Control.ConsumptionH"]
+        }
+      },
+      "state": {
+        "fields": {
+          "consumption": {
+            "path": "value",
+            "scale": 0.001
+          }
+        },
+        "namespace": "Appliance.Control.ConsumptionH",
+        "select_key": "channel",
+        "select_path": "consumptionH"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "consumes": {
+        "namespaces": ["Appliance.Control.ConsumptionX"]
+      },
+      "contract_hash": "42689454a58af37fd9fa5f188b14e2620cce2eba05233136ca3ec55c2ebccc25",
+      "name": "meross.cap.energy.consumptionx",
+      "options_schema": {},
+      "priority": 10,
+      "provides": {
+        "commands": {},
+        "fields": {
+          "consumption": {
+            "type": "number",
+            "unit": "kWh"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.Control.ConsumptionX"]
+        }
+      },
+      "state": {
+        "fields": {
+          "consumption": {
+            "path": "value",
+            "scale": 0.001
+          }
+        },
+        "namespace": "Appliance.Control.ConsumptionX",
+        "select_key": "channel",
+        "select_path": "consumptionX"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "consumes": {
+        "namespaces": ["Appliance.Control.Electricity"]
+      },
+      "contract_hash": "61b63955f44ceedda797101017ac0ffe4596b78fc0e4d0e15ef49a864b517c0d",
+      "name": "meross.cap.energy.electricity",
+      "options_schema": {},
+      "priority": 10,
+      "provides": {
+        "commands": {},
+        "fields": {
+          "consumption": {
+            "type": "number",
+            "unit": "kWh"
+          },
+          "current": {
+            "type": "number",
+            "unit": "A"
+          },
+          "power": {
+            "type": "number",
+            "unit": "W"
+          },
+          "voltage": {
+            "type": "number",
+            "unit": "V"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.Control.Electricity"]
+        }
+      },
+      "state": {
+        "fields": {
+          "consumption": {
+            "path": "electricity.consumption",
+            "scale": 0.001
+          },
+          "current": {
+            "path": "electricity.current",
+            "scale": 0.001
+          },
+          "power": {
+            "path": "electricity.power",
+            "scale": 0.001
+          },
+          "voltage": {
+            "path": "electricity.voltage",
+            "scale": 0.1
+          }
+        },
+        "namespace": "Appliance.Control.Electricity"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "consumes": {
+        "namespaces": ["Appliance.Control.ElectricityX"]
+      },
+      "contract_hash": "4ba7257bb274b1fdc86a4b7ad98e928bb665e81979df593ba3cdd35ebb250e78",
+      "name": "meross.cap.energy.electricityx",
+      "options_schema": {},
+      "priority": 20,
+      "provides": {
+        "commands": {},
+        "fields": {
+          "current": {
+            "type": "number",
+            "unit": "A"
+          },
+          "power": {
+            "type": "number",
+            "unit": "W"
+          },
+          "voltage": {
+            "type": "number",
+            "unit": "V"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.Control.ElectricityX"]
+        }
+      },
+      "state": {
+        "fields": {
+          "current": {
+            "path": "electricity.current",
+            "scale": 0.001
+          },
+          "power": {
+            "path": "electricity.power",
+            "scale": 0.001
+          },
+          "voltage": {
+            "path": "electricity.voltage",
+            "scale": 0.001
+          }
+        },
+        "namespace": "Appliance.Control.ElectricityX"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "consumes": {
         "namespaces": ["Appliance.Control.ToggleX"]
       },
-      "contract_hash": "0dc1f7defb2cf6d6179c8665ca7f2d31c9f20f9aa8059e6e76687e3633b8f606",
+      "contract_hash": "5ae5098433cb8b79266a1ed49baa01bcf0f2845a862323de18ae68ab50e4560b",
       "name": "meross.cap.onoff.togglex",
       "options_schema": {
         "additionalProperties": false,
@@ -52,20 +228,43 @@
       },
       "state": {
         "fields": {
-          "onoff": "onoff"
+          "onoff": "togglex[0].onoff"
         },
-        "namespace": "Appliance.Control.ToggleX",
-        "select_key": "channel",
-        "select_path": "togglex"
+        "namespace": "Appliance.Control.ToggleX"
       },
       "version": "1.0.0"
     }
   ],
-  "capability_fingerprint": "b91a71508c92d610d43195416d3a9a00cfa87628287925e320a01718f8ad2a4b",
-  "engine": "3.0.0",
-  "module_fingerprint": "710dd5276d7974e3261b767bd0cd2d6658552d8be6286512f8fb338e40966289",
-  "module_registry": "710dd5276d7974e3261b767bd0cd2d6658552d8be6286512f8fb338e40966289",
+  "capability_fingerprint": "d24a05e6b645c1ce18d14593e706362e962501a4d5816df759fb4f89fc1d20a4",
+  "engine": "3.1.0",
+  "module_fingerprint": "4032433aa05abe23d2602eea3cd38ad759074f293af12865c686fa65e67f4abe",
+  "module_registry": "4032433aa05abe23d2602eea3cd38ad759074f293af12865c686fa65e67f4abe",
   "modules": [
+    {
+      "composes": [
+        {
+          "candidates": [
+            {
+              "name": "meross.cap.energy.electricityx",
+              "priority": 20,
+              "range": "^1"
+            },
+            {
+              "name": "meross.cap.energy.electricity",
+              "priority": 10,
+              "range": "^1"
+            }
+          ],
+          "group": "electricity"
+        }
+      ],
+      "contract_hash": "17ef5b47cc3b76ad04c938e4f3f8de183ec0d2786f68f946304ce8bd90463e85",
+      "min_engine": ">=3.1",
+      "name": "meross.energy",
+      "provides": ["power", "voltage", "current", "consumption"],
+      "quirks": [],
+      "version": "2"
+    },
     {
       "composes": [
         {
@@ -79,7 +278,7 @@
           "group": "onoff"
         }
       ],
-      "contract_hash": "61066466136b412604d88fb64285e3e12a46c1ca5b105a98f3397ab77d813398",
+      "contract_hash": "711a493178e9f590832256930f5d104f901121bff6162bd06e152948446bc9bc",
       "min_engine": ">=3.0",
       "name": "meross.toggle",
       "provides": ["switch"],
@@ -88,5 +287,5 @@
     }
   ],
   "schema": 4,
-  "version": "3.0.0"
+  "version": "3.1.0"
 }
