@@ -1,3 +1,17 @@
+# Notes de version — 1.10.7
+
+## 1.10.7 — découverte contrôlée des hubs
+
+- ajout du module intégré **`meross.hub@1`** ;
+- découverte limitée aux templates déjà déclarés par le profil ;
+- prise en charge des namespaces hub de capteurs et de bind ;
+- création des sous-appareils runtime pour les types enregistrés ;
+- rejet des types inconnus et aucune suppression automatique ;
+- aucun profil, catalogue, entité ou polling modifié ;
+- intégration **4.1.5 ou plus récente** recommandée pour les entités dynamiques ;
+- aucune migration ; mise à jour de l’add-on suffisante ;
+- tests broker : **458 passed, 1 skipped, 46 subtests**.
+
 # Notes de version — 1.10.6
 
 ## 1.10.6 — moteur des modules de comportement
