@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mazkagaz/meross-local-broker/docs/schemas/capability-v1.schema.json",
+  "title": "Meross Local capability manifest (v1)",
+  "description": "Signed manifest and contract of a shared capability. A capability provides fields and commands; it never provides an entity.",
+  "type": "object",
+  "required": ["name", "version", "kind", "provides"],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": true
+  },
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^meross\\.(cap|proto)\\.[a-z0-9._-]+$"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "const": "capability"
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "requires": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "abilities": {
+          "$ref": "#/$defs/abilities"
+        }
+      }
+    },
+    "consumes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "namespaces": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "provides": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fields": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/field"
+          }
+        },
+        "commands": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/command"
+          }
+        },
+        "entities": {
+          "description": "Forbidden: a capability never provides an entity.",
+          "not": {}
+        }
+      }
+    },
+    "options_schema": {
+      "type": "object"
+    },
+    "contract": {
+      "type": "object",
+      "required": ["version", "semantics"],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "semantics": {
+          "type": "string"
+        },
+        "compatibility": {
+          "enum": ["additive-minor", "breaking-major"]
+        }
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "enum": ["unit", "functional", "golden", "parity"]
+      }
+    }
+  },
+  "$defs": {
+    "abilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "all": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "any": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "none": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": ["integer", "number", "string", "boolean", "array", "object"]
+        },
+        "values": {
+          "type": "array"
+        },
+        "unit": {
+          "type": "string"
+        }
+      }
+    },
+    "command": {
+      "type": "object",
+      "required": ["namespace", "payload"],
+      "additionalProperties": false,
+      "properties": {
+        "namespace": {
+          "type": "string"
+        },
+        "payload": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

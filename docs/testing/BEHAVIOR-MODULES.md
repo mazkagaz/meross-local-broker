@@ -1,9 +1,15 @@
 # Modules de comportement — plan de test
 
-**Date : 2026-12-09.**
-**Statut : plan de conception ; implémentation non commencée.**
+**Date : 2026-12-09, mise à jour 2026-12-10.**
+**Statut : plan v1 ; modules energy/thermostat/hub/cover/garage livrés et
+dormants. Le schéma 4 est suivi séparément.**
 **Portée :** contrat de modules, compilation, runtime, compatibilité, hub,
 non-régression et validation matérielle.
+
+> **Schéma 4.** Ce plan couvre les modules v1. Les capabilities partagées, la
+> compatibilité de release et les fixtures par appareil sont traitées dans
+> [SCHEMA4-COMPATIBILITY](SCHEMA4-COMPATIBILITY.md) et
+> [DEVICE-FIXTURES](DEVICE-FIXTURES.md).
 
 ## 1. Objectifs
 

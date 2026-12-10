@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mazkagaz/meross-local-broker/docs/schemas/coverage-v1.schema.json",
+  "title": "Meross Local coverage report (v1)",
+  "description": "Generated coverage matrix: namespace/ability status, owner, profiles/devices and summary.",
+  "type": "object",
+  "required": ["schema_version", "engine", "statuses", "devices", "summary"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "engine": {
+      "type": "string"
+    },
+    "catalog_revision": {
+      "type": "string"
+    },
+    "statuses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/statusEntry"
+      }
+    },
+    "devices": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/deviceEntry"
+      }
+    },
+    "summary": {
+      "$ref": "#/$defs/summary"
+    }
+  },
+  "$defs": {
+    "status": {
+      "enum": [
+        "covered",
+        "infrastructure",
+        "exception",
+        "unsupported",
+        "unknown",
+        "deprecated"
+      ]
+    },
+    "owner": {
+      "type": "object",
+      "required": ["type", "name"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": ["module", "capability", "engine", "profile"]
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "statusEntry": {
+      "type": "object",
+      "required": ["namespace", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "namespace": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "profiles": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "evidence": {
+          "type": ["string", "null"]
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
+    "deviceEntry": {
+      "type": "object",
+      "required": ["type", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "abilities": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "unknown": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "status": {
+          "$ref": "#/$defs/status"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "covered",
+        "infrastructure",
+        "exception",
+        "unsupported",
+        "unknown",
+        "deprecated"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "covered": { "type": "integer", "minimum": 0 },
+        "infrastructure": { "type": "integer", "minimum": 0 },
+        "exception": { "type": "integer", "minimum": 0 },
+        "unsupported": { "type": "integer", "minimum": 0 },
+        "unknown": { "type": "integer", "minimum": 0 },
+        "deprecated": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

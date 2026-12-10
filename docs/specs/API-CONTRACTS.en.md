@@ -19,6 +19,19 @@ copy and CI compares the two repositories.
 | `pubkey.json`                | `POST /v1/Device/profiles/pubkey`     | Ed25519 public key          |
 | `roller_shutter_config.json` | `POST /v1/Device/rollerShutterConfig` | roller-shutter config cache |
 
+## Catalog and schema 4
+
+- The catalog keeps `schema_version: 2`; schema 4 is a **profile** schema, not
+  a catalog schema.
+- The `profiles.json` response may contain schema 3 and schema 4 profiles.
+- Every schema 4 profile carries `profile.requires_engine: ">=3.0"`; a 4.1.x
+  integration skips it instead of compiling it partially.
+- The 3.0 engine manifest exposes modules, capabilities, contracts and the
+  coverage hash; it is covered by the catalog Ed25519 signature.
+- No new endpoint is required in M1: fields are additive and optional in
+  contract v1.
+- An older integration keeps receiving schema 3 profiles served by broker 2.0.
+
 ## Evolution rules
 
 - Compatible additions only: an optional field or a new enumeration value.

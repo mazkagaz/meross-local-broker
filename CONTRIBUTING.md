@@ -32,6 +32,11 @@ not executable code. The format contract is
 [PROFILE-AUTHORING](docs/specs/PROFILE-AUTHORING.en.md); the capture format is
 described in [CAPTURE-FORMAT](docs/specs/CAPTURE-FORMAT.md).
 
+From M1 onward, a new profile may use
+[schema 4](docs/specs/PROFILE-SCHEMA-4.md). It then declares modules and
+capabilities, and must provide a compilation fixture with its goldens
+(entities, commands, `unique_id`). Schema 3 remains accepted as legacy.
+
 ### 1. Check the catalog
 
 Look for the model in `device_profiles/` and in

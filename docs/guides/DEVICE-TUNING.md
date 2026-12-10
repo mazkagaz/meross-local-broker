@@ -10,6 +10,12 @@ No action on this page works outside ingress. The bundled catalog is never
 modified: only overrides under `/data/device_profiles` are written, after
 validation.
 
+> **Schema 4.** An override may declare `modules`, their `options` and
+> `exceptions`. `select` forces a capability, `priority` changes the automatic
+> choice, and `enabled: false` disables it. See
+> [PROFILE-SCHEMA-4](../specs/PROFILE-SCHEMA-4.md) and
+> [EXCEPTIONS-AND-QUIRKS](../specs/EXCEPTIONS-AND-QUIRKS.md).
+
 ## Profiles tab
 
 - Effective profile list: version, source (`bundled`/`override`), hash and

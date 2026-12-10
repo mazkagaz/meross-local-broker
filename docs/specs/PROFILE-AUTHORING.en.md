@@ -2,6 +2,11 @@
 
 # Device profile authoring guide
 
+> **Schema 3 — legacy guide.** Schema 4 is described in
+> [PROFILE-SCHEMA-4](PROFILE-SCHEMA-4.md). It introduces entity modules,
+> shared capabilities, signed exceptions and module-scoped quirks. Schema 3
+> remains compilable until M4.
+
 A profile describes a Meross device type: identity, namespaces, entities and
 polling. It is **data**, never executed code.
 
@@ -227,6 +232,9 @@ stable identity.
 
 - `schema_version` is a **major** version: only incompatible changes increment
   it.
+- Schema **4** is described in [PROFILE-SCHEMA-4](PROFILE-SCHEMA-4.md); it
+  requires engine 3.0 and `requires_engine: ">=3.0"`.
+- Schema 3 remains frozen and compilable in legacy mode until M4.
 - Adding an optional field, a platform, an enumeration value or a capability
   does not change the version.
 - `profile.requires_engine` indicates the required features.

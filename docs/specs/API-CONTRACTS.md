@@ -19,6 +19,20 @@ identique et la CI compare les deux dépôts.
 | `pubkey.json`                | `POST /v1/Device/profiles/pubkey`     | clé publique Ed25519          |
 | `roller_shutter_config.json` | `POST /v1/Device/rollerShutterConfig` | cache volet                   |
 
+## Catalogue et schéma 4
+
+- Le catalogue conserve `schema_version: 2` ; le schéma 4 est un schéma de
+  **profil**, pas de catalogue.
+- La réponse `profiles.json` peut contenir des profils schéma 3 et 4.
+- Tout profil schéma 4 porte `profile.requires_engine: ">=3.0"` ; une
+  intégration 4.1.x le saute au lieu de le compiler partiellement.
+- Le manifeste moteur 3.0 expose les modules, capabilities, contrats et le
+  hash de couverture ; il est couvert par la signature Ed25519 du catalogue.
+- Aucun endpoint nouveau n’est requis en M1 : les champs sont additifs et
+  optionnels dans le contrat v1.
+- Une ancienne intégration continue à recevoir les profils schéma 3 servis par
+  le broker 2.0.
+
 ## Règles d’évolution
 
 - Ajout compatible uniquement : champ optionnel ou nouvelle valeur d’énumération.

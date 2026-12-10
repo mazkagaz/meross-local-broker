@@ -11,6 +11,11 @@ The example adds a diagnostic **Movement** sensor to the MRS100, fed by the
 operated at the wall. It is a proof of concept: a new feature, validated on a
 real capture, without rebuilding the image.
 
+> **Schema 4.** This guide uses a schema 3 override. In schema 4 the same
+> entity can be expressed with `raw: true`, but the durable target is a
+> movement capability provided by `meross.cover`. Until that capability
+> exists, keep the schema 3 profile or use the raw entity.
+
 ## 1. Capture the real behaviour
 
 1. Open **Device tuning** (tune icon, Supervisor ingress).

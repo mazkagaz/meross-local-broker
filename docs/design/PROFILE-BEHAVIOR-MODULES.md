@@ -1,8 +1,14 @@
 # Profils et modules de comportement — conception avant/après
 
-**Date : 2026-12-09.**
-**Statut : décisions de conception validées ; implémentation non commencée.**
+**Date : 2026-12-09, mise à jour 2026-12-10.**
+**Statut : décisions v1 ; les sous-modules internes sont remplacés par les
+capabilities partagées du schéma 4.**
 **Portée :** broker, moteur de profils partagé et intégration Home Assistant.
+
+> **Suite :** [ADR 003](../architecture/ADR-003-capability-modules.md) et
+> [ADR 004](../architecture/ADR-004-schema4-compatibility.md). Le schéma 4 est
+> décrit dans [PROFILE-SCHEMA-4](../specs/PROFILE-SCHEMA-4.md) ; les modules
+> internes ne sont plus la cible.
 
 ## 1. Objet
 

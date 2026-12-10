@@ -1,5 +1,11 @@
 # Contrat de module de comportement — v1
 
+> **Contrat legacy.** Le schéma 4 utilise
+> [CAPABILITY-MODULE-CONTRACT](CAPABILITY-MODULE-CONTRACT.md) : modules
+> d’entités, capabilities partagées, priorités/`select`, `EntityPlan` et
+> compatibilité de contrat. Ce document reste la référence pour les modules
+> existants jusqu’à M4.
+
 **Date : 2026-12-09.**
 **Statut : spécification de conception validée ; implémentation non commencée.**
 **Portée :** moteur de profils partagé, broker et intégration Home Assistant.

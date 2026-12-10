@@ -16,6 +16,7 @@ n’intervient dans l’usage quotidien.
 | Broker MQTT       | TLS 2001, ACL par appareil/compte, routage des ACK                  |
 | Base SQLite       | comptes, sessions, appareils, canaux, statuts, cache volet          |
 | Catalogue profils | profils YAML, surcharges `/data/device_profiles`, signature Ed25519 |
+| Moteur profils    | compilation schéma 3/4, modules d’entités, capabilities, surcharges |
 | Capture           | sessions bornées, assainissement, brouillon de profil               |
 | Agent             | reconnexion des appareils, application du fuseau, Unbind            |
 | Panneau web       | comptes, appareils, logs, configuration                             |
@@ -34,6 +35,11 @@ API ──catalogue signé + métadonnées──> intégration HA
 - HTTPS obligatoire pour les clients LAN ; le port 2003 est réservé à l’ingress.
 - Les topics d’un appareil sont limités à son propriétaire et à son UUID.
 - Le catalogue chargé est validé et sa signature vérifiée côté intégration.
+- Le catalogue reste en `schema_version: 2` ; le schéma 4 est un schéma de profil.
+- Tout profil schéma 4 porte `requires_engine >=3.0` et ne peut pas être
+  compilé partiellement par un moteur 2.8.
+- Un module possède le comportement d’une entité ; une capability fournit des
+  champs et des commandes, jamais une entité.
 - Les surcharges remplacent les profils livrés sans modifier l’image.
 - L’API d’administration n’est accessible qu’au Supervisor.
 - Les journaux sont obfusqués avant écriture.

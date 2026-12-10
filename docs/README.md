@@ -21,20 +21,38 @@ pour les formats et les contrats.
 - [D0 — Architecture cible](architecture/D0-ARCHITECTURE.md)
 - [Diagramme](architecture/arch.drawio)
 - [ADR 002 — Modules de comportement](architecture/ADR-002-behavior-modules.md)
+- [ADR 003 — Capabilities partagées et modules d’entités](architecture/ADR-003-capability-modules.md)
+- [ADR 004 — Schéma 4 et compatibilité de release](architecture/ADR-004-schema4-compatibility.md)
 
 ### Spécifications
 
 - [Auteur de profils](specs/PROFILE-AUTHORING.md) · [English](specs/PROFILE-AUTHORING.en.md)
+- [Schéma de profil 4](specs/PROFILE-SCHEMA-4.md) — normatif à partir du moteur 3.0
+- [Contrat module / capability](specs/CAPABILITY-MODULE-CONTRACT.md) — schéma 4
+- [Exceptions et quirks](specs/EXCEPTIONS-AND-QUIRKS.md)
+- [Compatibilité de release](specs/RELEASE-COMPATIBILITY.md)
+- [Matrice de couverture](specs/COVERAGE-MATRIX.md)
 - [Contrats API](specs/API-CONTRACTS.md) · [English](specs/API-CONTRACTS.en.md)
 - [Format de capture](specs/CAPTURE-FORMAT.md)
 - [Volets MRS100](specs/MRS100.md)
 - [Prise MSS110](specs/MSS110.md)
-- [Contrat de module de comportement](specs/MODULE-BEHAVIOR-CONTRACT.md)
+- [Contrat de module de comportement v1](specs/MODULE-BEHAVIOR-CONTRACT.md) — legacy
+
+### Schémas JSON
+
+- [Index des schémas](schemas/README.md)
+- [Profil v4](schemas/profile-v4.schema.json)
+- [Manifeste module](schemas/module-v1.schema.json)
+- [Manifeste capability](schemas/capability-v1.schema.json)
+- [Manifeste moteur](schemas/engine-manifest-v1.schema.json)
+- [Rapport de couverture](schemas/coverage-v1.schema.json)
+- [Profil v3 legacy](device-profiles.schema.json)
 
 ### Conception
 
 - [D2 — Schéma et moteur](design/D2-PLAN.md)
 - [Profils et modules de comportement — avant/après](design/PROFILE-BEHAVIOR-MODULES.md)
+- [Journal des décisions schéma 4](design/SCHEMA4-DECISION-LOG.md)
 - [Profils, télémétrie, horloge et énergie](design/PROFILE-TELEMETRY.md)
 - [D2.2 — Chemins, matching, compilation](design/D2.2-PLAN.md)
 - [D2b — Parité du catalogue](design/D2b-PARITY.md)
@@ -62,6 +80,8 @@ pour les formats et les contrats.
 - [Matrice de traçabilité](testing/TRACEABILITY.md)
 - [MSS capabilities — non-régression](testing/MSS-CAPABILITIES-REGRESSION.md)
 - [Modules de comportement — plan de test](testing/BEHAVIOR-MODULES.md)
+- [Compatibilité schéma 4](testing/SCHEMA4-COMPATIBILITY.md)
+- [Fixtures et non-régression par appareil](testing/DEVICE-FIXTURES.md)
 - [Environnement de test Docker (HA Container + broker)](../tests/docker/README.md)
 - [Test E2E sous Supervisor réel](../tests/supervisor/README.md)
 

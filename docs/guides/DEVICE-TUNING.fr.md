@@ -11,6 +11,12 @@ Aucune action de cette page ne fonctionne hors ingress. Le catalogue livré
 n’est jamais modifié : seules les surcharges sous `/data/device_profiles` sont
 écrites, après validation.
 
+> **Schéma 4.** Une surcharge peut déclarer `modules`, leurs `options` et des
+> `exceptions`. Le champ `select` force une capability, `priority` change le
+> choix automatique, et `enabled: false` la désactive. Voir
+> [PROFILE-SCHEMA-4](../specs/PROFILE-SCHEMA-4.md) et
+> [EXCEPTIONS-AND-QUIRKS](../specs/EXCEPTIONS-AND-QUIRKS.md).
+
 ## Onglet Profils
 
 - Liste des profils effectifs : version, source (`bundled`/`override`), hash et

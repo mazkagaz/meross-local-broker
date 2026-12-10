@@ -2,6 +2,11 @@
 
 # Guide auteur de profils d’appareils
 
+> **Schéma 3 — guide legacy.** Le schéma 4 est décrit dans
+> [PROFILE-SCHEMA-4](PROFILE-SCHEMA-4.md). Il introduit les modules d’entités,
+> les capabilities partagées, les exceptions signées et les quirks
+> module-scoped. Le schéma 3 reste compilable jusqu’à M4.
+
 Un profil décrit un type d’appareil Meross : identité, namespaces, entités et
 polling. C’est **une donnée**, jamais du code exécuté.
 
@@ -227,6 +232,9 @@ stable.
 
 - `schema_version` est une version **majeure** : seuls les changements
   incompatibles l’incrémentent.
+- Le schéma **4** est décrit dans [PROFILE-SCHEMA-4](PROFILE-SCHEMA-4.md) ;
+  il exige le moteur 3.0 et `requires_engine: ">=3.0"`.
+- Le schéma 3 reste figé et compilable en mode legacy jusqu’à M4.
 - Ajouter un champ optionnel, une plateforme, une valeur d’énumération ou une
   capacité ne change pas la version.
 - `profile.requires_engine` indique les fonctionnalités nécessaires.

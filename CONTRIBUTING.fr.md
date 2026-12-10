@@ -32,6 +32,11 @@ une donnée, pas du code exécuté. Le contrat de format est
 [PROFILE-AUTHORING](docs/specs/PROFILE-AUTHORING.md) ; le format de capture est
 décrit dans [CAPTURE-FORMAT](docs/specs/CAPTURE-FORMAT.md).
 
+À partir de M1, un nouveau profil peut utiliser le
+[schéma 4](docs/specs/PROFILE-SCHEMA-4.md). Il déclare alors des modules et des
+capabilities, et doit fournir une fixture de compilation avec ses goldens
+(entités, commandes, `unique_id`). Le schéma 3 reste accepté en legacy.
+
 ### 1. Vérifier le catalogue
 
 Cherchez le modèle dans `device_profiles/` et dans

@@ -1,7 +1,8 @@
 # MSS capabilities — plan de non-régression
 
-**Statut : MSP-3 livré ; MSP-4 en cours de validation matérielle.**
-**Date : 2026-12-09.**
+**Statut : MSP-3 livré ; MSP-4 en cours de validation matérielle ; volet
+schéma 4 ajouté.**
+**Date : 2026-12-09, mise à jour 2026-12-10.**
 
 > Campagne MSS620 : sollicitation testeur envoyée le 2026-12-09. Le profil
 > `mss.optional` est livré dans le broker 1.10.5 ; aucune validation
@@ -63,6 +64,24 @@ Le plan couvre les deux dépôts : broker et intégration.
 | T-MSS-F3 | MSS310/MSS305/MSS110                       | aucune régression d’entités ni de commandes |
 | T-MSS-F4 | Capture MSS620 réelle                      | abilities, ON/OFF et payload vérifiés       |
 | T-MSS-F5 | Polling                                    | aucun GET `Electricity` sans ability        |
+
+## Schéma 4
+
+Les profils MSS schéma 4 composent `meross.toggle` + `meross.cap.onoff` et
+`meross.energy` + les capabilities d’énergie. Le plan MSS620 reste valable,
+mais la matrice de release doit aussi couvrir :
+
+| ID         | Test                                      | Critère                                     |
+| ---------- | ----------------------------------------- | ------------------------------------------- |
+| T-MSS-S4-1 | Profil schéma 4 sans `requires_engine`    | refus de validation                         |
+| T-MSS-S4-2 | Ancienne intégration + profil schéma 4    | profil sauté, `mss` schéma 3 utilisé        |
+| T-MSS-S4-3 | Broker 2.0 + intégration 5.0              | schéma 3 et 4 compilés, mêmes entités       |
+| T-MSS-S4-4 | Goldens MSS110/MSS305/MSS310/MSXH0        | entités, commandes et `unique_id` inchangés |
+| T-MSS-S4-5 | `mss.optional` / `mss` en schéma 3        | comportement MSP inchangé                   |
+| T-MSS-S4-6 | Fixtures `validated/in-progress/reported` | chaque modèle a une fixture ou un waiver    |
+
+Références : [RELEASE-COMPATIBILITY](../specs/RELEASE-COMPATIBILITY.md),
+[DEVICE-FIXTURES](DEVICE-FIXTURES.md).
 
 ## Portes de release
 

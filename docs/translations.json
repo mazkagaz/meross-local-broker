@@ -22,14 +22,14 @@
     {
       "source": "docs/guides/DEVICE-TUNING.fr.md",
       "translation": "docs/guides/DEVICE-TUNING.md",
-      "source_sha256": "ce56bca93ede194815a9cea96159e7e4f1022a4d74ad2825b4892b6b7dc07666",
-      "translation_sha256": "7a97642d195915366ea010108f9231d951232fa58e19fbb7c6c345cc335fbe0a"
+      "source_sha256": "6977963a7852942d7be17eb63c132595c4c56b00399565d9292399899b1923e9",
+      "translation_sha256": "a85f19a532af773c9e03e4e2a380ff1548b4176a3e068c5013e04b768c434449"
     },
     {
       "source": "docs/guides/OVERRIDE-MRS100-MOVEMENT.fr.md",
       "translation": "docs/guides/OVERRIDE-MRS100-MOVEMENT.md",
-      "source_sha256": "3c2f96c222b82fdb36d48589a4c84b1a4bf8d09066f6289bf264768f2243bd92",
-      "translation_sha256": "1cea480cf615eb9f00c753c16c90f36bcdd077ec139163088d1885c8c0b3131c"
+      "source_sha256": "f51d3b1582cdb2726702a0728de57f05a2bc2628938ecda39a9b63356ad4adf6",
+      "translation_sha256": "c80a7779d4e56af468d709d49c73832eaba42313bbfb9edb8937293220701524"
     },
     {
       "source": "docs/guides/DOCKER.fr.md",
@@ -40,20 +40,20 @@
     {
       "source": "CONTRIBUTING.fr.md",
       "translation": "CONTRIBUTING.md",
-      "source_sha256": "c773cdd6b1e058152c3c56d20ef8667697c83160b92a3f75676bfe93051c8bed",
-      "translation_sha256": "4f820620e88e910ff7b6671be9c9b45977ddef8a8de9ac58b723130840ca7535"
+      "source_sha256": "963a41f0e3509ac05fac871c5bb3ecc7e31fbc54e9359046e8c6f99493bf94e1",
+      "translation_sha256": "8eda009dd600323d856340ec348c6920e07a1a4cafb20d52d0680df096a4b75a"
     },
     {
       "source": "docs/specs/PROFILE-AUTHORING.md",
       "translation": "docs/specs/PROFILE-AUTHORING.en.md",
-      "source_sha256": "a0fb65ff97fcf6bcef23e7322cbb679aaf31e02c7fbee244c4fd4368ef412880",
-      "translation_sha256": "5c9fbb4446408812d7284fc3bcd54c79229a73eb3219e8047b17edca6153df7d"
+      "source_sha256": "5f66abf58b24aec7010212f0289596dc3a2a3cf1c6e43e7eb2c1936ffc4d5ef2",
+      "translation_sha256": "8bc03cf5c820ee46af5be1c887b39dd6191724329ef139528cd2746e3e58f9e6"
     },
     {
       "source": "docs/specs/API-CONTRACTS.md",
       "translation": "docs/specs/API-CONTRACTS.en.md",
-      "source_sha256": "442cf158b3d18bfd265e018bd6eb93a4d984e5554a3ca9a89982603dffa2f23c",
-      "translation_sha256": "5b5f0f4dc7c19381711c74347aaced9edec9a2795f71dc5eb6e1d719ca6349f4"
+      "source_sha256": "811bb3b5ab869c554cbcf036c42e9bc3441137458587508116a74535e598b44d",
+      "translation_sha256": "272498f34af441d1896172b4a10513df3beaf635cd02f5f85a8c40106a31851c"
     }
   ]
 }

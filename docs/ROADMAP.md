@@ -45,7 +45,7 @@ Status values: `done`, `in-progress`, `planned`, `blocked`, `deferred`.
 | MSS620 support                       | in-progress | Generic switch, optional electricity, hardware validation  | `mss.optional` sélectionné si ToggleX + Electricity ; échelles Meross par défaut ; aucune validation matérielle à ce jour ; sollicitation testeur envoyée le 2026-12-09                                                                                                                                       |
 | MSS electricity calibration          | planned     | Default scales, editable calibration and HLW8032 analysis  | [Pré-conception](design/MSS-FAMILIES-AND-ELECTRICITY.md) ; `voltageRatio`/`electricityRatio` identifiés comme centièmes fixes ; calibration locale et validation par référence à définir                                                                                                                      |
 | MSXH0 support                        | in-progress | Spray switch/mode and light commands on real hardware      | Profil corrigé pour les payloads Spray en liste/objet, `onoff`, `capacity` et `spray_mode` 0–2 ; [#193](https://github.com/mazkagaz/meross-local-broker/pull/193) fusionnée ; validation testeur [#192](https://github.com/mazkagaz/meross-local-broker/issues/192) en attente (capture longue + quatre logs) |
-| Test suite review                    | done        | Complete audit of unit, functional, E2E and CI gates       | [Report](docs/testing/TEST-REVIEW.md)                                                                                                                                                                                                                                                                         |
+| Test suite review                    | done        | Complete audit of unit, functional, E2E and CI gates       | [Report](testing/TEST-REVIEW.md)                                                                                                                                                                                                                                                                              |
 | Profile telemetry                    | done        | Mandatory content, polling policy, clock sync, energy      | [Architecture and decisions](design/PROFILE-TELEMETRY.md); PT-1…PT-9 done ; la validation matérielle MSS310 reste suivie séparément                                                                                                                                                                           |
 
 ## MSS capabilities — livraisons compatibles
@@ -107,15 +107,15 @@ Principes validés :
 - hub hybride avec découverte contrôlée ;
 - Matter/BLE hors périmètre.
 
-| ID   | Priority | Status      | Scope                                      | Validation / notes                                                                                                                                                              |
-| ---- | -------- | ----------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| BM-0 | P0       | done        | Conception, ADR, contrat et plan de test   | Documents fusionnés ; aucun code, aucun profil modifié                                                                                                                          |
-| BM-1 | P0       | done        | Module factice et conformité du contrat    | Contrat, runtimes, manifeste et notification N-1 fusionnés ; PR cloud #112 et broker #207 ; aucun profil modifié                                                                |
-| BM-2 | P0       | done        | Module énergie et pilote limité            | Module `meross.energy` + pilote MSS305 simulé ; identités vérifiées ; activation production après release 2.8.0 ; `ConsumptionX/H` différés                                     |
-| BM-3 | P1       | done        | Module thermostat                          | Climate, configuration, diagnostics et calendrier : MTS200 éditable, MTS300 lecture seule ; activation pilote et validation matérielle différées ; PR cloud #114 et broker #209 |
-| BM-4 | P1       | done        | Module hub et découverte contrôlée         | Découverte contrôlée et création dynamique des entités ; `ma151` et validation matérielle différées ; aucune activation production                                              |
-| BM-5 | P2       | in-progress | Modules volets et garage                   | Modules `meross.cover` et `meross.garage` ajoutés, dormants ; lumière retirée de BM-5 et reportée à l'analyse dédiée ; aucun profil de production modifié                       |
-| BM-6 | P2       | planned     | Généralisation mesurée aux autres familles | Chaque famille passe le manifeste compilé, les tests de non-régression et la validation matérielle                                                                              |
+| ID   | Priority | Status   | Scope                                      | Validation / notes                                                                                                                                                              |
+| ---- | -------- | -------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| BM-0 | P0       | done     | Conception, ADR, contrat et plan de test   | Documents fusionnés ; aucun code, aucun profil modifié                                                                                                                          |
+| BM-1 | P0       | done     | Module factice et conformité du contrat    | Contrat, runtimes, manifeste et notification N-1 fusionnés ; PR cloud #112 et broker #207 ; aucun profil modifié                                                                |
+| BM-2 | P0       | done     | Module énergie et pilote limité            | Module `meross.energy` + pilote MSS305 simulé ; identités vérifiées ; activation production après release 2.8.0 ; `ConsumptionX/H` différés                                     |
+| BM-3 | P1       | done     | Module thermostat                          | Climate, configuration, diagnostics et calendrier : MTS200 éditable, MTS300 lecture seule ; activation pilote et validation matérielle différées ; PR cloud #114 et broker #209 |
+| BM-4 | P1       | done     | Module hub et découverte contrôlée         | Découverte contrôlée et création dynamique des entités ; `ma151` et validation matérielle différées ; aucune activation production                                              |
+| BM-5 | P2       | done     | Modules volets et garage                   | Modules `meross.cover` et `meross.garage` livrés et dormants ; lumière retirée de BM-5 ; aucun profil de production modifié ; activation reportée à S4-3                        |
+| BM-6 | P2       | deferred | Généralisation mesurée aux autres familles | Absorbé par S4-3 et S4-4 ; la généralisation passe désormais par les capabilities partagées et la matrice de compatibilité                                                      |
 
 ### Portes de compatibilité
 
@@ -139,6 +139,52 @@ Principes validés :
 - hub statique et découverte contrôlée ;
 - parité broker/cloud ;
 - validation matérielle du pilote.
+
+## Schema 4 — capabilities partagées et compatibilité
+
+Objectif : remplacer les sous-modules internes par des capabilities partagées,
+faire du profil le propriétaire de l’identité et livrer le schéma 4 sans casser
+les intégrations ni les identités existantes.
+
+Décisions et contrats :
+
+- [ADR 003](architecture/ADR-003-capability-modules.md)
+- [ADR 004](architecture/ADR-004-schema4-compatibility.md)
+- [Schéma de profil 4](specs/PROFILE-SCHEMA-4.md)
+- [Contrat module/capability](specs/CAPABILITY-MODULE-CONTRACT.md)
+- [Exceptions et quirks](specs/EXCEPTIONS-AND-QUIRKS.md)
+- [Compatibilité de release](specs/RELEASE-COMPATIBILITY.md)
+
+| ID   | Priority | Status      | Scope                                                                       | Validation / notes                                               |
+| ---- | -------- | ----------- | --------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| S4-0 | P0       | in-progress | ADR, specs, schémas JSON, journal de décisions                              | Docs rédigées ; PR en attente ; aucun code, aucun profil modifié |
+| S4-1 | P0       | planned     | Moteur 3.0, schéma 4, legacy v3, M1 socle 5.0/2.0                           | Compilation 3/4, manifeste signé, aucune activation production   |
+| S4-2 | P0       | planned     | Pilote `meross.toggle` + `meross.cap.onoff`, `meross.energy` + capabilities | MSS/MSS310, goldens entités/commandes/`unique_id`                |
+| S4-3 | P1       | planned     | `light`, `thermostat`, `hub`, `cover`, `garage`                             | Matrice complète, fixtures par appareil, validation matérielle   |
+| S4-4 | P1       | planned     | Retrait du chemin schéma 3, M4 6.0/3.0                                      | N-1, migration documentée                                        |
+| S4-5 | P0       | planned     | Matrice de compatibilité et garde `requires_engine`                         | Ancien/nouveau moteur, catalogue schéma 2, downgrade, pins       |
+| S4-6 | P1       | planned     | Fixtures `validated/in-progress/reported`                                   | Goldens par appareil, waivers motivés                            |
+| S4-7 | P1       | planned     | Matrice de couverture et gates CI                                           | `check_coverage.py`, rapport JSON/Markdown, hash signé           |
+
+### Portes de compatibilité
+
+- le catalogue reste en `schema_version: 2` ;
+- tout profil schéma 4 porte `requires_engine >=3.0` ;
+- le broker 2.0 sert les profils schéma 3 et 4 ;
+- l’intégration 5.0 compile le schéma 3 ;
+- M1 n’active aucun profil de production en schéma 4 ;
+- aucun `unique_id` ni entité validée ne change ;
+- aucun downgrade ne supprime d’entité automatiquement.
+
+### Tests obligatoires
+
+- compilation schéma 3 et schéma 4 ;
+- garde `requires_engine` et skip par l’ancien moteur ;
+- matrice ancien/nouveau broker × intégration ;
+- goldens par appareil ;
+- couverture et hash signé ;
+- parité broker/cloud ;
+- rollback M1 et M2/M3.
 
 ## Test review actions
 
