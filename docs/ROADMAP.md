@@ -1,7 +1,7 @@
 # Meross Local Broker — Roadmap
 
 **Last verified:** 2026-12-10
-**Current version:** 1.10.8
+**Current version:** 1.10.9
 
 ## Déjà livré
 
@@ -21,7 +21,7 @@ Cette section est une synthèse. L’historique exhaustif reste dans le changelo
 - secret du Local Agent persistant, réparation automatique et rotation depuis le WebUI ;
 - services applicatifs non-root (API, Local Agent, nginx, Mosquitto), s6 restant superviseur root ;
 - téléchargement des logs courants complets depuis le WebUI ;
-- durcissement des accès au broker et releases jusqu’à **1.10.8** ;
+- durcissement des accès au broker et releases jusqu’à **1.10.9** ;
 - correctif de sérialisation TLS du Local Agent, validé sans drop `_agent` sur 54 minutes ;
 - Web UI sous Angular 22.3 et Node 24.
 

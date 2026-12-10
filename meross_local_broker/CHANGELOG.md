@@ -5,6 +5,28 @@
 English add-on changelog. Entries before 1.10.0 remain in
 [CHANGELOG.fr.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md).
 
+## 1.10.9 — cover and garage modules, update-notification fix
+
+### Profile engine
+
+- sync the shared profile engine with the integration 4.1.7 line;
+- add the dormant `meross.cover` and `meross.garage` behavior modules;
+- remove the unfinished `meross.light.dnd` module;
+- carry the directional integration-update detection: legacy profiles such as
+  `mss_optional` no longer request an integration update.
+
+### Compatibility
+
+- no production profile activates the new modules; device behavior is unchanged;
+- integration **4.1.7** is recommended; integration **4.1.6** remains compatible;
+- no data migration is required; updating the add-on is enough.
+
+### Tests
+
+- broker suite: **468 passed, 1 skipped, 46 subtests**;
+- engine parity with the integration: **8 passed, 30 subtests**;
+- Docker E2E, Supervisor, Standalone, Image, Web UI, Docs and Quality CI green.
+
 ## 1.10.8 — generic MSS energy and mss.optional retirement
 
 ### Device profile
