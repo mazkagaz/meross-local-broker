@@ -114,7 +114,7 @@ class MssOptionalMatchTest(unittest.TestCase):
                 "Appliance.Control.ToggleX": {},
                 "Appliance.Control.Electricity": {},
             }))
-        self.assertEqual(matches["mss310"]["id"], "meross.mss310")
+        self.assertEqual(matches["mss310"]["id"], "meross.mss310.v4")
 
 
 
