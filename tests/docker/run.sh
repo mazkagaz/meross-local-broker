@@ -72,6 +72,9 @@ assert profile_engine.ENGINE_VERSION == "2.8.0"
 assert profile_engine.DEFAULT_REGISTRY.get("meross.energy", "1") is not None
 assert profile_engine.DEFAULT_REGISTRY.get("meross.thermostat", "1") is not None
 assert profile_engine.DEFAULT_REGISTRY.get("meross.hub", "1") is not None
+assert profile_engine.DEFAULT_REGISTRY.get("meross.cover", "1") is not None
+assert profile_engine.DEFAULT_REGISTRY.get("meross.garage", "1") is not None
+assert profile_engine.DEFAULT_REGISTRY.get("meross.light.dnd", "1") is None
 mss = yaml.safe_load(Path("/opt/custom_broker/device_profiles/mss.yaml").read_text())
 assert mss["behavior"][0]["name"] == "meross.energy"
 legacy = yaml.safe_load(Path("/opt/custom_broker/device_profiles/mss_optional.yaml").read_text())

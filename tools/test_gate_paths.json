@@ -170,7 +170,9 @@
       {
         "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/builtin.py",
         "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_cover.py",
           "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_energy.py",
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_garage.py",
           "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_thermostat.py",
           "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_hub.py"
         ]
@@ -185,7 +187,8 @@
       {
         "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/registry.py",
         "tests": [
-          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_parity.py"
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_parity.py",
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_registry.py"
         ]
       },
       {
