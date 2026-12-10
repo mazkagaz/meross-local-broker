@@ -11,6 +11,11 @@ PUSH `Appliance.RollerShutter.State` que l’appareil émet quand on le commande
 au mur. Il sert de preuve de concept : une fonctionnalité nouvelle, validée sur
 une capture réelle, sans reconstruction d’image.
 
+> **Schéma 4.** Ce guide utilise une surcharge schéma 3. En schéma 4, la même
+> entité peut être exprimée en `raw: true`, mais la cible durable est une
+> capability de mouvement portée par `meross.cover`. Tant que cette capability
+> n’existe pas, conserver le profil schéma 3 ou utiliser l’entité brute.
+
 ## 1. Capturer le comportement réel
 
 1. Ouvrir **Device tuning** (icône tune, ingress Supervisor).

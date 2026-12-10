@@ -167,7 +167,7 @@ Appareil ──MQTT/TLS──> Broker ──profils/révisions──> Intégrati
   client signé (`BrokerHttpClient.async_login`, identifiants locaux). Restent
   le manager (encore utilisé pour les entités historiques), les patches et
   les fichiers d’entités historiques, puis D5.1.
-- D5.1 : à venir.
+- D5.1 : terminé (voir ci-dessous).
 
 ### D2 — Moteur de profils, schéma 2
 
@@ -281,6 +281,26 @@ migrer.
 
 Terminé : l’option `legacy_user_topic_acks` et la copie des ACK sur le topic
 utilisateur ont été supprimées.
+
+### D6 — Schéma 4, capabilities partagées et compatibilité
+
+- **Schéma 4** : profils avec identités, modules d’entités, capabilities
+  partagées, exceptions signées et quirks module-scoped.
+- **Catalogue** : reste en `schema_version: 2` ; le schéma 4 est un schéma de
+  profil.
+- **Garde** : tout profil schéma 4 porte `requires_engine >=3.0`.
+- **Moteur 3.0** : compile le schéma 3 legacy et le schéma 4.
+- **Broker 2.0** : sert les profils schéma 3 et 4.
+- **Intégration 5.0** : accepte broker 1.11 en schéma 3 et broker 2.0 en
+  schéma 3/4.
+- **M1–M4** : socle, pilote, familles, retrait legacy. Aucune activation
+  production en M1.
+- **Preuves** : fixtures par appareil, goldens entités/commandes/`unique_id`,
+  matrice de couverture et tests ancien/nouveau.
+
+Voir [ADR 003](ADR-003-capability-modules.md),
+[ADR 004](ADR-004-schema4-compatibility.md) et
+[RELEASE-COMPATIBILITY](../specs/RELEASE-COMPATIBILITY.md).
 
 ### Transition des topics ACK
 

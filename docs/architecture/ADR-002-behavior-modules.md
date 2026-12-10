@@ -1,8 +1,12 @@
 # ADR 002 — Modules de comportement pour les profils
 
-- **Statut** : accepté pour la conception ; implémentation non commencée.
+- **Statut** : accepté pour la conception ; partiellement remplacé par
+  l’[ADR 003](ADR-003-capability-modules.md) pour les sous-modules et les
+  capabilities partagées.
 - **Date** : 2026-12-09.
 - **Portée** : broker, moteur de profils partagé, intégration Home Assistant.
+- **Suite** : [ADR 003 — Capabilities partagées](ADR-003-capability-modules.md)
+  et [ADR 004 — Schéma 4 et compatibilité](ADR-004-schema4-compatibility.md).
 
 ## Contexte
 

@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mazkagaz/meross-local-broker/docs/schemas/engine-manifest-v1.schema.json",
+  "title": "Meross Local engine manifest (v1)",
+  "description": "Generated and signed manifest of the shared profile engine: module registry, capability contracts and coverage hash.",
+  "type": "object",
+  "required": ["engine", "schema", "modules", "capabilities"],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": true
+  },
+  "properties": {
+    "engine": {
+      "type": "string"
+    },
+    "schema": {
+      "const": 4
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/moduleEntry"
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/capabilityEntry"
+      }
+    },
+    "coverage_hash": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "moduleEntry": {
+      "type": "object",
+      "required": ["name", "version", "min_engine", "composes"],
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "min_engine": {
+          "type": "string"
+        },
+        "requires": {
+          "type": "object"
+        },
+        "provides": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "composes": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "quirks": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "contract_hash": {
+          "type": "string"
+        }
+      }
+    },
+    "capabilityEntry": {
+      "type": "object",
+      "required": ["name", "version", "provides"],
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "integer"
+        },
+        "requires": {
+          "type": "object"
+        },
+        "consumes": {
+          "type": "object"
+        },
+        "provides": {
+          "type": "object"
+        },
+        "contract_hash": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

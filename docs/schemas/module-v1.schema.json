@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mazkagaz/meross-local-broker/docs/schemas/module-v1.schema.json",
+  "title": "Meross Local entity module manifest (v1)",
+  "description": "Signed manifest of an entity module: provided entities, composed capabilities, options, quirks and runtime hook.",
+  "type": "object",
+  "required": ["name", "version", "min_engine", "provides", "composes"],
+  "additionalProperties": false,
+  "patternProperties": {
+    "^x-": true
+  },
+  "properties": {
+    "name": {
+      "type": "string",
+      "pattern": "^meross\\.[a-z0-9._-]+$"
+    },
+    "version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "min_engine": {
+      "type": "string"
+    },
+    "requires": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "abilities": {
+          "$ref": "#/$defs/abilities"
+        },
+        "namespaces": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "provides": {
+      "type": "object",
+      "required": ["entities"],
+      "additionalProperties": false,
+      "properties": {
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/entityTemplate"
+          }
+        }
+      }
+    },
+    "composes": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/capabilityRef" },
+          { "$ref": "#/$defs/group" }
+        ]
+      }
+    },
+    "options_schema": {
+      "type": "object"
+    },
+    "quirks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/quirk"
+      }
+    },
+    "runtime": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "abilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "all": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "any": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "none": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "entityTemplate": {
+      "type": "object",
+      "required": ["key", "platform"],
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "defaults": {
+          "type": "object"
+        }
+      }
+    },
+    "capabilityRef": {
+      "type": "object",
+      "required": ["name", "range"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^meross\\.(cap|proto)\\.[a-z0-9._-]+$"
+        },
+        "range": {
+          "type": "string"
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "required": ["group", "candidates"],
+      "additionalProperties": false,
+      "properties": {
+        "group": {
+          "type": "string"
+        },
+        "candidates": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/capabilityRef"
+          }
+        }
+      }
+    },
+    "quirk": {
+      "type": "object",
+      "required": ["name", "version"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "params_schema": {
+          "type": "object"
+        },
+        "tests": {
+          "type": "array",
+          "items": {
+            "enum": ["unit", "functional"]
+          }
+        },
+        "side_effects": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

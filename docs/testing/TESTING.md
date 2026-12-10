@@ -154,6 +154,15 @@ La stratégie reste valable tant que :
 Si l’une de ces conditions change, il faudra réévaluer un smoke post-merge ou
 une merge queue.
 
+## Schema 4 suites
+
+- [Compatibility matrix](SCHEMA4-COMPATIBILITY.md): old/new engine, catalog
+  schema, downgrade and release pins.
+- [Device fixtures](DEVICE-FIXTURES.md): per-device goldens for entities,
+  commands and `unique_id`.
+- Schema validation: `docs/schemas/*.schema.json` must accept the reference
+  profiles and reject schema 4 without `requires_engine >=3.0`.
+
 ## Known validation gaps
 
 - Every family needs field testers; the MRS100 is only the reference device.
