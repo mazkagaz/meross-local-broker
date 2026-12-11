@@ -5,6 +5,12 @@
 English add-on changelog. Entries before 1.10.0 remain in
 [CHANGELOG.fr.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md).
 
+## 2.2.2 — schema 4 profile preview fix
+
+- load the schema 4 validator in the tuning preview and import path;
+- allow MRS100 schema 4 overrides to be validated before activation;
+- no production profile is activated in this patch.
+
 ## 2.2.1 — M3.1 preparation fixes
 
 - allow schema 4 family builders to compile without an ability set, so tuning

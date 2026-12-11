@@ -37,7 +37,9 @@ import profile_match
 from capture import get_capture_manager, sanitize
 from compat import OnlineStatus
 from db_helper import dbhelper
-from profile_lint import DEFAULT_SCHEMA, lint_documents, load_schema
+from profile_lint import (
+    DEFAULT_SCHEMA, DEFAULT_SCHEMA_V4, lint_documents, load_schema,
+)
 from profiles import ProfileCatalog, get_catalog, reload_catalog
 from protocol import _build_mqtt_message
 from time_utils import utc_iso, utcnow
@@ -365,6 +367,9 @@ class TuningStore:
         self._busy_devices: set = set()
         self._command_lock = threading.Lock()
         self._validator = load_schema(self.schema)
+        self._validator4 = (
+            load_schema(DEFAULT_SCHEMA_V4)
+            if DEFAULT_SCHEMA_V4.is_file() else None)
 
     # -- inventory -----------------------------------------------------
     def catalog(self) -> ProfileCatalog:
@@ -1314,7 +1319,7 @@ class TuningStore:
                         f"profile id {found_id!r} does not match "
                         f"{profile_id!r}")
                 lint_errors, warnings = lint_documents(
-                    [(filename, data)], self._validator)
+                    [(filename, data)], self._validator, self._validator4)
                 errors.extend(lint_errors)
                 if not errors:
                     meta = profile_engine.ProfileMeta(

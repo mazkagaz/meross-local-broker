@@ -706,3 +706,24 @@ class TuningStoreTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_schema4_preview_uses_the_v4_validator():
+    from profile_lint import (
+        DEFAULT_SCHEMA, DEFAULT_SCHEMA_V4, lint_documents, load_schema,
+    )
+
+    data = {
+        "schema_version": 4,
+        "profile": {"id": "meross.mrs100.v4", "version": "1",
+                    "requires_engine": ">=3.2"},
+        "match": {"type": ["mrs100"]},
+        "payloads": {},
+        "entities": [{"key": "cover", "platform": "cover", "channel": 0}],
+        "modules": [{"name": "meross.cover", "version": "2",
+                     "options": {}}],
+    }
+    errors, warnings = lint_documents(
+        [("mrs100_v4.yaml", data)],
+        load_schema(DEFAULT_SCHEMA), load_schema(DEFAULT_SCHEMA_V4))
+    assert errors == []
