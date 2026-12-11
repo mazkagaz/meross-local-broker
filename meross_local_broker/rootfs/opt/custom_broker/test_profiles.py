@@ -436,3 +436,22 @@ class ProfileOverrideTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_schema4_payload_exposes_documented_overlap():
+    schema = json.loads((PROFILES / "schema_v4.json").read_text(
+        encoding="utf-8"))
+    properties = schema["$defs"]["payload"]["properties"]
+    assert properties["x-allow-overlap"]["type"] == "string"
+
+
+def test_engine_manifest_exposes_m3_2_modules_and_capabilities():
+    manifest = json.loads(
+        (HERE / "engine_manifest.json").read_text(encoding="utf-8"))
+    modules = {(item["name"], item["version"])
+               for item in manifest["modules"]}
+    assert ("meross.cover", "3") in modules
+    assert ("meross.light", "3") in modules
+    capabilities = {(item["name"], item["version"])
+                    for item in manifest["capabilities"]}
+    assert ("meross.cap.onoff.togglex", "2.0.0") in capabilities
