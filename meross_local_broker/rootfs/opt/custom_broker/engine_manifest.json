@@ -755,7 +755,7 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ElectricityX"]
       },
-      "contract_hash": "09f5acd522b13b46ac106cace0ad6d0480036400e3939056488d15ebb8f538f6",
+      "contract_hash": "d355242fbb8ef26d529b427b18f3f33d2f95016118549fbe9d79975be9c22848",
       "name": "meross.cap.energy.electricityx",
       "options_schema": {},
       "payloads": {
@@ -822,19 +822,21 @@
       "state": {
         "fields": {
           "current": {
-            "path": "electricity.current",
+            "path": "current",
             "scale": 0.001
           },
           "power": {
-            "path": "electricity.power",
+            "path": "power",
             "scale": 0.001
           },
           "voltage": {
-            "path": "electricity.voltage",
+            "path": "voltage",
             "scale": 0.001
           }
         },
-        "namespace": "Appliance.Control.ElectricityX"
+        "namespace": "Appliance.Control.ElectricityX",
+        "select_key": "channel",
+        "select_path": "electricityx"
       },
       "version": "2.0.0"
     },
@@ -2079,7 +2081,7 @@
       "version": "2.0.0"
     }
   ],
-  "capability_fingerprint": "441f0352a89dfc30cc43637e28ce68152e0449460a94ad7eab451bd53ac3d0ba",
+  "capability_fingerprint": "8a73e56cdfa495d4a897e949bea37b78ba2bb43db5dfc7bf4419d7790067af54",
   "engine": "3.3.0",
   "module_fingerprint": "46b5c05cab4c1c5456122930a2f9778c712a7a18ac2652271f871b66529eaefe",
   "module_registry": "46b5c05cab4c1c5456122930a2f9778c712a7a18ac2652271f871b66529eaefe",

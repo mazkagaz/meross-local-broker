@@ -1,7 +1,7 @@
 # Shared profile engine — provenance
 
 Source: `mazkagaz/meross-local-cloud`, `custom_components/meross_local_cloud/profiles/`.
-Pinned commit: `466d54bb5498e46db028e6c600ff3ce7679a1382`.
+Pinned commit: `7e16396daef31607a1e1d4d5eca806c305f99e75`.
 
 These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not edit them here; update the integration, then re-run the sync tool.
 
@@ -13,7 +13,7 @@ These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not e
 | `compiler_v4.py`       | `339dafd17935a6efce2f73232784b1335fee302b9535d244fd3588005625c5c5` |
 | `entity_plan.py`       | `75909fc663e3234ee5242234201b1de9ca38307015cd7b8ca59a3a676d728cd0` |
 | `entity_modules.py`    | `5b143c6859e5bcb23509b9e32e104953539d37be3c3506279ce7512b2822a252` |
-| `energy_caps.py`       | `76ce025664dc3287d2ce4546c143c51996a1e846a7b350fa722c659970aaa781` |
+| `energy_caps.py`       | `7c0b23efd6e3fde368db1376a041fadf73fb87f91942e336d296b6e5c389e5dc` |
 | `energy_entity.py`     | `cb6432e49f253e7f2d2b8a8722006ec0330fad60c90c056078a0d5d7f4ec72d5` |
 | `family_helpers.py`    | `77316cd87c8dc13c4b322183b64cc365ff31f4ce6985273e19f2e644a7f0ac7c` |
 | `light_caps.py`        | `be31955ce4892da6f4b4ffe91d61e44e36532b01e040dc48800eb6da25406e26` |
