@@ -88,7 +88,15 @@ docker run --rm --entrypoint python3 -e PYTHONPATH=/opt/custom_broker \
 import yaml
 from pathlib import Path
 import profile_engine
-assert profile_engine.ENGINE_VERSION == "2.8.0"
+assert profile_engine.ENGINE_VERSION == "3.3.0"
+from profiles import get_catalog
+catalog = get_catalog()
+assert len(catalog.profiles) == 40, len(catalog.profiles)
+for profile_id in (
+        "meross.mss110.v4s", "meross.mss305.v4s", "meross.mss310.v4s",
+        "meross.mts200.v4s", "meross.mts300.v4s", "meross.garage.v4s",
+        "meross.msh300.v4s", "meross.mrs100.v4s", "meross.msl610.v4s"):
+    assert profile_id in catalog.profiles, profile_id
 assert profile_engine.DEFAULT_REGISTRY.get("meross.energy", "1") is not None
 assert profile_engine.DEFAULT_REGISTRY.get("meross.thermostat", "1") is not None
 assert profile_engine.DEFAULT_REGISTRY.get("meross.hub", "1") is not None
