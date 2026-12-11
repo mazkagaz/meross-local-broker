@@ -348,5 +348,35 @@ class Schema4EngineTest(unittest.TestCase):
             "meross.cap.light.light")
 
 
+    def test_toggle_and_energy_v3_modules(self):
+        data = {
+            "schema_version": 4,
+            "profile": {"id": "test.mss.v3", "version": "1",
+                        "requires_engine": ">=3.3"},
+            "match": {"type": ["mss305"]},
+            "entities": [
+                {"key": "switch", "platform": "switch", "channel": 0},
+                {"key": "power", "platform": "sensor", "channel": 0},
+                {"key": "voltage", "platform": "sensor", "channel": 0},
+                {"key": "current", "platform": "sensor", "channel": 0},
+            ],
+            "modules": [
+                {"name": "meross.toggle", "version": "3",
+                 "options": {}},
+                {"name": "meross.energy", "version": "3",
+                 "options": {"source": "power"}},
+            ],
+        }
+        compiled = compile_profile(ProfileMeta(
+            id="test.mss.v3", version="1", source="test", digest=None,
+            requires_engine=">=3.3", data=data),
+            ["Appliance.Control.ToggleX", "Appliance.Control.Electricity"])
+        self.assertEqual(compiled.errors, [])
+        self.assertIn("switch", compiled.plans)
+        self.assertIn("power", compiled.plans)
+        self.assertEqual(
+            compiled.plans["switch"].command_provenance("turn_on").name,
+            "meross.cap.onoff.togglex")
+
 if __name__ == "__main__":
     unittest.main()

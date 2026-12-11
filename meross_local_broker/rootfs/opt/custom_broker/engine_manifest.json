@@ -2081,8 +2081,8 @@
   ],
   "capability_fingerprint": "441f0352a89dfc30cc43637e28ce68152e0449460a94ad7eab451bd53ac3d0ba",
   "engine": "3.3.0",
-  "module_fingerprint": "298e2502fcffb5cfaa96108fe972f531e3cec2c91f9b8fd358490b03daf612d8",
-  "module_registry": "298e2502fcffb5cfaa96108fe972f531e3cec2c91f9b8fd358490b03daf612d8",
+  "module_fingerprint": "46b5c05cab4c1c5456122930a2f9778c712a7a18ac2652271f871b66529eaefe",
+  "module_registry": "46b5c05cab4c1c5456122930a2f9778c712a7a18ac2652271f871b66529eaefe",
   "modules": [
     {
       "composes": [
@@ -2204,6 +2204,31 @@
       "provides": ["power", "voltage", "current", "consumption"],
       "quirks": [],
       "version": "2"
+    },
+    {
+      "composes": [
+        {
+          "candidates": [
+            {
+              "name": "meross.cap.energy.electricityx",
+              "priority": 20,
+              "range": "^2"
+            },
+            {
+              "name": "meross.cap.energy.electricity",
+              "priority": 10,
+              "range": "^2"
+            }
+          ],
+          "group": "electricity"
+        }
+      ],
+      "contract_hash": "b1129c4a95563847ceb7a76fa2fac9199e2489078521595e6242a44075779d76",
+      "min_engine": ">=3.3",
+      "name": "meross.energy",
+      "provides": ["power", "voltage", "current", "consumption"],
+      "quirks": [],
+      "version": "3"
     },
     {
       "composes": [
@@ -2354,6 +2379,26 @@
       "provides": ["switch"],
       "quirks": [],
       "version": "2"
+    },
+    {
+      "composes": [
+        {
+          "candidates": [
+            {
+              "name": "meross.cap.onoff.togglex",
+              "priority": 20,
+              "range": "^2"
+            }
+          ],
+          "group": "onoff"
+        }
+      ],
+      "contract_hash": "ab9690fab4a53bcf3175573b942a449a4176680dd0d09ae9df57d7467e27bdde",
+      "min_engine": ">=3.3",
+      "name": "meross.toggle",
+      "provides": ["switch"],
+      "quirks": [],
+      "version": "3"
     }
   ],
   "schema": 4,

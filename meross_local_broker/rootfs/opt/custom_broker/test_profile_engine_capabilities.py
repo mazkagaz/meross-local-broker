@@ -33,3 +33,12 @@ def test_m3_family_capabilities_and_modules_are_registered():
     for name in ("meross.light", "meross.cover", "meross.thermostat",
                  "meross.garage", "meross.hub"):
         assert DEFAULT_ENTITY_MODULES.get(name, "2") is not None
+
+
+def test_toggle_v3_uses_the_v2_togglex_capability():
+    from profile_engine.builtin import DEFAULT_ENTITY_MODULES
+
+    module = DEFAULT_ENTITY_MODULES.get("meross.toggle", "3")
+    assert module is not None
+    assert module.min_engine == ">=3.3"
+    assert module.composes[0].candidates[0].range == "^2"
