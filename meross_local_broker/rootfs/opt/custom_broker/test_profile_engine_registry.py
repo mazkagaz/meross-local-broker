@@ -55,17 +55,17 @@ def test_newer_engine_profile_requires_an_update():
 
 
 def test_engine_requirement_direction():
-    assert engine_requirement_needs_newer(">=3.3") is True
-    assert engine_requirement_needs_newer(">3.2") is True
-    assert engine_requirement_needs_newer("==3.3") is True
+    assert engine_requirement_needs_newer(">=3.4") is True
+    assert engine_requirement_needs_newer(">3.3") is True
+    assert engine_requirement_needs_newer("==3.4") is True
     assert engine_requirement_needs_newer("<3.2") is False
-    assert engine_requirement_needs_newer("<=3.1") is False
-    assert engine_requirement_needs_newer("==3.1") is False
+    assert engine_requirement_needs_newer("<=3.2") is False
+    assert engine_requirement_needs_newer("==3.2") is False
 
 
 def test_engine_manifest_direction():
-    assert engine_manifest_is_newer("3.3.0") is True
-    assert engine_manifest_is_newer("3.2.0") is False
+    assert engine_manifest_is_newer("3.4.0") is True
+    assert engine_manifest_is_newer("3.3.0") is False
     assert engine_manifest_is_newer("3.0.0") is False
 
 

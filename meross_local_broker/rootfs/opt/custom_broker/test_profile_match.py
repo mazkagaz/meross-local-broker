@@ -47,7 +47,7 @@ class ProfileMatchTest(unittest.TestCase):
                 "Appliance.Control.Light": {},
                 "Appliance.Control.ToggleX": {},
             }))
-        self.assertEqual(matches["bulb"]["id"], "meross.msl610.v4")
+        self.assertEqual(matches["bulb"]["id"], "meross.msl610.v4s")
 
     def test_matches_a_roller_shutter_from_its_abilities(self):
         roller = device("roller", "mrs100",
@@ -56,7 +56,7 @@ class ProfileMatchTest(unittest.TestCase):
             self.catalog, [roller], ability_getter({
                 "Appliance.RollerShutter.State": {}}))
         info = matches["roller"]
-        self.assertEqual(info["id"], "meross.mrs100")
+        self.assertEqual(info["id"], "meross.mrs100.v4s")
         self.assertEqual(info["source"], "bundled")
         self.assertTrue(info["version"])
 
