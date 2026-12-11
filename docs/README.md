@@ -56,6 +56,7 @@ pour les formats et les contrats.
 - [Plan M0 — socle contractuel et outillage](design/M0-PLAN.md)
 - [Plan M2 — activation pilote MSS et énergie](design/M2-PLAN.md)
 - [Plan M3 — familles lumière, volet, thermostat, garage et hub](design/M3-PLAN.md)
+- [Plan M3.2 — alignement strict sur la SPEC](design/M3.2-SPEC-ALIGNMENT.md)
 - [Profils, télémétrie, horloge et énergie](design/PROFILE-TELEMETRY.md)
 - [D2.2 — Chemins, matching, compilation](design/D2.2-PLAN.md)
 - [D2b — Parité du catalogue](design/D2b-PARITY.md)
