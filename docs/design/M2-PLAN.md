@@ -1,6 +1,6 @@
 # Plan M2 — activation pilote MSS et énergie
 
-- **Statut** : implémenté ; release **5.1.0 / 2.1.0** en cours.
+- **Statut** : livré le 2026-12-10 en intégration **5.1.0**, broker **2.1.0**, moteur **3.1.0**.
 - **Date** : 2026-12-10.
 - **Prérequis** : M1 livré en intégration **5.0.0**, broker **2.0.0**, moteur **3.0.0**.
 - **Portée** : capabilities d’énergie, entity module énergie, profils MSS110/MSS305/MSS310 en schéma 4.
@@ -253,7 +253,14 @@ M2 est terminé quand :
 | Rollback incomplet                   | entités indisponibles           | profil schéma 3 de repli                    |
 | Pas de validation MSS310             | activation prématurée           | gate testeur explicite                      |
 
-## 11. Références
+## 11. Note d’exécution
+
+MSS310 a été activé comme parité stricte du profil schéma 3 déjà en
+production. Sa validation matérielle reste suivie séparément par l’issue
+[#45](https://github.com/mazkagaz/meross-local-cloud/issues/45) ; M3 ne doit
+pas ajouter de nouvelle entité énergie sans parité ni validation.
+
+## 12. Références
 
 - [Roadmap — Schema 4](../ROADMAP.md)
 - [ADR 003](../architecture/ADR-003-capability-modules.md)
