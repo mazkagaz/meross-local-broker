@@ -1,0 +1,8 @@
+abilities:
+  - Appliance.Control.Light
+  - Appliance.Control.ToggleX
+namespaces:
+  - Appliance.Control.Light
+  - Appliance.Control.ToggleX
+source: profile-declaration
+status: reported

@@ -27,7 +27,7 @@ sans dépendre du cloud pour l'usage quotidien.
 | MSG100 (portes de garage)    | Yes            | Rapporté fonctionnel     |
 | Autres familles du catalogue | Yes            | Non validé               |
 
-25 profils livrés dans le catalogue.
+26 profils livrés dans le catalogue.
 
 <!-- END SUPPORT SUMMARY -->
 

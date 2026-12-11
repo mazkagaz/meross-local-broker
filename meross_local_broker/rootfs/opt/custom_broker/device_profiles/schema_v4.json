@@ -434,7 +434,8 @@
             "sensor_fast",
             "sensor_slow",
             "history",
-            "constant"
+            "constant",
+            "config"
           ]
         }
       }
