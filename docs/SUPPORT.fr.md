@@ -46,12 +46,14 @@ et les issues liées suivent l'état réel des appareils.
 | meross.mod          | mod                                      |
 | meross.mrs          | mrs                                      |
 | meross.mrs100       | mrs100                                   |
+| meross.mrs100.v4s   | mrs100                                   |
 | meross.ms600        | ms600                                    |
 | meross.msh300       | msh                                      |
 | meross.msl          | msl, msl100, msl320, msl320cp            |
 | meross.msl120       | msl120                                   |
 | meross.msl610       | msl610                                   |
 | meross.msl610.v4    | msl610                                   |
+| meross.msl610.v4s   | msl610                                   |
 | meross.mss          | mss, mss2, mss3, mop, p11, r10, r11, r21 |
 | meross.mss110.v4    | mss110                                   |
 | meross.mss305       | mss305                                   |

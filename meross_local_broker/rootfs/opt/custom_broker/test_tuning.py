@@ -438,7 +438,7 @@ class TuningStoreTest(unittest.TestCase):
     def test_command_catalog_exposes_typed_commands(self):
         self._install_mrs100()
         catalog = self.store.device_commands(UUID)
-        self.assertEqual(catalog["profile_id"], "meross.mrs100")
+        self.assertEqual(catalog["profile_id"], "meross.mrs100.v4s")
         by_id = {row["id"]: row for row in catalog["commands"]}
         position = by_id["cover.set_position"]
         self.assertEqual(position["type"], "number")

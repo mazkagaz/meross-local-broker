@@ -466,3 +466,28 @@ def test_default_schema_v4_is_available():
     from profile_lint import DEFAULT_SCHEMA_V4
 
     assert DEFAULT_SCHEMA_V4.is_file()
+
+
+def test_schema4_profile_payload_cannot_own_capability_namespace():
+    data = {
+        "schema_version": 4,
+        "profile": {"id": "test.overlap", "version": "1",
+                    "requires_engine": ">=3.3"},
+        "match": {"type": ["mrs100"]},
+        "payloads": {
+            "Appliance.RollerShutter.Position": {
+                "methods": ["GETACK", "PUSH"],
+                "content": "control",
+                "fields": {},
+            },
+        },
+        "entities": [{"key": "position", "platform": "number",
+                      "channel": 0}],
+        "modules": [{"name": "meross.cover", "version": "3",
+                     "options": {}}],
+    }
+    errors, _ = lint_documents(
+        [("overlap.yaml", data)],
+        load_schema(DEFAULT_SCHEMA), load_schema(DEFAULT_SCHEMA_V4))
+    assert any("cannot be declared in profile payloads" in error
+               for error in errors)

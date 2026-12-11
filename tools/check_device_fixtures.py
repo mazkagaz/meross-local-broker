@@ -30,6 +30,12 @@ def _abilities(data: Dict[str, Any]) -> List[str]:
     values: List[str] = list((match.get("abilities") or {}).get("all") or [])
     values.extend((match.get("abilities") or {}).get("any") or [])
     values.extend((data.get("payloads") or {}).keys())
+    if data.get("schema_version") == 4:
+        from profile_engine.builtin import DEFAULT_CAPABILITIES
+
+        for item in DEFAULT_CAPABILITIES.manifest():
+            values.extend(
+                (item.get("requires") or {}).get("abilities", {}).get("all", []))
     return sorted(set(str(value) for value in values))
 
 

@@ -148,6 +148,7 @@ def lint_documents(
 
         if version == 4:
             _check_schema4_guards(filename, profile, errors)
+            _check_capability_payload_ownership(filename, profile, errors)
             subdevices = profile.get("subdevices") or []
             if subdevices and profile.get("match", {}).get(
                     "kind", "device") not in ("hub", "any"):
@@ -185,6 +186,34 @@ def lint_documents(
                 errors.append(f"{scope}: missing match.type")
 
     return errors, warnings
+
+
+def _check_capability_payload_ownership(filename: str, profile: dict,
+                                         errors: List[str]) -> None:
+    """Reject capability-owned namespaces redeclared in profile payloads."""
+    if not profile.get("payloads"):
+        return
+    try:
+        import profile_engine
+        from profile_engine.builtin import DEFAULT_CAPABILITIES
+    except ImportError:
+        return
+    abilities = set()
+    for item in DEFAULT_CAPABILITIES.manifest():
+        abilities.update(
+            (item.get("requires") or {}).get("abilities", {}).get("all", []))
+    data = dict(profile)
+    pid = (data.get("profile") or {}).get("id") or filename
+    compiled = profile_engine.compile_profile(
+        profile_engine.ProfileMeta(
+            id=str(pid), version=(data.get("profile") or {}).get("version"),
+            source="lint", digest=None,
+            requires_engine=(data.get("profile") or {}).get("requires_engine"),
+            data=data,
+        ), abilities)
+    for error in compiled.errors:
+        if "cannot be declared in profile payloads" in error:
+            errors.append(f"{filename}: {error}")
 
 
 def expand_paths(paths: List[str]) -> List[Path]:

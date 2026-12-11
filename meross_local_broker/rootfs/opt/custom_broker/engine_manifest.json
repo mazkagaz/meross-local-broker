@@ -77,6 +77,112 @@
     {
       "consumes": {
         "namespaces": [
+          "Appliance.RollerShutter.Config",
+          "Appliance.RollerShutter.Adjust"
+        ]
+      },
+      "contract_hash": "98025ab6d86ae7e7f5dbcdbfabfb2944a7c4d5cec759c04c08cc0c1def86edd1",
+      "name": "meross.cap.cover.config",
+      "options_schema": {},
+      "payloads": {
+        "Appliance.RollerShutter.Adjust": {
+          "content": "control",
+          "fields": {
+            "channel": {
+              "type": "integer"
+            },
+            "status": {
+              "type": "integer"
+            },
+            "value": {
+              "type": "integer"
+            }
+          },
+          "methods": ["SET", "SETACK", "PUSH"]
+        },
+        "Appliance.RollerShutter.Config": {
+          "content": "config",
+          "fields": {
+            "autoAdjust": {
+              "type": "integer"
+            },
+            "channel": {
+              "type": "integer"
+            },
+            "signalClose": {
+              "type": "integer",
+              "unit": "ms"
+            },
+            "signalOpen": {
+              "type": "integer",
+              "unit": "ms"
+            }
+          },
+          "methods": ["SET", "SETACK", "PUSH"]
+        }
+      },
+      "priority": 10,
+      "provides": {
+        "commands": {
+          "calibrate": {
+            "namespace": "Appliance.RollerShutter.Adjust",
+            "payload": {
+              "adjust": {
+                "channel": "$channel",
+                "value": 1
+              }
+            }
+          },
+          "set_close_duration": {
+            "namespace": "Appliance.RollerShutter.Config",
+            "payload": {
+              "config": {
+                "channel": "$channel",
+                "signalClose": "$value"
+              }
+            },
+            "value_scale": 1000
+          },
+          "set_open_duration": {
+            "namespace": "Appliance.RollerShutter.Config",
+            "payload": {
+              "config": {
+                "channel": "$channel",
+                "signalOpen": "$value"
+              }
+            },
+            "value_scale": 1000
+          }
+        },
+        "fields": {
+          "close_duration": {
+            "type": "number",
+            "unit": "s"
+          },
+          "open_duration": {
+            "type": "number",
+            "unit": "s"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.RollerShutter.State"]
+        }
+      },
+      "state": {
+        "fields": {
+          "close_duration": "config[0].signalClose",
+          "open_duration": "config[0].signalOpen"
+        },
+        "namespace": "Appliance.RollerShutter.Config",
+        "scale": 0.001
+      },
+      "version": "2.0.0"
+    },
+    {
+      "consumes": {
+        "namespaces": [
           "Appliance.RollerShutter.State",
           "Appliance.RollerShutter.Position"
         ]
@@ -148,6 +254,122 @@
         "namespace": "Appliance.RollerShutter.Position"
       },
       "version": "1.0.0"
+    },
+    {
+      "consumes": {
+        "namespaces": [
+          "Appliance.RollerShutter.State",
+          "Appliance.RollerShutter.Position"
+        ]
+      },
+      "contract_hash": "1bb923115d769ed33d7437f105e44c78dde6eb058dc437078cfa3b8b2369717c",
+      "movement": {
+        "channel": "$channel",
+        "fields": {
+          "movement": "state[0].state",
+          "stopped_by": "state[0].stoppedBy"
+        },
+        "namespace": "Appliance.RollerShutter.State"
+      },
+      "name": "meross.cap.cover.rollershutter",
+      "options_schema": {},
+      "payloads": {
+        "Appliance.RollerShutter.Position": {
+          "content": "control",
+          "fields": {
+            "channel": {
+              "type": "integer"
+            },
+            "position": {
+              "type": "integer",
+              "unit": "%"
+            }
+          },
+          "methods": ["GETACK", "SETACK", "PUSH"]
+        },
+        "Appliance.RollerShutter.State": {
+          "content": "state",
+          "fields": {
+            "channel": {
+              "type": "integer"
+            },
+            "state": {
+              "type": "integer"
+            },
+            "stoppedBy": {
+              "type": "integer"
+            },
+            "timestamp": {
+              "type": "integer"
+            }
+          },
+          "methods": ["GETACK", "PUSH"]
+        }
+      },
+      "priority": 10,
+      "provides": {
+        "commands": {
+          "close": {
+            "namespace": "Appliance.RollerShutter.Position",
+            "payload": {
+              "position": {
+                "channel": "$channel",
+                "position": 0
+              }
+            }
+          },
+          "open": {
+            "namespace": "Appliance.RollerShutter.Position",
+            "payload": {
+              "position": {
+                "channel": "$channel",
+                "position": 100
+              }
+            }
+          },
+          "set_position": {
+            "namespace": "Appliance.RollerShutter.Position",
+            "payload": {
+              "position": {
+                "channel": "$channel",
+                "position": "$value"
+              }
+            }
+          },
+          "stop": {
+            "namespace": "Appliance.RollerShutter.Position",
+            "payload": {
+              "position": {
+                "channel": "$channel",
+                "position": -1
+              }
+            }
+          }
+        },
+        "fields": {
+          "movement": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number",
+            "unit": "%"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.RollerShutter.State"]
+        }
+      },
+      "state": {
+        "fields": {
+          "position": {
+            "path": "position[0].position"
+          }
+        },
+        "namespace": "Appliance.RollerShutter.Position"
+      },
+      "version": "2.0.0"
     },
     {
       "consumes": {
@@ -530,6 +752,101 @@
       "consumes": {
         "namespaces": ["Appliance.Control.Light"]
       },
+      "contract_hash": "155bd90875f06521c2b084492e444979ec14b7891983dfd7e3cc9710417a9eb4",
+      "name": "meross.cap.light.backlight",
+      "options_schema": {},
+      "payloads": {
+        "Appliance.Control.Light": {
+          "content": "control",
+          "fields": {
+            "channel": {
+              "type": "integer"
+            },
+            "light": {
+              "fields": {
+                "capacity": {
+                  "type": "integer"
+                },
+                "channel": {
+                  "type": "integer"
+                },
+                "luminance": {
+                  "type": "integer",
+                  "unit": "%"
+                },
+                "onoff": {
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "methods": ["SET", "SETACK", "PUSH"]
+        }
+      },
+      "priority": 10,
+      "provides": {
+        "commands": {
+          "set_brightness": {
+            "namespace": "Appliance.Control.Light",
+            "payload": {
+              "light": {
+                "capacity": 4,
+                "channel": "$channel",
+                "luminance": "$value",
+                "onoff": 1
+              }
+            }
+          },
+          "turn_off": {
+            "namespace": "Appliance.Control.Light",
+            "payload": {
+              "light": {
+                "channel": "$channel",
+                "onoff": 0
+              }
+            }
+          },
+          "turn_on": {
+            "namespace": "Appliance.Control.Light",
+            "payload": {
+              "light": {
+                "capacity": 4,
+                "channel": "$channel",
+                "luminance": 100,
+                "onoff": 1
+              }
+            }
+          }
+        },
+        "fields": {
+          "brightness": {
+            "type": "number",
+            "unit": "%"
+          },
+          "onoff": {
+            "type": "boolean"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.Control.Light"]
+        }
+      },
+      "state": {
+        "fields": {
+          "brightness": "light.luminance",
+          "onoff": "light.onoff"
+        },
+        "namespace": "Appliance.Control.Light"
+      },
+      "version": "2.0.0"
+    },
+    {
+      "consumes": {
+        "namespaces": ["Appliance.Control.Light"]
+      },
       "contract_hash": "10a00e7ec41507e8b8ee2e2aa11aae7c87736efd71117c084de2476cfd865c26",
       "name": "meross.cap.light.light",
       "options_schema": {},
@@ -602,6 +919,118 @@
     },
     {
       "consumes": {
+        "namespaces": ["Appliance.Control.Light"]
+      },
+      "contract_hash": "d26c8697d17647b92f0b8d6e9057692b6c8b29b83dca6696c9c5d3ecd75eec44",
+      "name": "meross.cap.light.light",
+      "options_schema": {},
+      "payloads": {
+        "Appliance.Control.Light": {
+          "content": "control",
+          "fields": {
+            "capacity": {
+              "type": "integer"
+            },
+            "channel": {
+              "type": "integer"
+            },
+            "light": {
+              "fields": {
+                "capacity": {
+                  "type": "integer"
+                },
+                "channel": {
+                  "type": "integer"
+                },
+                "effect": {
+                  "type": "integer"
+                },
+                "luminance": {
+                  "type": "integer",
+                  "unit": "%"
+                },
+                "onoff": {
+                  "type": "integer"
+                },
+                "temperature": {
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "methods": ["SET", "SETACK", "PUSH"]
+        }
+      },
+      "priority": 10,
+      "provides": {
+        "commands": {
+          "set_brightness": {
+            "namespace": "Appliance.Control.Light",
+            "payload": {
+              "channel": "$channel",
+              "light": {
+                "capacity": 4,
+                "luminance": "$value"
+              }
+            }
+          },
+          "set_color_temp": {
+            "namespace": "Appliance.Control.Light",
+            "payload": {
+              "channel": "$channel",
+              "light": {
+                "capacity": 6,
+                "luminance": "$brightness",
+                "temperature": "$value"
+              }
+            }
+          },
+          "turn_off": {
+            "namespace": "Appliance.Control.Light",
+            "payload": {
+              "channel": "$channel",
+              "light": {
+                "onoff": 0
+              }
+            }
+          },
+          "turn_on": {
+            "namespace": "Appliance.Control.Light",
+            "payload": {
+              "channel": "$channel",
+              "light": {
+                "onoff": 1
+              }
+            }
+          }
+        },
+        "fields": {
+          "brightness": {
+            "type": "number",
+            "unit": "%"
+          },
+          "color_temp": {
+            "type": "number"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.Control.Light"]
+        }
+      },
+      "state": {
+        "fields": {
+          "brightness": "light.luminance",
+          "color_temp": "light.temperature"
+        },
+        "namespace": "Appliance.Control.Light"
+      },
+      "version": "2.0.0"
+    },
+    {
+      "consumes": {
         "namespaces": ["Appliance.Control.ToggleX"]
       },
       "contract_hash": "5ae5098433cb8b79266a1ed49baa01bcf0f2845a862323de18ae68ab50e4560b",
@@ -657,6 +1086,91 @@
         "namespace": "Appliance.Control.ToggleX"
       },
       "version": "1.0.0"
+    },
+    {
+      "consumes": {
+        "namespaces": ["Appliance.Control.ToggleX"]
+      },
+      "contract_hash": "b8bc5a4d3d4b23c302323719c24fd6bdc77d4858b31e0dbf7f8217353e6db19e",
+      "name": "meross.cap.onoff.togglex",
+      "options_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "payload_shape": {
+            "enum": ["object", "array"],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "payloads": {
+        "Appliance.Control.ToggleX": {
+          "content": "control",
+          "fields": {
+            "togglex": {
+              "items": {
+                "fields": {
+                  "channel": {
+                    "type": "integer"
+                  },
+                  "lmTime": {
+                    "type": "integer"
+                  },
+                  "onoff": {
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "methods": ["SET", "SETACK", "PUSH"]
+        }
+      },
+      "priority": 20,
+      "provides": {
+        "commands": {
+          "turn_off": {
+            "namespace": "Appliance.Control.ToggleX",
+            "payload": {
+              "togglex": {
+                "channel": "$channel",
+                "onoff": 0
+              }
+            }
+          },
+          "turn_on": {
+            "namespace": "Appliance.Control.ToggleX",
+            "payload": {
+              "togglex": {
+                "channel": "$channel",
+                "onoff": 1
+              }
+            }
+          }
+        },
+        "fields": {
+          "onoff": {
+            "type": "integer",
+            "values": [0, 1]
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.Control.ToggleX"]
+        }
+      },
+      "state": {
+        "fields": {
+          "onoff": "onoff"
+        },
+        "namespace": "Appliance.Control.ToggleX",
+        "select_key": "channel",
+        "select_path": "togglex"
+      },
+      "version": "2.0.0"
     },
     {
       "consumes": {
@@ -771,10 +1285,10 @@
       "version": "1.0.0"
     }
   ],
-  "capability_fingerprint": "a1fb28cf60773cc84e86b5d2541bd8784fd283ffad1074c2b9680fa0c158c75d",
-  "engine": "3.2.0",
-  "module_fingerprint": "c8faff3cec3cb51db38e24c7ea79f5e0dbeddd55672d17de56dca7ab1f703e7d",
-  "module_registry": "c8faff3cec3cb51db38e24c7ea79f5e0dbeddd55672d17de56dca7ab1f703e7d",
+  "capability_fingerprint": "4b25456a58e9ff948d02626adef1824e18d7e1cd9e5c9a183b7c84ed2bf1a221",
+  "engine": "3.3.0",
+  "module_fingerprint": "39938444e80f6bbc6cb4208f5a6698c115048cd1561ccefb504a2ac40c679732",
+  "module_registry": "39938444e80f6bbc6cb4208f5a6698c115048cd1561ccefb504a2ac40c679732",
   "modules": [
     {
       "composes": [
@@ -829,6 +1343,54 @@
         {
           "candidates": [
             {
+              "name": "meross.cap.cover.rollershutter",
+              "priority": 10,
+              "range": "^2"
+            }
+          ],
+          "group": "cover"
+        },
+        {
+          "candidates": [
+            {
+              "name": "meross.cap.cover.config",
+              "priority": 10,
+              "range": "^2"
+            }
+          ],
+          "group": "config"
+        },
+        {
+          "candidates": [
+            {
+              "name": "meross.cap.light.backlight",
+              "priority": 10,
+              "range": "^2"
+            }
+          ],
+          "group": "backlight"
+        }
+      ],
+      "contract_hash": "c4c09fc33fa07f88ed853bc77c714df692924c471409ff03deec9976c46606e8",
+      "min_engine": ">=3.3",
+      "name": "meross.cover",
+      "provides": [
+        "cover",
+        "position",
+        "open_duration",
+        "close_duration",
+        "start_calibration",
+        "backlight",
+        "backlight_level"
+      ],
+      "quirks": [],
+      "version": "3"
+    },
+    {
+      "composes": [
+        {
+          "candidates": [
+            {
               "name": "meross.cap.energy.electricityx",
               "priority": 20,
               "range": "^1"
@@ -842,7 +1404,7 @@
           "group": "electricity"
         }
       ],
-      "contract_hash": "17ef5b47cc3b76ad04c938e4f3f8de183ec0d2786f68f946304ce8bd90463e85",
+      "contract_hash": "d8d380f2e23ac6f8b1d7de74703e42e963b1e281c9ce839757094d5173f4f9c8",
       "min_engine": ">=3.1",
       "name": "meross.energy",
       "provides": ["power", "voltage", "current", "consumption"],
@@ -924,6 +1486,36 @@
         {
           "candidates": [
             {
+              "name": "meross.cap.light.light",
+              "priority": 10,
+              "range": "^2"
+            }
+          ],
+          "group": "light"
+        },
+        {
+          "candidates": [
+            {
+              "name": "meross.cap.onoff.togglex",
+              "priority": 20,
+              "range": "^2"
+            }
+          ],
+          "group": "onoff"
+        }
+      ],
+      "contract_hash": "37594e2c21c82f90513ab1e8b337677cb241c03f4656da81d4ad575d66f65659",
+      "min_engine": ">=3.3",
+      "name": "meross.light",
+      "provides": ["light"],
+      "quirks": [],
+      "version": "3"
+    },
+    {
+      "composes": [
+        {
+          "candidates": [
+            {
               "name": "meross.cap.thermostat.mode",
               "priority": 10,
               "range": "^1"
@@ -971,5 +1563,5 @@
     }
   ],
   "schema": 4,
-  "version": "3.2.0"
+  "version": "3.3.0"
 }

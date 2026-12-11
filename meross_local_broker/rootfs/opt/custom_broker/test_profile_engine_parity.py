@@ -45,6 +45,10 @@ class SharedProfileEngineTest(unittest.TestCase):
                     abilities = set(
                         (match.get("abilities") or {}).get("all") or [])
                     abilities.update((data.get("payloads") or {}).keys())
+                    for item in profile_engine.DEFAULT_CAPABILITIES.manifest():
+                        abilities.update(
+                            (item.get("requires") or {}).get(
+                                "abilities", {}).get("all", []))
                 compiled = profile_engine.compile_profile(profile, abilities)
                 self.assertEqual(compiled.errors, [])
                 self.assertTrue(
@@ -52,7 +56,7 @@ class SharedProfileEngineTest(unittest.TestCase):
                     f"{profile_id} exposes no entity or template")
 
     def test_release_engine_version_is_installed(self):
-        self.assertEqual(profile_engine.ENGINE_VERSION, "3.2.0")
+        self.assertEqual(profile_engine.ENGINE_VERSION, "3.3.0")
 
     def test_content_policy_is_compiled(self):
         data = ProfileCatalog(str(PROFILES)).profiles["meross.mss310"]

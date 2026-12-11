@@ -1,0 +1,421 @@
+[
+  {
+    "capabilities": null,
+    "channel": 0,
+    "channel_template": false,
+    "commands": {
+      "turn_off": {
+        "namespace": "Appliance.Control.Light",
+        "payload": {
+          "light": {
+            "channel": "$channel",
+            "onoff": 0
+          }
+        },
+        "value_scale": null
+      },
+      "turn_on": {
+        "namespace": "Appliance.Control.Light",
+        "payload": {
+          "light": {
+            "capacity": 4,
+            "channel": "$channel",
+            "luminance": 100,
+            "onoff": 1
+          }
+        },
+        "value_scale": null
+      }
+    },
+    "device": "hub",
+    "device_class": null,
+    "entity_category": null,
+    "key": "backlight",
+    "legacy_classifiers": [],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Backlight",
+    "platform": "switch",
+    "quirks": [],
+    "requires": ["Appliance.Control.Light", "Appliance.RollerShutter.State"],
+    "state": {
+      "channel": 0,
+      "digest": null,
+      "fields": {
+        "onoff": {
+          "offset": null,
+          "on_values": null,
+          "path": "light.onoff",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Control.Light",
+      "scale": null,
+      "select_key": null,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": null,
+    "uid": "backlight",
+    "unit": null
+  },
+  {
+    "capabilities": null,
+    "channel": 0,
+    "channel_template": false,
+    "commands": {
+      "set_value": {
+        "namespace": "Appliance.Control.Light",
+        "payload": {
+          "light": {
+            "capacity": 4,
+            "channel": "$channel",
+            "luminance": "$value",
+            "onoff": 1
+          }
+        },
+        "value_scale": null
+      }
+    },
+    "device": "hub",
+    "device_class": null,
+    "entity_category": null,
+    "key": "backlight_level",
+    "legacy_classifiers": [],
+    "max_value": 100.0,
+    "min_value": 1.0,
+    "mode": "slider",
+    "movement": null,
+    "name": "Backlight level",
+    "platform": "number",
+    "quirks": [],
+    "requires": ["Appliance.Control.Light", "Appliance.RollerShutter.State"],
+    "state": {
+      "channel": 0,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": null,
+          "path": "light.luminance",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Control.Light",
+      "scale": null,
+      "select_key": null,
+      "select_path": null
+    },
+    "step": 1.0,
+    "subdevice": null,
+    "uid": "backlight_level",
+    "unit": "%"
+  },
+  {
+    "capabilities": null,
+    "channel": 0,
+    "channel_template": false,
+    "commands": {
+      "set_value": {
+        "namespace": "Appliance.RollerShutter.Config",
+        "payload": {
+          "config": {
+            "channel": "$channel",
+            "signalClose": "$value"
+          }
+        },
+        "value_scale": 1000.0
+      }
+    },
+    "device": "hub",
+    "device_class": "duration",
+    "entity_category": "config",
+    "key": "close_duration",
+    "legacy_classifiers": ["close_timer"],
+    "max_value": 120.0,
+    "min_value": 10.0,
+    "mode": "box",
+    "movement": null,
+    "name": "Close duration",
+    "platform": "number",
+    "quirks": [
+      {
+        "name": "config_persist"
+      }
+    ],
+    "requires": ["Appliance.Control.Light", "Appliance.RollerShutter.State"],
+    "state": {
+      "channel": 0,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": null,
+          "path": "config[0].signalClose",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.RollerShutter.Config",
+      "scale": 0.001,
+      "select_key": null,
+      "select_path": null
+    },
+    "step": 1.0,
+    "subdevice": null,
+    "uid": "close_duration",
+    "unit": "s"
+  },
+  {
+    "capabilities": null,
+    "channel": 0,
+    "channel_template": false,
+    "commands": {
+      "close": {
+        "namespace": "Appliance.RollerShutter.Position",
+        "payload": {
+          "position": {
+            "channel": "$channel",
+            "position": 0
+          }
+        },
+        "value_scale": null
+      },
+      "open": {
+        "namespace": "Appliance.RollerShutter.Position",
+        "payload": {
+          "position": {
+            "channel": "$channel",
+            "position": 100
+          }
+        },
+        "value_scale": null
+      },
+      "set_position": {
+        "namespace": "Appliance.RollerShutter.Position",
+        "payload": {
+          "position": {
+            "channel": "$channel",
+            "position": "$value"
+          }
+        },
+        "value_scale": null
+      },
+      "stop": {
+        "namespace": "Appliance.RollerShutter.Position",
+        "payload": {
+          "position": {
+            "channel": "$channel",
+            "position": -1
+          }
+        },
+        "value_scale": null
+      }
+    },
+    "device": "hub",
+    "device_class": null,
+    "entity_category": null,
+    "key": "cover",
+    "legacy_classifiers": [],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": {
+      "channel": 0,
+      "digest": null,
+      "fields": {
+        "movement": {
+          "offset": null,
+          "on_values": null,
+          "path": "state[0].state",
+          "scale": null
+        },
+        "stopped_by": {
+          "offset": null,
+          "on_values": null,
+          "path": "state[0].stoppedBy",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.RollerShutter.State",
+      "scale": null,
+      "select_key": null,
+      "select_path": null
+    },
+    "name": null,
+    "platform": "cover",
+    "quirks": [
+      {
+        "name": "roller_shutter_config_replay",
+        "params": {
+          "cooldown_s": 300
+        }
+      }
+    ],
+    "requires": ["Appliance.Control.Light", "Appliance.RollerShutter.State"],
+    "state": {
+      "channel": 0,
+      "digest": null,
+      "fields": {
+        "position": {
+          "offset": null,
+          "on_values": null,
+          "path": "position[0].position",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.RollerShutter.Position",
+      "scale": null,
+      "select_key": null,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": null,
+    "uid": "cover",
+    "unit": null
+  },
+  {
+    "capabilities": null,
+    "channel": 0,
+    "channel_template": false,
+    "commands": {
+      "set_value": {
+        "namespace": "Appliance.RollerShutter.Config",
+        "payload": {
+          "config": {
+            "channel": "$channel",
+            "signalOpen": "$value"
+          }
+        },
+        "value_scale": 1000.0
+      }
+    },
+    "device": "hub",
+    "device_class": "duration",
+    "entity_category": "config",
+    "key": "open_duration",
+    "legacy_classifiers": ["open_timer"],
+    "max_value": 120.0,
+    "min_value": 10.0,
+    "mode": "box",
+    "movement": null,
+    "name": "Open duration",
+    "platform": "number",
+    "quirks": [
+      {
+        "name": "config_persist"
+      }
+    ],
+    "requires": ["Appliance.Control.Light", "Appliance.RollerShutter.State"],
+    "state": {
+      "channel": 0,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": null,
+          "path": "config[0].signalOpen",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.RollerShutter.Config",
+      "scale": 0.001,
+      "select_key": null,
+      "select_path": null
+    },
+    "step": 1.0,
+    "subdevice": null,
+    "uid": "open_duration",
+    "unit": "s"
+  },
+  {
+    "capabilities": null,
+    "channel": 0,
+    "channel_template": false,
+    "commands": {
+      "set_value": {
+        "namespace": "Appliance.RollerShutter.Position",
+        "payload": {
+          "position": {
+            "channel": "$channel",
+            "position": "$value"
+          }
+        },
+        "value_scale": null
+      }
+    },
+    "device": "hub",
+    "device_class": null,
+    "entity_category": null,
+    "key": "position",
+    "legacy_classifiers": ["position"],
+    "max_value": 100.0,
+    "min_value": 0.0,
+    "mode": "slider",
+    "movement": null,
+    "name": "Position",
+    "platform": "number",
+    "quirks": [],
+    "requires": ["Appliance.Control.Light", "Appliance.RollerShutter.State"],
+    "state": {
+      "channel": 0,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": null,
+          "path": "position[0].position",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.RollerShutter.Position",
+      "scale": null,
+      "select_key": null,
+      "select_path": null
+    },
+    "step": 1.0,
+    "subdevice": null,
+    "uid": "position",
+    "unit": "%"
+  },
+  {
+    "capabilities": null,
+    "channel": 0,
+    "channel_template": false,
+    "commands": {
+      "press": {
+        "namespace": "Appliance.RollerShutter.Adjust",
+        "payload": {
+          "adjust": {
+            "channel": "$channel",
+            "value": 1
+          }
+        },
+        "value_scale": null
+      }
+    },
+    "device": "hub",
+    "device_class": null,
+    "entity_category": "config",
+    "key": "start_calibration",
+    "legacy_classifiers": ["calibrate"],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Start calibration",
+    "platform": "button",
+    "quirks": [
+      {
+        "name": "adjust_start"
+      }
+    ],
+    "requires": ["Appliance.Control.Light", "Appliance.RollerShutter.State"],
+    "state": null,
+    "step": null,
+    "subdevice": null,
+    "uid": "start_calibration",
+    "unit": null
+  }
+]

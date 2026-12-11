@@ -1,0 +1,130 @@
+{
+  "backlight": {
+    "turn_off": {
+      "namespace": "Appliance.Control.Light",
+      "payload": {
+        "light": {
+          "channel": "$channel",
+          "onoff": 0
+        }
+      },
+      "value_scale": null
+    },
+    "turn_on": {
+      "namespace": "Appliance.Control.Light",
+      "payload": {
+        "light": {
+          "capacity": 4,
+          "channel": "$channel",
+          "luminance": 100,
+          "onoff": 1
+        }
+      },
+      "value_scale": null
+    }
+  },
+  "backlight_level": {
+    "set_value": {
+      "namespace": "Appliance.Control.Light",
+      "payload": {
+        "light": {
+          "capacity": 4,
+          "channel": "$channel",
+          "luminance": "$value",
+          "onoff": 1
+        }
+      },
+      "value_scale": null
+    }
+  },
+  "close_duration": {
+    "set_value": {
+      "namespace": "Appliance.RollerShutter.Config",
+      "payload": {
+        "config": {
+          "channel": "$channel",
+          "signalClose": "$value"
+        }
+      },
+      "value_scale": 1000.0
+    }
+  },
+  "cover": {
+    "close": {
+      "namespace": "Appliance.RollerShutter.Position",
+      "payload": {
+        "position": {
+          "channel": "$channel",
+          "position": 0
+        }
+      },
+      "value_scale": null
+    },
+    "open": {
+      "namespace": "Appliance.RollerShutter.Position",
+      "payload": {
+        "position": {
+          "channel": "$channel",
+          "position": 100
+        }
+      },
+      "value_scale": null
+    },
+    "set_position": {
+      "namespace": "Appliance.RollerShutter.Position",
+      "payload": {
+        "position": {
+          "channel": "$channel",
+          "position": "$value"
+        }
+      },
+      "value_scale": null
+    },
+    "stop": {
+      "namespace": "Appliance.RollerShutter.Position",
+      "payload": {
+        "position": {
+          "channel": "$channel",
+          "position": -1
+        }
+      },
+      "value_scale": null
+    }
+  },
+  "open_duration": {
+    "set_value": {
+      "namespace": "Appliance.RollerShutter.Config",
+      "payload": {
+        "config": {
+          "channel": "$channel",
+          "signalOpen": "$value"
+        }
+      },
+      "value_scale": 1000.0
+    }
+  },
+  "position": {
+    "set_value": {
+      "namespace": "Appliance.RollerShutter.Position",
+      "payload": {
+        "position": {
+          "channel": "$channel",
+          "position": "$value"
+        }
+      },
+      "value_scale": null
+    }
+  },
+  "start_calibration": {
+    "press": {
+      "namespace": "Appliance.RollerShutter.Adjust",
+      "payload": {
+        "adjust": {
+          "channel": "$channel",
+          "value": 1
+        }
+      },
+      "value_scale": null
+    }
+  }
+}

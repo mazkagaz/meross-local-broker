@@ -1,66 +1,6 @@
 [
   {
     "capabilities": {
-      "consumption": {
-        "type": "number",
-        "unit": "kWh"
-      },
-      "current": {
-        "type": "number",
-        "unit": "A"
-      },
-      "power": {
-        "type": "number",
-        "unit": "W"
-      },
-      "voltage": {
-        "type": "number",
-        "unit": "V"
-      }
-    },
-    "channel": 0,
-    "channel_template": false,
-    "commands": {},
-    "device": "hub",
-    "device_class": "energy",
-    "entity_category": null,
-    "key": "consumption",
-    "legacy_classifiers": ["consumption", "kWh"],
-    "max_value": null,
-    "min_value": null,
-    "mode": null,
-    "movement": null,
-    "name": "Energy",
-    "platform": "sensor",
-    "quirks": [],
-    "requires": ["Appliance.Control.Electricity"],
-    "state": {
-      "channel": 0,
-      "digest": null,
-      "fields": {
-        "value": {
-          "offset": null,
-          "on_values": null,
-          "path": "electricity.consumption",
-          "scale": 0.001
-        }
-      },
-      "namespace": "Appliance.Control.Electricity",
-      "scale": null,
-      "select_key": null,
-      "select_path": null
-    },
-    "step": null,
-    "subdevice": null,
-    "uid": "consumption",
-    "unit": "kWh"
-  },
-  {
-    "capabilities": {
-      "consumption": {
-        "type": "number",
-        "unit": "kWh"
-      },
       "current": {
         "type": "number",
         "unit": "A"
@@ -89,7 +29,7 @@
     "name": "Current",
     "platform": "sensor",
     "quirks": [],
-    "requires": ["Appliance.Control.Electricity"],
+    "requires": ["Appliance.Control.ElectricityX"],
     "state": {
       "channel": 0,
       "digest": null,
@@ -101,7 +41,7 @@
           "scale": 0.001
         }
       },
-      "namespace": "Appliance.Control.Electricity",
+      "namespace": "Appliance.Control.ElectricityX",
       "scale": null,
       "select_key": null,
       "select_path": null
@@ -185,10 +125,6 @@
   },
   {
     "capabilities": {
-      "consumption": {
-        "type": "number",
-        "unit": "kWh"
-      },
       "current": {
         "type": "number",
         "unit": "A"
@@ -217,7 +153,7 @@
     "name": "Power",
     "platform": "sensor",
     "quirks": [],
-    "requires": ["Appliance.Control.Electricity"],
+    "requires": ["Appliance.Control.ElectricityX"],
     "state": {
       "channel": 0,
       "digest": null,
@@ -229,7 +165,7 @@
           "scale": 0.001
         }
       },
-      "namespace": "Appliance.Control.Electricity",
+      "namespace": "Appliance.Control.ElectricityX",
       "scale": null,
       "select_key": null,
       "select_path": null
@@ -306,10 +242,6 @@
   },
   {
     "capabilities": {
-      "consumption": {
-        "type": "number",
-        "unit": "kWh"
-      },
       "current": {
         "type": "number",
         "unit": "A"
@@ -338,7 +270,7 @@
     "name": "Voltage",
     "platform": "sensor",
     "quirks": [],
-    "requires": ["Appliance.Control.Electricity"],
+    "requires": ["Appliance.Control.ElectricityX"],
     "state": {
       "channel": 0,
       "digest": null,
@@ -347,10 +279,10 @@
           "offset": null,
           "on_values": null,
           "path": "electricity.voltage",
-          "scale": 0.1
+          "scale": 0.001
         }
       },
-      "namespace": "Appliance.Control.Electricity",
+      "namespace": "Appliance.Control.ElectricityX",
       "scale": null,
       "select_key": null,
       "select_path": null
