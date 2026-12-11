@@ -45,3 +45,31 @@ Cela empêche un push `main` ultérieur d’écraser une version déjà publiée
   version publiée ;
 - toute anomalie de tag doit être consignée dans ce document et dans le journal
   du plan M3.2.
+
+## Audit inter-dépôts — 2026-12-11
+
+| Dépôt  | Constat                                                                                                          | Sévérité | Preuve                                                   |
+| ------ | ---------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------------------- |
+| Broker | `2.2.2` et `latest` servent du code M3.2 intermédiaire sous version 2.2.2                                        | **P0**   | digest `latest` = digest `2.2.2`, moteur 3.3, 28 profils |
+| Broker | le tag Git `v2.2.2` pointe le bon commit `79cd9f7` avec moteur 3.2                                               | info     | tag annoté, config 2.2.2                                 |
+| Broker | aucun tag Git ni run `Release` ne correspond à l’image 2.2.2 reconstruite à 19:56 UTC                            | **P1**   | Builder `main` `b3ca8ec`, 2026-12-11 19:56               |
+| Cloud  | release `v5.2.2` pointe `00f1b46`, manifeste 5.2.2, seul l’asset d’évidence est publié                           | info     | release GitHub                                           |
+| Cloud  | la 5.2.2 installée contient encore la régression des 3 entités update ; le correctif est sur `main` sans version | **P0**   | P0 identité, PR #147                                     |
+| Pairer | release `v2.5.1` pointe `bfe84f9`, APK signé publié                                                              | info     | release GitHub                                           |
+| Pairer | un rerun de release réuploade l’APK avec `--clobber`                                                             | **P1**   | `.github/workflows/release.yaml`                         |
+| Tous   | aucun ruleset de protection des tags                                                                             | **P1**   | API rulesets vide sur les 3 dépôts                       |
+
+### Points de contrôle ajoutés à H2
+
+- le Builder vérifie les quatre références d’image avant publication ;
+- une erreur réseau ou d’authentification pendant cette vérification est
+  bloquante : elle ne doit jamais être interprétée comme « tag absent » ;
+- la relance du workflow Builder sur `main` doit ignorer la version 2.2.2 ;
+- les tags Git et les assets de release ne doivent pas être réécrits.
+
+### Décisions encore nécessaires
+
+- traitement de `latest` actuellement corrompu jusqu’à la prochaine version ;
+- protection des tags dans les trois dépôts ;
+- interdiction du `--clobber` sur l’APK pairer ;
+- version de release portant le correctif d’identité cloud.

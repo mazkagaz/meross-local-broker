@@ -57,11 +57,25 @@ jobs:
           VERSION="${{ steps.version.outputs.version }}"
           echo "${{ secrets.GITHUB_TOKEN }}" | \
             docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          inspect_ref() {
+            local ref="$1" output
+            if output=$(docker manifest inspect "$ref" 2>&1); then
+              echo present
+              return 0
+            fi
+            if grep -qiE 'manifest unknown|not found|404' <<<"$output"; then
+              echo missing
+              return 0
+            fi
+            echo "cannot verify ${ref}: ${output}" >&2
+            return 1
+          }
           missing=0
           for arch in amd64 aarch64; do
             IMAGE="ghcr.io/${{ github.repository_owner }}/${arch}-meross_local_broker"
             for tag in "$VERSION" latest; do
-              if ! docker manifest inspect "${IMAGE}:${tag}" >/dev/null 2>&1; then
+              state=$(inspect_ref "${IMAGE}:${tag}") || exit 1
+              if [ "$state" = "missing" ]; then
                 missing=1
               fi
             done
