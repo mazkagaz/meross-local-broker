@@ -31,6 +31,7 @@
       "namespace": "Appliance.System.Online",
       "scale": null,
       "select_key": null,
+      "select_last": false,
       "select_path": null
     },
     "step": null,
@@ -70,6 +71,7 @@
       "namespace": "Appliance.Hub.Sensor.TempHum",
       "scale": 0.1,
       "select_key": null,
+      "select_last": false,
       "select_path": null
     },
     "step": null,
@@ -109,6 +111,7 @@
       "namespace": "Appliance.Hub.Sensor.TempHum",
       "scale": 0.1,
       "select_key": null,
+      "select_last": false,
       "select_path": null
     },
     "step": null,
@@ -148,6 +151,7 @@
       "namespace": "Appliance.Hub.Sensor.TempHum",
       "scale": 0.001,
       "select_key": null,
+      "select_last": false,
       "select_path": null
     },
     "step": null,
@@ -187,6 +191,7 @@
       "namespace": "Appliance.Hub.Sensor.All",
       "scale": 0.1,
       "select_key": null,
+      "select_last": false,
       "select_path": null
     },
     "step": null,
@@ -226,6 +231,7 @@
       "namespace": "Appliance.Hub.Sensor.All",
       "scale": 0.1,
       "select_key": null,
+      "select_last": false,
       "select_path": null
     },
     "step": null,
@@ -343,6 +349,7 @@
       "namespace": "Appliance.Hub.Mts100.All",
       "scale": null,
       "select_key": null,
+      "select_last": false,
       "select_path": null
     },
     "step": null,
@@ -382,6 +389,7 @@
       "namespace": "Appliance.Hub.Sensor.DoorWindow",
       "scale": null,
       "select_key": null,
+      "select_last": false,
       "select_path": null
     },
     "step": null,
@@ -421,6 +429,7 @@
       "namespace": "Appliance.Hub.Sensor.WaterLeak",
       "scale": null,
       "select_key": null,
+      "select_last": false,
       "select_path": null
     },
     "step": null,
@@ -460,6 +469,7 @@
       "namespace": "Appliance.Hub.Sensor.Smoke",
       "scale": null,
       "select_key": null,
+      "select_last": false,
       "select_path": null
     },
     "step": null,
@@ -499,6 +509,7 @@
       "namespace": "Appliance.Hub.Sensor.Smoke",
       "scale": null,
       "select_key": null,
+      "select_last": false,
       "select_path": null
     },
     "step": null,
@@ -538,6 +549,7 @@
       "namespace": "Appliance.Hub.Sensor.Smoke",
       "scale": null,
       "select_key": null,
+      "select_last": false,
       "select_path": null
     },
     "step": null,
@@ -577,6 +589,7 @@
       "namespace": "Appliance.Hub.Sensor.Smoke",
       "scale": null,
       "select_key": null,
+      "select_last": false,
       "select_path": null
     },
     "step": null,
@@ -632,6 +645,7 @@
       "namespace": "Appliance.Config.DeviceCfg",
       "scale": null,
       "select_key": null,
+      "select_last": false,
       "select_path": null
     },
     "step": 1.0,
@@ -671,6 +685,7 @@
       "namespace": "Appliance.Control.WaterEvent",
       "scale": null,
       "select_key": null,
+      "select_last": false,
       "select_path": null
     },
     "step": null,
@@ -737,6 +752,7 @@
       "namespace": "Appliance.Control.Water",
       "scale": null,
       "select_key": null,
+      "select_last": false,
       "select_path": null
     },
     "step": null,

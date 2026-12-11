@@ -84,6 +84,7 @@
       "namespace": "Appliance.Control.Diffuser.Light",
       "scale": null,
       "select_key": null,
+      "select_last": false,
       "select_path": null
     },
     "step": null,
@@ -144,6 +145,7 @@
       "namespace": "Appliance.Control.Diffuser.Spray",
       "scale": null,
       "select_key": null,
+      "select_last": false,
       "select_path": null
     },
     "step": null,

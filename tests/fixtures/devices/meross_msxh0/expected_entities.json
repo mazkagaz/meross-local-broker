@@ -88,6 +88,7 @@
       "namespace": "Appliance.Control.Light",
       "scale": null,
       "select_key": null,
+      "select_last": false,
       "select_path": null
     },
     "step": null,
@@ -148,6 +149,7 @@
       "namespace": "Appliance.Control.Spray",
       "scale": null,
       "select_key": "channel",
+      "select_last": false,
       "select_path": "spray"
     },
     "step": null,
@@ -198,6 +200,7 @@
       "namespace": "Appliance.Control.Spray",
       "scale": null,
       "select_key": "channel",
+      "select_last": false,
       "select_path": "spray"
     },
     "step": 1.0,
