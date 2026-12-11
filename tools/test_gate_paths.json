@@ -299,6 +299,30 @@
         "tests": [
           "meross_local_broker/rootfs/opt/custom_broker/test_profiles.py"
         ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/energy_caps.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_spec_alignment.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/thermostat_caps.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_spec_alignment.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/garage_caps.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_spec_alignment.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/hub_caps.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_spec_alignment.py"
+        ]
       }
     ]
   }

@@ -1,7 +1,7 @@
 # Shared profile engine — provenance
 
 Source: `mazkagaz/meross-local-cloud`, `custom_components/meross_local_cloud/profiles/`.
-Pinned commit: `5c65a7c652fa5cca6c990e30433c2ab7b74af50e`.
+Pinned commit: `b57b6d3df96f77db51c84a73d05501058a1ae311`.
 
 These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not edit them here; update the integration, then re-run the sync tool.
 
@@ -12,14 +12,14 @@ These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not e
 | `compiler.py`          | `d0a9a266fc4396ba451e69abae8948382b554016296191a192204f7848285c60` |
 | `compiler_v4.py`       | `08a16ed1e572866859adf7d3e4d87fe629fb37a5a019e24b0403965bed1a7836` |
 | `entity_modules.py`    | `5b143c6859e5bcb23509b9e32e104953539d37be3c3506279ce7512b2822a252` |
-| `energy_caps.py`       | `c2a234090033fee01fad145fd6f064ef74697774c07ac8b46a7d0836050ed055` |
+| `energy_caps.py`       | `76ce025664dc3287d2ce4546c143c51996a1e846a7b350fa722c659970aaa781` |
 | `energy_entity.py`     | `3853e94487553e0fb47de6a337b7e27418441879098fd6e793616d6a03fc6241` |
 | `family_helpers.py`    | `77316cd87c8dc13c4b322183b64cc365ff31f4ce6985273e19f2e644a7f0ac7c` |
 | `light_caps.py`        | `be31955ce4892da6f4b4ffe91d61e44e36532b01e040dc48800eb6da25406e26` |
 | `cover_caps.py`        | `1fd7f6b86038c6b145d1656714659f25633aa2c178e392da4373c031d9c3f8cb` |
-| `thermostat_caps.py`   | `220beb321220c6920903e4a4430040c845da7e5d8b2003ab8a034a24ab9be9c6` |
-| `garage_caps.py`       | `2e2e19329d241ac778173685a34d49e29db73448c7b2f47c3d7134d5ba27add8` |
-| `hub_caps.py`          | `d11e400757e31ea65097b26b76a8bed887c27cd87db3c22f841a049b35d73095` |
+| `thermostat_caps.py`   | `8bc9201718ad5666f4686de74c6eb83c4fd7b334c94e2b02a8f3fa436e994f40` |
+| `garage_caps.py`       | `068c8d4185b879384f6ff3b41e9790f7b570c4f7bf60a3cd161e060a0a2dc2c9` |
+| `hub_caps.py`          | `94c8b8b5423b0e4eebeb79d1eaa50df460a03ccaf0a305dcab151d7e27863c18` |
 | `light_entity.py`      | `eeed697d9c9b7c186175ce84dad5d93423e821ea0274df82a18d53096b0ffbad` |
 | `cover_entity.py`      | `204d729b523b7a32c1e91f51566d059084174f3224dd40e6b1c6f71f333596e4` |
 | `thermostat_entity.py` | `322781416656134826b932afad887536de3ddef9d0c34b8aa2384d643969a8d8` |
