@@ -410,27 +410,34 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ConsumptionH"]
       },
-      "contract_hash": "8b5ce03794089ff06a9e2ac21c6573ed8e24fdf0218f13b0e64506ee9eba2baf",
+      "contract_hash": "c77ff21b4c534bb8e299e1e9d3966ca19932bbc7871c8f310205b5ebd86c2fa7",
       "name": "meross.cap.energy.consumptionh",
       "options_schema": {},
       "payloads": {
         "Appliance.Control.ConsumptionH": {
           "content": "sensor_fast",
           "fields": {
-            "consumptionH": {
+            "channel": {
+              "type": "integer"
+            },
+            "data": {
               "items": {
                 "fields": {
-                  "channel": {
+                  "timestamp": {
                     "type": "integer"
                   },
                   "value": {
                     "type": "integer",
-                    "unit": "kWh"
+                    "unit": "Wh"
                   }
                 },
                 "type": "object"
               },
               "type": "array"
+            },
+            "total": {
+              "type": "integer",
+              "unit": "Wh"
             }
           },
           "methods": ["GET", "GETACK", "PUSH"]
@@ -442,7 +449,7 @@
         "fields": {
           "consumption": {
             "type": "number",
-            "unit": "kWh"
+            "unit": "Wh"
           }
         }
       },
@@ -453,14 +460,9 @@
       },
       "state": {
         "fields": {
-          "consumption": {
-            "path": "value",
-            "scale": 0.001
-          }
+          "consumption": "total"
         },
-        "namespace": "Appliance.Control.ConsumptionH",
-        "select_key": "channel",
-        "select_path": "consumptionH"
+        "namespace": "Appliance.Control.ConsumptionH"
       },
       "version": "2.0.0"
     },
@@ -503,22 +505,25 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ConsumptionX"]
       },
-      "contract_hash": "b16e99ed67f5739f4786e01a886c773d9f257b607c519f435f231611e3924b23",
+      "contract_hash": "7ec022f3013e67f73411d18c4273c0a037fe965fc1b26842d4558da882a1507f",
       "name": "meross.cap.energy.consumptionx",
       "options_schema": {},
       "payloads": {
         "Appliance.Control.ConsumptionX": {
           "content": "sensor_fast",
           "fields": {
-            "consumptionX": {
+            "consumptionx": {
               "items": {
                 "fields": {
-                  "channel": {
+                  "date": {
+                    "type": "string"
+                  },
+                  "time": {
                     "type": "integer"
                   },
                   "value": {
                     "type": "integer",
-                    "unit": "kWh"
+                    "unit": "Wh"
                   }
                 },
                 "type": "object"
@@ -535,7 +540,7 @@
         "fields": {
           "consumption": {
             "type": "number",
-            "unit": "kWh"
+            "unit": "Wh"
           }
         }
       },
@@ -546,14 +551,9 @@
       },
       "state": {
         "fields": {
-          "consumption": {
-            "path": "value",
-            "scale": 0.001
-          }
+          "consumption": "consumptionx[0].value"
         },
-        "namespace": "Appliance.Control.ConsumptionX",
-        "select_key": "channel",
-        "select_path": "consumptionX"
+        "namespace": "Appliance.Control.ConsumptionX"
       },
       "version": "2.0.0"
     },
@@ -900,14 +900,14 @@
       "consumes": {
         "namespaces": ["Appliance.GarageDoor.MultipleConfig"]
       },
-      "contract_hash": "b5adfb790f533378edd772e2ffc34b33057f03dc33974d25f6795eb98ffff692",
+      "contract_hash": "cb974b78be4e10eeb0a62136a8af65bc2634110ea7620d6db4df561a1d392159",
       "name": "meross.cap.garage.config",
       "options_schema": {},
       "payloads": {
         "Appliance.GarageDoor.MultipleConfig": {
           "content": "config",
           "fields": {
-            "multipleConfig": {
+            "config": {
               "items": {
                 "fields": {
                   "buzzerEnable": {
@@ -916,7 +916,25 @@
                   "channel": {
                     "type": "integer"
                   },
+                  "doorCloseDuration": {
+                    "type": "integer"
+                  },
                   "doorEnable": {
+                    "type": "integer"
+                  },
+                  "doorOpenDuration": {
+                    "type": "integer"
+                  },
+                  "signalClose": {
+                    "type": "integer"
+                  },
+                  "signalOpen": {
+                    "type": "integer"
+                  },
+                  "timestamp": {
+                    "type": "integer"
+                  },
+                  "timestampMs": {
                     "type": "integer"
                   }
                 },
@@ -934,7 +952,7 @@
           "set_buzzer": {
             "namespace": "Appliance.GarageDoor.MultipleConfig",
             "payload": {
-              "multipleConfig": [
+              "config": [
                 {
                   "buzzerEnable": "$value",
                   "channel": "$channel"
@@ -945,7 +963,7 @@
           "set_door_enable": {
             "namespace": "Appliance.GarageDoor.MultipleConfig",
             "payload": {
-              "multipleConfig": [
+              "config": [
                 {
                   "channel": "$channel",
                   "doorEnable": "$value"
@@ -970,10 +988,12 @@
       },
       "state": {
         "fields": {
-          "buzzer": "multipleConfig[0].buzzerEnable",
-          "door_enable": "multipleConfig[0].doorEnable"
+          "buzzer": "buzzerEnable",
+          "door_enable": "doorEnable"
         },
-        "namespace": "Appliance.GarageDoor.MultipleConfig"
+        "namespace": "Appliance.GarageDoor.MultipleConfig",
+        "select_key": "channel",
+        "select_path": "config"
       },
       "version": "2.0.0"
     },
@@ -2081,7 +2101,7 @@
       "version": "2.0.0"
     }
   ],
-  "capability_fingerprint": "8a73e56cdfa495d4a897e949bea37b78ba2bb43db5dfc7bf4419d7790067af54",
+  "capability_fingerprint": "d90fe9a5d48c1f5a64a0d9feaea2668014a8ff3533c311570e615ff9dd3e8c50",
   "engine": "3.3.0",
   "module_fingerprint": "0efe9665296e5d4019c5cd058cbed8f9c79fe0760f1d84e39f00ea7ef8cf5a8b",
   "module_registry": "0efe9665296e5d4019c5cd058cbed8f9c79fe0760f1d84e39f00ea7ef8cf5a8b",

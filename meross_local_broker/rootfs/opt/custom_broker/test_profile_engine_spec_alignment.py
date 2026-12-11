@@ -406,3 +406,58 @@ def test_hub_v3_runtime_discovers_subdevices():
                  {"id": "unknown", "notATemplate": {}}]})
     assert "sub1" in runtime.subdevices
     assert "unknown" not in runtime.subdevices
+
+
+def test_consumption_capabilities_follow_meross_lan():
+    consumptionx = DEFAULT_CAPABILITIES.find(
+        "meross.cap.energy.consumptionx", "^2")
+    assert consumptionx is not None
+    payload = consumptionx.payloads["Appliance.Control.ConsumptionX"]
+    assert set(payload["fields"]["consumptionx"]["items"]["fields"]) == {
+        "date", "time", "value"}
+    assert consumptionx.parse({"consumptionx": [
+        {"date": "2023-02-09", "time": 1, "value": 10},
+        {"date": "2023-02-10", "time": 2, "value": 20},
+    ]}) == {"consumption": 20}
+
+    consumptionh = DEFAULT_CAPABILITIES.find(
+        "meross.cap.energy.consumptionh", "^2")
+    assert consumptionh is not None
+    payload = consumptionh.payloads["Appliance.Control.ConsumptionH"]
+    assert set(payload["fields"]) == {"channel", "total", "data"}
+    assert consumptionh.parse({
+        "channel": 1, "total": 958,
+        "data": [{"timestamp": 1721548740, "value": 0}],
+    }) == {"consumption": 958}
+
+
+def test_garage_config_v2_follows_meross_lan():
+    capability = DEFAULT_CAPABILITIES.find(
+        "meross.cap.garage.config", "^2")
+    assert capability is not None
+    payload = capability.payloads["Appliance.GarageDoor.MultipleConfig"]
+    fields = payload["fields"]["config"]["items"]["fields"]
+    assert {"doorEnable", "signalOpen", "signalClose",
+            "buzzerEnable"} <= set(fields)
+    assert capability.state["select_path"] == "config"
+    assert capability.commands["set_buzzer"]["payload"] == {
+        "config": [{"channel": "$channel", "buzzerEnable": "$value"}]}
+
+
+def test_mts300_v3_schedule_uses_the_family_scale():
+    from datetime import datetime, timezone
+
+    compiled = _compile_versions(
+        "mts300_v4.yaml", {"meross.thermostat": "3"},
+        ["Appliance.Control.Thermostat.Mode"])
+    assert compiled.errors == []
+    runtime = DeviceRuntime("u1", compiled)
+    assert runtime.dispatch(
+        "Appliance.Control.Thermostat.ScheduleB", "PUSH", {
+            "mon": [[60, 2100]]}) > 0
+    thermostat = next(
+        item for item in runtime.module_runtimes
+        if hasattr(item, "calendar_events"))
+    start = datetime(2026, 1, 5, tzinfo=timezone.utc)
+    events = thermostat.calendar_events(start, start.replace(hour=23))
+    assert events[0].summary == "21 °C"

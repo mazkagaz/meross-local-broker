@@ -1,7 +1,7 @@
 # Shared profile engine — provenance
 
 Source: `mazkagaz/meross-local-cloud`, `custom_components/meross_local_cloud/profiles/`.
-Pinned commit: `0c52a5b0b6f98ceafcd4f6da9859c97142e134d0`.
+Pinned commit: `2e899057a82379f0c604b35c521f6e5860b5c57d`.
 
 These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not edit them here; update the integration, then re-run the sync tool.
 
@@ -13,13 +13,13 @@ These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not e
 | `compiler_v4.py`       | `c4c050c1d03a3627bb889eec2d78782a0667c24aa2d30ceb68c18dc6b4d69767` |
 | `entity_plan.py`       | `75909fc663e3234ee5242234201b1de9ca38307015cd7b8ca59a3a676d728cd0` |
 | `entity_modules.py`    | `328df0779fd13ca47c82715b202300d6b8d9a1d86e0180a18439e39d80f5c01e` |
-| `energy_caps.py`       | `7c0b23efd6e3fde368db1376a041fadf73fb87f91942e336d296b6e5c389e5dc` |
+| `energy_caps.py`       | `39f28645fc2aaf57303bdb472fc5369c09fb90d3793c1c848433855e62019e54` |
 | `energy_entity.py`     | `cb6432e49f253e7f2d2b8a8722006ec0330fad60c90c056078a0d5d7f4ec72d5` |
 | `family_helpers.py`    | `77316cd87c8dc13c4b322183b64cc365ff31f4ce6985273e19f2e644a7f0ac7c` |
 | `light_caps.py`        | `be31955ce4892da6f4b4ffe91d61e44e36532b01e040dc48800eb6da25406e26` |
 | `cover_caps.py`        | `1fd7f6b86038c6b145d1656714659f25633aa2c178e392da4373c031d9c3f8cb` |
 | `thermostat_caps.py`   | `8bc9201718ad5666f4686de74c6eb83c4fd7b334c94e2b02a8f3fa436e994f40` |
-| `garage_caps.py`       | `068c8d4185b879384f6ff3b41e9790f7b570c4f7bf60a3cd161e060a0a2dc2c9` |
+| `garage_caps.py`       | `42468c0552013562e90b13398071185713f6e3dc46296e6cd0ca8054eb3520f5` |
 | `hub_caps.py`          | `94c8b8b5423b0e4eebeb79d1eaa50df460a03ccaf0a305dcab151d7e27863c18` |
 | `light_entity.py`      | `eeed697d9c9b7c186175ce84dad5d93423e821ea0274df82a18d53096b0ffbad` |
 | `cover_entity.py`      | `204d729b523b7a32c1e91f51566d059084174f3224dd40e6b1c6f71f333596e4` |
@@ -39,5 +39,5 @@ These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not e
 | `paths.py`             | `f60c0c523817f78fb2ef9ade535a164efac1c4e2ba8d062fc1bca98f11fb0876` |
 | `registry.py`          | `a582e0adbadf6be6670313016fa0ee4464afed934e29a838dbbfcced87909ec4` |
 | `runtime.py`           | `39d885b23c42f466b35960d7badabad3813a2b31b08d82af3251a0d092d2fcb1` |
-| `thermostat.py`        | `6bf0b2e2277bcae628b9408a377986e62a2fba2299fbe34334204625885de70e` |
+| `thermostat.py`        | `7c18590bc177a0d9e72329e5c8787a9412cceb16d565782cbe54656818ee403a` |
 | `toggle.py`            | `7ca2f776b482f3b36fef71f05fa0145fab1955e0cabadb53cf410c1b637c5204` |
