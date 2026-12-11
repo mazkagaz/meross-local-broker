@@ -1,7 +1,7 @@
 # Meross Local Broker — Roadmap
 
-**Last verified:** 2026-12-10
-**Current version:** 2.0.0
+**Last verified:** 2026-12-11
+**Current version:** 2.1.0
 
 ## Déjà livré
 
@@ -21,8 +21,9 @@ Cette section est une synthèse. L’historique exhaustif reste dans le changelo
 - secret du Local Agent persistant, réparation automatique et rotation depuis le WebUI ;
 - services applicatifs non-root (API, Local Agent, nginx, Mosquitto), s6 restant superviseur root ;
 - téléchargement des logs courants complets depuis le WebUI ;
-- durcissement des accès au broker et releases jusqu’à **2.0.0** ;
+- durcissement des accès au broker et releases jusqu’à **2.1.0** ;
 - socle M1 : moteur 3.0, schéma 4, capabilities et manifeste, sans activation production ;
+- pilote M2 : moteur 3.1, profils MSS110/MSS305/MSS310 en schéma 4, énergie et repli schéma 3 ; releases **5.1.0 / 2.1.0** ;
 - correctif de sérialisation TLS du Local Agent, validé sans drop `_agent` sur 54 minutes ;
 - Web UI sous Angular 22.3 et Node 24.
 
@@ -167,22 +168,23 @@ Décisions et contrats :
 - [Exceptions et quirks](specs/EXCEPTIONS-AND-QUIRKS.md)
 - [Compatibilité de release](specs/RELEASE-COMPATIBILITY.md)
 
-| ID   | Priority | Status      | Scope                                                                       | Validation / notes                                                                                                        |
-| ---- | -------- | ----------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| S4-0 | P0       | done        | ADR, specs, schémas JSON, journal de décisions                              | Docs et outillage M0 livrés ; aucun profil modifié                                                                        |
-| S4-1 | P0       | done        | Moteur 3.0, schéma 4, legacy v3, M1 socle 5.0/2.0                           | Livré en 2.0.0 / 5.0.0 : capabilities, compilateur pilote, engine 3.0 et manifeste ; aucune activation production         |
-| S4-2 | P0       | in-progress | Pilote `meross.toggle` + `meross.cap.onoff`, `meross.energy` + capabilities | M2 code en place ; voir `docs/design/M2-PLAN.md` ; MSS110/MSS305/MSS310, goldens et parité de migration, release à suivre |
-| S4-3 | P1       | planned     | `light`, `thermostat`, `hub`, `cover`, `garage`                             | Matrice complète, fixtures par appareil, validation matérielle                                                            |
-| S4-4 | P1       | planned     | Retrait du chemin schéma 3, M4 6.0/3.0                                      | N-1, migration documentée                                                                                                 |
-| S4-5 | P0       | in-progress | Matrice de compatibilité et garde `requires_engine`                         | Garde et tests M1 livrés ; matrice d’activation M2 à compléter                                                            |
-| S4-6 | P1       | in-progress | Fixtures `validated/in-progress/reported`                                   | Baseline M0 livrée ; goldens et parité MSS110/MSS305/MSS310 à ajouter en M2                                               |
-| S4-7 | P1       | in-progress | Matrice de couverture et gates CI                                           | `check_coverage.py` livré ; rapport et gates M2 à brancher                                                                |
+| ID   | Priority | Status      | Scope                                                                       | Validation / notes                                                                                                                                                    |
+| ---- | -------- | ----------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S4-0 | P0       | done        | ADR, specs, schémas JSON, journal de décisions                              | Docs et outillage M0 livrés ; aucun profil modifié                                                                                                                    |
+| S4-1 | P0       | done        | Moteur 3.0, schéma 4, legacy v3, M1 socle 5.0/2.0                           | Livré en 2.0.0 / 5.0.0 : capabilities, compilateur pilote, engine 3.0 et manifeste ; aucune activation production                                                     |
+| S4-2 | P0       | done        | Pilote `meross.toggle` + `meross.cap.onoff`, `meross.energy` + capabilities | Livré en 5.1.0 / 2.1.0 : moteur 3.1, MSS110/MSS305/MSS310 en schéma 4, parité de migration et repli schéma 3 ; voir [M2-PLAN](design/M2-PLAN.md)                      |
+| S4-3 | P1       | in-progress | `light`, `thermostat`, `hub`, `cover`, `garage`                             | [Plan M3](design/M3-PLAN.md) préparé ; matrice de tests par appareil bloquante, activation limitée aux profils matériellement validés, les autres restent en fixtures |
+| S4-4 | P1       | planned     | Retrait du chemin schéma 3, M4 6.0/3.0                                      | N-1, migration documentée                                                                                                                                             |
+| S4-5 | P0       | in-progress | Matrice de compatibilité et garde `requires_engine`                         | Garde M1/M2 et pins 5.1/2.1 alignés ; automatisation de la matrice ancien/nouveau intégration × broker à compléter en M3                                              |
+| S4-6 | P1       | in-progress | Fixtures `validated/in-progress/reported`                                   | Baseline M0 et goldens/parité MSS110/MSS305/MSS310 livrés en M2 ; fixtures des familles M3 à ajouter                                                                  |
+| S4-7 | P1       | in-progress | Matrice de couverture et gates CI                                           | Gates M2 branchés ; rapport et seuils des familles M3 à étendre                                                                                                       |
 
 ### Portes de compatibilité
 
 - le catalogue reste en `schema_version: 2` ;
 - tout profil schéma 4 porte `requires_engine >=3.0` ;
-- le broker 2.0 sert les profils schéma 3 et 4 ;
+- le broker 2.1 sert les profils schéma 3 et 4 ;
+- les profils M2 utilisent `match.priority` et conservent un profil schéma 3 de repli ;
 - l’intégration 5.0 compile le schéma 3 ;
 - M1 n’active aucun profil de production en schéma 4 ;
 - aucun `unique_id` ni entité validée ne change ;

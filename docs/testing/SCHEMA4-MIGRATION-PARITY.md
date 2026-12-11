@@ -35,18 +35,19 @@ une activation production sans validation explicite.
 
 ## 3. Comparaison obligatoire
 
-| Élément                 | Règle                                     |
-| ----------------------- | ----------------------------------------- |
-| clés d’entité           | identiques                                |
-| plateformes             | identiques                                |
-| canaux                  | identiques                                |
-| classifiers historiques | identiques                                |
-| noms et métadonnées     | identiques                                |
-| champs d’état           | identiques, y compris chemins et échelles |
-| commandes               | identiques, payload compris               |
-| polling / namespaces    | identiques                                |
-| `unique_id` cloud       | identiques                                |
-| entités créées          | même ensemble, même disponibilité         |
+| Élément                 | Règle                                          |
+| ----------------------- | ---------------------------------------------- |
+| clés d’entité           | identiques                                     |
+| plateformes             | identiques                                     |
+| canaux                  | identiques                                     |
+| classifiers historiques | identiques                                     |
+| noms et métadonnées     | identiques                                     |
+| champs d’état           | identiques, y compris chemins et échelles      |
+| commandes               | identiques, payload compris                    |
+| polling / namespaces    | identiques                                     |
+| `unique_id` cloud       | identiques                                     |
+| entités créées          | même ensemble, même disponibilité              |
+| sous-appareils          | mêmes templates, types, entités et classifiers |
 
 La provenance (`module`, `capability`, version) est exclue de la comparaison
 fonctionnelle, mais conservée dans le rapport.
@@ -60,7 +61,10 @@ fonctionnelle, mais conservée dans le rapport.
 - variantes de firmware connues ;
 - ancienne intégration qui saute le profil schéma 4 ;
 - intégration cible qui charge le profil schéma 4 ;
-- rollback vers le profil schéma 3.
+- rollback vers le profil schéma 3 ;
+- runtime et sous-appareils lorsqu’ils existent ;
+- cas dégradés : offline, abilities partielles, namespace absent, payload
+  incomplet et reconnexion.
 
 ## 5. Fixtures
 
@@ -99,7 +103,18 @@ Une différence n’est acceptable que si :
 
 Une différence non documentée est un bug de migration.
 
-## 8. Périmètre M2
+## 8. Règle M3
+
+Chaque nouveau profil schéma 4, **même s’il n’est pas encore publié**, doit
+prouver qu’il reproduit le profil schéma 3 de référence. La comparaison porte
+aussi sur les runtimes, les commandes dépendantes de plusieurs champs et les
+templates de sous-appareils.
+
+La parité structurelle ne vaut pas validation matérielle. Un profil M3 n’est
+publié dans le catalogue qu’après validation du modèle ; les profils dormants
+restent des fixtures et ne sont jamais matchés en production.
+
+## 9. Périmètre M2
 
 - `meross.mss110` : obligatoire avant activation ; référence ToggleX seule,
   sans entité énergie ;
@@ -109,7 +124,7 @@ Une différence non documentée est un bug de migration.
   qu’après parité de tous les types qu’il matche ;
 - les autres familles suivront la même règle en M3.
 
-## 9. Références
+## 10. Références
 
 - [Fixtures et non-régression par appareil](DEVICE-FIXTURES.md)
 - [Compatibilité de release](../specs/RELEASE-COMPATIBILITY.md)
