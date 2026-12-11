@@ -48,6 +48,7 @@ et les issues liées suivent l'état réel des appareils.
 | meross.mod          | mod                                      |
 | meross.mrs          | mrs                                      |
 | meross.mrs100       | mrs100                                   |
+| meross.mrs100.v4    | mrs100                                   |
 | meross.mrs100.v4s   | mrs100                                   |
 | meross.ms600        | ms600                                    |
 | meross.msh300       | msh                                      |

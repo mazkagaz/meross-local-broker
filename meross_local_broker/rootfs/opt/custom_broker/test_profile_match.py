@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -37,6 +38,24 @@ class ProfileMatchTest(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.catalog = ProfileCatalog(str(PROFILES))
 
+
+    def test_full_v4_then_schema3_fallback(self):
+        unit = device("mss", "mss310",
+                      {"Appliance.Control.ToggleX": {}})
+        getter = ability_getter({"Appliance.Control.ToggleX": {}})
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shutil.copy(PROFILES / "schema.json", root / "schema.json")
+            shutil.copy(PROFILES / "schema_v4.json", root / "schema_v4.json")
+            shutil.copy(PROFILES / "mss310.yaml", root / "mss310.yaml")
+            shutil.copy(PROFILES / "mss310_v4.yaml", root / "v4.yaml")
+            full = profile_match.match_devices(
+                ProfileCatalog(str(root)), [unit], getter)
+            self.assertEqual(full["mss"]["id"], "meross.mss310.v4")
+            (root / "v4.yaml").unlink()
+            fallback = profile_match.match_devices(
+                ProfileCatalog(str(root)), [unit], getter)
+            self.assertEqual(fallback["mss"]["id"], "meross.mss310")
 
     def test_slim_profiles_win_for_activated_families(self):
         cases = (

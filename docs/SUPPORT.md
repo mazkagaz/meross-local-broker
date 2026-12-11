@@ -47,6 +47,7 @@ issues track real-device status.
 | meross.mod          | mod                                      |
 | meross.mrs          | mrs                                      |
 | meross.mrs100       | mrs100                                   |
+| meross.mrs100.v4    | mrs100                                   |
 | meross.mrs100.v4s   | mrs100                                   |
 | meross.ms600        | ms600                                    |
 | meross.msh300       | msh                                      |
