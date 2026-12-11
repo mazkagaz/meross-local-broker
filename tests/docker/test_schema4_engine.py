@@ -323,5 +323,24 @@ class Schema4EngineTest(unittest.TestCase):
             self.assertIsNotNone(capability, name)
             self.assertIn(namespace, capability.payloads, name)
 
+    def test_entity_plan_carries_provenance(self):
+        import yaml
+
+        data = yaml.safe_load((CUSTOM / "device_profiles" /
+                               "msl610_v4s.yaml").read_text(encoding="utf-8"))
+        compiled = compile_profile(ProfileMeta(
+            id=data["profile"]["id"], version=data["profile"]["version"],
+            source="test", digest=None,
+            requires_engine=data["profile"]["requires_engine"], data=data),
+            ["Appliance.Control.Light", "Appliance.Control.ToggleX"])
+        self.assertEqual(compiled.errors, [])
+        plan = compiled.plans["light"]
+        self.assertEqual(
+            plan.field_provenance("brightness").name,
+            "meross.cap.light.light")
+        self.assertEqual(
+            plan.command_provenance("turn_on").name,
+            "meross.cap.light.light")
+
 if __name__ == "__main__":
     unittest.main()

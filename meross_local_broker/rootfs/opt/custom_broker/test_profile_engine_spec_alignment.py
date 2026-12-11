@@ -199,3 +199,52 @@ def test_m3_2_b_namespaces_are_globally_owned():
         data["payloads"][namespace]["x-allow-overlap"] = "capture variant"
         allowed = compile_profile(meta, [])
         assert not any(namespace in error for error in allowed.errors), namespace
+
+
+def test_entity_plan_carries_provenance():
+    compiled = _compile("msl610_v4s.yaml", [
+        "Appliance.Control.Light", "Appliance.Control.ToggleX"])
+    assert compiled.errors == []
+    plan = compiled.plans["light"]
+    assert plan.field_provenance("brightness").name == (
+        "meross.cap.light.light")
+    assert plan.field_provenance("onoff", movement=True).name == (
+        "meross.cap.onoff.togglex")
+    assert plan.command_provenance("turn_on").name == (
+        "meross.cap.light.light")
+
+
+def test_entity_plan_rejects_duplicate_entity_key():
+    from profile_engine.builtin import DEFAULT_CAPABILITIES
+    from profile_engine.compiler_v4 import compile_profile_v4
+    from profile_engine.entity_modules import (
+        CapabilityCandidate, CapabilityGroup, EntityModuleDefinition,
+        EntityModuleRegistry, EntityTemplate,
+    )
+
+    candidate = CapabilityCandidate(
+        "meross.cap.light.light", "^2", 10)
+    module = EntityModuleDefinition(
+        name="test.plan", version="1", min_engine=">=3.3",
+        entities=(
+            EntityTemplate(key="light", platform="light"),
+            EntityTemplate(key="light", platform="light"),
+        ),
+        composes=(CapabilityGroup("light", (candidate,)),),
+    )
+    data = {
+        "schema_version": 4,
+        "profile": {"id": "test.plan", "version": "1",
+                    "requires_engine": ">=3.3"},
+        "match": {"type": ["test"]},
+        "entities": [{"key": "light", "platform": "light", "channel": 0}],
+        "modules": [{"name": "test.plan", "version": "1", "options": {}}],
+    }
+    compiled = compile_profile_v4(
+        ProfileMeta(id="test.plan", version="1", source="test", digest=None,
+                    requires_engine=">=3.3", data=data),
+        ["Appliance.Control.Light", "Appliance.Control.ToggleX"],
+        capabilities=DEFAULT_CAPABILITIES,
+        entity_modules=EntityModuleRegistry([module]))
+    assert any("collision on entity key" in error
+               for error in compiled.errors)
