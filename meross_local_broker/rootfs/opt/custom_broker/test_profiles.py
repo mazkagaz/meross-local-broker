@@ -471,3 +471,26 @@ def test_engine_manifest_exposes_m3_2_modules_and_capabilities():
     capabilities = {(item["name"], item["version"])
                     for item in manifest["capabilities"]}
     assert ("meross.cap.onoff.togglex", "2.0.0") in capabilities
+
+
+def test_catalog_variant_matrix_has_slim_full_and_schema3():
+    catalog = ProfileCatalog(str(PROFILES))
+    families = (
+        ("mss", "mss110.v4", "mss110.v4s"),
+        ("mss305", "mss305.v4", "mss305.v4s"),
+        ("mss310", "mss310.v4", "mss310.v4s"),
+        ("mts200", "mts200.v4", "mts200.v4s"),
+        ("mts300", "mts300.v4", "mts300.v4s"),
+        ("garage", "garage.v4", "garage.v4s"),
+        ("msh300", "msh300.v4", "msh300.v4s"),
+        ("mrs100", "mrs100.v4", "mrs100.v4s"),
+        ("msl610", "msl610.v4", "msl610.v4s"),
+    )
+    for schema3, full, slim in families:
+        ids = {f"meross.{item}" for item in (schema3, full, slim)}
+        assert ids <= set(catalog.profiles), ids
+        priorities = [
+            catalog.profiles[f"meross.{item}"]["match"].get("priority", 0)
+            for item in (schema3, full, slim)
+        ]
+        assert priorities[2] > priorities[1] >= priorities[0], ids
