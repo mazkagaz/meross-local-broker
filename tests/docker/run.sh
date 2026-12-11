@@ -546,7 +546,7 @@ if docker logs "$HA" 2>&1 | grep -q "Detected blocking call.*meross_local_cloud"
 fi
 
 DEVICES=$(curl -fsS http://127.0.0.1:2003/_admin_/devices)
-echo "$DEVICES" | grep -q '"id":"meross.mrs100"' \
+echo "$DEVICES" | grep -q '"id":"meross.mrs100.v4s"' \
     || { echo "device profile not matched: $DEVICES" >&2; exit 1; }
 echo "$DEVICES" | grep -q '"onlineStatus":1' \
     || { echo "device is not online: $DEVICES" >&2; exit 1; }
