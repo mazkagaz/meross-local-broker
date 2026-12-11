@@ -248,3 +248,26 @@ def test_entity_plan_rejects_duplicate_entity_key():
         entity_modules=EntityModuleRegistry([module]))
     assert any("collision on entity key" in error
                for error in compiled.errors)
+
+
+def test_energy_v3_skips_optional_consumption_for_electricityx():
+    data = {
+        "schema_version": 4,
+        "profile": {"id": "test.energy.v3", "version": "1",
+                    "requires_engine": ">=3.3"},
+        "match": {"type": ["mss305"]},
+        "entities": [
+            {"key": "power", "platform": "sensor", "channel": 0},
+            {"key": "voltage", "platform": "sensor", "channel": 0},
+            {"key": "current", "platform": "sensor", "channel": 0},
+        ],
+        "modules": [{"name": "meross.energy", "version": "3",
+                     "options": {"source": "power"}}],
+    }
+    compiled = compile_profile(ProfileMeta(
+        id="test.energy.v3", version="1", source="test", digest=None,
+        requires_engine=">=3.3", data=data),
+        ["Appliance.Control.ElectricityX"])
+    assert compiled.errors == []
+    assert "power" in compiled.entities
+    assert "consumption" not in compiled.entities
