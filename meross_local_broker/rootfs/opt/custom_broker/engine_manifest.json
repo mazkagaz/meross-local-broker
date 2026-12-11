@@ -1287,8 +1287,8 @@
   ],
   "capability_fingerprint": "4b25456a58e9ff948d02626adef1824e18d7e1cd9e5c9a183b7c84ed2bf1a221",
   "engine": "3.3.0",
-  "module_fingerprint": "39938444e80f6bbc6cb4208f5a6698c115048cd1561ccefb504a2ac40c679732",
-  "module_registry": "39938444e80f6bbc6cb4208f5a6698c115048cd1561ccefb504a2ac40c679732",
+  "module_fingerprint": "298e2502fcffb5cfaa96108fe972f531e3cec2c91f9b8fd358490b03daf612d8",
+  "module_registry": "298e2502fcffb5cfaa96108fe972f531e3cec2c91f9b8fd358490b03daf612d8",
   "modules": [
     {
       "composes": [
@@ -1323,7 +1323,7 @@
           "group": "backlight"
         }
       ],
-      "contract_hash": "bb616f2c17cc7d72cd1742db2b0a6691b484aeba527425a52906d6517a7e8236",
+      "contract_hash": "7f524112bd4f6cc3a00fecea54a4a0b0995d826a747c3da3b9416f5caddbb75b",
       "min_engine": ">=3.2",
       "name": "meross.cover",
       "provides": [
@@ -1371,7 +1371,7 @@
           "group": "backlight"
         }
       ],
-      "contract_hash": "c4c09fc33fa07f88ed853bc77c714df692924c471409ff03deec9976c46606e8",
+      "contract_hash": "b1dff2c50398d0aa39dd69061706789b6f204bc055737dffefc71dae55bd0188",
       "min_engine": ">=3.3",
       "name": "meross.cover",
       "provides": [
@@ -1424,7 +1424,7 @@
           "group": "door"
         }
       ],
-      "contract_hash": "8e32abf28ee2bf409b73b5a47c38b1435592a20f9bab7fc63b415ffe3d8afa99",
+      "contract_hash": "94f9694563df959709e78a35e09d2dd3992959aea5c21e19ee0ebccfd2a35502",
       "min_engine": ">=3.2",
       "name": "meross.garage",
       "provides": ["door"],
@@ -1444,7 +1444,7 @@
           "group": "online"
         }
       ],
-      "contract_hash": "04042e239a8763fe4cd0640b3139a3dad26866d84d84cfdddd008d10f35fa329",
+      "contract_hash": "33a466922712a3aa0995c7d8fb6e0e2cf33bffa70e2fdb2e21b2697de9da9e8f",
       "min_engine": ">=3.2",
       "name": "meross.hub",
       "provides": ["online"],
@@ -1474,7 +1474,7 @@
           "group": "onoff"
         }
       ],
-      "contract_hash": "db3b58607e60df3e50820eb04fdf1524672f196cc8aa82403d73f72a63755153",
+      "contract_hash": "36a2a01d91e01bb215371bd44e083b5e3c6932d5ba2d3fffc8c175912b02f2a0",
       "min_engine": ">=3.2",
       "name": "meross.light",
       "provides": ["light"],
@@ -1504,7 +1504,7 @@
           "group": "onoff"
         }
       ],
-      "contract_hash": "37594e2c21c82f90513ab1e8b337677cb241c03f4656da81d4ad575d66f65659",
+      "contract_hash": "bd54fda940b481e2a0447b877760fb8b0f4b0dadb6025e19209d67269b9019e5",
       "min_engine": ">=3.3",
       "name": "meross.light",
       "provides": ["light"],
@@ -1534,7 +1534,7 @@
           "group": "schedule"
         }
       ],
-      "contract_hash": "b6395c0016d40a9758362b5c32b12d5ebeb797a9fd80e4e260246b85a5317de6",
+      "contract_hash": "373fa16bcc0515adb568df4468faf8b7a40b89b1e33cbc59391399b0b009acb6",
       "min_engine": ">=3.2",
       "name": "meross.thermostat",
       "provides": ["climate"],
@@ -1554,7 +1554,7 @@
           "group": "onoff"
         }
       ],
-      "contract_hash": "711a493178e9f590832256930f5d104f901121bff6162bd06e152948446bc9bc",
+      "contract_hash": "fe4d58c98a1b7e03b851b827394ff32dfc0ac6e4e6bddea1c95d34f6310ac41d",
       "min_engine": ">=3.0",
       "name": "meross.toggle",
       "provides": ["switch"],

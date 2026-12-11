@@ -491,3 +491,28 @@ def test_schema4_profile_payload_cannot_own_capability_namespace():
         load_schema(DEFAULT_SCHEMA), load_schema(DEFAULT_SCHEMA_V4))
     assert any("cannot be declared in profile payloads" in error
                for error in errors)
+
+
+def test_schema4_documented_overlap_is_accepted():
+    data = {
+        "schema_version": 4,
+        "profile": {"id": "test.overlap-ok", "version": "1",
+                    "requires_engine": ">=3.3"},
+        "match": {"type": ["mrs100"]},
+        "payloads": {
+            "Appliance.RollerShutter.Position": {
+                "x-allow-overlap": "Firmware reports a signed position",
+                "methods": ["GETACK", "PUSH"],
+                "content": "control",
+                "fields": {"position": {"type": "integer"}},
+            },
+        },
+        "entities": [{"key": "position", "platform": "number",
+                      "channel": 0}],
+        "modules": [{"name": "meross.cover", "version": "3",
+                     "options": {}}],
+    }
+    errors, _ = lint_documents(
+        [("overlap-ok.yaml", data)],
+        load_schema(DEFAULT_SCHEMA), load_schema(DEFAULT_SCHEMA_V4))
+    assert not any("x-allow-overlap" in error for error in errors)
