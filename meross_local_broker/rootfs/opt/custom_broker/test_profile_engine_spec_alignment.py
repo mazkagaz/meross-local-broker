@@ -461,3 +461,44 @@ def test_mts300_v3_schedule_uses_the_family_scale():
     start = datetime(2026, 1, 5, tzinfo=timezone.utc)
     events = thermostat.calendar_events(start, start.replace(hour=23))
     assert events[0].summary == "21 °C"
+
+
+def test_consumptionx_runtime_selects_the_latest_day():
+    from profile_engine.compiler_v4 import compile_profile_v4
+    from profile_engine.entity_modules import (
+        CapabilityCandidate, CapabilityGroup, EntityModuleDefinition,
+        EntityModuleRegistry, EntityTemplate, FieldBinding,
+    )
+
+    module = EntityModuleDefinition(
+        name="test.consumption", version="1", min_engine=">=3.3",
+        entities=(EntityTemplate(
+            key="consumption", platform="sensor",
+            state=(FieldBinding("consumption", "consumption", "value"),)),),
+        composes=(CapabilityGroup("consumption", (CapabilityCandidate(
+            "meross.cap.energy.consumptionx", "^2", 10),)),),
+    )
+    data = {
+        "schema_version": 4,
+        "profile": {"id": "test.consumption", "version": "1",
+                    "requires_engine": ">=3.3"},
+        "match": {"type": ["test"]},
+        "entities": [{"key": "consumption", "platform": "sensor",
+                      "channel": 0}],
+        "modules": [{"name": "test.consumption", "version": "1",
+                     "options": {}}],
+    }
+    compiled = compile_profile_v4(
+        ProfileMeta(id="test.consumption", version="1", source="test",
+                    digest=None, requires_engine=">=3.3", data=data),
+        ["Appliance.Control.ConsumptionX"],
+        entity_modules=EntityModuleRegistry([module]))
+    assert compiled.errors == []
+    runtime = DeviceRuntime("u1", compiled)
+    assert runtime.dispatch("Appliance.Control.ConsumptionX", "PUSH", {
+        "consumptionx": [
+            {"date": "2023-02-10", "time": 20, "value": 20},
+            {"date": "2023-02-09", "time": 10, "value": 10},
+        ],
+    }) > 0
+    assert runtime.entities["consumption"].values["value"] == 20

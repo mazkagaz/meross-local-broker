@@ -505,7 +505,7 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ConsumptionX"]
       },
-      "contract_hash": "7ec022f3013e67f73411d18c4273c0a037fe965fc1b26842d4558da882a1507f",
+      "contract_hash": "ae46d92abf277406190ff9c0b79b9def05f8c0d9f7a316d1f453e142adf6c413",
       "name": "meross.cap.energy.consumptionx",
       "options_schema": {},
       "payloads": {
@@ -551,9 +551,12 @@
       },
       "state": {
         "fields": {
-          "consumption": "consumptionx[0].value"
+          "consumption": "value"
         },
-        "namespace": "Appliance.Control.ConsumptionX"
+        "namespace": "Appliance.Control.ConsumptionX",
+        "select_key": "time",
+        "select_last": true,
+        "select_path": "consumptionx"
       },
       "version": "2.0.0"
     },
@@ -2101,7 +2104,7 @@
       "version": "2.0.0"
     }
   ],
-  "capability_fingerprint": "d90fe9a5d48c1f5a64a0d9feaea2668014a8ff3533c311570e615ff9dd3e8c50",
+  "capability_fingerprint": "a7291ea7dc170c25f4d159a29aa63c07f6a8cf2f9033cecf28f2422c9270c15c",
   "engine": "3.3.0",
   "module_fingerprint": "0efe9665296e5d4019c5cd058cbed8f9c79fe0760f1d84e39f00ea7ef8cf5a8b",
   "module_registry": "0efe9665296e5d4019c5cd058cbed8f9c79fe0760f1d84e39f00ea7ef8cf5a8b",
