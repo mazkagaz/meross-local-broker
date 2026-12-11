@@ -178,7 +178,8 @@
         "tests": [
           "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_parity.py",
           "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_energy.py",
-          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_compiler_v4.py"
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_compiler_v4.py",
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_spec_alignment.py"
         ]
       },
       {
@@ -198,7 +199,8 @@
         "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/runtime.py",
         "tests": [
           "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_parity.py",
-          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_hub.py"
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_hub.py",
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_spec_alignment.py"
         ]
       },
       {
@@ -327,6 +329,24 @@
       },
       {
         "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/entity_plan.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_spec_alignment.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/thermostat_entity.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_spec_alignment.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/garage_entity.py",
+        "tests": [
+          "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_spec_alignment.py"
+        ]
+      },
+      {
+        "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/hub_entity.py",
         "tests": [
           "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_spec_alignment.py"
         ]

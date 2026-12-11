@@ -84,6 +84,7 @@
       "namespace": "Appliance.Control.Light",
       "scale": null,
       "select_key": null,
+      "select_last": false,
       "select_path": null
     },
     "step": null,
@@ -150,6 +151,7 @@
       "namespace": "Appliance.Control.ToggleX",
       "scale": null,
       "select_key": "channel",
+      "select_last": false,
       "select_path": "togglex"
     },
     "step": null,

@@ -76,6 +76,7 @@
       "namespace": "Appliance.Control.Fan",
       "scale": null,
       "select_key": "channel",
+      "select_last": false,
       "select_path": "fan"
     },
     "step": null,
@@ -115,6 +116,7 @@
       "namespace": "Appliance.Control.FilterMaintenance",
       "scale": null,
       "select_key": "channel",
+      "select_last": false,
       "select_path": "filter"
     },
     "step": null,

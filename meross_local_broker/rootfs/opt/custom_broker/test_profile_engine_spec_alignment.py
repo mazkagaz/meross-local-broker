@@ -9,6 +9,7 @@ from profile_engine import DeviceRuntime, ProfileMeta, compile_profile
 from profile_engine.builtin import DEFAULT_CAPABILITIES, DEFAULT_ENTITY_MODULES
 
 PROFILES = Path(__file__).with_name("device_profiles")
+M3_PROFILES = (Path(__file__).resolve().parents[4] / "tests" / "fixtures" / "m3")
 
 
 def _compile(name, abilities):
@@ -326,3 +327,178 @@ def test_mss305_v3_electricityx_runtime():
     assert runtime.entities["power"].values["value"] == 2.0
     assert runtime.entities["voltage"].values["value"] == 0.23
     assert runtime.entities["current"].values["value"] == 0.008
+
+
+def _compile_versions(name, versions, abilities):
+    root = M3_PROFILES if name.startswith(("mts", "garage_v4", "msh")) else PROFILES
+    data = yaml.safe_load((root / name).read_text(encoding="utf-8"))
+    data["modules"] = [
+        {**module, "version": versions.get(module["name"], module["version"])}
+        for module in data["modules"]
+    ]
+    return compile_profile(ProfileMeta(
+        id=data["profile"]["id"], version=data["profile"]["version"],
+        source="test", digest=None, requires_engine=">=3.3", data=data),
+        abilities)
+
+
+def test_thermostat_v3_matches_the_v2_modules():
+    abilities = ["Appliance.Control.Thermostat.Mode"]
+    for name in ("mts200_v4.yaml", "mts300_v4.yaml"):
+        v2 = _compile_versions(name, {}, abilities)
+        v3 = _compile_versions(name, {"meross.thermostat": "3"}, abilities)
+        assert v3.errors == []
+        assert _normalized(v2) == _normalized(v3)
+        assert v3.entities["climate"].commands[
+            "set_temperature"].value_scale in (10.0, 100.0)
+
+
+def test_garage_v3_matches_the_v2_module():
+    abilities = ["Appliance.GarageDoor.State"]
+    v2 = _compile_versions("garage_v4.yaml", {}, abilities)
+    v3 = _compile_versions(
+        "garage_v4.yaml", {"meross.garage": "3"}, abilities)
+    assert v3.errors == []
+    assert _normalized(v2) == _normalized(v3)
+    runtime = DeviceRuntime("u1", v3)
+    runtime.dispatch("Appliance.GarageDoor.State", "PUSH", {
+        "state": {"channel": 0, "open": 1}})
+    assert runtime.entities["door"].values["open"] == 1
+
+
+def test_hub_v3_matches_v2_and_keeps_subdevices():
+    abilities = ["Appliance.System.Online"]
+    v2 = _compile_versions("msh300_v4.yaml", {}, abilities)
+    v3 = _compile_versions("msh300_v4.yaml", {"meross.hub": "3"}, abilities)
+    assert v3.errors == []
+    assert _normalized(v2) == _normalized(v3)
+    assert len(v3.subdevices) == len(v2.subdevices) == 7
+    assert "online" in v3.plans
+
+
+def test_thermostat_v3_runtime_keeps_the_schedule():
+    from datetime import datetime, timezone
+
+    compiled = _compile_versions(
+        "mts200_v4.yaml", {"meross.thermostat": "3"},
+        ["Appliance.Control.Thermostat.Mode"])
+    assert compiled.errors == []
+    runtime = DeviceRuntime("u1", compiled)
+    assert runtime.dispatch("Appliance.Control.Thermostat.Schedule", "PUSH", {
+        "mon": [[60, 210]]}) > 0
+    thermostat = next(
+        item for item in runtime.module_runtimes
+        if hasattr(item, "calendar_events"))
+    start = datetime(2026, 1, 5, tzinfo=timezone.utc)
+    events = thermostat.calendar_events(start, start.replace(hour=23))
+    assert events[0].summary == "21 °C"
+
+
+def test_hub_v3_runtime_discovers_subdevices():
+    compiled = _compile_versions(
+        "msh300_v4.yaml", {"meross.hub": "3"},
+        ["Appliance.System.Online"])
+    assert compiled.errors == []
+    runtime = DeviceRuntime("h1", compiled)
+    runtime.dispatch(
+        "Appliance.Hub.Sensor.All", "PUSH",
+        {"all": [{"id": "sub1", "ms100": {}},
+                 {"id": "unknown", "notATemplate": {}}]})
+    assert "sub1" in runtime.subdevices
+    assert "unknown" not in runtime.subdevices
+
+
+def test_consumption_capabilities_follow_meross_lan():
+    consumptionx = DEFAULT_CAPABILITIES.find(
+        "meross.cap.energy.consumptionx", "^2")
+    assert consumptionx is not None
+    payload = consumptionx.payloads["Appliance.Control.ConsumptionX"]
+    assert set(payload["fields"]["consumptionx"]["items"]["fields"]) == {
+        "date", "time", "value"}
+    assert consumptionx.parse({"consumptionx": [
+        {"date": "2023-02-09", "time": 1, "value": 10},
+        {"date": "2023-02-10", "time": 2, "value": 20},
+    ]}) == {"consumption": 20}
+
+    consumptionh = DEFAULT_CAPABILITIES.find(
+        "meross.cap.energy.consumptionh", "^2")
+    assert consumptionh is not None
+    payload = consumptionh.payloads["Appliance.Control.ConsumptionH"]
+    assert set(payload["fields"]) == {"channel", "total", "data"}
+    assert consumptionh.parse({
+        "channel": 1, "total": 958,
+        "data": [{"timestamp": 1721548740, "value": 0}],
+    }) == {"consumption": 958}
+
+
+def test_garage_config_v2_follows_meross_lan():
+    capability = DEFAULT_CAPABILITIES.find(
+        "meross.cap.garage.config", "^2")
+    assert capability is not None
+    payload = capability.payloads["Appliance.GarageDoor.MultipleConfig"]
+    fields = payload["fields"]["config"]["items"]["fields"]
+    assert {"doorEnable", "signalOpen", "signalClose",
+            "buzzerEnable"} <= set(fields)
+    assert capability.state["select_path"] == "config"
+    assert capability.commands["set_buzzer"]["payload"] == {
+        "config": [{"channel": "$channel", "buzzerEnable": "$value"}]}
+
+
+def test_mts300_v3_schedule_uses_the_family_scale():
+    from datetime import datetime, timezone
+
+    compiled = _compile_versions(
+        "mts300_v4.yaml", {"meross.thermostat": "3"},
+        ["Appliance.Control.Thermostat.Mode"])
+    assert compiled.errors == []
+    runtime = DeviceRuntime("u1", compiled)
+    assert runtime.dispatch(
+        "Appliance.Control.Thermostat.ScheduleB", "PUSH", {
+            "mon": [[60, 2100]]}) > 0
+    thermostat = next(
+        item for item in runtime.module_runtimes
+        if hasattr(item, "calendar_events"))
+    start = datetime(2026, 1, 5, tzinfo=timezone.utc)
+    events = thermostat.calendar_events(start, start.replace(hour=23))
+    assert events[0].summary == "21 °C"
+
+
+def test_consumptionx_runtime_selects_the_latest_day():
+    from profile_engine.compiler_v4 import compile_profile_v4
+    from profile_engine.entity_modules import (
+        CapabilityCandidate, CapabilityGroup, EntityModuleDefinition,
+        EntityModuleRegistry, EntityTemplate, FieldBinding,
+    )
+
+    module = EntityModuleDefinition(
+        name="test.consumption", version="1", min_engine=">=3.3",
+        entities=(EntityTemplate(
+            key="consumption", platform="sensor",
+            state=(FieldBinding("consumption", "consumption", "value"),)),),
+        composes=(CapabilityGroup("consumption", (CapabilityCandidate(
+            "meross.cap.energy.consumptionx", "^2", 10),)),),
+    )
+    data = {
+        "schema_version": 4,
+        "profile": {"id": "test.consumption", "version": "1",
+                    "requires_engine": ">=3.3"},
+        "match": {"type": ["test"]},
+        "entities": [{"key": "consumption", "platform": "sensor",
+                      "channel": 0}],
+        "modules": [{"name": "test.consumption", "version": "1",
+                     "options": {}}],
+    }
+    compiled = compile_profile_v4(
+        ProfileMeta(id="test.consumption", version="1", source="test",
+                    digest=None, requires_engine=">=3.3", data=data),
+        ["Appliance.Control.ConsumptionX"],
+        entity_modules=EntityModuleRegistry([module]))
+    assert compiled.errors == []
+    runtime = DeviceRuntime("u1", compiled)
+    assert runtime.dispatch("Appliance.Control.ConsumptionX", "PUSH", {
+        "consumptionx": [
+            {"date": "2023-02-10", "time": 20, "value": 20},
+            {"date": "2023-02-09", "time": 10, "value": 10},
+        ],
+    }) > 0
+    assert runtime.entities["consumption"].values["value"] == 20

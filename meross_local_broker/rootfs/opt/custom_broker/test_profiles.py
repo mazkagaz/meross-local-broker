@@ -99,8 +99,9 @@ modules:
         self.assertEqual(
             [item["name"] for item in payload["engine"]["modules"]],
             ["meross.cover", "meross.cover", "meross.energy",
-             "meross.energy", "meross.garage", "meross.hub",
-             "meross.light", "meross.light", "meross.thermostat",
+             "meross.energy", "meross.garage", "meross.garage",
+             "meross.hub", "meross.hub", "meross.light", "meross.light",
+             "meross.thermostat", "meross.thermostat",
              "meross.toggle", "meross.toggle"])
         self.assertEqual(
             [item["name"] for item in payload["engine"]["capabilities"]],

@@ -68,6 +68,7 @@
       "namespace": "Appliance.Control.Light",
       "scale": null,
       "select_key": null,
+      "select_last": false,
       "select_path": null
     },
     "step": null,

@@ -378,5 +378,33 @@ class Schema4EngineTest(unittest.TestCase):
             compiled.plans["switch"].command_provenance("turn_on").name,
             "meross.cap.onoff.togglex")
 
+    def test_thermostat_garage_hub_v3_modules(self):
+        cases = (
+            ({"key": "climate", "platform": "climate", "channel": 0},
+             {"name": "meross.thermostat", "version": "3",
+              "options": {"family": "mts200"}},
+             ["Appliance.Control.Thermostat.Mode"]),
+            ({"key": "door", "platform": "cover", "channel": 0},
+             {"name": "meross.garage", "version": "3", "options": {}},
+             ["Appliance.GarageDoor.State"]),
+            ({"key": "online", "platform": "binary_sensor"},
+             {"name": "meross.hub", "version": "3", "options": {}},
+             ["Appliance.System.Online"]),
+        )
+        for entity, module, abilities in cases:
+            data = {
+                "schema_version": 4,
+                "profile": {"id": "test.family.v3", "version": "1",
+                            "requires_engine": ">=3.3"},
+                "match": {"type": ["test"]},
+                "entities": [entity],
+                "modules": [module],
+            }
+            compiled = compile_profile(ProfileMeta(
+                id="test.family.v3", version="1", source="test",
+                digest=None, requires_engine=">=3.3", data=data), abilities)
+            self.assertEqual(compiled.errors, [], module["name"])
+            self.assertTrue(compiled.plans, module["name"])
+
 if __name__ == "__main__":
     unittest.main()

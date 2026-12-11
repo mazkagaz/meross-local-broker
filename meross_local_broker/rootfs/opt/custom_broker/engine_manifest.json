@@ -410,27 +410,34 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ConsumptionH"]
       },
-      "contract_hash": "8b5ce03794089ff06a9e2ac21c6573ed8e24fdf0218f13b0e64506ee9eba2baf",
+      "contract_hash": "c77ff21b4c534bb8e299e1e9d3966ca19932bbc7871c8f310205b5ebd86c2fa7",
       "name": "meross.cap.energy.consumptionh",
       "options_schema": {},
       "payloads": {
         "Appliance.Control.ConsumptionH": {
           "content": "sensor_fast",
           "fields": {
-            "consumptionH": {
+            "channel": {
+              "type": "integer"
+            },
+            "data": {
               "items": {
                 "fields": {
-                  "channel": {
+                  "timestamp": {
                     "type": "integer"
                   },
                   "value": {
                     "type": "integer",
-                    "unit": "kWh"
+                    "unit": "Wh"
                   }
                 },
                 "type": "object"
               },
               "type": "array"
+            },
+            "total": {
+              "type": "integer",
+              "unit": "Wh"
             }
           },
           "methods": ["GET", "GETACK", "PUSH"]
@@ -442,7 +449,7 @@
         "fields": {
           "consumption": {
             "type": "number",
-            "unit": "kWh"
+            "unit": "Wh"
           }
         }
       },
@@ -453,14 +460,9 @@
       },
       "state": {
         "fields": {
-          "consumption": {
-            "path": "value",
-            "scale": 0.001
-          }
+          "consumption": "total"
         },
-        "namespace": "Appliance.Control.ConsumptionH",
-        "select_key": "channel",
-        "select_path": "consumptionH"
+        "namespace": "Appliance.Control.ConsumptionH"
       },
       "version": "2.0.0"
     },
@@ -503,22 +505,25 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ConsumptionX"]
       },
-      "contract_hash": "b16e99ed67f5739f4786e01a886c773d9f257b607c519f435f231611e3924b23",
+      "contract_hash": "ae46d92abf277406190ff9c0b79b9def05f8c0d9f7a316d1f453e142adf6c413",
       "name": "meross.cap.energy.consumptionx",
       "options_schema": {},
       "payloads": {
         "Appliance.Control.ConsumptionX": {
           "content": "sensor_fast",
           "fields": {
-            "consumptionX": {
+            "consumptionx": {
               "items": {
                 "fields": {
-                  "channel": {
+                  "date": {
+                    "type": "string"
+                  },
+                  "time": {
                     "type": "integer"
                   },
                   "value": {
                     "type": "integer",
-                    "unit": "kWh"
+                    "unit": "Wh"
                   }
                 },
                 "type": "object"
@@ -535,7 +540,7 @@
         "fields": {
           "consumption": {
             "type": "number",
-            "unit": "kWh"
+            "unit": "Wh"
           }
         }
       },
@@ -546,14 +551,12 @@
       },
       "state": {
         "fields": {
-          "consumption": {
-            "path": "value",
-            "scale": 0.001
-          }
+          "consumption": "value"
         },
         "namespace": "Appliance.Control.ConsumptionX",
-        "select_key": "channel",
-        "select_path": "consumptionX"
+        "select_key": "time",
+        "select_last": true,
+        "select_path": "consumptionx"
       },
       "version": "2.0.0"
     },
@@ -900,14 +903,14 @@
       "consumes": {
         "namespaces": ["Appliance.GarageDoor.MultipleConfig"]
       },
-      "contract_hash": "b5adfb790f533378edd772e2ffc34b33057f03dc33974d25f6795eb98ffff692",
+      "contract_hash": "cb974b78be4e10eeb0a62136a8af65bc2634110ea7620d6db4df561a1d392159",
       "name": "meross.cap.garage.config",
       "options_schema": {},
       "payloads": {
         "Appliance.GarageDoor.MultipleConfig": {
           "content": "config",
           "fields": {
-            "multipleConfig": {
+            "config": {
               "items": {
                 "fields": {
                   "buzzerEnable": {
@@ -916,7 +919,25 @@
                   "channel": {
                     "type": "integer"
                   },
+                  "doorCloseDuration": {
+                    "type": "integer"
+                  },
                   "doorEnable": {
+                    "type": "integer"
+                  },
+                  "doorOpenDuration": {
+                    "type": "integer"
+                  },
+                  "signalClose": {
+                    "type": "integer"
+                  },
+                  "signalOpen": {
+                    "type": "integer"
+                  },
+                  "timestamp": {
+                    "type": "integer"
+                  },
+                  "timestampMs": {
                     "type": "integer"
                   }
                 },
@@ -934,7 +955,7 @@
           "set_buzzer": {
             "namespace": "Appliance.GarageDoor.MultipleConfig",
             "payload": {
-              "multipleConfig": [
+              "config": [
                 {
                   "buzzerEnable": "$value",
                   "channel": "$channel"
@@ -945,7 +966,7 @@
           "set_door_enable": {
             "namespace": "Appliance.GarageDoor.MultipleConfig",
             "payload": {
-              "multipleConfig": [
+              "config": [
                 {
                   "channel": "$channel",
                   "doorEnable": "$value"
@@ -970,10 +991,12 @@
       },
       "state": {
         "fields": {
-          "buzzer": "multipleConfig[0].buzzerEnable",
-          "door_enable": "multipleConfig[0].doorEnable"
+          "buzzer": "buzzerEnable",
+          "door_enable": "doorEnable"
         },
-        "namespace": "Appliance.GarageDoor.MultipleConfig"
+        "namespace": "Appliance.GarageDoor.MultipleConfig",
+        "select_key": "channel",
+        "select_path": "config"
       },
       "version": "2.0.0"
     },
@@ -2081,10 +2104,10 @@
       "version": "2.0.0"
     }
   ],
-  "capability_fingerprint": "8a73e56cdfa495d4a897e949bea37b78ba2bb43db5dfc7bf4419d7790067af54",
+  "capability_fingerprint": "a7291ea7dc170c25f4d159a29aa63c07f6a8cf2f9033cecf28f2422c9270c15c",
   "engine": "3.3.0",
-  "module_fingerprint": "46b5c05cab4c1c5456122930a2f9778c712a7a18ac2652271f871b66529eaefe",
-  "module_registry": "46b5c05cab4c1c5456122930a2f9778c712a7a18ac2652271f871b66529eaefe",
+  "module_fingerprint": "0efe9665296e5d4019c5cd058cbed8f9c79fe0760f1d84e39f00ea7ef8cf5a8b",
+  "module_registry": "0efe9665296e5d4019c5cd058cbed8f9c79fe0760f1d84e39f00ea7ef8cf5a8b",
   "modules": [
     {
       "composes": [
@@ -2257,6 +2280,26 @@
         {
           "candidates": [
             {
+              "name": "meross.cap.garage.door",
+              "priority": 10,
+              "range": "^2"
+            }
+          ],
+          "group": "door"
+        }
+      ],
+      "contract_hash": "d6be5ad7197c2a4570b7c6556dd49ce9e98b02dee7cb6f9bcbdb686bef4b2524",
+      "min_engine": ">=3.3",
+      "name": "meross.garage",
+      "provides": ["door"],
+      "quirks": [],
+      "version": "3"
+    },
+    {
+      "composes": [
+        {
+          "candidates": [
+            {
               "name": "meross.cap.hub.online",
               "priority": 10,
               "range": "^1"
@@ -2271,6 +2314,26 @@
       "provides": ["online"],
       "quirks": [],
       "version": "2"
+    },
+    {
+      "composes": [
+        {
+          "candidates": [
+            {
+              "name": "meross.cap.hub.online",
+              "priority": 10,
+              "range": "^2"
+            }
+          ],
+          "group": "online"
+        }
+      ],
+      "contract_hash": "99289e568188c0a447d79c5fd80daf7a22dbf7749fec0440a33b640e56eb7835",
+      "min_engine": ">=3.3",
+      "name": "meross.hub",
+      "provides": ["online"],
+      "quirks": [],
+      "version": "3"
     },
     {
       "composes": [
@@ -2361,6 +2424,36 @@
       "provides": ["climate"],
       "quirks": [],
       "version": "2"
+    },
+    {
+      "composes": [
+        {
+          "candidates": [
+            {
+              "name": "meross.cap.thermostat.mode",
+              "priority": 10,
+              "range": "^2"
+            }
+          ],
+          "group": "mode"
+        },
+        {
+          "candidates": [
+            {
+              "name": "meross.cap.thermostat.schedule",
+              "priority": 10,
+              "range": "^2"
+            }
+          ],
+          "group": "schedule"
+        }
+      ],
+      "contract_hash": "f300285b70c54b9de5ded1a20a4542b19750d608a1d179073b99081599217111",
+      "min_engine": ">=3.3",
+      "name": "meross.thermostat",
+      "provides": ["climate"],
+      "quirks": [],
+      "version": "3"
     },
     {
       "composes": [

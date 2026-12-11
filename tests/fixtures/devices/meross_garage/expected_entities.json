@@ -56,6 +56,7 @@
       "namespace": "Appliance.GarageDoor.State",
       "scale": null,
       "select_key": "channel",
+      "select_last": false,
       "select_path": "state"
     },
     "step": null,
