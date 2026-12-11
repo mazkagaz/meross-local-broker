@@ -5,6 +5,30 @@
 English add-on changelog. Entries before 1.10.0 remain in
 [CHANGELOG.fr.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md).
 
+## 2.2.0 — schema 4 family pilot: light, cover and dormant modules
+
+### Profile engine
+
+- sync the shared engine with integration **5.2.0** and engine **3.2.0**;
+- add schema 4 multi-source state, movement, dependent commands, runtime modules and subdevices;
+- add light, cover, thermostat, garage and hub capabilities and entity modules;
+- publish the exact **MSL610** schema 4 profile;
+- keep MRS100, thermostat, garage and hub profiles in fixtures only;
+- keep schema 3 profiles and generic profiles as the fallback.
+
+### Compatibility
+
+- integration **5.2.0** activates the MSL610 schema 4 profile;
+- integration **5.1.0** skips the M3 profiles and continues on schema 3;
+- MSS, light and family entity keys, platforms, channels, classifiers and `unique_id` values are unchanged;
+- no data migration is required.
+
+### Tests
+
+- broker suite: **490 passed, 1 skipped, 50 subtests**;
+- schema 3/schema 4 parity for all six M3 family fixtures;
+- Docker E2E, Supervisor, Standalone, Image, Web UI, Docs and Quality CI green.
+
 ## 2.1.0 — schema 4 MSS energy pilot
 
 ### Profile engine

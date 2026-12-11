@@ -1,6 +1,6 @@
 # Plan M3 — familles lumière, volet, thermostat, garage et hub
 
-- **Statut** : plan de conception ; implémentation non commencée.
+- **Statut** : livré en intégration **5.2.0**, broker **2.2.0**, moteur **3.2.0**.
 - **Date** : 2026-12-11.
 - **Prérequis** : M2 livré en intégration **5.1.0**, broker **2.1.0**, moteur **3.1.0**.
 - **Portée** : capabilities et entity modules des familles `light`, `cover`,
