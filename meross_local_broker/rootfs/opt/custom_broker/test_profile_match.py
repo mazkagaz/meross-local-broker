@@ -171,3 +171,21 @@ class MatchPriorityTest(unittest.TestCase):
         )
 
         self.assertEqual(result.profile.id, "mss310")
+
+
+class OverridePriorityTest(unittest.TestCase):
+    def test_override_wins_over_bundled_priority(self):
+        from profile_engine import MatchContext, ProfileMeta, match_candidates
+
+        bundled = ProfileMeta(
+            id="bundled", version="1", source="bundled", digest=None,
+            requires_engine=None,
+            data={"match": {"type": ["mss310"], "priority": 100}})
+        override = ProfileMeta(
+            id="override", version="1", source="override", digest=None,
+            requires_engine=None,
+            data={"match": {"type": ["mss310"]}})
+        result = match_candidates(
+            [bundled, override], MatchContext(
+                type="mss310", abilities=frozenset()))
+        self.assertEqual(result.profile.id, "override")

@@ -5,6 +5,14 @@
 English add-on changelog. Entries before 1.10.0 remain in
 [CHANGELOG.fr.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md).
 
+## 2.2.1 — M3.1 preparation fixes
+
+- allow schema 4 family builders to compile without an ability set, so tuning
+  and diagnostics see the declared entities;
+- make local profile overrides win over bundled profiles at the same match
+  tier;
+- no production profile is activated in this patch.
+
 ## 2.2.0 — schema 4 family pilot: light, cover and dormant modules
 
 ### Profile engine

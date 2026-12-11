@@ -1,7 +1,7 @@
 # Shared profile engine — provenance
 
 Source: `mazkagaz/meross-local-cloud`, `custom_components/meross_local_cloud/profiles/`.
-Pinned commit: `0520c5db798d511d5cb82637f932db9abd627ea3`.
+Pinned commit: `4d25cbc573004455577473835dcd2668b4b8ff71`.
 
 These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not edit them here; update the integration, then re-run the sync tool.
 
@@ -14,7 +14,7 @@ These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not e
 | `entity_modules.py`    | `1123899d0cbae669fe048a22d55871369882135a38a675f616f672b422e2eb5f` |
 | `energy_caps.py`       | `c2a234090033fee01fad145fd6f064ef74697774c07ac8b46a7d0836050ed055` |
 | `energy_entity.py`     | `3853e94487553e0fb47de6a337b7e27418441879098fd6e793616d6a03fc6241` |
-| `family_helpers.py`    | `9c4d59cda074758bd7fec9673542fad798707e683f1feed4d68400c8d946c5e6` |
+| `family_helpers.py`    | `77316cd87c8dc13c4b322183b64cc365ff31f4ce6985273e19f2e644a7f0ac7c` |
 | `light_caps.py`        | `87d750f2acb6f3fc6f0896fa68ae73a028a0168e0b774af4493184f80ee38aaf` |
 | `cover_caps.py`        | `2887a6d12c20b8e9673c18b12098146a4fdcf74c17a79180b0616312cbda9af9` |
 | `thermostat_caps.py`   | `220beb321220c6920903e4a4430040c845da7e5d8b2003ab8a034a24ab9be9c6` |
@@ -30,7 +30,7 @@ These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not e
 | `energy.py`            | `63d56b7a6f9861f8ebc279446f52e8d0017741d455ce24781bbd8be3ac7e8908` |
 | `garage.py`            | `be09ddba681d4d9b29047fb47f11c9f896842e2f541547b0b1c945f7412780eb` |
 | `hub.py`               | `69748ec46314844a5689181855a780de78e84331a5e68463b0a22cea6f732b2e` |
-| `match.py`             | `afb58aeabc902cd44ec3619977ec66014046b6e29a6ae24a0968abf1eb278300` |
+| `match.py`             | `d46c1d4c4643239b7a4b3d0f138b4d2a15dad84142accd669319a557417c16fd` |
 | `models.py`            | `3b0f49d80a5978cc3ead433d03451d0c306fc9ad37af43f72355a3dd16f39e6d` |
 | `manifest.py`          | `4b144bd0151c7c707e08bf85db6cf504245cd0b5432ac3b148887c07f431f0d1` |
 | `modules.py`           | `94519b2a1511aae00f6234b400e9664c452559305e839321b5347ac0e8f026aa` |
