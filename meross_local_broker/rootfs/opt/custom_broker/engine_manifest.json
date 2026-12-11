@@ -408,6 +408,64 @@
     },
     {
       "consumes": {
+        "namespaces": ["Appliance.Control.ConsumptionH"]
+      },
+      "contract_hash": "8b5ce03794089ff06a9e2ac21c6573ed8e24fdf0218f13b0e64506ee9eba2baf",
+      "name": "meross.cap.energy.consumptionh",
+      "options_schema": {},
+      "payloads": {
+        "Appliance.Control.ConsumptionH": {
+          "content": "sensor_fast",
+          "fields": {
+            "consumptionH": {
+              "items": {
+                "fields": {
+                  "channel": {
+                    "type": "integer"
+                  },
+                  "value": {
+                    "type": "integer",
+                    "unit": "kWh"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "methods": ["GET", "GETACK", "PUSH"]
+        }
+      },
+      "priority": 10,
+      "provides": {
+        "commands": {},
+        "fields": {
+          "consumption": {
+            "type": "number",
+            "unit": "kWh"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.Control.ConsumptionH"]
+        }
+      },
+      "state": {
+        "fields": {
+          "consumption": {
+            "path": "value",
+            "scale": 0.001
+          }
+        },
+        "namespace": "Appliance.Control.ConsumptionH",
+        "select_key": "channel",
+        "select_path": "consumptionH"
+      },
+      "version": "2.0.0"
+    },
+    {
+      "consumes": {
         "namespaces": ["Appliance.Control.ConsumptionX"]
       },
       "contract_hash": "42689454a58af37fd9fa5f188b14e2620cce2eba05233136ca3ec55c2ebccc25",
@@ -440,6 +498,64 @@
         "select_path": "consumptionX"
       },
       "version": "1.0.0"
+    },
+    {
+      "consumes": {
+        "namespaces": ["Appliance.Control.ConsumptionX"]
+      },
+      "contract_hash": "b16e99ed67f5739f4786e01a886c773d9f257b607c519f435f231611e3924b23",
+      "name": "meross.cap.energy.consumptionx",
+      "options_schema": {},
+      "payloads": {
+        "Appliance.Control.ConsumptionX": {
+          "content": "sensor_fast",
+          "fields": {
+            "consumptionX": {
+              "items": {
+                "fields": {
+                  "channel": {
+                    "type": "integer"
+                  },
+                  "value": {
+                    "type": "integer",
+                    "unit": "kWh"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "methods": ["GET", "GETACK", "PUSH"]
+        }
+      },
+      "priority": 10,
+      "provides": {
+        "commands": {},
+        "fields": {
+          "consumption": {
+            "type": "number",
+            "unit": "kWh"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.Control.ConsumptionX"]
+        }
+      },
+      "state": {
+        "fields": {
+          "consumption": {
+            "path": "value",
+            "scale": 0.001
+          }
+        },
+        "namespace": "Appliance.Control.ConsumptionX",
+        "select_key": "channel",
+        "select_path": "consumptionX"
+      },
+      "version": "2.0.0"
     },
     {
       "consumes": {
@@ -500,6 +616,94 @@
     },
     {
       "consumes": {
+        "namespaces": ["Appliance.Control.Electricity"]
+      },
+      "contract_hash": "884cdd34eea01b69328719b6f7d25462078b770c927d8bd6e37ffec6c9e727db",
+      "name": "meross.cap.energy.electricity",
+      "options_schema": {},
+      "payloads": {
+        "Appliance.Control.Electricity": {
+          "content": "sensor_fast",
+          "fields": {
+            "channel": {
+              "type": "integer"
+            },
+            "electricity": {
+              "fields": {
+                "current": {
+                  "scale": 0.001,
+                  "type": "number",
+                  "unit": "A"
+                },
+                "power": {
+                  "scale": 0.001,
+                  "type": "number",
+                  "unit": "W"
+                },
+                "voltage": {
+                  "scale": 0.1,
+                  "type": "number",
+                  "unit": "V"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "methods": ["GETACK", "PUSH"]
+        }
+      },
+      "priority": 10,
+      "provides": {
+        "commands": {},
+        "fields": {
+          "consumption": {
+            "type": "number",
+            "unit": "kWh"
+          },
+          "current": {
+            "type": "number",
+            "unit": "A"
+          },
+          "power": {
+            "type": "number",
+            "unit": "W"
+          },
+          "voltage": {
+            "type": "number",
+            "unit": "V"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.Control.Electricity"]
+        }
+      },
+      "state": {
+        "fields": {
+          "consumption": {
+            "path": "electricity.consumption",
+            "scale": 0.001
+          },
+          "current": {
+            "path": "electricity.current",
+            "scale": 0.001
+          },
+          "power": {
+            "path": "electricity.power",
+            "scale": 0.001
+          },
+          "voltage": {
+            "path": "electricity.voltage",
+            "scale": 0.1
+          }
+        },
+        "namespace": "Appliance.Control.Electricity"
+      },
+      "version": "2.0.0"
+    },
+    {
+      "consumes": {
         "namespaces": ["Appliance.Control.ElectricityX"]
       },
       "contract_hash": "4ba7257bb274b1fdc86a4b7ad98e928bb665e81979df593ba3cdd35ebb250e78",
@@ -546,6 +750,93 @@
         "namespace": "Appliance.Control.ElectricityX"
       },
       "version": "1.0.0"
+    },
+    {
+      "consumes": {
+        "namespaces": ["Appliance.Control.ElectricityX"]
+      },
+      "contract_hash": "09f5acd522b13b46ac106cace0ad6d0480036400e3939056488d15ebb8f538f6",
+      "name": "meross.cap.energy.electricityx",
+      "options_schema": {},
+      "payloads": {
+        "Appliance.Control.ElectricityX": {
+          "content": "sensor_fast",
+          "fields": {
+            "electricityx": {
+              "items": {
+                "fields": {
+                  "channel": {
+                    "type": "integer"
+                  },
+                  "current": {
+                    "type": "integer",
+                    "unit": "A"
+                  },
+                  "factor": {
+                    "type": "number"
+                  },
+                  "mConsume": {
+                    "type": "integer",
+                    "unit": "kWh"
+                  },
+                  "power": {
+                    "type": "integer",
+                    "unit": "W"
+                  },
+                  "voltage": {
+                    "type": "integer",
+                    "unit": "V"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "methods": ["GET", "GETACK", "PUSH"]
+        }
+      },
+      "priority": 20,
+      "provides": {
+        "commands": {},
+        "fields": {
+          "current": {
+            "type": "number",
+            "unit": "A"
+          },
+          "power": {
+            "type": "number",
+            "unit": "W"
+          },
+          "voltage": {
+            "type": "number",
+            "unit": "V"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.Control.ElectricityX"]
+        }
+      },
+      "state": {
+        "fields": {
+          "current": {
+            "path": "electricity.current",
+            "scale": 0.001
+          },
+          "power": {
+            "path": "electricity.power",
+            "scale": 0.001
+          },
+          "voltage": {
+            "path": "electricity.voltage",
+            "scale": 0.001
+          }
+        },
+        "namespace": "Appliance.Control.ElectricityX"
+      },
+      "version": "2.0.0"
     },
     {
       "consumes": {
@@ -605,6 +896,87 @@
     },
     {
       "consumes": {
+        "namespaces": ["Appliance.GarageDoor.MultipleConfig"]
+      },
+      "contract_hash": "b5adfb790f533378edd772e2ffc34b33057f03dc33974d25f6795eb98ffff692",
+      "name": "meross.cap.garage.config",
+      "options_schema": {},
+      "payloads": {
+        "Appliance.GarageDoor.MultipleConfig": {
+          "content": "config",
+          "fields": {
+            "multipleConfig": {
+              "items": {
+                "fields": {
+                  "buzzerEnable": {
+                    "type": "integer"
+                  },
+                  "channel": {
+                    "type": "integer"
+                  },
+                  "doorEnable": {
+                    "type": "integer"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "methods": ["GET", "SET", "GETACK", "SETACK", "PUSH"]
+        }
+      },
+      "priority": 10,
+      "provides": {
+        "commands": {
+          "set_buzzer": {
+            "namespace": "Appliance.GarageDoor.MultipleConfig",
+            "payload": {
+              "multipleConfig": [
+                {
+                  "buzzerEnable": "$value",
+                  "channel": "$channel"
+                }
+              ]
+            }
+          },
+          "set_door_enable": {
+            "namespace": "Appliance.GarageDoor.MultipleConfig",
+            "payload": {
+              "multipleConfig": [
+                {
+                  "channel": "$channel",
+                  "doorEnable": "$value"
+                }
+              ]
+            }
+          }
+        },
+        "fields": {
+          "buzzer": {
+            "type": "boolean"
+          },
+          "door_enable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.GarageDoor.State"]
+        }
+      },
+      "state": {
+        "fields": {
+          "buzzer": "multipleConfig[0].buzzerEnable",
+          "door_enable": "multipleConfig[0].doorEnable"
+        },
+        "namespace": "Appliance.GarageDoor.MultipleConfig"
+      },
+      "version": "2.0.0"
+    },
+    {
+      "consumes": {
         "namespaces": ["Appliance.GarageDoor.State"]
       },
       "contract_hash": "037df7a983c2518e94c4ddb1180a2a42ae2e10f1b916c84cce0c237e7b4e9753",
@@ -655,6 +1027,85 @@
     },
     {
       "consumes": {
+        "namespaces": ["Appliance.GarageDoor.State"]
+      },
+      "contract_hash": "8e81924112629ef06fac3829851d22c7a4806b9e98790f4381cf04ad32a3e8f1",
+      "name": "meross.cap.garage.door",
+      "options_schema": {},
+      "payloads": {
+        "Appliance.GarageDoor.State": {
+          "content": "state",
+          "fields": {
+            "state": {
+              "fields": {
+                "channel": {
+                  "type": "integer"
+                },
+                "execute": {
+                  "type": "integer"
+                },
+                "lmTime": {
+                  "type": "integer"
+                },
+                "open": {
+                  "type": "integer",
+                  "values": {
+                    "0": "closed",
+                    "1": "open"
+                  }
+                }
+              },
+              "type": "object"
+            }
+          },
+          "methods": ["GET", "GETACK", "PUSH"]
+        }
+      },
+      "priority": 10,
+      "provides": {
+        "commands": {
+          "close": {
+            "namespace": "Appliance.GarageDoor.State",
+            "payload": {
+              "state": {
+                "channel": "$channel",
+                "open": 0
+              }
+            }
+          },
+          "open": {
+            "namespace": "Appliance.GarageDoor.State",
+            "payload": {
+              "state": {
+                "channel": "$channel",
+                "open": 1
+              }
+            }
+          }
+        },
+        "fields": {
+          "open": {
+            "type": "boolean"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.GarageDoor.State"]
+        }
+      },
+      "state": {
+        "fields": {
+          "open": "open"
+        },
+        "namespace": "Appliance.GarageDoor.State",
+        "select_key": "channel",
+        "select_path": "state"
+      },
+      "version": "2.0.0"
+    },
+    {
+      "consumes": {
         "namespaces": ["Appliance.System.Online"]
       },
       "contract_hash": "5f8ae71f21df57b054f21e3d2bfc6993372df42653fb6593155b4c299ead30c7",
@@ -681,6 +1132,51 @@
         "namespace": "Appliance.System.Online"
       },
       "version": "1.0.0"
+    },
+    {
+      "consumes": {
+        "namespaces": ["Appliance.System.Online"]
+      },
+      "contract_hash": "1385e3cca418670a47aeb4b1e0f61bea609f71a1c67788be49729cf1b390d15a",
+      "name": "meross.cap.hub.online",
+      "options_schema": {},
+      "payloads": {
+        "Appliance.System.Online": {
+          "content": "state",
+          "fields": {
+            "online": {
+              "fields": {
+                "status": {
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "methods": ["GETACK", "PUSH"]
+        }
+      },
+      "priority": 10,
+      "provides": {
+        "commands": {},
+        "fields": {
+          "online": {
+            "type": "boolean"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.System.Online"]
+        }
+      },
+      "state": {
+        "fields": {
+          "value": "online.status"
+        },
+        "namespace": "Appliance.System.Online"
+      },
+      "version": "2.0.0"
     },
     {
       "consumes": {
@@ -1254,6 +1750,132 @@
     },
     {
       "consumes": {
+        "namespaces": ["Appliance.Control.Thermostat.Mode"]
+      },
+      "contract_hash": "60121195c025f3dfd462fad270cc259116399db4c00cba1aeb22e2ca7648b72f",
+      "name": "meross.cap.thermostat.mode",
+      "options_schema": {},
+      "payloads": {
+        "Appliance.Control.Thermostat.Mode": {
+          "content": "control",
+          "fields": {
+            "mode": {
+              "items": {
+                "fields": {
+                  "channel": {
+                    "type": "integer"
+                  },
+                  "currentTemp": {
+                    "type": "integer",
+                    "unit": "\u00b0C"
+                  },
+                  "max": {
+                    "type": "integer"
+                  },
+                  "min": {
+                    "type": "integer"
+                  },
+                  "mode": {
+                    "type": "integer"
+                  },
+                  "onoff": {
+                    "type": "integer",
+                    "values": {
+                      "0": false,
+                      "1": true
+                    }
+                  },
+                  "state": {
+                    "type": "integer"
+                  },
+                  "targetTemp": {
+                    "type": "integer",
+                    "unit": "\u00b0C"
+                  }
+                },
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "methods": ["GET", "SET", "GETACK", "SETACK", "PUSH"]
+        }
+      },
+      "priority": 10,
+      "provides": {
+        "commands": {
+          "set_temperature": {
+            "namespace": "Appliance.Control.Thermostat.Mode",
+            "payload": {
+              "mode": [
+                {
+                  "channel": "$channel",
+                  "targetTemp": "$value"
+                }
+              ]
+            }
+          },
+          "turn_off": {
+            "namespace": "Appliance.Control.Thermostat.Mode",
+            "payload": {
+              "mode": [
+                {
+                  "channel": "$channel",
+                  "onoff": 0
+                }
+              ]
+            }
+          },
+          "turn_on": {
+            "namespace": "Appliance.Control.Thermostat.Mode",
+            "payload": {
+              "mode": [
+                {
+                  "channel": "$channel",
+                  "onoff": 1
+                }
+              ]
+            }
+          }
+        },
+        "fields": {
+          "current_temperature": {
+            "type": "number",
+            "unit": "\u00b0C"
+          },
+          "mode": {
+            "type": "integer"
+          },
+          "onoff": {
+            "type": "integer"
+          },
+          "target_temperature": {
+            "type": "number",
+            "unit": "\u00b0C"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.Control.Thermostat.Mode"]
+        }
+      },
+      "state": {
+        "fields": {
+          "current_temperature": "mode[0].currentTemp",
+          "max_temp": "mode[0].max",
+          "min_temp": "mode[0].min",
+          "mode": "mode[0].mode",
+          "onoff": "mode[0].onoff",
+          "state": "mode[0].state",
+          "target_temperature": "mode[0].targetTemp"
+        },
+        "namespace": "Appliance.Control.Thermostat.Mode"
+      },
+      "version": "2.0.0"
+    },
+    {
+      "consumes": {
         "namespaces": [
           "Appliance.Control.Thermostat.Schedule",
           "Appliance.Control.Thermostat.ScheduleB"
@@ -1283,9 +1905,181 @@
         "namespace": "Appliance.Control.Thermostat.Schedule"
       },
       "version": "1.0.0"
+    },
+    {
+      "consumes": {
+        "namespaces": [
+          "Appliance.Control.Thermostat.Schedule",
+          "Appliance.Control.Thermostat.ScheduleB"
+        ]
+      },
+      "contract_hash": "29816c53e3723b3118a9e306e6de941b4c15516b240d69c0d34a3cfeb55a6689",
+      "name": "meross.cap.thermostat.schedule",
+      "options_schema": {},
+      "payloads": {
+        "Appliance.Control.Thermostat.Schedule": {
+          "content": "control",
+          "fields": {
+            "fri": {
+              "items": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "mon": {
+              "items": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "sat": {
+              "items": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "sun": {
+              "items": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "thu": {
+              "items": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "tue": {
+              "items": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "wed": {
+              "items": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            }
+          },
+          "methods": ["GET", "SET", "GETACK", "SETACK", "PUSH"]
+        },
+        "Appliance.Control.Thermostat.ScheduleB": {
+          "content": "control",
+          "fields": {
+            "fri": {
+              "items": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "mon": {
+              "items": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "sat": {
+              "items": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "sun": {
+              "items": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "thu": {
+              "items": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "tue": {
+              "items": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "wed": {
+              "items": {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            }
+          },
+          "methods": ["GET", "SET", "GETACK", "SETACK", "PUSH"]
+        }
+      },
+      "priority": 10,
+      "provides": {
+        "commands": {},
+        "fields": {
+          "schedule": {
+            "type": "object"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.Control.Thermostat.Mode"]
+        }
+      },
+      "state": {
+        "fields": {
+          "schedule": "schedule"
+        },
+        "namespace": "Appliance.Control.Thermostat.Schedule"
+      },
+      "version": "2.0.0"
     }
   ],
-  "capability_fingerprint": "4b25456a58e9ff948d02626adef1824e18d7e1cd9e5c9a183b7c84ed2bf1a221",
+  "capability_fingerprint": "441f0352a89dfc30cc43637e28ce68152e0449460a94ad7eab451bd53ac3d0ba",
   "engine": "3.3.0",
   "module_fingerprint": "298e2502fcffb5cfaa96108fe972f531e3cec2c91f9b8fd358490b03daf612d8",
   "module_registry": "298e2502fcffb5cfaa96108fe972f531e3cec2c91f9b8fd358490b03daf612d8",

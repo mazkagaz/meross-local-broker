@@ -297,5 +297,31 @@ class Schema4EngineTest(unittest.TestCase):
 
 
 
+    def test_m3_2_b_capabilities_own_payloads(self):
+        from profile_engine.builtin import DEFAULT_CAPABILITIES
+
+        expected = (
+            ("meross.cap.energy.electricity",
+             "Appliance.Control.Electricity"),
+            ("meross.cap.energy.electricityx",
+             "Appliance.Control.ElectricityX"),
+            ("meross.cap.energy.consumptionx",
+             "Appliance.Control.ConsumptionX"),
+            ("meross.cap.energy.consumptionh",
+             "Appliance.Control.ConsumptionH"),
+            ("meross.cap.thermostat.mode",
+             "Appliance.Control.Thermostat.Mode"),
+            ("meross.cap.thermostat.schedule",
+             "Appliance.Control.Thermostat.Schedule"),
+            ("meross.cap.garage.door", "Appliance.GarageDoor.State"),
+            ("meross.cap.garage.config",
+             "Appliance.GarageDoor.MultipleConfig"),
+            ("meross.cap.hub.online", "Appliance.System.Online"),
+        )
+        for name, namespace in expected:
+            capability = DEFAULT_CAPABILITIES.find(name, "^2")
+            self.assertIsNotNone(capability, name)
+            self.assertIn(namespace, capability.payloads, name)
+
 if __name__ == "__main__":
     unittest.main()
