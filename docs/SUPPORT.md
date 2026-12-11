@@ -39,6 +39,8 @@ issues track real-device status.
 | ------------------- | ---------------------------------------- |
 | meross.em           | em, em06                                 |
 | meross.garage       | msg, rsg                                 |
+| meross.garage.v4    | msg, rsg                                 |
+| meross.garage.v4s   | msg, rsg                                 |
 | meross.hp110        | hp110                                    |
 | meross.map100       | map                                      |
 | meross.mfc          | mfc                                      |
@@ -48,6 +50,8 @@ issues track real-device status.
 | meross.mrs100.v4s   | mrs100                                   |
 | meross.ms600        | ms600                                    |
 | meross.msh300       | msh                                      |
+| meross.msh300.v4    | msh                                      |
+| meross.msh300.v4s   | msh                                      |
 | meross.msl          | msl, msl100, msl320, msl320cp            |
 | meross.msl120       | msl120                                   |
 | meross.msl610       | msl610                                   |
@@ -55,16 +59,23 @@ issues track real-device status.
 | meross.msl610.v4s   | msl610                                   |
 | meross.mss          | mss, mss2, mss3, mop, p11, r10, r11, r21 |
 | meross.mss110.v4    | mss110                                   |
+| meross.mss110.v4s   | mss110                                   |
 | meross.mss305       | mss305                                   |
 | meross.mss305.v4    | mss305                                   |
+| meross.mss305.v4s   | mss305                                   |
 | meross.mss310       | mss310                                   |
 | meross.mss310.v4    | mss310                                   |
+| meross.mss310.v4s   | mss310                                   |
 | meross.mss425       | mss425, msp844                           |
 | meross.mss5         | mss5                                     |
 | meross.mss.optional | mss, mss2, mss3, mop, p11, r10, r11, r21 |
 | meross.msxh0        | msxh0                                    |
 | meross.mts200       | mts2                                     |
+| meross.mts200.v4    | mts2                                     |
+| meross.mts200.v4s   | mts2                                     |
 | meross.mts300       | mts3, mts9                               |
+| meross.mts300.v4    | mts3, mts9                               |
+| meross.mts300.v4s   | mts3, mts9                               |
 
 <!-- END PROFILE TABLE -->
 

@@ -1,0 +1,68 @@
+[
+  {
+    "capabilities": {
+      "onoff": {
+        "type": "integer",
+        "values": [0, 1]
+      }
+    },
+    "channel": 0,
+    "channel_template": false,
+    "commands": {
+      "turn_off": {
+        "namespace": "Appliance.Control.ToggleX",
+        "payload": {
+          "togglex": {
+            "channel": "$channel",
+            "onoff": 0
+          }
+        },
+        "value_scale": null
+      },
+      "turn_on": {
+        "namespace": "Appliance.Control.ToggleX",
+        "payload": {
+          "togglex": {
+            "channel": "$channel",
+            "onoff": 1
+          }
+        },
+        "value_scale": null
+      }
+    },
+    "device": "hub",
+    "device_class": null,
+    "entity_category": null,
+    "key": "switch",
+    "legacy_classifiers": [],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": null,
+    "platform": "switch",
+    "quirks": [],
+    "requires": ["Appliance.Control.ToggleX"],
+    "state": {
+      "channel": 0,
+      "digest": null,
+      "fields": {
+        "onoff": {
+          "offset": null,
+          "on_values": null,
+          "path": "onoff",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Control.ToggleX",
+      "scale": null,
+      "select_key": "channel",
+      "select_last": false,
+      "select_path": "togglex"
+    },
+    "step": null,
+    "subdevice": null,
+    "uid": "switch",
+    "unit": null
+  }
+]

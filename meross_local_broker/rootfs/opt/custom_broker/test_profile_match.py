@@ -37,6 +37,32 @@ class ProfileMatchTest(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.catalog = ProfileCatalog(str(PROFILES))
 
+
+    def test_slim_profiles_win_for_activated_families(self):
+        cases = (
+            ("mss110", "meross.mss110.v4s",
+             {"Appliance.Control.ToggleX": {}}),
+            ("mss305", "meross.mss305.v4s",
+             {"Appliance.Control.ToggleX": {},
+              "Appliance.Control.Electricity": {}}),
+            ("mss310", "meross.mss310.v4s",
+             {"Appliance.Control.ToggleX": {},
+              "Appliance.Control.Electricity": {}}),
+            ("mts2", "meross.mts200.v4s",
+             {"Appliance.Control.Thermostat.Mode": {}}),
+            ("mts3", "meross.mts300.v4s",
+             {"Appliance.Control.Thermostat.Mode": {}}),
+            ("msg", "meross.garage.v4s",
+             {"Appliance.GarageDoor.State": {}}),
+            ("msh", "meross.msh300.v4s",
+             {"Appliance.System.Online": {}}),
+        )
+        for index, (device_type, expected, abilities) in enumerate(cases):
+            unit = device(f"d{index}", device_type, abilities)
+            matches = profile_match.match_devices(
+                self.catalog, [unit], ability_getter(abilities))
+            self.assertEqual(matches[unit.uuid]["id"], expected, device_type)
+
     def test_msl610_v4_profile_wins_by_priority(self):
         bulb = device("bulb", "msl610", {
             "Appliance.Control.Light": {},
@@ -126,7 +152,7 @@ class MssOptionalMatchTest(unittest.TestCase):
                 "Appliance.Control.ToggleX": {},
                 "Appliance.Control.Electricity": {},
             }))
-        self.assertEqual(matches["mss310"]["id"], "meross.mss310.v4")
+        self.assertEqual(matches["mss310"]["id"], "meross.mss310.v4s")
 
 
 

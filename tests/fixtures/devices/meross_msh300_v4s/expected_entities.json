@@ -1,0 +1,763 @@
+[
+  {
+    "capabilities": null,
+    "channel": null,
+    "channel_template": false,
+    "commands": {},
+    "device": "hub",
+    "device_class": "connectivity",
+    "entity_category": "diagnostic",
+    "key": "online",
+    "legacy_classifiers": [],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Hub online",
+    "platform": "binary_sensor",
+    "quirks": [],
+    "requires": ["Appliance.System.Online"],
+    "state": {
+      "channel": null,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": null,
+          "path": "online.status",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.System.Online",
+      "scale": null,
+      "select_key": null,
+      "select_last": false,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": null,
+    "uid": "online",
+    "unit": null
+  },
+  {
+    "capabilities": null,
+    "channel": null,
+    "channel_template": false,
+    "commands": {},
+    "device": "subdevice",
+    "device_class": "humidity",
+    "entity_category": null,
+    "key": "humidity",
+    "legacy_classifiers": ["humidity", "%"],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Humidity",
+    "platform": "sensor",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": null,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": null,
+          "path": "latestHumidity",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Hub.Sensor.TempHum",
+      "scale": 0.1,
+      "select_key": null,
+      "select_last": false,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": "meross.msh300.v4s:subdevice:0",
+    "uid": "humidity",
+    "unit": "%"
+  },
+  {
+    "capabilities": null,
+    "channel": null,
+    "channel_template": false,
+    "commands": {},
+    "device": "subdevice",
+    "device_class": "temperature",
+    "entity_category": null,
+    "key": "temperature",
+    "legacy_classifiers": ["temperature", "°C"],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Temperature",
+    "platform": "sensor",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": null,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": null,
+          "path": "latestTemperature",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Hub.Sensor.TempHum",
+      "scale": 0.1,
+      "select_key": null,
+      "select_last": false,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": "meross.msh300.v4s:subdevice:0",
+    "uid": "temperature",
+    "unit": "°C"
+  },
+  {
+    "capabilities": null,
+    "channel": null,
+    "channel_template": false,
+    "commands": {},
+    "device": "subdevice",
+    "device_class": "voltage",
+    "entity_category": "diagnostic",
+    "key": "voltage",
+    "legacy_classifiers": ["voltage", "V"],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Voltage",
+    "platform": "sensor",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": null,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": null,
+          "path": "voltage",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Hub.Sensor.TempHum",
+      "scale": 0.001,
+      "select_key": null,
+      "select_last": false,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": "meross.msh300.v4s:subdevice:0",
+    "uid": "voltage",
+    "unit": "V"
+  },
+  {
+    "capabilities": null,
+    "channel": null,
+    "channel_template": false,
+    "commands": {},
+    "device": "subdevice",
+    "device_class": "humidity",
+    "entity_category": null,
+    "key": "humidity",
+    "legacy_classifiers": ["humidity", "%"],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Humidity",
+    "platform": "sensor",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": null,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": null,
+          "path": "humidity.latest",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Hub.Sensor.All",
+      "scale": 0.1,
+      "select_key": null,
+      "select_last": false,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": "meross.msh300.v4s:subdevice:1",
+    "uid": "humidity",
+    "unit": "%"
+  },
+  {
+    "capabilities": null,
+    "channel": null,
+    "channel_template": false,
+    "commands": {},
+    "device": "subdevice",
+    "device_class": "temperature",
+    "entity_category": null,
+    "key": "temperature",
+    "legacy_classifiers": ["temperature", "°C"],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Temperature",
+    "platform": "sensor",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": null,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": null,
+          "path": "temperature.latest",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Hub.Sensor.All",
+      "scale": 0.1,
+      "select_key": null,
+      "select_last": false,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": "meross.msh300.v4s:subdevice:1",
+    "uid": "temperature",
+    "unit": "°C"
+  },
+  {
+    "capabilities": {
+      "hvac_modes": ["off", "heat"],
+      "max_temp": 35,
+      "min_temp": 5,
+      "temp_step": 0.5
+    },
+    "channel": null,
+    "channel_template": false,
+    "commands": {
+      "set_temperature": {
+        "namespace": "Appliance.Hub.Mts100.Temperature",
+        "payload": {
+          "temperature": [
+            {
+              "currentSet": "$value",
+              "id": "$id"
+            }
+          ]
+        },
+        "value_scale": 2.0
+      },
+      "turn_off": {
+        "namespace": "Appliance.Hub.Mts100.Mode",
+        "payload": {
+          "mode": [
+            {
+              "id": "$id",
+              "state": 0
+            }
+          ]
+        },
+        "value_scale": null
+      },
+      "turn_on": {
+        "namespace": "Appliance.Hub.Mts100.Mode",
+        "payload": {
+          "mode": [
+            {
+              "id": "$id",
+              "state": 1
+            }
+          ]
+        },
+        "value_scale": null
+      }
+    },
+    "device": "subdevice",
+    "device_class": null,
+    "entity_category": null,
+    "key": "climate",
+    "legacy_classifiers": [],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Thermostat",
+    "platform": "climate",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": null,
+      "digest": null,
+      "fields": {
+        "current_temperature": {
+          "offset": null,
+          "on_values": null,
+          "path": "temperature.room",
+          "scale": 0.5
+        },
+        "heating": {
+          "offset": null,
+          "on_values": null,
+          "path": "temperature.heating",
+          "scale": null
+        },
+        "max_temp": {
+          "offset": null,
+          "on_values": null,
+          "path": "temperature.max",
+          "scale": 0.5
+        },
+        "min_temp": {
+          "offset": null,
+          "on_values": null,
+          "path": "temperature.min",
+          "scale": 0.5
+        },
+        "mode": {
+          "offset": null,
+          "on_values": null,
+          "path": "mode.state",
+          "scale": null
+        },
+        "onoff": {
+          "offset": null,
+          "on_values": null,
+          "path": "togglex.onoff",
+          "scale": null
+        },
+        "target_temperature": {
+          "offset": null,
+          "on_values": null,
+          "path": "temperature.currentSet",
+          "scale": 0.5
+        }
+      },
+      "namespace": "Appliance.Hub.Mts100.All",
+      "scale": null,
+      "select_key": null,
+      "select_last": false,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": "meross.msh300.v4s:subdevice:2",
+    "uid": "climate",
+    "unit": null
+  },
+  {
+    "capabilities": null,
+    "channel": null,
+    "channel_template": false,
+    "commands": {},
+    "device": "subdevice",
+    "device_class": "window",
+    "entity_category": null,
+    "key": "window",
+    "legacy_classifiers": [],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Window",
+    "platform": "binary_sensor",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": null,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": null,
+          "path": "status",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Hub.Sensor.DoorWindow",
+      "scale": null,
+      "select_key": null,
+      "select_last": false,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": "meross.msh300.v4s:subdevice:3",
+    "uid": "window",
+    "unit": null
+  },
+  {
+    "capabilities": null,
+    "channel": null,
+    "channel_template": false,
+    "commands": {},
+    "device": "subdevice",
+    "device_class": "safety",
+    "entity_category": null,
+    "key": "water_leak",
+    "legacy_classifiers": [],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Water leak",
+    "platform": "binary_sensor",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": null,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": null,
+          "path": "latestWaterLeak",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Hub.Sensor.WaterLeak",
+      "scale": null,
+      "select_key": null,
+      "select_last": false,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": "meross.msh300.v4s:subdevice:4",
+    "uid": "water_leak",
+    "unit": null
+  },
+  {
+    "capabilities": null,
+    "channel": null,
+    "channel_template": false,
+    "commands": {},
+    "device": "subdevice",
+    "device_class": "problem",
+    "entity_category": "diagnostic",
+    "key": "fault",
+    "legacy_classifiers": [],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Fault",
+    "platform": "binary_sensor",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": null,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": [17, 18, 19, 20, 21, 22],
+          "path": "status",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Hub.Sensor.Smoke",
+      "scale": null,
+      "select_key": null,
+      "select_last": false,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": "meross.msh300.v4s:subdevice:5",
+    "uid": "fault",
+    "unit": null
+  },
+  {
+    "capabilities": null,
+    "channel": null,
+    "channel_template": false,
+    "commands": {},
+    "device": "subdevice",
+    "device_class": null,
+    "entity_category": "diagnostic",
+    "key": "interconnect",
+    "legacy_classifiers": [],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Interconnect",
+    "platform": "sensor",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": null,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": null,
+          "path": "interConn",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Hub.Sensor.Smoke",
+      "scale": null,
+      "select_key": null,
+      "select_last": false,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": "meross.msh300.v4s:subdevice:5",
+    "uid": "interconnect",
+    "unit": null
+  },
+  {
+    "capabilities": null,
+    "channel": null,
+    "channel_template": false,
+    "commands": {},
+    "device": "subdevice",
+    "device_class": null,
+    "entity_category": "diagnostic",
+    "key": "muted",
+    "legacy_classifiers": [],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Muted",
+    "platform": "binary_sensor",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": null,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": [20, 21, 22, 26, 27],
+          "path": "status",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Hub.Sensor.Smoke",
+      "scale": null,
+      "select_key": null,
+      "select_last": false,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": "meross.msh300.v4s:subdevice:5",
+    "uid": "muted",
+    "unit": null
+  },
+  {
+    "capabilities": null,
+    "channel": null,
+    "channel_template": false,
+    "commands": {},
+    "device": "subdevice",
+    "device_class": "smoke",
+    "entity_category": null,
+    "key": "smoke",
+    "legacy_classifiers": [],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Smoke",
+    "platform": "binary_sensor",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": null,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": [23, 24, 25, 26, 27],
+          "path": "status",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Hub.Sensor.Smoke",
+      "scale": null,
+      "select_key": null,
+      "select_last": false,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": "meross.msh300.v4s:subdevice:5",
+    "uid": "smoke",
+    "unit": null
+  },
+  {
+    "capabilities": null,
+    "channel": null,
+    "channel_template": false,
+    "commands": {
+      "set_value": {
+        "namespace": "Appliance.Config.DeviceCfg",
+        "payload": {
+          "config": [
+            {
+              "channel": 0,
+              "mstCfg": {
+                "dura": "$value"
+              },
+              "subId": "$id"
+            }
+          ]
+        },
+        "value_scale": null
+      }
+    },
+    "device": "subdevice",
+    "device_class": null,
+    "entity_category": null,
+    "key": "duration",
+    "legacy_classifiers": [],
+    "max_value": 86400.0,
+    "min_value": 1.0,
+    "mode": null,
+    "movement": null,
+    "name": "Watering duration",
+    "platform": "number",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": null,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": null,
+          "path": "mstCfg.dura",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Config.DeviceCfg",
+      "scale": null,
+      "select_key": null,
+      "select_last": false,
+      "select_path": null
+    },
+    "step": 1.0,
+    "subdevice": "meross.msh300.v4s:subdevice:6",
+    "uid": "duration",
+    "unit": "s"
+  },
+  {
+    "capabilities": null,
+    "channel": null,
+    "channel_template": false,
+    "commands": {},
+    "device": "subdevice",
+    "device_class": "problem",
+    "entity_category": "diagnostic",
+    "key": "water_flow",
+    "legacy_classifiers": [],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Water flow",
+    "platform": "binary_sensor",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": null,
+      "digest": null,
+      "fields": {
+        "value": {
+          "offset": null,
+          "on_values": [2],
+          "path": "wflow",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Control.WaterEvent",
+      "scale": null,
+      "select_key": null,
+      "select_last": false,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": "meross.msh300.v4s:subdevice:6",
+    "uid": "water_flow",
+    "unit": null
+  },
+  {
+    "capabilities": null,
+    "channel": null,
+    "channel_template": false,
+    "commands": {
+      "turn_off": {
+        "namespace": "Appliance.Control.Water",
+        "payload": {
+          "control": [
+            {
+              "channel": 0,
+              "onoff": 2,
+              "subId": "$id"
+            }
+          ]
+        },
+        "value_scale": null
+      },
+      "turn_on": {
+        "namespace": "Appliance.Control.Water",
+        "payload": {
+          "control": [
+            {
+              "channel": 0,
+              "onoff": 1,
+              "subId": "$id"
+            }
+          ]
+        },
+        "value_scale": null
+      }
+    },
+    "device": "subdevice",
+    "device_class": null,
+    "entity_category": null,
+    "key": "watering",
+    "legacy_classifiers": [],
+    "max_value": null,
+    "min_value": null,
+    "mode": null,
+    "movement": null,
+    "name": "Watering",
+    "platform": "switch",
+    "quirks": [],
+    "requires": [],
+    "state": {
+      "channel": null,
+      "digest": null,
+      "fields": {
+        "onoff": {
+          "offset": null,
+          "on_values": [1],
+          "path": "onoff",
+          "scale": null
+        }
+      },
+      "namespace": "Appliance.Control.Water",
+      "scale": null,
+      "select_key": null,
+      "select_last": false,
+      "select_path": null
+    },
+    "step": null,
+    "subdevice": "meross.msh300.v4s:subdevice:6",
+    "uid": "watering",
+    "unit": null
+  }
+]
