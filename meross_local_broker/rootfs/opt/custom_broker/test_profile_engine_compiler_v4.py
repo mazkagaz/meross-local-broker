@@ -59,3 +59,30 @@ def test_m3_light_builder_compiles_light_and_movement():
     light = compiled.entities["light"]
     assert light.state.fields["brightness"].path == "light.luminance"
     assert light.movement.fields["onoff"].path == "onoff"
+
+
+def test_m3_family_builder_compiles_without_abilities():
+    from profile_engine import ProfileMeta, compile_profile
+
+    data = {
+        "schema_version": 4,
+        "profile": {"id": "test.light", "version": "1",
+                    "requires_engine": ">=3.2"},
+        "match": {"type": ["msl610"]},
+        "payloads": {
+            "Appliance.Control.Light": {
+                "methods": ["SET", "SETACK", "PUSH"],
+                "content": "control", "fields": {}},
+            "Appliance.Control.ToggleX": {
+                "methods": ["SET", "SETACK", "PUSH"],
+                "content": "control", "fields": {}},
+        },
+        "entities": [{"key": "light", "platform": "light", "channel": 0}],
+        "modules": [{"name": "meross.light", "version": "2",
+                     "options": {"entity": "light"}}],
+    }
+    compiled = compile_profile(ProfileMeta(
+        id="test.light", version="1", source="test", digest=None,
+        requires_engine=">=3.2", data=data), [])
+    assert compiled.errors == []
+    assert "light" in compiled.entities

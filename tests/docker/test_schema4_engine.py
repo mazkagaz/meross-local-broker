@@ -180,5 +180,52 @@ class Schema4EngineTest(unittest.TestCase):
         self.assertIn("set_color_temp", light.commands)
 
 
+    def test_family_builder_compiles_without_abilities(self):
+        data = {
+            "schema_version": 4,
+            "profile": {
+                "id": "meross.mrs100.v4", "version": "1",
+                "requires_engine": ">=3.2",
+            },
+            "match": {"kind": "device", "type": ["mrs100"]},
+            "payloads": {
+                "Appliance.RollerShutter.State": {
+                    "methods": ["GETACK", "PUSH"],
+                    "content": "state", "fields": {},
+                },
+                "Appliance.RollerShutter.Position": {
+                    "methods": ["SET", "SETACK", "PUSH"],
+                    "content": "control", "fields": {},
+                },
+                "Appliance.RollerShutter.Config": {
+                    "methods": ["SET", "SETACK", "PUSH"],
+                    "content": "config", "fields": {},
+                },
+                "Appliance.RollerShutter.Adjust": {
+                    "methods": ["SET", "SETACK", "PUSH"],
+                    "content": "control", "fields": {},
+                },
+                "Appliance.Control.Light": {
+                    "methods": ["SET", "SETACK", "PUSH"],
+                    "content": "control", "fields": {},
+                },
+            },
+            "entities": [
+                {"key": key, "platform": platform, "channel": 0}
+                for key, platform in (
+                    ("cover", "cover"), ("position", "number"),
+                    ("open_duration", "number"), ("close_duration", "number"),
+                    ("start_calibration", "button"), ("backlight", "switch"),
+                    ("backlight_level", "number"))
+            ],
+            "modules": [{"name": "meross.cover", "version": "2",
+                         "options": {}}],
+        }
+        compiled = compile_profile(ProfileMeta(
+            id="meross.mrs100.v4", version="1", source="test", digest=None,
+            requires_engine=">=3.2", data=data), [])
+        self.assertEqual(compiled.errors, [])
+        self.assertIn("cover", compiled.entities)
+
 if __name__ == "__main__":
     unittest.main()
