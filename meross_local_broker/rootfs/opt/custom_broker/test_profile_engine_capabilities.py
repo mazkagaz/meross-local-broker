@@ -42,3 +42,19 @@ def test_toggle_v3_uses_the_v2_togglex_capability():
     assert module is not None
     assert module.min_engine == ">=3.3"
     assert module.composes[0].candidates[0].range == "^2"
+
+
+def test_toggle_v3_exposes_capability_metadata():
+    import yaml
+    from pathlib import Path
+    from profile_engine import ProfileMeta, compile_profile
+
+    path = Path(__file__).with_name("device_profiles") / "mss110_v4s.yaml"
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    compiled = compile_profile(ProfileMeta(
+        id=data["profile"]["id"], version="1", source="test", digest=None,
+        requires_engine=">=3.3", data=data),
+        ["Appliance.Control.ToggleX"])
+    assert compiled.errors == []
+    assert compiled.entities["switch"].capabilities == {
+        "onoff": {"type": "integer", "values": [0, 1]}}

@@ -27,7 +27,7 @@ depending on the cloud for daily operation.
 | MSG100 (garage doors)    | Yes             | Reported working            |
 | Other catalog families   | Yes             | Not validated               |
 
-28 shipped profiles across the catalog.
+40 shipped profiles across the catalog.
 
 <!-- END SUPPORT SUMMARY -->
 

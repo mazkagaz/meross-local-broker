@@ -1,0 +1,15 @@
+abilities:
+  - Appliance.Control.ConsumptionH
+  - Appliance.Control.ConsumptionX
+  - Appliance.Control.Electricity
+  - Appliance.Control.ElectricityX
+  - Appliance.Control.Light
+  - Appliance.Control.Thermostat.Mode
+  - Appliance.Control.ToggleX
+  - Appliance.GarageDoor.State
+  - Appliance.RollerShutter.State
+  - Appliance.System.Online
+namespaces:
+  - Appliance.GarageDoor.State
+source: profile-declaration
+status: reported

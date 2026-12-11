@@ -1,0 +1,40 @@
+{
+  "climate": {
+    "set_temperature": {
+      "namespace": "Appliance.Control.Thermostat.Mode",
+      "payload": {
+        "mode": [
+          {
+            "channel": "$channel",
+            "targetTemp": "$value"
+          }
+        ]
+      },
+      "value_scale": 100.0
+    },
+    "turn_off": {
+      "namespace": "Appliance.Control.Thermostat.Mode",
+      "payload": {
+        "mode": [
+          {
+            "channel": "$channel",
+            "onoff": 0
+          }
+        ]
+      },
+      "value_scale": null
+    },
+    "turn_on": {
+      "namespace": "Appliance.Control.Thermostat.Mode",
+      "payload": {
+        "mode": [
+          {
+            "channel": "$channel",
+            "onoff": 1
+          }
+        ]
+      },
+      "value_scale": null
+    }
+  }
+}

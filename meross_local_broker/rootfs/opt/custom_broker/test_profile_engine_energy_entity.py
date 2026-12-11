@@ -19,3 +19,15 @@ def test_energy_v3_declares_optional_consumption():
         item for item in module.entities if item.key == "consumption")
     assert consumption.optional is True
     assert module.composes[0].candidates[0].range == "^2"
+
+
+def test_energy_v3_entity_defaults_include_names():
+    from profile_engine.builtin import DEFAULT_ENTITY_MODULES
+
+    module = DEFAULT_ENTITY_MODULES.get("meross.energy", "3")
+    names = {entity.key: entity.defaults.get("name")
+             for entity in module.entities}
+    assert names == {
+        "power": "Power", "voltage": "Voltage",
+        "current": "Current", "consumption": "Energy",
+    }

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -36,6 +37,50 @@ class ProfileMatchTest(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.catalog = ProfileCatalog(str(PROFILES))
+
+
+    def test_full_v4_then_schema3_fallback(self):
+        unit = device("mss", "mss310",
+                      {"Appliance.Control.ToggleX": {}})
+        getter = ability_getter({"Appliance.Control.ToggleX": {}})
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shutil.copy(PROFILES / "schema.json", root / "schema.json")
+            shutil.copy(PROFILES / "schema_v4.json", root / "schema_v4.json")
+            shutil.copy(PROFILES / "mss310.yaml", root / "mss310.yaml")
+            shutil.copy(PROFILES / "mss310_v4.yaml", root / "v4.yaml")
+            full = profile_match.match_devices(
+                ProfileCatalog(str(root)), [unit], getter)
+            self.assertEqual(full["mss"]["id"], "meross.mss310.v4")
+            (root / "v4.yaml").unlink()
+            fallback = profile_match.match_devices(
+                ProfileCatalog(str(root)), [unit], getter)
+            self.assertEqual(fallback["mss"]["id"], "meross.mss310")
+
+    def test_slim_profiles_win_for_activated_families(self):
+        cases = (
+            ("mss110", "meross.mss110.v4s",
+             {"Appliance.Control.ToggleX": {}}),
+            ("mss305", "meross.mss305.v4s",
+             {"Appliance.Control.ToggleX": {},
+              "Appliance.Control.Electricity": {}}),
+            ("mss310", "meross.mss310.v4s",
+             {"Appliance.Control.ToggleX": {},
+              "Appliance.Control.Electricity": {}}),
+            ("mts2", "meross.mts200.v4s",
+             {"Appliance.Control.Thermostat.Mode": {}}),
+            ("mts3", "meross.mts300.v4s",
+             {"Appliance.Control.Thermostat.Mode": {}}),
+            ("msg", "meross.garage.v4s",
+             {"Appliance.GarageDoor.State": {}}),
+            ("msh", "meross.msh300.v4s",
+             {"Appliance.System.Online": {}}),
+        )
+        for index, (device_type, expected, abilities) in enumerate(cases):
+            unit = device(f"d{index}", device_type, abilities)
+            matches = profile_match.match_devices(
+                self.catalog, [unit], ability_getter(abilities))
+            self.assertEqual(matches[unit.uuid]["id"], expected, device_type)
 
     def test_msl610_v4_profile_wins_by_priority(self):
         bulb = device("bulb", "msl610", {
@@ -126,7 +171,7 @@ class MssOptionalMatchTest(unittest.TestCase):
                 "Appliance.Control.ToggleX": {},
                 "Appliance.Control.Electricity": {},
             }))
-        self.assertEqual(matches["mss310"]["id"], "meross.mss310.v4")
+        self.assertEqual(matches["mss310"]["id"], "meross.mss310.v4s")
 
 
 

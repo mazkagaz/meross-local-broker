@@ -2106,8 +2106,8 @@
   ],
   "capability_fingerprint": "a7291ea7dc170c25f4d159a29aa63c07f6a8cf2f9033cecf28f2422c9270c15c",
   "engine": "3.3.0",
-  "module_fingerprint": "0efe9665296e5d4019c5cd058cbed8f9c79fe0760f1d84e39f00ea7ef8cf5a8b",
-  "module_registry": "0efe9665296e5d4019c5cd058cbed8f9c79fe0760f1d84e39f00ea7ef8cf5a8b",
+  "module_fingerprint": "fa9ae2b640b8aa94f7b45188e8d0a49a7dccf501e36cffe6ae0688e62e79e3d5",
+  "module_registry": "fa9ae2b640b8aa94f7b45188e8d0a49a7dccf501e36cffe6ae0688e62e79e3d5",
   "modules": [
     {
       "composes": [
@@ -2223,7 +2223,7 @@
           "group": "electricity"
         }
       ],
-      "contract_hash": "d8d380f2e23ac6f8b1d7de74703e42e963b1e281c9ce839757094d5173f4f9c8",
+      "contract_hash": "aae49c9185e2b144e12cb2cd45f457ed82323d623c71080d254c092e79af3442",
       "min_engine": ">=3.1",
       "name": "meross.energy",
       "provides": ["power", "voltage", "current", "consumption"],
@@ -2248,7 +2248,7 @@
           "group": "electricity"
         }
       ],
-      "contract_hash": "b1129c4a95563847ceb7a76fa2fac9199e2489078521595e6242a44075779d76",
+      "contract_hash": "a3e8588a8fac45d94361db1cf361823c0b3072f9d2e2d310d73831a167dfd951",
       "min_engine": ">=3.3",
       "name": "meross.energy",
       "provides": ["power", "voltage", "current", "consumption"],

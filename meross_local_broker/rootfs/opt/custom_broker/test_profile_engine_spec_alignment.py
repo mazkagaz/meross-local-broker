@@ -502,3 +502,15 @@ def test_consumptionx_runtime_selects_the_latest_day():
         ],
     }) > 0
     assert runtime.entities["consumption"].values["value"] == 20
+
+
+def test_activated_slim_profile_compiles_with_plans():
+    data = yaml.safe_load(
+        (PROFILES / "mss110_v4s.yaml").read_text(encoding="utf-8"))
+    compiled = compile_profile(ProfileMeta(
+        id=data["profile"]["id"], version="1", source="test", digest=None,
+        requires_engine=">=3.3", data=data),
+        ["Appliance.Control.ToggleX"])
+    assert compiled.errors == []
+    assert "switch" in compiled.plans
+    assert compiled.entities["switch"].capabilities
