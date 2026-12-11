@@ -62,11 +62,13 @@ class Schema4EngineTest(unittest.TestCase):
             "match": {"kind": "device", "type": ["mss310"]},
             "payloads": {
                 "Appliance.Control.ToggleX": {
+                "x-allow-overlap": "Legacy test fixture.",
                     "methods": ["SET", "SETACK", "PUSH"],
                     "content": "control",
                     "fields": {},
                 },
                 "Appliance.Control.Electricity": {
+                "x-allow-overlap": "Legacy test fixture.",
                     "methods": ["GETACK", "PUSH"],
                     "content": "sensor_fast",
                     "fields": {},
@@ -151,10 +153,12 @@ class Schema4EngineTest(unittest.TestCase):
             "match": {"kind": "device", "type": ["msl610"]},
             "payloads": {
                 "Appliance.Control.Light": {
+                "x-allow-overlap": "Legacy test fixture.",
                     "methods": ["SET", "SETACK", "PUSH"],
                     "content": "control", "fields": {},
                 },
                 "Appliance.Control.ToggleX": {
+                "x-allow-overlap": "Legacy test fixture.",
                     "methods": ["SET", "SETACK", "PUSH"],
                     "content": "control", "fields": {},
                 },
@@ -190,22 +194,27 @@ class Schema4EngineTest(unittest.TestCase):
             "match": {"kind": "device", "type": ["mrs100"]},
             "payloads": {
                 "Appliance.RollerShutter.State": {
+                "x-allow-overlap": "Legacy test fixture.",
                     "methods": ["GETACK", "PUSH"],
                     "content": "state", "fields": {},
                 },
                 "Appliance.RollerShutter.Position": {
+                "x-allow-overlap": "Legacy test fixture.",
                     "methods": ["SET", "SETACK", "PUSH"],
                     "content": "control", "fields": {},
                 },
                 "Appliance.RollerShutter.Config": {
+                "x-allow-overlap": "Legacy test fixture.",
                     "methods": ["SET", "SETACK", "PUSH"],
                     "content": "config", "fields": {},
                 },
                 "Appliance.RollerShutter.Adjust": {
+                "x-allow-overlap": "Legacy test fixture.",
                     "methods": ["SET", "SETACK", "PUSH"],
                     "content": "control", "fields": {},
                 },
                 "Appliance.Control.Light": {
+                "x-allow-overlap": "Legacy test fixture.",
                     "methods": ["SET", "SETACK", "PUSH"],
                     "content": "control", "fields": {},
                 },
@@ -248,6 +257,45 @@ class Schema4EngineTest(unittest.TestCase):
         self.assertIn("Appliance.Control.Light", compiled.namespaces)
         self.assertIn("Appliance.Control.ToggleX", compiled.namespaces)
         self.assertEqual(compiled.entities["light"].platform, "light")
+
+    def test_documented_overlap_and_schema(self):
+        import json
+
+        schema = json.loads((CUSTOM / "device_profiles" /
+                             "schema_v4.json").read_text(encoding="utf-8"))
+        properties = schema["$defs"]["payload"]["properties"]
+        self.assertIn("x-allow-overlap", properties)
+        data = {
+            "schema_version": 4,
+            "profile": {"id": "test.overlap", "version": "1",
+                        "requires_engine": ">=3.3"},
+            "match": {"type": ["msl610"]},
+            "payloads": {
+                "Appliance.Control.Light": {
+                    "x-allow-overlap": "firmware variant",
+                    "methods": ["GETACK", "PUSH"],
+                    "content": "control",
+                    "fields": {"light": {"type": "object"}},
+                },
+            },
+            "entities": [{"key": "light", "platform": "light",
+                          "channel": 0}],
+            "modules": [{"name": "meross.light", "version": "3",
+                         "options": {}}],
+        }
+        abilities = ["Appliance.Control.Light",
+                     "Appliance.Control.ToggleX"]
+        compiled = compile_profile(ProfileMeta(
+            id="test.overlap", version="1", source="test", digest=None,
+            requires_engine=">=3.3", data=data), abilities)
+        self.assertEqual(compiled.errors, [])
+        data["payloads"]["Appliance.Control.Light"].pop("x-allow-overlap")
+        rejected = compile_profile(ProfileMeta(
+            id="test.overlap", version="1", source="test", digest=None,
+            requires_engine=">=3.3", data=data), abilities)
+        self.assertTrue(rejected.errors)
+
+
 
 if __name__ == "__main__":
     unittest.main()
