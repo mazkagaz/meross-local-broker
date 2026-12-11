@@ -23,6 +23,7 @@ FILES = (
     "capabilities.py",
     "compiler.py",
     "compiler_v4.py",
+    "entity_plan.py",
     "entity_modules.py",
     "energy_caps.py",
     "energy_entity.py",

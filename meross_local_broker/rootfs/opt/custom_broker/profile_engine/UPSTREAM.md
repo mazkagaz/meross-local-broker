@@ -1,7 +1,7 @@
 # Shared profile engine — provenance
 
 Source: `mazkagaz/meross-local-cloud`, `custom_components/meross_local_cloud/profiles/`.
-Pinned commit: `b57b6d3df96f77db51c84a73d05501058a1ae311`.
+Pinned commit: `ab556b3caf95554dcddd8d54a9b8d58dacf53d87`.
 
 These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not edit them here; update the integration, then re-run the sync tool.
 
@@ -10,7 +10,8 @@ These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not e
 | `builtin.py`           | `4cc897bb6371584d15169a2f46ebff5e8b9a8b7edf1ba87b24279ec28287ffec` |
 | `capabilities.py`      | `1e78f78e514904ef95248959ba64bd643432461d1f953fd9579316464bde16b4` |
 | `compiler.py`          | `d0a9a266fc4396ba451e69abae8948382b554016296191a192204f7848285c60` |
-| `compiler_v4.py`       | `08a16ed1e572866859adf7d3e4d87fe629fb37a5a019e24b0403965bed1a7836` |
+| `compiler_v4.py`       | `f6134623b3309e89eed74a131d6d351dcb907c772a645d6f09ac39b0783f4377` |
+| `entity_plan.py`       | `75909fc663e3234ee5242234201b1de9ca38307015cd7b8ca59a3a676d728cd0` |
 | `entity_modules.py`    | `5b143c6859e5bcb23509b9e32e104953539d37be3c3506279ce7512b2822a252` |
 | `energy_caps.py`       | `76ce025664dc3287d2ce4546c143c51996a1e846a7b350fa722c659970aaa781` |
 | `energy_entity.py`     | `3853e94487553e0fb47de6a337b7e27418441879098fd6e793616d6a03fc6241` |
@@ -31,7 +32,7 @@ These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not e
 | `garage.py`            | `be09ddba681d4d9b29047fb47f11c9f896842e2f541547b0b1c945f7412780eb` |
 | `hub.py`               | `69748ec46314844a5689181855a780de78e84331a5e68463b0a22cea6f732b2e` |
 | `match.py`             | `d46c1d4c4643239b7a4b3d0f138b4d2a15dad84142accd669319a557417c16fd` |
-| `models.py`            | `3b0f49d80a5978cc3ead433d03451d0c306fc9ad37af43f72355a3dd16f39e6d` |
+| `models.py`            | `c5195ddd06e012c12f30fa8ea33914ace881893d437105636000e57e1afb6aa5` |
 | `manifest.py`          | `4b144bd0151c7c707e08bf85db6cf504245cd0b5432ac3b148887c07f431f0d1` |
 | `modules.py`           | `94519b2a1511aae00f6234b400e9664c452559305e839321b5347ac0e8f026aa` |
 | `onoff.py`             | `91cdd9796a51faa526b22b2a97fdad2469e55eb5ef7fa597cb3187b78d0f1464` |
