@@ -42,3 +42,20 @@ def test_schema4_requires_ability():
 
     assert compiled.entities == {}
     assert any("no capability selected" in error for error in compiled.errors)
+
+
+def test_m3_light_builder_compiles_light_and_movement():
+    import yaml
+    from pathlib import Path
+    from profile_engine import ProfileMeta, compile_profile
+
+    root = Path(__file__).resolve().parents[4] / "tests" / "fixtures" / "m3"
+    data = yaml.safe_load((root / "msl610_v4.yaml").read_text(encoding="utf-8"))
+    compiled = compile_profile(ProfileMeta(
+        id=data["profile"]["id"], version="1", source="test",
+        digest=None, requires_engine=data["profile"]["requires_engine"],
+        data=data), ["Appliance.Control.Light", "Appliance.Control.ToggleX"])
+    assert compiled.errors == []
+    light = compiled.entities["light"]
+    assert light.state.fields["brightness"].path == "light.luminance"
+    assert light.movement.fields["onoff"].path == "onoff"

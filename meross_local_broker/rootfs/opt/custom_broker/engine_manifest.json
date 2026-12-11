@@ -2,6 +2,155 @@
   "capabilities": [
     {
       "consumes": {
+        "namespaces": [
+          "Appliance.RollerShutter.Config",
+          "Appliance.RollerShutter.Adjust"
+        ]
+      },
+      "contract_hash": "fa3f67f850677ae5728160824c8a7967764a598a8cb8a9d70fc4ea27c0670cd4",
+      "name": "meross.cap.cover.config",
+      "options_schema": {},
+      "priority": 10,
+      "provides": {
+        "commands": {
+          "calibrate": {
+            "namespace": "Appliance.RollerShutter.Adjust",
+            "payload": {
+              "adjust": {
+                "channel": "$channel",
+                "value": 1
+              }
+            }
+          },
+          "set_close_duration": {
+            "namespace": "Appliance.RollerShutter.Config",
+            "payload": {
+              "config": {
+                "channel": "$channel",
+                "signalClose": "$value"
+              }
+            },
+            "value_scale": 1000
+          },
+          "set_open_duration": {
+            "namespace": "Appliance.RollerShutter.Config",
+            "payload": {
+              "config": {
+                "channel": "$channel",
+                "signalOpen": "$value"
+              }
+            },
+            "value_scale": 1000
+          }
+        },
+        "fields": {
+          "close_duration": {
+            "type": "number",
+            "unit": "s"
+          },
+          "open_duration": {
+            "type": "number",
+            "unit": "s"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.RollerShutter.State"]
+        }
+      },
+      "state": {
+        "fields": {
+          "close_duration": {
+            "path": "config[0].signalClose",
+            "scale": 0.001
+          },
+          "open_duration": {
+            "path": "config[0].signalOpen",
+            "scale": 0.001
+          }
+        },
+        "namespace": "Appliance.RollerShutter.Config"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "consumes": {
+        "namespaces": [
+          "Appliance.RollerShutter.State",
+          "Appliance.RollerShutter.Position"
+        ]
+      },
+      "contract_hash": "39f4574abd4bcc24c308e74ca31c1a0a9722f943f60f290c5cefc65dadd5121b",
+      "name": "meross.cap.cover.rollershutter",
+      "options_schema": {},
+      "priority": 10,
+      "provides": {
+        "commands": {
+          "close": {
+            "namespace": "Appliance.RollerShutter.Position",
+            "payload": {
+              "position": {
+                "channel": "$channel",
+                "position": 0
+              }
+            }
+          },
+          "open": {
+            "namespace": "Appliance.RollerShutter.Position",
+            "payload": {
+              "position": {
+                "channel": "$channel",
+                "position": 100
+              }
+            }
+          },
+          "set_position": {
+            "namespace": "Appliance.RollerShutter.Position",
+            "payload": {
+              "position": {
+                "channel": "$channel",
+                "position": "$value"
+              }
+            }
+          },
+          "stop": {
+            "namespace": "Appliance.RollerShutter.Position",
+            "payload": {
+              "position": {
+                "channel": "$channel",
+                "position": -1
+              }
+            }
+          }
+        },
+        "fields": {
+          "movement": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number",
+            "unit": "%"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.RollerShutter.State"]
+        }
+      },
+      "state": {
+        "fields": {
+          "position": {
+            "path": "position[0].position"
+          }
+        },
+        "namespace": "Appliance.RollerShutter.Position"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "consumes": {
         "namespaces": ["Appliance.Control.ConsumptionH"]
       },
       "contract_hash": "d99febca10db90140e56177c78faec126af09b1685d2f488c6154a03bca8fa78",
@@ -178,6 +327,281 @@
     },
     {
       "consumes": {
+        "namespaces": ["Appliance.GarageDoor.MultipleConfig"]
+      },
+      "contract_hash": "fd6fa16c1057978ad5690d3ddb07b9e35556806f3be07bd346e8df3d99c00436",
+      "name": "meross.cap.garage.config",
+      "options_schema": {},
+      "priority": 10,
+      "provides": {
+        "commands": {
+          "set_buzzer": {
+            "namespace": "Appliance.GarageDoor.MultipleConfig",
+            "payload": {
+              "multipleConfig": [
+                {
+                  "buzzerEnable": "$value",
+                  "channel": "$channel"
+                }
+              ]
+            }
+          },
+          "set_door_enable": {
+            "namespace": "Appliance.GarageDoor.MultipleConfig",
+            "payload": {
+              "multipleConfig": [
+                {
+                  "channel": "$channel",
+                  "doorEnable": "$value"
+                }
+              ]
+            }
+          }
+        },
+        "fields": {
+          "buzzer": {
+            "type": "boolean"
+          },
+          "door_enable": {
+            "type": "boolean"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.GarageDoor.State"]
+        }
+      },
+      "state": {
+        "fields": {
+          "buzzer": "multipleConfig[0].buzzerEnable",
+          "door_enable": "multipleConfig[0].doorEnable"
+        },
+        "namespace": "Appliance.GarageDoor.MultipleConfig"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "consumes": {
+        "namespaces": ["Appliance.GarageDoor.State"]
+      },
+      "contract_hash": "037df7a983c2518e94c4ddb1180a2a42ae2e10f1b916c84cce0c237e7b4e9753",
+      "name": "meross.cap.garage.door",
+      "options_schema": {},
+      "priority": 10,
+      "provides": {
+        "commands": {
+          "close": {
+            "namespace": "Appliance.GarageDoor.State",
+            "payload": {
+              "state": {
+                "channel": "$channel",
+                "open": 0
+              }
+            }
+          },
+          "open": {
+            "namespace": "Appliance.GarageDoor.State",
+            "payload": {
+              "state": {
+                "channel": "$channel",
+                "open": 1
+              }
+            }
+          }
+        },
+        "fields": {
+          "open": {
+            "type": "boolean"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.GarageDoor.State"]
+        }
+      },
+      "state": {
+        "fields": {
+          "open": "open"
+        },
+        "namespace": "Appliance.GarageDoor.State",
+        "select_key": "channel",
+        "select_path": "state"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "consumes": {
+        "namespaces": ["Appliance.System.Online"]
+      },
+      "contract_hash": "5f8ae71f21df57b054f21e3d2bfc6993372df42653fb6593155b4c299ead30c7",
+      "name": "meross.cap.hub.online",
+      "options_schema": {},
+      "priority": 10,
+      "provides": {
+        "commands": {},
+        "fields": {
+          "online": {
+            "type": "boolean"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.System.Online"]
+        }
+      },
+      "state": {
+        "fields": {
+          "value": "online.status"
+        },
+        "namespace": "Appliance.System.Online"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "consumes": {
+        "namespaces": ["Appliance.Control.Light"]
+      },
+      "contract_hash": "ee1c959bafb9d2ef601d88665f2915c7cb6db2ac955084756d0a6fc125635828",
+      "name": "meross.cap.light.backlight",
+      "options_schema": {},
+      "priority": 10,
+      "provides": {
+        "commands": {
+          "set_brightness": {
+            "namespace": "Appliance.Control.Light",
+            "payload": {
+              "light": {
+                "capacity": 4,
+                "channel": "$channel",
+                "luminance": "$value",
+                "onoff": 1
+              }
+            }
+          },
+          "turn_off": {
+            "namespace": "Appliance.Control.Light",
+            "payload": {
+              "light": {
+                "channel": "$channel",
+                "onoff": 0
+              }
+            }
+          },
+          "turn_on": {
+            "namespace": "Appliance.Control.Light",
+            "payload": {
+              "light": {
+                "capacity": 4,
+                "channel": "$channel",
+                "luminance": 100,
+                "onoff": 1
+              }
+            }
+          }
+        },
+        "fields": {
+          "brightness": {
+            "type": "number",
+            "unit": "%"
+          },
+          "onoff": {
+            "type": "boolean"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.Control.Light"]
+        }
+      },
+      "state": {
+        "fields": {
+          "brightness": "light.luminance",
+          "onoff": "light.onoff"
+        },
+        "namespace": "Appliance.Control.Light"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "consumes": {
+        "namespaces": ["Appliance.Control.Light"]
+      },
+      "contract_hash": "10a00e7ec41507e8b8ee2e2aa11aae7c87736efd71117c084de2476cfd865c26",
+      "name": "meross.cap.light.light",
+      "options_schema": {},
+      "priority": 10,
+      "provides": {
+        "commands": {
+          "set_brightness": {
+            "namespace": "Appliance.Control.Light",
+            "payload": {
+              "channel": "$channel",
+              "light": {
+                "capacity": 4,
+                "luminance": "$value"
+              }
+            }
+          },
+          "set_color_temp": {
+            "namespace": "Appliance.Control.Light",
+            "payload": {
+              "channel": "$channel",
+              "light": {
+                "capacity": 6,
+                "luminance": "$brightness",
+                "temperature": "$value"
+              }
+            }
+          },
+          "turn_off": {
+            "namespace": "Appliance.Control.Light",
+            "payload": {
+              "channel": "$channel",
+              "light": {
+                "onoff": 0
+              }
+            }
+          },
+          "turn_on": {
+            "namespace": "Appliance.Control.Light",
+            "payload": {
+              "channel": "$channel",
+              "light": {
+                "onoff": 1
+              }
+            }
+          }
+        },
+        "fields": {
+          "brightness": {
+            "type": "number",
+            "unit": "%"
+          },
+          "color_temp": {
+            "type": "number"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.Control.Light"]
+        }
+      },
+      "state": {
+        "fields": {
+          "brightness": "light.luminance",
+          "color_temp": "light.temperature"
+        },
+        "namespace": "Appliance.Control.Light"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "consumes": {
         "namespaces": ["Appliance.Control.ToggleX"]
       },
       "contract_hash": "5ae5098433cb8b79266a1ed49baa01bcf0f2845a862323de18ae68ab50e4560b",
@@ -233,13 +657,173 @@
         "namespace": "Appliance.Control.ToggleX"
       },
       "version": "1.0.0"
+    },
+    {
+      "consumes": {
+        "namespaces": ["Appliance.Control.Thermostat.Mode"]
+      },
+      "contract_hash": "281ae52ffccb62898deb0dbcdf85bb0dd2f33da09131035f81aa6a36e2f97d18",
+      "name": "meross.cap.thermostat.mode",
+      "options_schema": {},
+      "priority": 10,
+      "provides": {
+        "commands": {
+          "set_temperature": {
+            "namespace": "Appliance.Control.Thermostat.Mode",
+            "payload": {
+              "mode": [
+                {
+                  "channel": "$channel",
+                  "targetTemp": "$value"
+                }
+              ]
+            }
+          },
+          "turn_off": {
+            "namespace": "Appliance.Control.Thermostat.Mode",
+            "payload": {
+              "mode": [
+                {
+                  "channel": "$channel",
+                  "onoff": 0
+                }
+              ]
+            }
+          },
+          "turn_on": {
+            "namespace": "Appliance.Control.Thermostat.Mode",
+            "payload": {
+              "mode": [
+                {
+                  "channel": "$channel",
+                  "onoff": 1
+                }
+              ]
+            }
+          }
+        },
+        "fields": {
+          "current_temperature": {
+            "type": "number",
+            "unit": "\u00b0C"
+          },
+          "mode": {
+            "type": "integer"
+          },
+          "onoff": {
+            "type": "integer"
+          },
+          "target_temperature": {
+            "type": "number",
+            "unit": "\u00b0C"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.Control.Thermostat.Mode"]
+        }
+      },
+      "state": {
+        "fields": {
+          "current_temperature": "mode[0].currentTemp",
+          "max_temp": "mode[0].max",
+          "min_temp": "mode[0].min",
+          "mode": "mode[0].mode",
+          "onoff": "mode[0].onoff",
+          "state": "mode[0].state",
+          "target_temperature": "mode[0].targetTemp"
+        },
+        "namespace": "Appliance.Control.Thermostat.Mode"
+      },
+      "version": "1.0.0"
+    },
+    {
+      "consumes": {
+        "namespaces": [
+          "Appliance.Control.Thermostat.Schedule",
+          "Appliance.Control.Thermostat.ScheduleB"
+        ]
+      },
+      "contract_hash": "54e6be2ee97a5e28b80c8765b346ac2dcb1b619d5668051e6511eada52ff299c",
+      "name": "meross.cap.thermostat.schedule",
+      "options_schema": {},
+      "priority": 10,
+      "provides": {
+        "commands": {},
+        "fields": {
+          "schedule": {
+            "type": "object"
+          }
+        }
+      },
+      "requires": {
+        "abilities": {
+          "all": ["Appliance.Control.Thermostat.Mode"]
+        }
+      },
+      "state": {
+        "fields": {
+          "schedule": "schedule"
+        },
+        "namespace": "Appliance.Control.Thermostat.Schedule"
+      },
+      "version": "1.0.0"
     }
   ],
-  "capability_fingerprint": "d24a05e6b645c1ce18d14593e706362e962501a4d5816df759fb4f89fc1d20a4",
-  "engine": "3.1.0",
-  "module_fingerprint": "4032433aa05abe23d2602eea3cd38ad759074f293af12865c686fa65e67f4abe",
-  "module_registry": "4032433aa05abe23d2602eea3cd38ad759074f293af12865c686fa65e67f4abe",
+  "capability_fingerprint": "a1fb28cf60773cc84e86b5d2541bd8784fd283ffad1074c2b9680fa0c158c75d",
+  "engine": "3.2.0",
+  "module_fingerprint": "c8faff3cec3cb51db38e24c7ea79f5e0dbeddd55672d17de56dca7ab1f703e7d",
+  "module_registry": "c8faff3cec3cb51db38e24c7ea79f5e0dbeddd55672d17de56dca7ab1f703e7d",
   "modules": [
+    {
+      "composes": [
+        {
+          "candidates": [
+            {
+              "name": "meross.cap.cover.rollershutter",
+              "priority": 10,
+              "range": "^1"
+            }
+          ],
+          "group": "cover"
+        },
+        {
+          "candidates": [
+            {
+              "name": "meross.cap.cover.config",
+              "priority": 10,
+              "range": "^1"
+            }
+          ],
+          "group": "config"
+        },
+        {
+          "candidates": [
+            {
+              "name": "meross.cap.light.backlight",
+              "priority": 10,
+              "range": "^1"
+            }
+          ],
+          "group": "backlight"
+        }
+      ],
+      "contract_hash": "bb616f2c17cc7d72cd1742db2b0a6691b484aeba527425a52906d6517a7e8236",
+      "min_engine": ">=3.2",
+      "name": "meross.cover",
+      "provides": [
+        "cover",
+        "position",
+        "open_duration",
+        "close_duration",
+        "start_calibration",
+        "backlight",
+        "backlight_level"
+      ],
+      "quirks": [],
+      "version": "2"
+    },
     {
       "composes": [
         {
@@ -270,6 +854,106 @@
         {
           "candidates": [
             {
+              "name": "meross.cap.garage.door",
+              "priority": 10,
+              "range": "^1"
+            }
+          ],
+          "group": "door"
+        }
+      ],
+      "contract_hash": "8e32abf28ee2bf409b73b5a47c38b1435592a20f9bab7fc63b415ffe3d8afa99",
+      "min_engine": ">=3.2",
+      "name": "meross.garage",
+      "provides": ["door"],
+      "quirks": [],
+      "version": "2"
+    },
+    {
+      "composes": [
+        {
+          "candidates": [
+            {
+              "name": "meross.cap.hub.online",
+              "priority": 10,
+              "range": "^1"
+            }
+          ],
+          "group": "online"
+        }
+      ],
+      "contract_hash": "04042e239a8763fe4cd0640b3139a3dad26866d84d84cfdddd008d10f35fa329",
+      "min_engine": ">=3.2",
+      "name": "meross.hub",
+      "provides": ["online"],
+      "quirks": [],
+      "version": "2"
+    },
+    {
+      "composes": [
+        {
+          "candidates": [
+            {
+              "name": "meross.cap.light.light",
+              "priority": 10,
+              "range": "^1"
+            }
+          ],
+          "group": "light"
+        },
+        {
+          "candidates": [
+            {
+              "name": "meross.cap.onoff.togglex",
+              "priority": 20,
+              "range": "^1"
+            }
+          ],
+          "group": "onoff"
+        }
+      ],
+      "contract_hash": "db3b58607e60df3e50820eb04fdf1524672f196cc8aa82403d73f72a63755153",
+      "min_engine": ">=3.2",
+      "name": "meross.light",
+      "provides": ["light"],
+      "quirks": [],
+      "version": "2"
+    },
+    {
+      "composes": [
+        {
+          "candidates": [
+            {
+              "name": "meross.cap.thermostat.mode",
+              "priority": 10,
+              "range": "^1"
+            }
+          ],
+          "group": "mode"
+        },
+        {
+          "candidates": [
+            {
+              "name": "meross.cap.thermostat.schedule",
+              "priority": 10,
+              "range": "^1"
+            }
+          ],
+          "group": "schedule"
+        }
+      ],
+      "contract_hash": "b6395c0016d40a9758362b5c32b12d5ebeb797a9fd80e4e260246b85a5317de6",
+      "min_engine": ">=3.2",
+      "name": "meross.thermostat",
+      "provides": ["climate"],
+      "quirks": [],
+      "version": "2"
+    },
+    {
+      "composes": [
+        {
+          "candidates": [
+            {
               "name": "meross.cap.onoff.togglex",
               "priority": 20,
               "range": "^1"
@@ -287,5 +971,5 @@
     }
   ],
   "schema": 4,
-  "version": "3.1.0"
+  "version": "3.2.0"
 }

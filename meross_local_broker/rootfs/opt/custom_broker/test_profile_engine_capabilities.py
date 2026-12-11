@@ -23,3 +23,13 @@ def test_entity_module_registry():
     assert DEFAULT_ENTITY_MODULES.get("meross.toggle", "2") is not None
     assert DEFAULT_ENTITY_MODULES.get("meross.energy", "2") is not None
     assert any(item["name"] == "meross.toggle" for item in DEFAULT_ENTITY_MODULES.manifest())
+
+
+def test_m3_family_capabilities_and_modules_are_registered():
+    from profile_engine.builtin import DEFAULT_CAPABILITIES, DEFAULT_ENTITY_MODULES
+
+    assert DEFAULT_CAPABILITIES.find("meross.cap.light.light", "^1") is not None
+    assert DEFAULT_CAPABILITIES.find("meross.cap.cover.rollershutter", "^1") is not None
+    for name in ("meross.light", "meross.cover", "meross.thermostat",
+                 "meross.garage", "meross.hub"):
+        assert DEFAULT_ENTITY_MODULES.get(name, "2") is not None

@@ -37,6 +37,18 @@ class ProfileMatchTest(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.catalog = ProfileCatalog(str(PROFILES))
 
+    def test_msl610_v4_profile_wins_by_priority(self):
+        bulb = device("bulb", "msl610", {
+            "Appliance.Control.Light": {},
+            "Appliance.Control.ToggleX": {},
+        })
+        matches = profile_match.match_devices(
+            self.catalog, [bulb], ability_getter({
+                "Appliance.Control.Light": {},
+                "Appliance.Control.ToggleX": {},
+            }))
+        self.assertEqual(matches["bulb"]["id"], "meross.msl610.v4")
+
     def test_matches_a_roller_shutter_from_its_abilities(self):
         roller = device("roller", "mrs100",
                         {"Appliance.RollerShutter.State": {}})

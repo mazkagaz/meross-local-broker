@@ -141,5 +141,44 @@ class Schema4EngineTest(unittest.TestCase):
         self.assertIsNone(compiled.energy)
 
 
+    def test_light_profile_uses_light_and_toggle_capabilities(self):
+        data = {
+            "schema_version": 4,
+            "profile": {
+                "id": "meross.msl610.v4", "version": "1",
+                "requires_engine": ">=3.2",
+            },
+            "match": {"kind": "device", "type": ["msl610"]},
+            "payloads": {
+                "Appliance.Control.Light": {
+                    "methods": ["SET", "SETACK", "PUSH"],
+                    "content": "control", "fields": {},
+                },
+                "Appliance.Control.ToggleX": {
+                    "methods": ["SET", "SETACK", "PUSH"],
+                    "content": "control", "fields": {},
+                },
+            },
+            "entities": [{"key": "light", "platform": "light",
+                          "channel": 0}],
+            "modules": [{
+                "name": "meross.light", "version": "2",
+                "options": {"entity": "light"},
+            }],
+        }
+        profile = ProfileMeta(
+            id="meross.msl610.v4", version="1", source="test", digest=None,
+            requires_engine=">=3.2", data=data)
+        compiled = compile_profile(
+            profile, ["Appliance.Control.Light",
+                      "Appliance.Control.ToggleX"])
+        self.assertEqual(compiled.errors, [])
+        light = compiled.entities["light"]
+        self.assertEqual(light.state.fields["brightness"].path,
+                         "light.luminance")
+        self.assertEqual(light.movement.fields["onoff"].path, "onoff")
+        self.assertIn("set_color_temp", light.commands)
+
+
 if __name__ == "__main__":
     unittest.main()
