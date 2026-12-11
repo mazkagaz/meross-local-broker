@@ -44,6 +44,26 @@ docker image inspect "$HA_IMAGE" >/dev/null 2>&1 || docker pull "$HA_IMAGE"
 # content must be rejected by the production linter.
 docker run --rm --entrypoint python3 "$BROKER_IMAGE" \
     /opt/custom_broker/profile_lint.py /opt/custom_broker/device_profiles
+# Schema v4 profile preview must use the bundled validator.
+docker run --rm -i --entrypoint python3 -e PYTHONPATH=/opt/custom_broker \
+    "$BROKER_IMAGE" - <<'PYS4PREVIEW'
+from profile_lint import DEFAULT_SCHEMA, DEFAULT_SCHEMA_V4, lint_documents, load_schema
+
+data = {
+    "schema_version": 4,
+    "profile": {"id": "test.preview", "version": "1",
+                "requires_engine": ">=3.2"},
+    "match": {"type": ["mrs100"]},
+    "payloads": {},
+    "entities": [{"key": "cover", "platform": "cover", "channel": 0}],
+    "modules": [{"name": "meross.cover", "version": "2", "options": {}}],
+}
+errors, warnings = lint_documents(
+    [("preview.yaml", data)],
+    load_schema(DEFAULT_SCHEMA), load_schema(DEFAULT_SCHEMA_V4))
+assert not errors, errors
+print("schema 4 preview: OK")
+PYS4PREVIEW
 cat > "$WORK/invalid-profile.yaml" <<'EOF'
 schema_version: 3
 profile:
