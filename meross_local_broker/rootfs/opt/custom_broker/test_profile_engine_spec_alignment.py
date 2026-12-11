@@ -3,8 +3,9 @@ from dataclasses import asdict
 from pathlib import Path
 
 import yaml
+import pytest
 
-from profile_engine import ProfileMeta, compile_profile
+from profile_engine import DeviceRuntime, ProfileMeta, compile_profile
 from profile_engine.builtin import DEFAULT_CAPABILITIES, DEFAULT_ENTITY_MODULES
 
 PROFILES = Path(__file__).with_name("device_profiles")
@@ -248,3 +249,80 @@ def test_entity_plan_rejects_duplicate_entity_key():
         entity_modules=EntityModuleRegistry([module]))
     assert any("collision on entity key" in error
                for error in compiled.errors)
+
+
+def test_energy_v3_skips_optional_consumption_for_electricityx():
+    data = {
+        "schema_version": 4,
+        "profile": {"id": "test.energy.v3", "version": "1",
+                    "requires_engine": ">=3.3"},
+        "match": {"type": ["mss305"]},
+        "entities": [
+            {"key": "power", "platform": "sensor", "channel": 0},
+            {"key": "voltage", "platform": "sensor", "channel": 0},
+            {"key": "current", "platform": "sensor", "channel": 0},
+        ],
+        "modules": [{"name": "meross.energy", "version": "3",
+                     "options": {"source": "power"}}],
+    }
+    compiled = compile_profile(ProfileMeta(
+        id="test.energy.v3", version="1", source="test", digest=None,
+        requires_engine=">=3.3", data=data),
+        ["Appliance.Control.ElectricityX"])
+    assert compiled.errors == []
+    assert "power" in compiled.entities
+    assert "consumption" not in compiled.entities
+
+
+def _runtime_v3(name, versions, abilities, uuid="u1"):
+    data = yaml.safe_load((PROFILES / name).read_text(encoding="utf-8"))
+    data["modules"] = [
+        {**module, "version": versions.get(module["name"], module["version"])}
+        for module in data["modules"]
+    ]
+    compiled = compile_profile(ProfileMeta(
+        id=data["profile"]["id"], version=data["profile"]["version"],
+        source="test", digest=None, requires_engine=">=3.3", data=data),
+        abilities)
+    return compiled, DeviceRuntime(uuid, compiled)
+
+
+def test_mss310_v3_toggle_and_energy_runtime():
+    versions = {"meross.toggle": "3", "meross.energy": "3"}
+    abilities = ["Appliance.Control.ToggleX", "Appliance.Control.Electricity"]
+    compiled, runtime = _runtime_v3("mss310_v4.yaml", versions, abilities)
+    assert compiled.errors == []
+    assert compiled.entities["switch"].commands["turn_on"].payload == {
+        "togglex": {"channel": "$channel", "onoff": 1}}
+    runtime.dispatch("Appliance.Control.ToggleX", "PUSH", {
+        "togglex": [{"channel": 0, "onoff": 1}]})
+    assert runtime.entities["switch"].values["onoff"] == 1
+    runtime.dispatch("Appliance.Control.Electricity", "PUSH", {
+        "channel": 0,
+        "electricity": {
+            "power": 1234, "voltage": 2301, "current": 536,
+            "consumption": 5000,
+        },
+    })
+    assert runtime.entities["power"].values["value"] == pytest.approx(1.234)
+    assert runtime.entities["voltage"].values["value"] == pytest.approx(230.1)
+    assert runtime.entities["current"].values["value"] == pytest.approx(0.536)
+    assert runtime.entities["consumption"].values["value"] == pytest.approx(5.0)
+
+
+def test_mss305_v3_electricityx_runtime():
+    versions = {"meross.toggle": "3", "meross.energy": "3"}
+    compiled, runtime = _runtime_v3(
+        "mss305_v4.yaml", versions,
+        ["Appliance.Control.ToggleX", "Appliance.Control.ElectricityX"])
+    assert compiled.errors == []
+    assert "consumption" not in compiled.entities
+    runtime.dispatch("Appliance.Control.ElectricityX", "PUSH", {
+        "channel": 0,
+        "electricityx": [{
+            "channel": 0, "power": 2000, "voltage": 230, "current": 8,
+        }],
+    })
+    assert runtime.entities["power"].values["value"] == 2.0
+    assert runtime.entities["voltage"].values["value"] == 0.23
+    assert runtime.entities["current"].values["value"] == 0.008

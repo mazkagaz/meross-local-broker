@@ -8,3 +8,14 @@ def test_energy_entity_module_is_registered():
     assert module is not None
     assert [entity.key for entity in module.entities] == [
         "power", "voltage", "current", "consumption"]
+
+
+def test_energy_v3_declares_optional_consumption():
+    from profile_engine.builtin import DEFAULT_ENTITY_MODULES
+
+    module = DEFAULT_ENTITY_MODULES.get("meross.energy", "3")
+    assert module is not None
+    consumption = next(
+        item for item in module.entities if item.key == "consumption")
+    assert consumption.optional is True
+    assert module.composes[0].candidates[0].range == "^2"

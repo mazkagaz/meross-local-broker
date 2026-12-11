@@ -98,9 +98,10 @@ modules:
             len(payload["engine"]["module_registry"]), 64)
         self.assertEqual(
             [item["name"] for item in payload["engine"]["modules"]],
-            ["meross.cover", "meross.cover", "meross.energy", "meross.garage",
-             "meross.hub", "meross.light", "meross.light",
-             "meross.thermostat", "meross.toggle"])
+            ["meross.cover", "meross.cover", "meross.energy",
+             "meross.energy", "meross.garage", "meross.hub",
+             "meross.light", "meross.light", "meross.thermostat",
+             "meross.toggle", "meross.toggle"])
         self.assertEqual(
             [item["name"] for item in payload["engine"]["capabilities"]],
             ["meross.cap.cover.config", "meross.cap.cover.config",
