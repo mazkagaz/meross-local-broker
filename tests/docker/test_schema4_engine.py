@@ -227,5 +227,27 @@ class Schema4EngineTest(unittest.TestCase):
         self.assertEqual(compiled.errors, [])
         self.assertIn("cover", compiled.entities)
 
+    def test_spec_aligned_light_module_owns_payloads_and_defaults(self):
+        data = {
+            "schema_version": 4,
+            "profile": {"id": "test.light.v3", "version": "1",
+                        "requires_engine": ">=3.3"},
+            "match": {"kind": "device", "type": ["msl610"],
+                      "abilities": {"all": ["Appliance.Control.Light",
+                                            "Appliance.Control.ToggleX"]}},
+            "entities": [{"key": "light", "platform": "light",
+                          "channel": 0}],
+            "modules": [{"name": "meross.light", "version": "3",
+                         "options": {}}],
+        }
+        compiled = compile_profile(ProfileMeta(
+            id="test.light.v3", version="1", source="test", digest=None,
+            requires_engine=">=3.3", data=data),
+            ["Appliance.Control.Light", "Appliance.Control.ToggleX"])
+        self.assertEqual(compiled.errors, [])
+        self.assertIn("Appliance.Control.Light", compiled.namespaces)
+        self.assertIn("Appliance.Control.ToggleX", compiled.namespaces)
+        self.assertEqual(compiled.entities["light"].platform, "light")
+
 if __name__ == "__main__":
     unittest.main()
