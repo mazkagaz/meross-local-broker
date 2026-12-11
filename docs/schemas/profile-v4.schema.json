@@ -421,6 +421,11 @@
       "type": "object",
       "additionalProperties": true,
       "properties": {
+        "x-allow-overlap": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Justification for overriding a capability-owned namespace."
+        },
         "methods": {
           "type": "array",
           "items": {

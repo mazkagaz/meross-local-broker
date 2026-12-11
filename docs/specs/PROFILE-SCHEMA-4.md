@@ -220,7 +220,16 @@ payloads:
 ```
 
 Un chevauchement avec `consumes.namespaces` d’une capability est une erreur,
-sauf `x-allow-overlap` documenté.
+sauf `x-allow-overlap` documenté. La justification est portée par le payload
+surchargé et doit être non vide :
+
+```yaml
+payloads:
+  Appliance.Control.Light:
+    x-allow-overlap: "variante firmware qui expose un schéma différent"
+    methods: [SET, SETACK, PUSH]
+    content: control
+```
 
 ## 9. Bloc `subdevices`
 

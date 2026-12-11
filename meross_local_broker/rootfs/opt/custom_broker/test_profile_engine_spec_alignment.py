@@ -81,3 +81,71 @@ def test_profile_payload_cannot_redeclare_capability_namespace():
         ])
     assert any("cannot be declared in profile payloads" in error
                for error in compiled.errors)
+
+
+def test_every_module_entity_exposes_defaults():
+    for module in DEFAULT_ENTITY_MODULES.manifest():
+        for entity in module["provides"]["entities"]:
+            assert isinstance(entity.get("defaults"), dict), (
+                module["name"], module["version"], entity["key"])
+
+
+def test_dormant_module_defaults_match_schema3_metadata():
+    modules = {
+        (item["name"], item["version"]): item
+        for item in DEFAULT_ENTITY_MODULES.manifest()
+    }
+    garage = modules[("meross.garage", "2")]["provides"]["entities"][0]
+    assert garage["defaults"] == {
+        "name": "Garage door", "device_class": "garage"}
+    hub = modules[("meross.hub", "2")]["provides"]["entities"][0]
+    assert hub["defaults"]["entity_category"] == "diagnostic"
+    thermostat = modules[("meross.thermostat", "2")]["provides"]["entities"][0]
+    assert thermostat["defaults"]["capabilities"]["min_temp"] == 5
+
+
+def test_documented_overlap_allows_profile_override():
+    data = yaml.safe_load(
+        (PROFILES / "mrs100_v4s.yaml").read_text(encoding="utf-8"))
+    data["payloads"] = {
+        "Appliance.RollerShutter.Position": {
+            "x-allow-overlap": "MRS100 firmware reports a signed position",
+            "methods": ["GETACK", "PUSH"],
+            "content": "control",
+            "fields": {"position": {"type": "integer"}},
+        },
+    }
+    compiled = compile_profile(ProfileMeta(
+        id="test.overlap-allowed", version="1", source="test", digest=None,
+        requires_engine=">=3.3", data=data), [
+            "Appliance.RollerShutter.State",
+            "Appliance.RollerShutter.Position",
+            "Appliance.RollerShutter.Config",
+            "Appliance.RollerShutter.Adjust", "Appliance.Control.Light",
+        ])
+    assert compiled.errors == []
+    position = compiled.namespaces["Appliance.RollerShutter.Position"]
+    assert position.fields["position"] == {"type": "integer"}
+
+
+def test_empty_overlap_justification_is_rejected():
+    data = yaml.safe_load(
+        (PROFILES / "mrs100_v4s.yaml").read_text(encoding="utf-8"))
+    data["payloads"] = {
+        "Appliance.RollerShutter.Position": {
+            "x-allow-overlap": "",
+            "methods": ["GETACK", "PUSH"],
+            "content": "control",
+            "fields": {},
+        },
+    }
+    compiled = compile_profile(ProfileMeta(
+        id="test.overlap-empty", version="1", source="test", digest=None,
+        requires_engine=">=3.3", data=data), [
+            "Appliance.RollerShutter.State",
+            "Appliance.RollerShutter.Position",
+            "Appliance.RollerShutter.Config",
+            "Appliance.RollerShutter.Adjust", "Appliance.Control.Light",
+        ])
+    assert any("non-empty x-allow-overlap" in error
+               for error in compiled.errors)

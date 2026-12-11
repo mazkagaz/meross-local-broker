@@ -71,9 +71,11 @@ def test_m3_family_builder_compiles_without_abilities():
         "match": {"type": ["msl610"]},
         "payloads": {
             "Appliance.Control.Light": {
+                "x-allow-overlap": "Legacy v4 fixture.",
                 "methods": ["SET", "SETACK", "PUSH"],
                 "content": "control", "fields": {}},
             "Appliance.Control.ToggleX": {
+                "x-allow-overlap": "Legacy v4 fixture.",
                 "methods": ["SET", "SETACK", "PUSH"],
                 "content": "control", "fields": {}},
         },
