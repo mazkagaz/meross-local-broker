@@ -268,7 +268,24 @@ jobs:
           python-version: "3.13"
 
       - name: Install the HA test client
-        run: python -m pip install --quiet aiohttp paho-mqtt==2.2.0 packaging==26.3
+        run: python -m pip install --quiet aiohttp paho-mqtt==2.2.0 packaging==26.3 pyyaml
+
+      - name: Check the real broker 2.2 catalog
+        env:
+          LEGACY_IMAGE: ghcr.io/mazkagaz/amd64-meross_local_broker:2.2.0
+        run: |
+          docker pull "$LEGACY_IMAGE"
+          docker run --rm --entrypoint python3 -e PYTHONPATH=/opt/custom_broker \
+            "$LEGACY_IMAGE" -c \
+            'from profiles import get_catalog; import json; print(json.dumps(get_catalog().payload()))' \
+            > legacy-catalog.json
+          docker run --rm --entrypoint python3 \
+            -v "$PWD/cloud-src:/cloud:ro" \
+            -v "$PWD/legacy-catalog.json:/catalog.json:ro" \
+            -v "$PWD/tests/docker/test_legacy_broker.py:/test.py:ro" \
+            -e PYTHONPATH=/cloud/custom_components \
+            ghcr.io/home-assistant/home-assistant:stable \
+            /test.py /catalog.json /cloud
 
       - name: Run the Docker end-to-end test
         env:
