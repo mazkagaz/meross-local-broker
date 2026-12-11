@@ -1,18 +1,18 @@
 # Shared profile engine — provenance
 
 Source: `mazkagaz/meross-local-cloud`, `custom_components/meross_local_cloud/profiles/`.
-Pinned commit: `7e16396daef31607a1e1d4d5eca806c305f99e75`.
+Pinned commit: `c31463026cd4d4571637ec2650fb98702936f3dc`.
 
 These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not edit them here; update the integration, then re-run the sync tool.
 
 | File                   | SHA-256                                                            |
 | ---------------------- | ------------------------------------------------------------------ |
-| `builtin.py`           | `8e2267a48ac36d8e6c9a8d5ae13b91caec5aff29d0dcae746d1ce30b3e438a8b` |
+| `builtin.py`           | `afb9dbe410e678a80ba52499c60b2aa3e54e5e05bc8e73d016ee44d43fdfe4a1` |
 | `capabilities.py`      | `1e78f78e514904ef95248959ba64bd643432461d1f953fd9579316464bde16b4` |
 | `compiler.py`          | `d0a9a266fc4396ba451e69abae8948382b554016296191a192204f7848285c60` |
-| `compiler_v4.py`       | `339dafd17935a6efce2f73232784b1335fee302b9535d244fd3588005625c5c5` |
+| `compiler_v4.py`       | `9c7679d7d9a15f3078a8717dd49d9c5a4101cef2c7dac7938326906a956d619b` |
 | `entity_plan.py`       | `75909fc663e3234ee5242234201b1de9ca38307015cd7b8ca59a3a676d728cd0` |
-| `entity_modules.py`    | `5b143c6859e5bcb23509b9e32e104953539d37be3c3506279ce7512b2822a252` |
+| `entity_modules.py`    | `328df0779fd13ca47c82715b202300d6b8d9a1d86e0180a18439e39d80f5c01e` |
 | `energy_caps.py`       | `7c0b23efd6e3fde368db1376a041fadf73fb87f91942e336d296b6e5c389e5dc` |
 | `energy_entity.py`     | `cb6432e49f253e7f2d2b8a8722006ec0330fad60c90c056078a0d5d7f4ec72d5` |
 | `family_helpers.py`    | `77316cd87c8dc13c4b322183b64cc365ff31f4ce6985273e19f2e644a7f0ac7c` |
@@ -23,9 +23,9 @@ These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not e
 | `hub_caps.py`          | `94c8b8b5423b0e4eebeb79d1eaa50df460a03ccaf0a305dcab151d7e27863c18` |
 | `light_entity.py`      | `eeed697d9c9b7c186175ce84dad5d93423e821ea0274df82a18d53096b0ffbad` |
 | `cover_entity.py`      | `204d729b523b7a32c1e91f51566d059084174f3224dd40e6b1c6f71f333596e4` |
-| `thermostat_entity.py` | `322781416656134826b932afad887536de3ddef9d0c34b8aa2384d643969a8d8` |
-| `garage_entity.py`     | `651a5afa39ff84170d0cbd671879788e6bf57b3182f93827f0326a3809a09df8` |
-| `hub_entity.py`        | `e61fbc255310812e4a962bea4026a475c72216cb785bb9a123f157855886863f` |
+| `thermostat_entity.py` | `d76fc5b4d62d0a4189cdfc2583f571c0d7a438c2bbfc8471f5675583a0057fe6` |
+| `garage_entity.py`     | `fa7c5c8114cef3f9b763792b4e3d58c9af756a7db15483d5ec6a027a7e0f295d` |
+| `hub_entity.py`        | `6bdc43ecd87d451947043af0a6d1110cae101a2c152179956c8300fb6d7cf79a` |
 | `constants.py`         | `1a5fe626f4a70fd5d87bbaa227864e33d87c85d189aa24e74a0eca6485cfbfe3` |
 | `cover.py`             | `d3e24972f5924f1841a05082c5773d390fbeeee1deb20cec78102d48ed11263c` |
 | `energy.py`            | `63d56b7a6f9861f8ebc279446f52e8d0017741d455ce24781bbd8be3ac7e8908` |

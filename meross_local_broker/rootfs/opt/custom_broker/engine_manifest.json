@@ -2083,8 +2083,8 @@
   ],
   "capability_fingerprint": "8a73e56cdfa495d4a897e949bea37b78ba2bb43db5dfc7bf4419d7790067af54",
   "engine": "3.3.0",
-  "module_fingerprint": "46b5c05cab4c1c5456122930a2f9778c712a7a18ac2652271f871b66529eaefe",
-  "module_registry": "46b5c05cab4c1c5456122930a2f9778c712a7a18ac2652271f871b66529eaefe",
+  "module_fingerprint": "0efe9665296e5d4019c5cd058cbed8f9c79fe0760f1d84e39f00ea7ef8cf5a8b",
+  "module_registry": "0efe9665296e5d4019c5cd058cbed8f9c79fe0760f1d84e39f00ea7ef8cf5a8b",
   "modules": [
     {
       "composes": [
@@ -2257,6 +2257,26 @@
         {
           "candidates": [
             {
+              "name": "meross.cap.garage.door",
+              "priority": 10,
+              "range": "^2"
+            }
+          ],
+          "group": "door"
+        }
+      ],
+      "contract_hash": "d6be5ad7197c2a4570b7c6556dd49ce9e98b02dee7cb6f9bcbdb686bef4b2524",
+      "min_engine": ">=3.3",
+      "name": "meross.garage",
+      "provides": ["door"],
+      "quirks": [],
+      "version": "3"
+    },
+    {
+      "composes": [
+        {
+          "candidates": [
+            {
               "name": "meross.cap.hub.online",
               "priority": 10,
               "range": "^1"
@@ -2271,6 +2291,26 @@
       "provides": ["online"],
       "quirks": [],
       "version": "2"
+    },
+    {
+      "composes": [
+        {
+          "candidates": [
+            {
+              "name": "meross.cap.hub.online",
+              "priority": 10,
+              "range": "^2"
+            }
+          ],
+          "group": "online"
+        }
+      ],
+      "contract_hash": "99289e568188c0a447d79c5fd80daf7a22dbf7749fec0440a33b640e56eb7835",
+      "min_engine": ">=3.3",
+      "name": "meross.hub",
+      "provides": ["online"],
+      "quirks": [],
+      "version": "3"
     },
     {
       "composes": [
@@ -2361,6 +2401,36 @@
       "provides": ["climate"],
       "quirks": [],
       "version": "2"
+    },
+    {
+      "composes": [
+        {
+          "candidates": [
+            {
+              "name": "meross.cap.thermostat.mode",
+              "priority": 10,
+              "range": "^2"
+            }
+          ],
+          "group": "mode"
+        },
+        {
+          "candidates": [
+            {
+              "name": "meross.cap.thermostat.schedule",
+              "priority": 10,
+              "range": "^2"
+            }
+          ],
+          "group": "schedule"
+        }
+      ],
+      "contract_hash": "f300285b70c54b9de5ded1a20a4542b19750d608a1d179073b99081599217111",
+      "min_engine": ">=3.3",
+      "name": "meross.thermostat",
+      "provides": ["climate"],
+      "quirks": [],
+      "version": "3"
     },
     {
       "composes": [

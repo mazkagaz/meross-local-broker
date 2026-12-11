@@ -9,6 +9,7 @@ from profile_engine import DeviceRuntime, ProfileMeta, compile_profile
 from profile_engine.builtin import DEFAULT_CAPABILITIES, DEFAULT_ENTITY_MODULES
 
 PROFILES = Path(__file__).with_name("device_profiles")
+M3_PROFILES = (Path(__file__).resolve().parents[4] / "tests" / "fixtures" / "m3")
 
 
 def _compile(name, abilities):
@@ -326,3 +327,50 @@ def test_mss305_v3_electricityx_runtime():
     assert runtime.entities["power"].values["value"] == 2.0
     assert runtime.entities["voltage"].values["value"] == 0.23
     assert runtime.entities["current"].values["value"] == 0.008
+
+
+def _compile_versions(name, versions, abilities):
+    root = M3_PROFILES if name.startswith(("mts", "garage_v4", "msh")) else PROFILES
+    data = yaml.safe_load((root / name).read_text(encoding="utf-8"))
+    data["modules"] = [
+        {**module, "version": versions.get(module["name"], module["version"])}
+        for module in data["modules"]
+    ]
+    return compile_profile(ProfileMeta(
+        id=data["profile"]["id"], version=data["profile"]["version"],
+        source="test", digest=None, requires_engine=">=3.3", data=data),
+        abilities)
+
+
+def test_thermostat_v3_matches_the_v2_modules():
+    abilities = ["Appliance.Control.Thermostat.Mode"]
+    for name in ("mts200_v4.yaml", "mts300_v4.yaml"):
+        v2 = _compile_versions(name, {}, abilities)
+        v3 = _compile_versions(name, {"meross.thermostat": "3"}, abilities)
+        assert v3.errors == []
+        assert _normalized(v2) == _normalized(v3)
+        assert v3.entities["climate"].commands[
+            "set_temperature"].value_scale in (10.0, 100.0)
+
+
+def test_garage_v3_matches_the_v2_module():
+    abilities = ["Appliance.GarageDoor.State"]
+    v2 = _compile_versions("garage_v4.yaml", {}, abilities)
+    v3 = _compile_versions(
+        "garage_v4.yaml", {"meross.garage": "3"}, abilities)
+    assert v3.errors == []
+    assert _normalized(v2) == _normalized(v3)
+    runtime = DeviceRuntime("u1", v3)
+    runtime.dispatch("Appliance.GarageDoor.State", "PUSH", {
+        "state": {"channel": 0, "open": 1}})
+    assert runtime.entities["door"].values["open"] == 1
+
+
+def test_hub_v3_matches_v2_and_keeps_subdevices():
+    abilities = ["Appliance.System.Online"]
+    v2 = _compile_versions("msh300_v4.yaml", {}, abilities)
+    v3 = _compile_versions("msh300_v4.yaml", {"meross.hub": "3"}, abilities)
+    assert v3.errors == []
+    assert _normalized(v2) == _normalized(v3)
+    assert len(v3.subdevices) == len(v2.subdevices) == 7
+    assert "online" in v3.plans
