@@ -41,9 +41,6 @@ RUN set -e; \
   && apt-get clean \
   && rm -rf /var/lib/apt/lists/*
 
-COPY rootfs/opt/custom_broker/requirements.lock /tmp/requirements.lock
-RUN python3 -m pip wheel --require-hashes --wheel-dir /wheels -r /tmp/requirements.lock
-
 # Pin every source by commit; tags are mutable.
 RUN set -e; \
   git clone https://github.com/eclipse-mosquitto/mosquitto.git /tmp/mosquitto; \
@@ -142,11 +139,9 @@ RUN set -e; \
   && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /out/ /
-COPY --from=builder /wheels /wheels
 COPY rootfs/opt/custom_broker/requirements.lock /tmp/requirements.lock
-RUN python3 -m pip install --require-hashes --no-index --find-links /wheels \
-  -r /tmp/requirements.lock \
-  && rm -rf /wheels /tmp/requirements.lock \
+RUN python3 -m pip install --require-hashes -r /tmp/requirements.lock \
+  && rm -f /tmp/requirements.lock \
   && echo /usr/local/lib > /etc/ld.so.conf.d/local.conf \
   && ldconfig
 
