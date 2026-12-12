@@ -38,3 +38,9 @@ def test_container_builds_and_uses_a_hash_locked_wheelhouse():
     assert "COPY --from=builder /wheels /wheels" in dockerfile
     assert "--no-index --find-links /wheels" in dockerfile
 
+
+def test_published_images_require_a_signature_check():
+    builder = (ROOT / ".github/workflows/builder.yaml").read_text(encoding="utf-8")
+    assert "cosign verify" in builder
+    assert "Verify the image signature" in builder
+
