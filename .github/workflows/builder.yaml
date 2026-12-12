@@ -18,7 +18,7 @@ on:
 
 permissions:
   contents: read
-  packages: write
+  packages: read
 
 concurrency:
   group: builder-${{ github.ref }}
@@ -164,5 +164,5 @@ jobs:
             BUILD_FROM=ghcr.io/home-assistant/${{ matrix.arch }}-base-debian:trixie@${{ matrix.arch == 'amd64' && env.BASE_DIGEST_AMD64 || env.BASE_DIGEST_AARCH64 }}
           context: meross_local_broker
           push: ${{ github.event_name == 'push' }}
-          cosign: "false"
+          cosign: "true"
           container-registry-password: ${{ secrets.GITHUB_TOKEN }}

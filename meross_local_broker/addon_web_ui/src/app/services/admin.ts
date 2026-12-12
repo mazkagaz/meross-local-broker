@@ -104,9 +104,7 @@ export class AdminService {
     var headers = new HttpHeaders();
     headers.append('Content-Type', 'application/json; charset=utf-8');
     const params: string[] = [];
-    if (redacted) {
-      params.push('redacted=1');
-    }
+    params.push(redacted ? 'redacted=1' : 'redacted=0');
     if (full) {
       params.push('full=1');
     }

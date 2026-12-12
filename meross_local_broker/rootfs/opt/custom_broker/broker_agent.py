@@ -9,6 +9,8 @@ import logging
 import os
 import re
 import ssl
+
+from mqtt_tls import build_context
 import time
 import uuid
 from threading import RLock, Thread
@@ -154,10 +156,7 @@ class Broker:
             protocol=mqtt.MQTTv311, transport="tcp")
         self.c.username_pw_set(username=self.username, password=self.password)
 
-        context = ssl.create_default_context(cafile=self.cert_ca)
-        context.check_hostname = False
-        context.verify_mode = ssl.CERT_REQUIRED
-        self.c.tls_set_context(context)
+        self.c.tls_set_context(build_context(self.cert_ca))
 
         self.c.on_connect = self._on_connect
         self.c.on_disconnect = self._on_disconnect
