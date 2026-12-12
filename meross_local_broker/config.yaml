@@ -29,15 +29,22 @@ homeassistant: "1.0.0"
 # Home Assistant snapshots. Keep it local to the installation.
 backup_exclude:
   - "agent.secret"
+  - "admin.secret"
+  - "database.db"
+  - "database.db-wal"
+  - "database.db-shm"
+  - "mqtt"
+  - "profile_signing.key"
+  - "log_redaction.key"
 options:
   reinit_db: false
   advertise: true
   debug_mode: false
   device_timezone: ""
-  mqtt_integrity_mode: "observe"
-  mqtt_integrity_enforce: false
-  restrict_agent_writes: false
-  mqtt_auth_rate_limit: false
+  mqtt_integrity_mode: "enforce"
+  mqtt_integrity_enforce: true
+  restrict_agent_writes: true
+  mqtt_auth_rate_limit: true
 schema:
   reinit_db: "bool"
   advertise: "bool"

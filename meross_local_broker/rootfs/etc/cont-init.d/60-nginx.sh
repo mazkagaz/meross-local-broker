@@ -37,8 +37,18 @@ if [[ $admin_cidr = "" ]]; then
     admin_cidr="127.0.0.1"
 fi
 
+# Per-installation admin secret. It is injected by nginx and exported to the API.
+if [[ ! -s /data/admin.secret ]]; then
+    python3 -c "import sys; sys.path.insert(0, '/opt/custom_broker'); import admin_secret; admin_secret.ensure()"
+fi
+chown meross:www-data /data/admin.secret
+chmod 640 /data/admin.secret
+admin_secret_value=$(cat /data/admin.secret)
+
 bashio::log.info "Substituting ingress_entry with ${ingress_entry}"
 sed -i "s#%%ingress_entry%%#${ingress_entry}#g" /etc/nginx/ingress.conf
+# Escape is unnecessary for a URL-safe token; inject it before nginx starts.
+sed -i "s#%%admin_secret%%#${admin_secret_value}#g" /etc/nginx/ingress.conf
 
 bashio::log.info "Substituting interface with ${ingress_interface}"
 sed -i "s/%%ingress_interface%%/${ingress_interface}/g" /etc/nginx/ingress.conf

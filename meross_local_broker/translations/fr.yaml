@@ -1,16 +1,15 @@
 configuration:
   mqtt_integrity_enforce:
-    name: "EXPÉRIMENTAL — Forcer l'intégrité MQTT"
+    name: "Forcer l'intégrité MQTT"
     description: >-
-      TEST UNIQUEMENT. Rejette les messages d'appareil dont la signature est
-      absente ou invalide, dont l'horodatage est périmé ou qui sont rejoués.
-      Cela peut faire disparaître des appareils ou les rendre injoignables.
-      N'activez cette option que si le maintainer vous demande explicitement
+      Rejette les messages d'appareil dont la signature est absente ou invalide,
+      dont l'horodatage est périmé ou qui sont rejoués. Activé par défaut.
+      Désactivez uniquement si le maintainer vous demande explicitement
       de la tester.
   restrict_agent_writes:
-    name: "EXPÉRIMENTAL — Bloquer les writes appareil vers /_agent"
+    name: "Bloquer les writes appareil vers /_agent"
     description: >-
-      TEST UNIQUEMENT. Empêche les appareils de publier sur le topic partagé
-      /_agent. Certains firmwares peuvent en dépendre et perdre le contact ou
-      leurs métadonnées de profil. N'activez cette option que si le maintainer
+      Empêche les appareils de publier sur le topic partagé /_agent. Activé par
+      défaut. Certains firmwares peuvent en dépendre et perdre le contact ou
+      leurs métadonnées de profil. Désactivez uniquement si le maintainer
       vous demande explicitement de la tester.

@@ -21,6 +21,7 @@ from model.enums import BridgeStatus, EventType
 from time_utils import utcnow
 import json
 import random
+import secrets
 
 
 l = get_logger(__name__)
@@ -66,6 +67,14 @@ class DbHelper:
             self._s.add(u)
             self._s.commit()
         return u
+
+    def rotate_mqtt_key(self, user: User) -> str:
+        """Replace the user MQTT key; paired devices must be re-provisioned."""
+        new_key = secrets.token_hex(16)
+        user.mqtt_key = new_key
+        self._s.add(user)
+        self._s.commit()
+        return new_key
 
     def set_user_password_hash(self, user: User, hashed_password: str) -> None:
         user.password = hashed_password

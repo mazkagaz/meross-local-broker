@@ -262,6 +262,7 @@ for _ in $(seq 1 30); do
     if ACCOUNT=$(curl -fsS --max-time 10 \
         -X PUT http://127.0.0.1:2003/_admin_/configuration \
         -H 'Content-Type: application/json' \
+        -H 'X-Requested-With: XMLHttpRequest' \
         -d '{"email":"local-user","password":"secret"}'); then
         break
     fi
@@ -398,7 +399,8 @@ fi
 # An export must never leave an active capture in the ZIP; the API auto-stops
 # it even if the UI races Stop and Download.
 CAPTURE_ZIP="$WORK/capture.zip"
-curl -fsS -X POST http://127.0.0.1:2003/_admin_/tuning/capture/start     -H 'Content-Type: application/json'     -d '{"type":"mrs100","scope":"all"}' >/dev/null
+curl -fsS -X POST http://127.0.0.1:2003/_admin_/tuning/capture/start     -H 'Content-Type: application/json' \
+        -H 'X-Requested-With: XMLHttpRequest'     -d '{"type":"mrs100","scope":"all"}' >/dev/null
 curl -fsS http://127.0.0.1:2003/_admin_/tuning/capture/export -o "$CAPTURE_ZIP"
 python3 - "$CAPTURE_ZIP" <<'PYCHECK'
 import json
@@ -564,6 +566,7 @@ echo "$DEVICES" | grep -q '"onlineStatus":1' \
 # the narrow set of topics it needs, and wildcard capture records those frames.
 curl -fsS -X POST http://127.0.0.1:2003/_admin_/tuning/capture/start \
     -H 'Content-Type: application/json' \
+        -H 'X-Requested-With: XMLHttpRequest' \
     -d '{"type":"mrs100","scope":"wildcard"}' >/dev/null
 
 # Raw frames bypass the profile catalog: the simulator must answer an
@@ -571,6 +574,7 @@ curl -fsS -X POST http://127.0.0.1:2003/_admin_/tuning/capture/start \
 RAW=$(curl -fsS -X POST \
     "http://127.0.0.1:2003/_admin_/tuning/devices/90000000000000000000000000000001/raw" \
     -H 'Content-Type: application/json' \
+        -H 'X-Requested-With: XMLHttpRequest' \
     -d '{"namespace":"Appliance.RollerShutter.Config","method":"GET",
          "from":"/app/1-e2e/subscribe",
          "to":"/appliance/90000000000000000000000000000001/subscribe",
@@ -583,6 +587,7 @@ sleep 3
 RAW_AGENT=$(curl -fsS -X POST \
     "http://127.0.0.1:2003/_admin_/tuning/devices/90000000000000000000000000000001/raw" \
     -H 'Content-Type: application/json' \
+        -H 'X-Requested-With: XMLHttpRequest' \
     -d '{"namespace":"Appliance.System.All","method":"GET",
          "from":"/_agent","timeout_ms":3000}')
 echo "$RAW_AGENT" | jq -e '.ok == true and .raw == true' >/dev/null \
@@ -699,6 +704,7 @@ fi
 # reconnect without an authentication loop.
 AGENT_LINES_BEFORE=$(docker exec "$BROKER" sh -c "wc -l < $AGENT_LOG")
 ROTATE=$(curl -fsS -X POST \
+    -H 'X-Requested-With: XMLHttpRequest' \
     http://127.0.0.1:2003/_admin_/agent/rotate-secret)
 echo "$ROTATE" | jq -e '.ok == true' >/dev/null \
     || { echo "agent secret rotation failed: $ROTATE" >&2; exit 1; }

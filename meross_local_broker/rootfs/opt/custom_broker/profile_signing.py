@@ -33,20 +33,24 @@ def ensure_keypair(key_path: Optional[str] = None,
                    pub_path: Optional[str] = None) -> bool:
     key_path = key_path or KEY_PATH
     pub_path = pub_path or PUB_PATH
-    if os.path.exists(key_path) and os.path.exists(pub_path):
+    has_key = os.path.exists(key_path)
+    if has_key and os.path.exists(pub_path):
         return True
     directory = os.path.dirname(key_path) or "."
     if not os.path.isdir(directory):
         _LOG.debug("Signing key directory %s is missing", directory)
         return False
     try:
-        _run(["openssl", "genpkey", "-algorithm", "ED25519",
-              "-out", key_path])
-        os.chmod(key_path, 0o600)
+        if not has_key:
+            _run(["openssl", "genpkey", "-algorithm", "ED25519",
+                  "-out", key_path])
+            os.chmod(key_path, 0o600)
+            _LOG.info("Generated profile signing key %s", key_path)
+        # Derive a missing public key from the existing private key instead
+        # of replacing the private key and invalidating pinned fingerprints.
         _run(["openssl", "pkey", "-in", key_path,
               "-pubout", "-out", pub_path])
         os.chmod(pub_path, 0o644)
-        _LOG.info("Generated profile signing key %s", key_path)
         return True
     except Exception as ex:  # noqa: BLE001 - signing is best effort
         _LOG.error("Unable to generate the profile signing key: %s", ex)
@@ -68,12 +72,12 @@ def public_key_fingerprint(pub_path: Optional[str] = None) -> Optional[str]:
 
 
 def sign(data: bytes, key_path: Optional[str] = None,
-         pub_path: Optional[str] = None) -> Optional[str]:
-    """Return the base64 Ed25519 signature of data, or None if unavailable."""
+         pub_path: Optional[str] = None) -> str:
+    """Return the base64 Ed25519 signature of data, or raise if unavailable."""
     key_path = key_path or KEY_PATH
     pub_path = pub_path or PUB_PATH
     if not ensure_keypair(key_path, pub_path):
-        return None
+        raise RuntimeError("profile signing key is unavailable")
     path = None
     try:
         with tempfile.NamedTemporaryFile(delete=False) as handle:
@@ -82,9 +86,9 @@ def sign(data: bytes, key_path: Optional[str] = None,
         result = _run(["openssl", "pkeyutl", "-sign", "-rawin",
                        "-inkey", key_path, "-in", path])
         return base64.b64encode(result.stdout).decode("ascii")
-    except Exception as ex:  # noqa: BLE001 - signing is best effort
+    except Exception as ex:  # noqa: BLE001 - signing is mandatory
         _LOG.error("Unable to sign the profile catalog: %s", ex)
-        return None
+        raise RuntimeError("profile catalog signing failed") from ex
     finally:
         if path:
             try:

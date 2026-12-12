@@ -42,6 +42,11 @@ def minimal(profile_id, version="1", **overrides):
 
 
 class ProfileCatalogTest(unittest.TestCase):
+    def setUp(self):
+        patcher = patch("profiles.sign", return_value="test-signature")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_bundled_catalog_is_valid_and_stable(self):
         first = ProfileCatalog(str(PROFILES))
         second = ProfileCatalog(str(PROFILES))
@@ -328,6 +333,11 @@ modules:
 
 
 class ProfileOverrideTest(unittest.TestCase):
+    def setUp(self):
+        patcher = patch("profiles.sign", return_value="test-signature")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def prepare(self, bundled, overrides):
         base = bundled / "schema.json"
         shutil.copy(PROFILES / "schema.json", base)

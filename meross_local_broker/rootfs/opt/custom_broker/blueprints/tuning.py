@@ -9,6 +9,8 @@ from pathlib import Path
 
 from flask import Blueprint, jsonify, request, send_file
 
+import admin_secret
+
 from capture import DEFAULT_DURATION_S, DEFAULT_MAX_BYTES, get_capture_manager
 from tuning import (
     TuningConflict,
@@ -22,13 +24,15 @@ from tuning import (
 
 tuning_blueprint = Blueprint("tuning", __name__)
 _ADMIN_AUTH_HEADER = "X-Admin-Auth"
-_ADMIN_AUTH_VALUE = "local-ingress"
-
 
 @tuning_blueprint.before_request
 def _check_admin_auth():
-    if request.headers.get(_ADMIN_AUTH_HEADER) != _ADMIN_AUTH_VALUE:
+    expected = admin_secret.current()
+    if not expected or request.headers.get(_ADMIN_AUTH_HEADER) != expected:
         return jsonify({"error": "admin authentication required"}), 403
+    if (request.method in ("POST", "PUT", "PATCH", "DELETE")
+            and request.headers.get("X-Requested-With") != "XMLHttpRequest"):
+        return jsonify({"error": "missing request marker"}), 403
     return None
 
 

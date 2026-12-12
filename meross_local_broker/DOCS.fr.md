@@ -54,7 +54,7 @@ n'est publié : `debug_mode` ne fait qu'activer les journaux détaillés.
 - **`device_timezone`** (vide) : fuseau IANA poussé aux appareils (voir
   ci-dessous).
 - **`debug_mode`** (`false`) : journaux détaillés (niveau `DEBUG`).
-- **`mqtt_integrity_mode`** (`observe`) : contrôle de chaque publication
+- **`mqtt_integrity_mode`** (`enforce`) : contrôle de chaque publication
   d'appareil :
 
   - signature `md5(messageId + mqttKey + timestamp)` ;
@@ -64,14 +64,14 @@ n'est publié : `debug_mode` ne fait qu'activer les journaux détaillés.
   `observe` journalise les écarts et laisse passer le message ; `enforce` le
   rejette. Laisser `observe` au moins une version avant d'activer `enforce`.
 
-- **`mqtt_auth_rate_limit`** (`false`) : limite les échecs de connexion MQTT
+- **`mqtt_auth_rate_limit`** (`true`) : limite les échecs de connexion MQTT
   répétés pour les comptes custom et app. Les connexions d'appareils
   (`fmware:`) en sont toujours exemptées, pour qu'une ancienne clé ne puisse
   pas bloquer une prise.
-- **`mqtt_integrity_enforce`** (`false`, expérimental) : mêmes contrôles
+- **`mqtt_integrity_enforce`** (`true`) : mêmes contrôles
   d'intégrité que `enforce`, sous forme de toggle. Test uniquement : peut faire
   disparaître des appareils ou les rendre injoignables.
-- **`restrict_agent_writes`** (`false`, expérimental) : bloque les écritures
+- **`restrict_agent_writes`** (`true`) : bloque les écritures
   des appareils sur `/_agent`. Test uniquement : certains firmwares peuvent en
   dépendre.
 
@@ -79,10 +79,12 @@ Chaque appareil MQTT est limité à ses propres topics
 (`/appliance/<uuid>/publish` et `/appliance/<uuid>/subscribe`) ; un compte
 applicatif ne peut publier que vers les appareils qu'il possède.
 
-L'API admin/tuning n'est accessible qu'à travers nginx. nginx injecte
-`X-Admin-Auth: local-ingress` et l'API Python refuse les requêtes sans cet
-en-tête, y compris les appels directs sur la loopback. Les workers nginx
-tournent en `www-data` ; les services arrêtent leurs processus avec `TERM`.
+L'API admin/tuning n'est accessible qu'à travers nginx. Un secret aléatoire
+`/data/admin.secret` est généré par installation ; nginx l'injecte dans
+`X-Admin-Auth` et l'API Python refuse les requêtes sans cet en-tête. Les requêtes
+mutantes exigent aussi `X-Requested-With: XMLHttpRequest` pour bloquer le CSRF
+par formulaire cross-origin. Les workers nginx tournent en `www-data` ; les
+services arrêtent leurs processus avec `TERM`.
 
 ## Option `device_timezone`
 

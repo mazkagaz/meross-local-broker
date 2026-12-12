@@ -22,11 +22,13 @@ def assert_contract(name, data):
 
 class HttpApiCompatibilityTest(unittest.TestCase):
     INGRESS = {'X-Ingress-Path': '/api/hassio_ingress/test',
-               'X-Admin-Auth': 'local-ingress'}
+               'X-Admin-Auth': 'local-ingress',
+               'X-Requested-With': 'XMLHttpRequest'}
 
     @classmethod
     def setUpClass(cls):
         # Rebind before importing the API, whose import initializes the database.
+        os.environ['ADMIN_AUTH_SECRET'] = 'local-ingress'
         # Never open or modify the configured /data database during these tests.
         import database
         from sqlalchemy import create_engine
@@ -60,6 +62,7 @@ class HttpApiCompatibilityTest(unittest.TestCase):
         self.mqtt_key = self.user.mqtt_key
         self.client = self.app.test_client()
         self.client.environ_base['HTTP_X_ADMIN_AUTH'] = 'local-ingress'
+        self.client.environ_base['HTTP_X_REQUESTED_WITH'] = 'XMLHttpRequest'
         from rate_limit import login_rate_limiter
         login_rate_limiter.reset()
         from blueprints.devs import mqtt_login_rate_limiter
@@ -358,6 +361,34 @@ class HttpApiCompatibilityTest(unittest.TestCase):
         response = client.post('/_admin_/agent/rotate-secret')
         self.assertEqual(response.status_code, 403)
 
+    def test_admin_rejects_unsafe_requests_without_the_xhr_marker(self):
+        client = self.app.test_client()
+        client.environ_base['HTTP_X_ADMIN_AUTH'] = 'local-ingress'
+        response = client.post('/_admin_/agent/rotate-secret')
+        self.assertEqual(response.status_code, 403)
+        response = client.get('/_admin_/devices')
+        self.assertEqual(response.status_code, 200)
+
+    def test_admin_can_rotate_the_user_mqtt_key(self):
+        from db_helper import dbhelper
+        before = dbhelper.get_user_by_id(int(self.user_id)).mqtt_key
+        response = self.client.post(
+            f'/_admin_/users/{self.user_id}/rotate-mqtt-key',
+            json={"confirm": "ROTATE"}, headers=self.INGRESS)
+        self.assertEqual(response.status_code, 200)
+        result = response.get_json()
+        self.assertNotEqual(result["mqtt_key"], before)
+        self.assertEqual(
+            dbhelper.get_user_by_id(int(self.user_id)).mqtt_key,
+            result["mqtt_key"])
+        self.assertIn("paired again", result["warning"])
+
+    def test_mqtt_key_rotation_requires_explicit_confirmation(self):
+        response = self.client.post(
+            f'/_admin_/users/{self.user_id}/rotate-mqtt-key',
+            json={"confirm": "no"}, headers=self.INGRESS)
+        self.assertEqual(response.status_code, 400)
+
     def test_admin_can_rotate_agent_secret(self):
         with patch('blueprints.admin.rotate_auth') as rotate, \
                 patch('blueprints.admin.service_manager.stop_service',
@@ -473,10 +504,17 @@ class HttpApiCompatibilityTest(unittest.TestCase):
         assert_contract('profiles_rev.json', result)
 
     def test_profiles_catalog_is_served(self):
+        import profile_signing
+
         token = self.sign_in().get_json()['data']['token']
-        response = self.client.post(
-            '/v1/Device/profiles', json=self.envelope({}),
-            headers={'Authorization': f'Basic {token}'})
+        with tempfile.TemporaryDirectory() as directory:
+            key = str(Path(directory) / "signing.key")
+            pub = str(Path(directory) / "signing.pub")
+            with patch.multiple(
+                    profile_signing, KEY_PATH=key, PUB_PATH=pub):
+                response = self.client.post(
+                    '/v1/Device/profiles', json=self.envelope({}),
+                    headers={'Authorization': f'Basic {token}'})
         result = response.get_json()['data']
         self.assertEqual(response.get_json()['apiStatus'], 0)
         ids = sorted(item['id'] for item in result['profiles'])

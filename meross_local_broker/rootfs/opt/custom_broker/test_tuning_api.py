@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import tempfile
 import unittest
 import zipfile
@@ -20,6 +21,8 @@ from capture import CaptureManager
 from compat import OnlineStatus
 from profiles import ProfileCatalog
 from tuning import TuningStore
+
+os.environ.setdefault("ADMIN_AUTH_SECRET", "local-ingress")
 
 PROFILES = Path(__file__).with_name("device_profiles")
 DEVICE_UUID = "0123456789abcdef0123456789abcdef"
@@ -82,6 +85,7 @@ class TuningApiTest(unittest.TestCase):
         self.app.register_blueprint(blueprint, url_prefix="/_admin_")
         self.client = self.app.test_client()
         self.client.environ_base['HTTP_X_ADMIN_AUTH'] = 'local-ingress'
+        self.client.environ_base['HTTP_X_REQUESTED_WITH'] = 'XMLHttpRequest'
 
     def _yaml(self, profile_id="meross.mod"):
         return self.store.get_profile(profile_id)["bundled_yaml"] + \
