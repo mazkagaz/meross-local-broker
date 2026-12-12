@@ -16,8 +16,8 @@
     {
       "source": "meross_local_broker/DOCS.fr.md",
       "translation": "meross_local_broker/DOCS.md",
-      "source_sha256": "fd20279f42cf259fbe8871198f03f13047d16a11c845add28cae530002877ee8",
-      "translation_sha256": "bacd2ff292ba5c476d6525556e1d90a35e9461d9b1ae55694e3db2ede6235e34"
+      "source_sha256": "75a487a5feccef443d343d73bc6da7ed27456b0d19aed29d6d8eb7bfc792f7c9",
+      "translation_sha256": "badb1b56237fde7a129b1b11ff82d8c71e0e659317ee0e21114e162e6dc63f7c"
     },
     {
       "source": "docs/guides/DEVICE-TUNING.fr.md",
