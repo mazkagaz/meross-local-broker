@@ -145,7 +145,7 @@ COPY --from=builder /out/ /
 COPY --from=builder /wheels /wheels
 COPY rootfs/opt/custom_broker/requirements.lock /tmp/requirements.lock
 RUN python3 -m pip install --require-hashes --no-index --find-links /wheels \
-  --ignore-installed packaging -r /tmp/requirements.lock \
+  -r /tmp/requirements.lock \
   && rm -rf /wheels /tmp/requirements.lock \
   && echo /usr/local/lib > /etc/ld.so.conf.d/local.conf \
   && ldconfig
