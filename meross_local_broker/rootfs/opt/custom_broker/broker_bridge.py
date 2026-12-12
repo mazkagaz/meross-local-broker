@@ -4,6 +4,8 @@ import datetime
 import json
 from logger import get_logger
 import ssl
+
+from mqtt_tls import build_context
 from _md5 import md5
 import paho.mqtt.client as mqtt
 from threading import RLock
@@ -46,10 +48,7 @@ class BrokerDeviceBridge:
             protocol=mqtt.MQTTv311, transport="tcp")
         self._c.username_pw_set(username=self._username, password=self._password)
 
-        context = ssl.create_default_context()
-        context.check_hostname = False
-        context.verify_mode = ssl.CERT_REQUIRED
-        self._c.tls_set_context(context)
+        self._c.tls_set_context(build_context())
 
         self._c.on_connect = self._on_connect
         self._c.on_disconnect = self._on_disconnect

@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import json
 import ssl
+
+from mqtt_tls import build_context
 import threading
 import time
 from typing import Callable, Optional
@@ -95,10 +97,7 @@ class WildcardCapture:
             client = self.client_factory(f"capture-{suffix}")
             client.username_pw_set(username=self.username, password=self.password)
             if self.cert_ca:
-                context = ssl.create_default_context(cafile=self.cert_ca)
-                context.check_hostname = False
-                context.verify_mode = ssl.CERT_REQUIRED
-                client.tls_set_context(context)
+                client.tls_set_context(build_context(self.cert_ca))
             client.on_connect = self._on_connect
             client.on_subscribe = self._on_subscribe
             client.on_message = self._on_message
@@ -176,7 +175,7 @@ class WildcardCapture:
         if client is not None:
             try:
                 client.disconnect()
-            except Exception:  # noqa: BLE001 - best effort
-                pass
+            except Exception as ex:  # noqa: BLE001 - shutdown is best effort
+                _LOG.warning("Wildcard capture disconnect failed: %s", ex)
         if thread is not None and thread.is_alive():
             thread.join(timeout=3)

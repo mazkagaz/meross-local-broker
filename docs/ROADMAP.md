@@ -1,7 +1,7 @@
 # Meross Local Broker — Roadmap
 
-**Last verified:** 2026-12-11
-**Current version:** 2.1.0
+**Last verified:** 2026-12-12
+**Current version:** 2.2.2
 
 ## Déjà livré
 

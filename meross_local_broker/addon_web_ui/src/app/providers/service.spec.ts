@@ -19,4 +19,18 @@ describe('ServiceStore', () => {
 
     expect(admin.getServiceLog).toHaveBeenCalledWith('Local API', true, true);
   });
+
+  it('redacts logs by default', () => {
+    const admin = {
+      listServices: () => of([]),
+      getServiceLog: jasmine.createSpy('getServiceLog').and.returnValue(of([])),
+    };
+    TestBed.configureTestingModule({
+      providers: [ServiceStore, { provide: AdminService, useValue: admin }],
+    });
+
+    TestBed.inject(ServiceStore).fetchServiceLogs('Local API').subscribe();
+
+    expect(admin.getServiceLog).toHaveBeenCalledWith('Local API', true, false);
+  });
 });

@@ -279,12 +279,12 @@ def rotate_agent_secret():
 def get_service_log(service_name: str):
     """ Returns the log of the given service.
 
-    ``?redacted=1`` applies the same pseudonymization as broker log capture.
+    Logs are pseudonymized by default. ``?redacted=0`` requests raw lines.
     """
     full = request.args.get('full', '').lower() in ('1', 'true', 'yes')
     lines = service_manager.get_log(
         service_name, tail=None if full else 100)
-    if request.args.get('redacted', '').lower() in ('1', 'true', 'yes'):
+    if request.args.get('redacted', '').lower() not in ('0', 'false', 'no'):
         lines = [redact_text(line) for line in lines]
     return jsonify(lines)
 

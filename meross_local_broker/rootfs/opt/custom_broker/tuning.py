@@ -15,6 +15,8 @@ import re
 import secrets
 import shutil
 import ssl
+
+from mqtt_tls import build_context
 import tempfile
 import threading
 import time
@@ -232,10 +234,7 @@ class MqttProbe:
             client_id=f"app:{user_id}_tuning{suffix}",
             clean_session=True, protocol=mqtt.MQTTv311, transport="tcp")
         client.username_pw_set(username=user_id, password=password)
-        context = ssl.create_default_context(cafile=self.ca)
-        context.check_hostname = False
-        context.verify_mode = ssl.CERT_REQUIRED
-        client.tls_set_context(context)
+        client.tls_set_context(build_context(self.ca))
 
         received: Dict[str, Any] = {}
         connected = threading.Event()

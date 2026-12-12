@@ -3,6 +3,7 @@
 import base64
 import binascii
 import json
+import time
 
 from logger import get_logger
 import re
@@ -13,6 +14,10 @@ from flask import request, g
 from authentication import verify_token
 from messaging import verify_message_signature
 from model.exception import BadRequestError, TokenError
+from expiringdict import ExpiringDict
+
+MAX_SIGNATURE_AGE_MS = 5 * 60 * 1000
+_SEEN_SIGNATURES = ExpiringDict(max_len=10000, max_age_seconds=600)
 
 TOKEN_EXTRACTOR = re.compile(r"Basic ([A-Za-z0-9_-]+)")
 l = get_logger(__name__)
@@ -77,6 +82,17 @@ def meross_http_api(original_function=None, login_required=True):
 
             if not verify_message_signature(signature, timestamp, nonce, params):
                 raise BadRequestError("Key verification failed")
+
+            try:
+                timestamp_ms = int(timestamp)
+            except (TypeError, ValueError):
+                raise BadRequestError("Invalid timestamp")
+            if abs(int(time.time() * 1000) - timestamp_ms) > MAX_SIGNATURE_AGE_MS:
+                raise BadRequestError("Stale signature")
+            replay_key = f"{timestamp_ms}:{nonce}:{signature}"
+            if replay_key in _SEEN_SIGNATURES:
+                raise BadRequestError("Replayed request")
+            _SEEN_SIGNATURES[replay_key] = True
 
             try:
                 jsondata = base64.standard_b64decode(params)

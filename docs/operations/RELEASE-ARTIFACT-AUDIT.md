@@ -62,8 +62,12 @@ Cela empêche un push `main` ultérieur d’écraser une version déjà publiée
 - la relance du workflow Builder sur `main` doit ignorer la version 2.2.2 ;
 - les tags Git et les assets de release ne doivent pas être réécrits.
 
-### Décision encore nécessaire
+### Remédiation appliquée
 
-- traitement de `latest` actuellement corrompu jusqu’à la prochaine version.
+- le 2026-12-12, `latest` a été repoointé vers les digests vérifiés de `2.2.0`
+  sur amd64 et aarch64 ;
+- `2.2.2` reste intacte et non conforme ;
+- le retag est tracé par le workflow manuel `Retag latest`, avec confirmation
+  explicite et vérification des digests.
 
 Les constats de sécurité et de supply-chain sont traités hors dépôt.

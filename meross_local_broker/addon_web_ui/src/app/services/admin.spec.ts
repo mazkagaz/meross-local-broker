@@ -35,6 +35,14 @@ describe('AdminService', () => {
     request.flush([]);
   });
 
+  it('requests raw logs only when redaction is explicitly disabled', () => {
+    service.getServiceLog('MQTT Service', false, false).subscribe();
+
+    const request = http.expectOne(environment.backend + '/_admin_/services/MQTT Service/log?redacted=0');
+    expect(request.request.method).toBe('GET');
+    request.flush([]);
+  });
+
   it('posts the agent secret rotation and maps the ok flag', () => {
     let result: boolean | undefined;
     service.rotateAgentSecret().subscribe((value) => (result = value));

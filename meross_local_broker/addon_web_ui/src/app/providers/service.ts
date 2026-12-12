@@ -31,7 +31,7 @@ export class ServiceStore {
     return this.adminService.listServices();
   }
 
-  public fetchServiceLogs(serviceName: string, redacted = false, full = false): Observable<string[]> {
+  public fetchServiceLogs(serviceName: string, redacted = true, full = false): Observable<string[]> {
     return this.adminService.getServiceLog(serviceName, redacted, full);
   }
 

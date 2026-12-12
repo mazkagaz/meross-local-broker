@@ -58,6 +58,17 @@ class CaptureTest(unittest.TestCase):
             return []
         return [json.loads(line) for line in path.read_text().splitlines()]
 
+    def test_record_failure_is_logged(self):
+        self.manager.start({"uuid": UUID, "type": "mrs100"})
+        session = self.manager.session
+        with patch.object(session, "record", side_effect=RuntimeError("boom")):
+            with self.assertLogs(level="WARNING") as logs:
+                self.manager.record(
+                    UUID, "rx", f"/appliance/{UUID}/publish",
+                    payload("Appliance.System.All", "GETACK", {}))
+        self.assertTrue(any("Capture record failed" in line
+                            for line in logs.output))
+
     def test_frames_are_sanitized(self):
         self.manager.record(UUID, "rx", f"/appliance/{UUID}/publish",
                             payload("Appliance.RollerShutter.Position",

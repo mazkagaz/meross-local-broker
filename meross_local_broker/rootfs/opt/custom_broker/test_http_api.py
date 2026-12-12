@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -79,7 +80,8 @@ class HttpApiCompatibilityTest(unittest.TestCase):
     def envelope(payload):
         from constants import _SECRET
         params = base64.b64encode(json.dumps(payload).encode()).decode()
-        timestamp, nonce = '1788750000', 'testnonce'
+        timestamp = str(int(time.time() * 1000))
+        nonce = f"testnonce{time.time_ns()}"
         signature = hashlib.md5(f'{_SECRET}{timestamp}{nonce}{params}'.encode()).hexdigest()
         return dict(params=params, timestamp=timestamp, nonce=nonce, sign=signature)
 
@@ -87,6 +89,23 @@ class HttpApiCompatibilityTest(unittest.TestCase):
         envelope = self.envelope(dict(email='test@example.com', password='test-password'))
         kwargs = {'data': envelope} if form else {'json': envelope}
         return self.client.post('/v1/Auth/signIn', **kwargs)
+
+    def test_stale_and_replayed_signatures_are_refused(self):
+        from constants import _SECRET
+        payload = {'email': 'test@example.com', 'password': 'test-password'}
+        params = base64.b64encode(json.dumps(payload).encode()).decode()
+        old = int(time.time() * 1000) - 10 * 60 * 1000
+        nonce = 'staletestnonce'
+        stale = hashlib.md5(f'{_SECRET}{old}{nonce}{params}'.encode()).hexdigest()
+        response = self.client.post('/v1/Auth/signIn', json={
+            'params': params, 'timestamp': old, 'nonce': nonce, 'sign': stale})
+        self.assertEqual(response.status_code, 400)
+
+        envelope = self.envelope(payload)
+        first = self.client.post('/v1/Auth/signIn', json=envelope)
+        self.assertEqual(first.status_code, 200)
+        second = self.client.post('/v1/Auth/signIn', json=envelope)
+        self.assertEqual(second.status_code, 400)
 
     def test_signed_json_and_form_login_and_authenticated_request(self):
         for form in (False, True):
@@ -141,7 +160,7 @@ class HttpApiCompatibilityTest(unittest.TestCase):
         from constants import _SECRET
         payload = {'email': 'test@example.com', 'password': 'test-password'}
         params = base64.b64encode(json.dumps(payload).encode()).decode()
-        timestamp = 1788750000  # JSON number, as sent by the Android pairer.
+        timestamp = int(time.time() * 1000)  # JSON number, as sent by the Android pairer.
         nonce = 'testnonce'
         signature = hashlib.md5(
             f'{_SECRET}{timestamp}{nonce}{params}'.encode()).hexdigest()
@@ -769,6 +788,22 @@ class HttpApiCompatibilityTest(unittest.TestCase):
         # Same UUID: HA keeps the entity identity after forget/re-pair.
         self.assertIsNotNone(dbhelper.get_device_by_uuid(uuid))
 
+    def test_claim_refuses_a_device_owned_by_another_account(self):
+        from db_helper import dbhelper
+        mac, uuid = 'AA:BB:CC:DD:EE:99', 'aabbccddeeff00112233445566778899'
+        other = dbhelper.add_update_user(
+            email='other@example.com', password='other-password',
+            user_id=2, user_key='otherkey0123456789abcdef01234567')
+        dbhelper.associate_user_device(other.user_id, mac=mac, uuid=uuid,
+                                       device_client_id='other-client')
+        dbhelper.revoke_device(mac)
+        token = self.sign_in().get_json()['data']['token']
+        response = self.client.post(
+            '/v1/Device/claim', json=self.envelope({'mac': mac}),
+            headers={'Authorization': f'Basic {token}'})
+        self.assertEqual(response.status_code, 400)
+        self.assertTrue(dbhelper.is_device_revoked(mac))
+
     def test_authenticated_user_can_forget_owned_device(self):
         from db_helper import dbhelper
         dbhelper.associate_user_device(self.user.user_id, mac='AA:BB:CC:DD:EE:FF',
@@ -911,9 +946,14 @@ class HttpApiCompatibilityTest(unittest.TestCase):
             'payload {"sign":"0123456789abcdef"}\n',
         ]
         with patch('blueprints.admin.service_manager.get_log', return_value=raw):
-            plain = self.client.get('/_admin_/services/MQTT%20Service/log')
-            redacted = self.client.get('/_admin_/services/MQTT%20Service/log?redacted=1')
+            default = self.client.get('/_admin_/services/MQTT%20Service/log')
+            plain = self.client.get(
+                '/_admin_/services/MQTT%20Service/log?redacted=0')
+            redacted = self.client.get(
+                '/_admin_/services/MQTT%20Service/log?redacted=1')
         self.assertEqual(plain.get_json(), raw)
+        self.assertNotEqual(default.get_json(), raw)
+        self.assertNotIn('192.168.1.25', ''.join(default.get_json()))
         self.assertEqual(redacted.status_code, 200)
         output = ''.join(redacted.get_json())
         self.assertNotIn('mss310test00000000000000000000h1', output)

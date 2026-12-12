@@ -20,6 +20,7 @@ import secrets
 _UUID_RE = re.compile(r"\b[0-9A-Za-z]{32}\b")
 _MAC_RE = re.compile(r"\b(?:[0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}\b")
 _IPV4_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+_IPV6_RE = re.compile(r"\b(?:[0-9A-Fa-f]{1,4}:){2,7}[0-9A-Fa-f]{0,4}\b")
 _EMAIL_RE = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")
 _APP_TOPIC_RE = re.compile(r"(/app/)(\d+)-([A-Za-z0-9]+)(/subscribe)")
 _APP_USER_TOPIC_RE = re.compile(r"(/app/)(\d+)(?=/|-)")
@@ -76,6 +77,7 @@ class Redactor:
                 lambda m: f"{m.group(1)}user-{self._alias('user', m.group(2))}",
                 text)
             text = _MAC_RE.sub(lambda m: self._alias("mac", m.group(0)), text)
+            text = _IPV6_RE.sub(lambda m: self._alias("ip", m.group(0)), text)
             text = _IPV4_RE.sub(self._redact_ip, text)
             text = _EMAIL_RE.sub(lambda m: self._alias("user", m.group(0)), text)
             text = _UUID_RE.sub(lambda m: self._alias("uuid", m.group(0)), text)

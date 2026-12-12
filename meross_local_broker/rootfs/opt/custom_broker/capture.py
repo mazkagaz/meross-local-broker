@@ -526,7 +526,7 @@ class CaptureManager:
                       topic, _frame_namespace(payload), direction)
             session.record(direction, topic, payload)
         except Exception as ex:  # noqa: BLE001 - capture is best effort
-            _LOG.debug("Capture message failed: %s", ex)
+            _LOG.warning("Capture message failed: %s", ex)
 
     def record(self, device_uuid: str, direction: str, topic: str,
                payload: Dict[str, Any]) -> None:
@@ -547,7 +547,7 @@ class CaptureManager:
                       topic, _frame_namespace(payload), direction)
             session.record(direction, topic, payload)
         except Exception as ex:  # noqa: BLE001 - capture is best effort
-            _LOG.debug("Capture record failed: %s", ex)
+            _LOG.warning("Capture record failed: %s", ex)
 
     def _read_frames(self, session: CaptureSession) -> Optional[bytes]:
         try:
