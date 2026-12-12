@@ -130,5 +130,17 @@ class WildcardCaptureTest(unittest.TestCase):
         self.assertEqual(self.capture.cleared, [self.session_id])
 
 
+    def test_disconnect_failure_is_logged(self):
+        def broken_disconnect():
+            raise RuntimeError("boom")
+        self.client.disconnect = broken_disconnect
+        self.wildcard._client = self.client
+        self.wildcard._session_id = self.session_id
+        with self.assertLogs(level="WARNING") as logs:
+            self.wildcard._stop_client()
+        self.assertTrue(any("disconnect failed" in line.lower()
+                            for line in logs.output))
+
+
 if __name__ == "__main__":
     unittest.main()
