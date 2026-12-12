@@ -70,6 +70,11 @@ only enables detailed logs.
 - **`restrict_agent_writes`** (`true`): blocks devices from writing to
   `/_agent`. Disable only for a diagnosed device that relies on it.
 
+The signed HTTP envelope is part of the Meross protocol and uses a public
+protocol secret. It is not an authentication factor: authenticated routes
+require the bearer token, TLS, and the freshness/replay checks in the API
+decorator.
+
 Each MQTT device is limited to its own topics
 (`/appliance/<uuid>/publish` and `/appliance/<uuid>/subscribe`); an app account
 can only publish to the devices it owns.

@@ -75,6 +75,11 @@ n'est publié : `debug_mode` ne fait qu'activer les journaux détaillés.
   des appareils sur `/_agent`. Test uniquement : certains firmwares peuvent en
   dépendre.
 
+L'enveloppe HTTP signée appartient au protocole Meross et utilise un secret
+public. Ce n'est pas un facteur d'authentification : les routes authentifiées
+exigent le jeton bearer, TLS et les contrôles de fraîcheur/anti-rejeu du
+décorateur.
+
 Chaque appareil MQTT est limité à ses propres topics
 (`/appliance/<uuid>/publish` et `/appliance/<uuid>/subscribe`) ; un compte
 applicatif ne peut publier que vers les appareils qu'il possède.
