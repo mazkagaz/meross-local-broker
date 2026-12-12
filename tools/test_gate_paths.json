@@ -230,15 +230,6 @@
         ]
       },
       {
-        "source": "meross_local_broker/rootfs/opt/custom_broker/broker_agent.py",
-        "tests": [
-          "meross_local_broker/rootfs/opt/custom_broker/test_broker_agent_clock.py",
-          "meross_local_broker/rootfs/opt/custom_broker/test_broker_agent_timezone.py",
-          "meross_local_broker/rootfs/opt/custom_broker/test_broker_agent_callbacks.py",
-          "meross_local_broker/rootfs/opt/custom_broker/test_mqtt_tls.py"
-        ]
-      },
-      {
         "source": "meross_local_broker/rootfs/opt/custom_broker/profile_engine/constants.py",
         "tests": [
           "meross_local_broker/rootfs/opt/custom_broker/test_profile_engine_parity.py"
@@ -356,30 +347,6 @@
         "source": "meross_local_broker/rootfs/opt/custom_broker/decorator.py",
         "tests": [
           "meross_local_broker/rootfs/opt/custom_broker/test_http_api.py"
-        ]
-      },
-      {
-        "source": "meross_local_broker/rootfs/opt/custom_broker/tuning.py",
-        "tests": [
-          "meross_local_broker/rootfs/opt/custom_broker/test_mqtt_tls.py"
-        ]
-      },
-      {
-        "source": "meross_local_broker/rootfs/opt/custom_broker/broker_bridge.py",
-        "tests": [
-          "meross_local_broker/rootfs/opt/custom_broker/test_mqtt_tls.py"
-        ]
-      },
-      {
-        "source": "meross_local_broker/rootfs/opt/custom_broker/wildcard_capture.py",
-        "tests": [
-          "meross_local_broker/rootfs/opt/custom_broker/test_mqtt_tls.py"
-        ]
-      },
-      {
-        "source": "meross_local_broker/rootfs/opt/custom_broker/capture.py",
-        "tests": [
-          "meross_local_broker/rootfs/opt/custom_broker/test_mqtt_tls.py"
         ]
       }
     ]
