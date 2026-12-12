@@ -140,7 +140,8 @@ RUN set -e; \
 
 COPY --from=builder /out/ /
 COPY rootfs/opt/custom_broker/requirements.lock /tmp/requirements.lock
-RUN python3 -m pip install --require-hashes -r /tmp/requirements.lock \
+RUN python3 -m pip install --require-hashes --ignore-installed \
+  -r /tmp/requirements.lock \
   && rm -f /tmp/requirements.lock \
   && echo /usr/local/lib > /etc/ld.so.conf.d/local.conf \
   && ldconfig

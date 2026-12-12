@@ -151,7 +151,7 @@ def test_container_uses_trixie_python_313_and_multi_stage_runtime():
     assert "FROM ${BUILD_FROM} AS builder" in dockerfile
     assert "FROM ${BUILD_FROM} AS runtime" in dockerfile
     assert "COPY --from=builder /out/ /" in dockerfile
-    assert "COPY --from=builder /wheels /wheels" in dockerfile
+    assert "COPY --from=builder /wheels /wheels" not in dockerfile
     assert "python3-dbus" in dockerfile
     assert "dbus-python" not in dockerfile
     assert "libglib2.0-0t64" in dockerfile
