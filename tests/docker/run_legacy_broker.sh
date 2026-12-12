@@ -2,6 +2,8 @@
 # E2E: current integration + real broker 2.2 image + simulated MRS100.
 set -euo pipefail
 
+XHR_HEADER='X-Requested-With: XMLHttpRequest'
+
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 CLOUD_ROOT=${CLOUD_ROOT:-$(cd "$ROOT/.." && pwd)/meross-cloud}
 HA_PYTHON=${HA_PYTHON:-python3}
@@ -60,7 +62,7 @@ for _ in $(seq 1 30); do
     if ACCOUNT=$(curl -fsS --max-time 10 \
         -X PUT http://127.0.0.1:2003/_admin_/configuration \
         -H 'Content-Type: application/json' \
-        -H 'X-Requested-With: XMLHttpRequest' \
+        -H "$XHR_HEADER" \
         -d '{"email":"local-user","password":"secret"}'); then
         break
     fi
