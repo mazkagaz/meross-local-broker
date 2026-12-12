@@ -27,8 +27,9 @@ def test_agent_secret_is_excluded_from_addon_backups():
 
 def test_experimental_options_are_disabled_by_default():
     config = load_yaml(CONFIG)
-    assert config["options"]["mqtt_integrity_enforce"] is False
-    assert config["options"]["restrict_agent_writes"] is False
+    assert config["options"]["mqtt_integrity_enforce"] is True
+    assert config["options"]["restrict_agent_writes"] is True
+    assert config["options"]["mqtt_auth_rate_limit"] is True
     assert config["schema"]["mqtt_integrity_enforce"] == "bool"
     assert config["schema"]["restrict_agent_writes"] == "bool"
 
@@ -39,16 +40,24 @@ def test_translations_warn_about_experimental_options():
         for key in ("mqtt_integrity_enforce", "restrict_agent_writes"):
             entry = configuration[key]
             text = f"{entry['name']} {entry['description']}".lower()
-            assert "test" in text
             assert "maintainer" in text
+            assert "default" in text or "défaut" in text
             assert "appareil" in text or "device" in text
+
+
+def test_backups_exclude_secret_material():
+    config = load_yaml(CONFIG)
+    excluded = set(config["backup_exclude"])
+    for path in ("agent.secret", "admin.secret", "database.db", "mqtt",
+                 "profile_signing.key", "log_redaction.key"):
+        assert path in excluded
 
 
 def test_admin_and_service_hardening_files():
     nginx = (ROOT / "rootfs/etc/nginx/ingress.conf").read_text(encoding="utf-8")
     assert "user www-data;" not in nginx
     assert "pid /var/lib/nginx/nginx.pid;" in nginx
-    assert "proxy_set_header X-Admin-Auth local-ingress;" in nginx
+    assert "proxy_set_header X-Admin-Auth %%admin_secret%%;" in nginx
     for service in ROOT.glob("rootfs/etc/services.d/*/down-signal"):
         assert service.read_text(encoding="utf-8").strip() == "TERM"
 
@@ -58,6 +67,8 @@ def test_nginx_worker_temp_paths_are_prepared():
         encoding="utf-8")
     assert "/var/lib/nginx/proxy" in init
     assert "chown -R www-data:www-data /var/lib/nginx" in init
+    assert "/data/admin.secret" in init
+    assert "%%admin_secret%%" in init
 
 
 def test_mosquitto_plugins_use_the_current_option_syntax():

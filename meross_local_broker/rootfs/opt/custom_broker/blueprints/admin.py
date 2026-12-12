@@ -7,6 +7,7 @@ access is limited to explicit local debugging. Keep the network restriction in
 nginx rather than depending on request headers.
 """
 from logger import get_logger
+import admin_secret
 from typing import Dict, List
 
 from flask import jsonify, request
@@ -29,12 +30,14 @@ from datetime import datetime, timezone
 admin_blueprint = Blueprint('admin', __name__)
 _LOGGER = get_logger(__name__)
 _ADMIN_AUTH_HEADER = "X-Admin-Auth"
-_ADMIN_AUTH_VALUE = "local-ingress"
-
 
 def _require_admin_auth():
-    if request.headers.get(_ADMIN_AUTH_HEADER) != _ADMIN_AUTH_VALUE:
+    expected = admin_secret.current()
+    if not expected or request.headers.get(_ADMIN_AUTH_HEADER) != expected:
         return jsonify({"error": "admin authentication required"}), 403
+    if (request.method in ("POST", "PUT", "PATCH", "DELETE")
+            and request.headers.get("X-Requested-With") != "XMLHttpRequest"):
+        return jsonify({"error": "missing request marker"}), 403
     return None
 
 
@@ -116,6 +119,23 @@ def capture_draft():
     except ValueError as ex:
         raise BadRequestError(str(ex))
     return jsonify(result)
+
+
+@admin_blueprint.route('/users/<int:user_id>/rotate-mqtt-key', methods=['POST'])
+def rotate_user_mqtt_key(user_id):
+    """Rotate a user MQTT key; existing devices must be paired again."""
+    if request.get_json(silent=True) != {"confirm": "ROTATE"}:
+        return jsonify({"error": "confirmation required"}), 400
+    user = dbhelper.get_user_by_id(user_id)
+    if user is None:
+        return jsonify({"error": "user not found"}), 404
+    key = dbhelper.rotate_mqtt_key(user)
+    _LOGGER.warning("MQTT key rotated for user %s; re-pair devices", user_id)
+    return jsonify({
+        "user_id": user_id,
+        "mqtt_key": key,
+        "warning": "Existing devices must be paired again.",
+    })
 
 
 @admin_blueprint.route('/devices', methods=['GET'])

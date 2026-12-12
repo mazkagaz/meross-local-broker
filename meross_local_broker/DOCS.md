@@ -53,32 +53,32 @@ only enables detailed logs.
   startup (troubleshooting only).
 - **`device_timezone`** (empty): IANA timezone pushed to devices (see below).
 - **`debug_mode`** (`false`): detailed logs (`DEBUG` level).
-- **`mqtt_integrity_mode`** (`observe`): checks every device publication:
+- **`mqtt_integrity_mode`** (`enforce`): checks every device publication:
 
   - signature `md5(messageId + mqttKey + timestamp)`;
   - timestamp within ±900 s;
   - anti-replay by `device:messageId:signature`.
 
   `observe` logs mismatches and lets the message through; `enforce` rejects it.
-  Keep `observe` for at least one release before enabling `enforce`.
+  `observe` remains available for diagnosis but is no longer the default.
 
-- **`mqtt_auth_rate_limit`** (`false`): rate-limits repeated MQTT login
+- **`mqtt_auth_rate_limit`** (`true`): rate-limits repeated MQTT login
   failures for custom and app accounts. Device connections (`fmware:`) are
   always exempt so a plug cannot be locked out by a stale key.
-- **`mqtt_integrity_enforce`** (`false`, experimental): same integrity checks
-  as `enforce`, exposed as a toggle. Test only: can make devices disappear or
-  become unreachable.
-- **`restrict_agent_writes`** (`false`, experimental): blocks devices from
-  writing to `/_agent`. Test only: some firmware may rely on it.
+- **`mqtt_integrity_enforce`** (`true`): same integrity checks as `enforce`,
+  exposed as a compatibility toggle. Disable only for a diagnosed device.
+- **`restrict_agent_writes`** (`true`): blocks devices from writing to
+  `/_agent`. Disable only for a diagnosed device that relies on it.
 
 Each MQTT device is limited to its own topics
 (`/appliance/<uuid>/publish` and `/appliance/<uuid>/subscribe`); an app account
 can only publish to the devices it owns.
 
-The admin/tuning API is only reachable through nginx. nginx injects
-`X-Admin-Auth: local-ingress` and the Python API rejects requests without it,
-including direct loopback calls. nginx workers run as `www-data`; services stop
-their processes with `TERM`.
+The admin/tuning API is only reachable through nginx. A random
+`/data/admin.secret` is generated per installation; nginx injects it in
+`X-Admin-Auth`, and the Python API rejects requests without it. Unsafe requests
+also require `X-Requested-With: XMLHttpRequest` to block cross-origin form CSRF.
+nginx workers run as `www-data`; services stop their processes with `TERM`.
 
 ## `device_timezone` option
 

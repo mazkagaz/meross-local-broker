@@ -34,6 +34,10 @@ fi
 # ==============================================================================
 # Start meross API service
 # ==============================================================================
+if [[ -r /data/admin.secret ]]; then
+    export ADMIN_AUTH_SECRET="$(cat /data/admin.secret)"
+fi
+
 bashio::log.info "Starting the Meross daemon SERVICE"
 /usr/local/bin/s6-allow-meross.sh
 exec 2>&1

@@ -6,6 +6,7 @@ import { TranslateModule } from '@ngx-translate/core';
 
 import { RouteReusableStrategy } from './route-reusable-strategy';
 import { ErrorHandlerInterceptor } from './http/error-handler.interceptor';
+import { RequestedWithInterceptor } from './http/requested-with.interceptor';
 
 @NgModule({
   imports: [CommonModule, TranslateModule, RouterModule],
@@ -13,6 +14,11 @@ import { ErrorHandlerInterceptor } from './http/error-handler.interceptor';
     {
       provide: HTTP_INTERCEPTORS,
       useClass: ErrorHandlerInterceptor,
+      multi: true,
+    },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: RequestedWithInterceptor,
       multi: true,
     },
     {

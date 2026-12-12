@@ -166,11 +166,10 @@ class ProfileCatalog:
             return copy.deepcopy(self._signed_payload)
         body = self._body()
         signature = sign(_canonical(body))
-        if signature:
-            body["signature"] = signature
-            body["algorithm"] = ALGORITHM
-            self._signed_payload = copy.deepcopy(body)
-            self._signed_payload_revision = self.revision
+        body["signature"] = signature
+        body["algorithm"] = ALGORITHM
+        self._signed_payload = copy.deepcopy(body)
+        self._signed_payload_revision = self.revision
         return body
 
     def profile_hashes(self) -> Dict[str, str]:

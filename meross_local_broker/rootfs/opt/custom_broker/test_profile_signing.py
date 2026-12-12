@@ -72,8 +72,18 @@ class ProfileSigningTest(unittest.TestCase):
 
         self.assertFalse(profile_signing.ensure_keypair(
             key_path=missing, pub_path=missing + ".pub"))
-        self.assertIsNone(profile_signing.sign(
-            b"data", key_path=missing, pub_path=missing + ".pub"))
+        with self.assertRaises(RuntimeError):
+            profile_signing.sign(
+                b"data", key_path=missing, pub_path=missing + ".pub")
+
+    def test_missing_public_key_is_derived_without_replacing_the_private_key(self):
+        self.assertTrue(profile_signing.ensure_keypair())
+        original = Path(self.key).read_bytes()
+        Path(self.pub).unlink()
+
+        self.assertTrue(profile_signing.ensure_keypair())
+        self.assertEqual(Path(self.key).read_bytes(), original)
+        self.assertTrue(Path(self.pub).exists())
 
     def test_catalog_payload_signature_is_cached_per_revision(self):
         catalog = ProfileCatalog(str(PROFILES), "")
