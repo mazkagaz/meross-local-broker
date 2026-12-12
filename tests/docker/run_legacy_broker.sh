@@ -60,6 +60,7 @@ for _ in $(seq 1 30); do
     if ACCOUNT=$(curl -fsS --max-time 10 \
         -X PUT http://127.0.0.1:2003/_admin_/configuration \
         -H 'Content-Type: application/json' \
+        -H 'X-Requested-With: XMLHttpRequest' \
         -d '{"email":"local-user","password":"secret"}'); then
         break
     fi
