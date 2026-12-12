@@ -117,6 +117,10 @@ jobs:
 
   build:
     needs: [prepare, tests]
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
     if: needs.prepare.outputs.publish == 'true' || github.event_name == 'pull_request'
     runs-on: ${{ matrix.os }}
     strategy:
