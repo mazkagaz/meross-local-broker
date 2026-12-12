@@ -163,6 +163,9 @@ def claim_device(api_payload: Dict, *args, **kwargs):
     mac = api_payload.get('mac')
     if not mac:
         raise BadRequestError("Missing device mac")
+    device = dbhelper.get_device_by_mac(mac)
+    if device is not None and str(device.user_id) != str(g.user.user_id):
+        raise BadRequestError("Device not found for this account")
     dbhelper.clear_device_revocation(mac)
     _LOGGER.info("User %s re-claimed device %s", g.user, mac)
     return make_api_response(data={'mac': mac, 'claimed': True})

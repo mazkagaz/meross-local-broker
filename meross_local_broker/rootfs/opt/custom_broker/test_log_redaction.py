@@ -15,6 +15,7 @@ UUID = "24042648935315700804c7ae03aa3c11"
 MEROSS_UUID = "mss310test00000000000000000000h1"
 MAC = "AA:BB:CC:DD:EE:FF"
 IP = "192.168.1.25"
+IPV6 = "fd00:1234:5678::42"
 
 
 class LogRedactionTest(unittest.TestCase):
@@ -48,6 +49,12 @@ class LogRedactionTest(unittest.TestCase):
         redactor = Redactor(b"secret")
         self.assertIn("127.0.0.1", redactor.redact("127.0.0.1:2002"))
         self.assertNotIn("10.0.0.5", redactor.redact("host 10.0.0.5"))
+
+    def test_redacts_ipv6_addresses(self):
+        redactor = Redactor(b"secret")
+        result = redactor.redact(f"host {IPV6} port 2001")
+        self.assertNotIn(IPV6, result)
+        self.assertIn("ip-", result)
 
     def test_filter_redacts_exception_tracebacks(self):
         try:

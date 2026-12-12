@@ -769,6 +769,22 @@ class HttpApiCompatibilityTest(unittest.TestCase):
         # Same UUID: HA keeps the entity identity after forget/re-pair.
         self.assertIsNotNone(dbhelper.get_device_by_uuid(uuid))
 
+    def test_claim_refuses_a_device_owned_by_another_account(self):
+        from db_helper import dbhelper
+        mac, uuid = 'AA:BB:CC:DD:EE:99', 'aabbccddeeff00112233445566778899'
+        other = dbhelper.add_update_user(
+            email='other@example.com', password='other-password',
+            user_id=2, user_key='otherkey0123456789abcdef01234567')
+        dbhelper.associate_user_device(other.user_id, mac=mac, uuid=uuid,
+                                       device_client_id='other-client')
+        dbhelper.revoke_device(mac)
+        token = self.sign_in().get_json()['data']['token']
+        response = self.client.post(
+            '/v1/Device/claim', json=self.envelope({'mac': mac}),
+            headers={'Authorization': f'Basic {token}'})
+        self.assertEqual(response.status_code, 400)
+        self.assertTrue(dbhelper.is_device_revoked(mac))
+
     def test_authenticated_user_can_forget_owned_device(self):
         from db_helper import dbhelper
         dbhelper.associate_user_device(self.user.user_id, mac='AA:BB:CC:DD:EE:FF',
