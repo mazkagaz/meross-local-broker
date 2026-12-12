@@ -194,8 +194,8 @@ startup, with a backup in `/data/mqtt/certs.bak-*`.
 
 Device publications are checked (signature, freshness, anti-replay) and each
 device can only use its own topics. The **`mqtt_integrity_mode`** option
-defaults to `observe` (mismatches are logged); switch to `enforce` after a
-verification period.
+defaults to `enforce` (invalid publications are rejected); use `observe` only
+for diagnosis.
 
 The server certificate is self-signed by the local CA. To validate it on the
 client side, fetch the CA from `https://homeassistant.local:2004/ca.crt`,
@@ -271,10 +271,10 @@ available in [French](meross_local_broker/DOCS.fr.md)).
 | `advertise`              | `true`    | mDNS advertisement of the broker and HTTPS API               |
 | `debug_mode`             | `false`   | detailed logs                                                |
 | `device_timezone`        | empty     | timezone (+ DST) pushed to devices; empty = HA timezone      |
-| `mqtt_integrity_mode`    | `observe` | signature/freshness/anti-replay check of publications        |
-| `mqtt_auth_rate_limit`   | `false`   | rate-limit custom/app MQTT login failures; devices exempt    |
-| `mqtt_integrity_enforce` | `false`   | **experimental**; reject invalid MQTT publications           |
-| `restrict_agent_writes`  | `false`   | **experimental**; block device writes to `/_agent`           |
+| `mqtt_integrity_mode`    | `enforce` | signature/freshness/anti-replay check of publications        |
+| `mqtt_auth_rate_limit`   | `true`    | rate-limit custom/app MQTT login failures; devices exempt    |
+| `mqtt_integrity_enforce` | `true`    | reject invalid MQTT publications                             |
+| `restrict_agent_writes`  | `true`    | block device writes to `/_agent`                             |
 | `reinit_db`              | `false`   | erase local account and devices at startup (troubleshooting) |
 
 The two `experimental` options are test-only: they can make devices disappear
