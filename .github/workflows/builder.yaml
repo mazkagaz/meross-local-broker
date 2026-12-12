@@ -38,6 +38,7 @@ jobs:
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
       version: ${{ steps.version.outputs.version }}
+      publish: ${{ steps.publish.outputs.publish }}
     steps:
       - uses: actions/checkout@v7
 
@@ -49,6 +50,42 @@ jobs:
           test -n "$VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
+      - name: Decide whether this version can be published
+        id: publish
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.version.outputs.version }}"
+          echo "${{ secrets.GITHUB_TOKEN }}" | \
+            docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          inspect_ref() {
+            local ref="$1" output
+            if output=$(docker manifest inspect "$ref" 2>&1); then
+              echo present
+              return 0
+            fi
+            if grep -qiE 'manifest unknown|not found|404' <<<"$output"; then
+              echo missing
+              return 0
+            fi
+            echo "cannot verify ${ref}: ${output}" >&2
+            return 1
+          }
+          missing=0
+          for arch in amd64 aarch64; do
+            IMAGE="ghcr.io/${{ github.repository_owner }}/${arch}-meross_local_broker"
+            for tag in "$VERSION" latest; do
+              state=$(inspect_ref "${IMAGE}:${tag}") || exit 1
+              if [ "$state" = "missing" ]; then
+                missing=1
+              fi
+            done
+          done
+          if [ "$missing" -eq 1 ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Prepare build matrix
         id: matrix
         uses: home-assistant/builder/actions/prepare-multi-arch-matrix@2026.09.0
@@ -58,6 +95,7 @@ jobs:
 
   build:
     needs: prepare
+    if: needs.prepare.outputs.publish == 'true' || github.event_name == 'pull_request'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
