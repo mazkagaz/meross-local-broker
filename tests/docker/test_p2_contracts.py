@@ -23,3 +23,16 @@ def test_service_logs_are_redacted_unless_explicitly_raw():
     source = (BROKER / "blueprints/admin.py").read_text(encoding="utf-8")
     assert "?redacted=0" in source
     assert "redact_text(line)" in source
+
+
+def test_python_dependencies_are_hash_locked():
+    runtime = (BROKER / "requirements.lock").read_text(encoding="utf-8")
+    tests_lock = (BROKER / "requirements_ci.lock").read_text(encoding="utf-8")
+    assert "--hash=sha256:" in runtime
+    assert "--hash=sha256:" in tests_lock
+
+
+def test_published_images_require_a_signature_check():
+    builder = (ROOT / ".github/workflows/builder.yaml").read_text(encoding="utf-8")
+    assert "cosign verify" in builder
+    assert "Verify the image signature" in builder
