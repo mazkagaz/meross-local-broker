@@ -15,6 +15,17 @@ on:
     paths-ignore:
       - "**.md"
       - "docs/**"
+  workflow_dispatch:
+    inputs:
+      proof:
+        description: "Run the controlled cosign proof"
+        type: boolean
+        required: true
+        default: false
+      proof_tag:
+        description: "Disposable tag matching cosign-proof-YYYYMMDD-<run_id>"
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -39,6 +50,7 @@ jobs:
       matrix: ${{ steps.matrix.outputs.matrix }}
       version: ${{ steps.version.outputs.version }}
       publish: ${{ steps.publish.outputs.publish }}
+      proof_tag: ${{ steps.proof.outputs.proof_tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -86,6 +98,20 @@ jobs:
             echo "publish=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Validate controlled proof mode
+        id: proof
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PROOF: ${{ inputs.proof }}
+          PROOF_TAG: ${{ inputs.proof_tag }}
+        run: |
+          set -euo pipefail
+          test "${GITHUB_REF}" = "refs/heads/main"
+          test "${PROOF}" = "true"
+          test "${#PROOF_TAG}" -le 128
+          [[ "${PROOF_TAG}" =~ ^cosign-proof-[0-9]{8}-[0-9]+$ ]]
+          echo "proof_tag=${PROOF_TAG}" >> "$GITHUB_OUTPUT"
+
       - name: Prepare build matrix
         id: matrix
         uses: home-assistant/builder/actions/prepare-multi-arch-matrix@7412f0023ea9b6e58e8bb5059f1660f51376f49a # 2026.09.0
@@ -121,7 +147,10 @@ jobs:
       contents: read
       packages: write
       id-token: write
-    if: needs.prepare.outputs.publish == 'true' || github.event_name == 'pull_request'
+    if: >
+      needs.prepare.outputs.publish == 'true' ||
+      github.event_name == 'pull_request' ||
+      github.event_name == 'workflow_dispatch'
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -155,10 +184,11 @@ jobs:
           test ! -d ../rootfs/var/www/browser
 
       - name: Install cosign
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
       - name: Build ${{ matrix.arch }} image
+        if: github.event_name != 'workflow_dispatch'
         uses: home-assistant/builder/actions/build-image@7412f0023ea9b6e58e8bb5059f1660f51376f49a # 2026.09.0
         with:
           arch: ${{ matrix.arch }}
@@ -175,10 +205,37 @@ jobs:
           cosign: "true"
           container-registry-password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Build ${{ matrix.arch }} proof image
+        if: github.event_name == 'workflow_dispatch'
+        uses: home-assistant/builder/actions/build-image@7412f0023ea9b6e58e8bb5059f1660f51376f49a # 2026.09.0
+        with:
+          arch: ${{ matrix.arch }}
+          image: ${{ matrix.image }}
+          image-tags: |
+            ${{ needs.prepare.outputs.proof_tag }}
+          version: ${{ needs.prepare.outputs.version }}
+          build-args: |
+            BUILD_ARCH=${{ matrix.arch }}
+            BUILD_FROM=ghcr.io/home-assistant/${{ matrix.arch }}-base-debian:trixie@${{ matrix.arch == 'amd64' && env.BASE_DIGEST_AMD64 || env.BASE_DIGEST_AARCH64 }}
+          context: meross_local_broker
+          push: true
+          cosign: "true"
+          container-registry-password: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Verify the image signature
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PROOF_TAG: ${{ needs.prepare.outputs.proof_tag }}
+          VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          image="ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}:${{ needs.prepare.outputs.version }}"
+          if [ "${EVENT_NAME}" = "workflow_dispatch" ]; then
+            tag="${PROOF_TAG}"
+            test -n "${tag}"
+          else
+            tag="${VERSION}"
+          fi
+          image="ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}:${tag}"
           cosign verify "$image" \
             --certificate-identity-regexp "^https://github.com/${{ github.repository }}/.github/workflows/builder.yaml@refs/heads/main$" \
             --certificate-oidc-issuer https://token.actions.githubusercontent.com
