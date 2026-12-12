@@ -1,0 +1,93 @@
+name: Retag latest
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_version:
+        description: Existing broker version to point latest to
+        required: true
+        default: "2.2.0"
+        type: string
+      confirm:
+        description: Type RETAG to confirm the mutation
+        required: true
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: retag-latest
+  cancel-in-progress: false
+
+jobs:
+  retag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Validate the request
+        env:
+          SOURCE_VERSION: ${{ inputs.source_version }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          set -euo pipefail
+          if [ "$CONFIRM" != "RETAG" ]; then
+            echo "::error::Type RETAG in the confirm field."
+            exit 1
+          fi
+          if ! printf '%s' "$SOURCE_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::source_version must be a numeric release version."
+            exit 1
+          fi
+          if [ "$SOURCE_VERSION" = "2.2.2" ]; then
+            echo "::error::2.2.2 is the known-corrupt image; choose a verified version."
+            exit 1
+          fi
+
+      - name: Log in to GHCR
+        run: |
+          echo "${{ github.token }}" | \
+            docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Check the source images exist
+        env:
+          SOURCE_VERSION: ${{ inputs.source_version }}
+        run: |
+          set -euo pipefail
+          for arch in amd64 aarch64; do
+            ref="ghcr.io/${{ github.repository_owner }}/${arch}-meross_local_broker:${SOURCE_VERSION}"
+            if ! docker manifest inspect "$ref" >/dev/null 2>&1; then
+              echo "::error::Missing source image ${ref}"
+              exit 1
+            fi
+          done
+
+      - name: Point latest to the verified version
+        env:
+          SOURCE_VERSION: ${{ inputs.source_version }}
+        run: |
+          set -euo pipefail
+          for arch in amd64 aarch64; do
+            repo="ghcr.io/${{ github.repository_owner }}/${arch}-meross_local_broker"
+            docker buildx imagetools create -t "${repo}:latest" "${repo}:${SOURCE_VERSION}"
+          done
+
+      - name: Verify latest matches the source
+        env:
+          SOURCE_VERSION: ${{ inputs.source_version }}
+        run: |
+          set -euo pipefail
+          for arch in amd64 aarch64; do
+            repo="ghcr.io/${{ github.repository_owner }}/${arch}-meross_local_broker"
+            latest=$(docker manifest inspect "${repo}:latest" \
+              | jq -S '.manifests | map(.digest) | sort')
+            source=$(docker manifest inspect "${repo}:${SOURCE_VERSION}" \
+              | jq -S '.manifests | map(.digest) | sort')
+            if [ "$latest" != "$source" ]; then
+              echo "::error::${repo}:latest does not match ${SOURCE_VERSION}"
+              exit 1
+            fi
+            echo "${repo}:latest == ${SOURCE_VERSION}"
+          done
