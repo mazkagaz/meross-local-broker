@@ -31,3 +31,10 @@ def test_python_dependencies_are_hash_locked():
     assert "--hash=sha256:" in runtime
     assert "--hash=sha256:" in tests_lock
 
+
+def test_container_builds_and_uses_a_hash_locked_wheelhouse():
+    dockerfile = (ROOT / "meross_local_broker/Dockerfile").read_text(encoding="utf-8")
+    assert "pip download --dest /wheels --require-hashes" in dockerfile
+    assert "COPY --from=builder /wheels /wheels" in dockerfile
+    assert "--no-index --find-links /wheels" in dockerfile
+
