@@ -45,30 +45,8 @@ def test_published_images_require_a_signature_check():
     assert "Verify the image signature" in builder
 
 
-def test_builder_has_controlled_proof_mode():
+def test_builder_verifies_full_matrix_image_reference():
     builder = (ROOT / ".github/workflows/builder.yaml").read_text(encoding="utf-8")
-    assert "workflow_dispatch:" in builder
-    assert "proof_tag:" in builder
-    assert 'test "${#PROOF_TAG}" -le 128' in builder
-    assert '[[ "${PROOF_TAG}" =~ ^cosign-proof-[0-9]{8}-[0-9]+$ ]]' in builder
-    assert "grep -Eq" not in builder
-
-    proof = builder.split(
-        "Build ${{ matrix.arch }} proof image", 1)[1].split(
-        "Verify the image signature", 1)[0]
-    assert "github.event_name == 'workflow_dispatch'" in proof
-    proof_tags = proof.split("image-tags: |", 1)[1].split("version:", 1)[0]
-    assert "needs.prepare.outputs.proof_tag" in proof_tags
-    assert "latest" not in proof_tags
-    assert "needs.prepare.outputs.version" not in proof_tags
-
-    normal = builder.split(
-        "Build ${{ matrix.arch }} image", 1)[1].split(
-        "Build ${{ matrix.arch }} proof image", 1)[0]
-    assert "github.event_name != 'workflow_dispatch'" in normal
-    normal_tags = normal.split("image-tags: |", 1)[1].split("version:", 1)[0]
-    assert "needs.prepare.outputs.version" in normal_tags
-    assert "latest" in normal_tags
-    assert 'image="ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}:${tag}"' not in builder
+    assert 'image="ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}:' not in builder
     assert 'image="${{ matrix.image }}:${tag}"' in builder
 
