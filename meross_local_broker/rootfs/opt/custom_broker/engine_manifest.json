@@ -2145,15 +2145,45 @@
       "contract_hash": "7f524112bd4f6cc3a00fecea54a4a0b0995d826a747c3da3b9416f5caddbb75b",
       "min_engine": ">=3.2",
       "name": "meross.cover",
-      "provides": [
-        "cover",
-        "position",
-        "open_duration",
-        "close_duration",
-        "start_calibration",
-        "backlight",
-        "backlight_level"
-      ],
+      "provides": {
+        "entities": [
+          {
+            "defaults": {},
+            "key": "cover",
+            "platform": "cover"
+          },
+          {
+            "defaults": {},
+            "key": "position",
+            "platform": "number"
+          },
+          {
+            "defaults": {},
+            "key": "open_duration",
+            "platform": "number"
+          },
+          {
+            "defaults": {},
+            "key": "close_duration",
+            "platform": "number"
+          },
+          {
+            "defaults": {},
+            "key": "start_calibration",
+            "platform": "button"
+          },
+          {
+            "defaults": {},
+            "key": "backlight",
+            "platform": "switch"
+          },
+          {
+            "defaults": {},
+            "key": "backlight_level",
+            "platform": "number"
+          }
+        ]
+      },
       "quirks": [],
       "version": "2"
     },
@@ -2193,15 +2223,82 @@
       "contract_hash": "b1dff2c50398d0aa39dd69061706789b6f204bc055737dffefc71dae55bd0188",
       "min_engine": ">=3.3",
       "name": "meross.cover",
-      "provides": [
-        "cover",
-        "position",
-        "open_duration",
-        "close_duration",
-        "start_calibration",
-        "backlight",
-        "backlight_level"
-      ],
+      "provides": {
+        "entities": [
+          {
+            "defaults": {},
+            "key": "cover",
+            "platform": "cover"
+          },
+          {
+            "defaults": {
+              "max_value": 100,
+              "min_value": 0,
+              "mode": "slider",
+              "name": "Position",
+              "step": 1,
+              "unit": "%"
+            },
+            "key": "position",
+            "platform": "number"
+          },
+          {
+            "defaults": {
+              "device_class": "duration",
+              "entity_category": "config",
+              "max_value": 120,
+              "min_value": 10,
+              "mode": "box",
+              "name": "Open duration",
+              "step": 1,
+              "unit": "s"
+            },
+            "key": "open_duration",
+            "platform": "number"
+          },
+          {
+            "defaults": {
+              "device_class": "duration",
+              "entity_category": "config",
+              "max_value": 120,
+              "min_value": 10,
+              "mode": "box",
+              "name": "Close duration",
+              "step": 1,
+              "unit": "s"
+            },
+            "key": "close_duration",
+            "platform": "number"
+          },
+          {
+            "defaults": {
+              "entity_category": "config",
+              "name": "Start calibration"
+            },
+            "key": "start_calibration",
+            "platform": "button"
+          },
+          {
+            "defaults": {
+              "name": "Backlight"
+            },
+            "key": "backlight",
+            "platform": "switch"
+          },
+          {
+            "defaults": {
+              "max_value": 100,
+              "min_value": 1,
+              "mode": "slider",
+              "name": "Backlight level",
+              "step": 1,
+              "unit": "%"
+            },
+            "key": "backlight_level",
+            "platform": "number"
+          }
+        ]
+      },
       "quirks": [],
       "version": "3"
     },
@@ -2226,7 +2323,51 @@
       "contract_hash": "aae49c9185e2b144e12cb2cd45f457ed82323d623c71080d254c092e79af3442",
       "min_engine": ">=3.1",
       "name": "meross.energy",
-      "provides": ["power", "voltage", "current", "consumption"],
+      "provides": {
+        "entities": [
+          {
+            "defaults": {
+              "device_class": "power",
+              "name": "Power",
+              "unit": "W"
+            },
+            "field": "power",
+            "key": "power",
+            "platform": "sensor"
+          },
+          {
+            "defaults": {
+              "device_class": "voltage",
+              "name": "Voltage",
+              "unit": "V"
+            },
+            "field": "voltage",
+            "key": "voltage",
+            "platform": "sensor"
+          },
+          {
+            "defaults": {
+              "device_class": "current",
+              "name": "Current",
+              "unit": "A"
+            },
+            "field": "current",
+            "key": "current",
+            "platform": "sensor"
+          },
+          {
+            "defaults": {
+              "device_class": "energy",
+              "name": "Energy",
+              "unit": "kWh"
+            },
+            "field": "consumption",
+            "key": "consumption",
+            "optional": true,
+            "platform": "sensor"
+          }
+        ]
+      },
       "quirks": [],
       "version": "2"
     },
@@ -2251,7 +2392,47 @@
       "contract_hash": "a3e8588a8fac45d94361db1cf361823c0b3072f9d2e2d310d73831a167dfd951",
       "min_engine": ">=3.3",
       "name": "meross.energy",
-      "provides": ["power", "voltage", "current", "consumption"],
+      "provides": {
+        "entities": [
+          {
+            "defaults": {
+              "device_class": "power",
+              "name": "Power",
+              "unit": "W"
+            },
+            "key": "power",
+            "platform": "sensor"
+          },
+          {
+            "defaults": {
+              "device_class": "voltage",
+              "name": "Voltage",
+              "unit": "V"
+            },
+            "key": "voltage",
+            "platform": "sensor"
+          },
+          {
+            "defaults": {
+              "device_class": "current",
+              "name": "Current",
+              "unit": "A"
+            },
+            "key": "current",
+            "platform": "sensor"
+          },
+          {
+            "defaults": {
+              "device_class": "energy",
+              "name": "Energy",
+              "unit": "kWh"
+            },
+            "key": "consumption",
+            "optional": true,
+            "platform": "sensor"
+          }
+        ]
+      },
       "quirks": [],
       "version": "3"
     },
@@ -2271,7 +2452,18 @@
       "contract_hash": "94f9694563df959709e78a35e09d2dd3992959aea5c21e19ee0ebccfd2a35502",
       "min_engine": ">=3.2",
       "name": "meross.garage",
-      "provides": ["door"],
+      "provides": {
+        "entities": [
+          {
+            "defaults": {
+              "device_class": "garage",
+              "name": "Garage door"
+            },
+            "key": "door",
+            "platform": "cover"
+          }
+        ]
+      },
       "quirks": [],
       "version": "2"
     },
@@ -2291,7 +2483,18 @@
       "contract_hash": "d6be5ad7197c2a4570b7c6556dd49ce9e98b02dee7cb6f9bcbdb686bef4b2524",
       "min_engine": ">=3.3",
       "name": "meross.garage",
-      "provides": ["door"],
+      "provides": {
+        "entities": [
+          {
+            "defaults": {
+              "device_class": "garage",
+              "name": "Garage door"
+            },
+            "key": "door",
+            "platform": "cover"
+          }
+        ]
+      },
       "quirks": [],
       "version": "3"
     },
@@ -2311,7 +2514,19 @@
       "contract_hash": "33a466922712a3aa0995c7d8fb6e0e2cf33bffa70e2fdb2e21b2697de9da9e8f",
       "min_engine": ">=3.2",
       "name": "meross.hub",
-      "provides": ["online"],
+      "provides": {
+        "entities": [
+          {
+            "defaults": {
+              "device_class": "connectivity",
+              "entity_category": "diagnostic",
+              "name": "Hub online"
+            },
+            "key": "online",
+            "platform": "binary_sensor"
+          }
+        ]
+      },
       "quirks": [],
       "version": "2"
     },
@@ -2331,7 +2546,19 @@
       "contract_hash": "99289e568188c0a447d79c5fd80daf7a22dbf7749fec0440a33b640e56eb7835",
       "min_engine": ">=3.3",
       "name": "meross.hub",
-      "provides": ["online"],
+      "provides": {
+        "entities": [
+          {
+            "defaults": {
+              "device_class": "connectivity",
+              "entity_category": "diagnostic",
+              "name": "Hub online"
+            },
+            "key": "online",
+            "platform": "binary_sensor"
+          }
+        ]
+      },
       "quirks": [],
       "version": "3"
     },
@@ -2361,7 +2588,15 @@
       "contract_hash": "36a2a01d91e01bb215371bd44e083b5e3c6932d5ba2d3fffc8c175912b02f2a0",
       "min_engine": ">=3.2",
       "name": "meross.light",
-      "provides": ["light"],
+      "provides": {
+        "entities": [
+          {
+            "defaults": {},
+            "key": "light",
+            "platform": "light"
+          }
+        ]
+      },
       "quirks": [],
       "version": "2"
     },
@@ -2391,7 +2626,15 @@
       "contract_hash": "bd54fda940b481e2a0447b877760fb8b0f4b0dadb6025e19209d67269b9019e5",
       "min_engine": ">=3.3",
       "name": "meross.light",
-      "provides": ["light"],
+      "provides": {
+        "entities": [
+          {
+            "defaults": {},
+            "key": "light",
+            "platform": "light"
+          }
+        ]
+      },
       "quirks": [],
       "version": "3"
     },
@@ -2421,7 +2664,23 @@
       "contract_hash": "373fa16bcc0515adb568df4468faf8b7a40b89b1e33cbc59391399b0b009acb6",
       "min_engine": ">=3.2",
       "name": "meross.thermostat",
-      "provides": ["climate"],
+      "provides": {
+        "entities": [
+          {
+            "defaults": {
+              "capabilities": {
+                "hvac_modes": ["off", "heat", "cool", "auto"],
+                "max_temp": 35,
+                "min_temp": 5,
+                "temp_step": 0.5
+              },
+              "name": "Thermostat"
+            },
+            "key": "climate",
+            "platform": "climate"
+          }
+        ]
+      },
       "quirks": [],
       "version": "2"
     },
@@ -2451,7 +2710,23 @@
       "contract_hash": "f300285b70c54b9de5ded1a20a4542b19750d608a1d179073b99081599217111",
       "min_engine": ">=3.3",
       "name": "meross.thermostat",
-      "provides": ["climate"],
+      "provides": {
+        "entities": [
+          {
+            "defaults": {
+              "capabilities": {
+                "hvac_modes": ["off", "heat", "cool", "auto"],
+                "max_temp": 35,
+                "min_temp": 5,
+                "temp_step": 0.5
+              },
+              "name": "Thermostat"
+            },
+            "key": "climate",
+            "platform": "climate"
+          }
+        ]
+      },
       "quirks": [],
       "version": "3"
     },
@@ -2471,7 +2746,16 @@
       "contract_hash": "fe4d58c98a1b7e03b851b827394ff32dfc0ac6e4e6bddea1c95d34f6310ac41d",
       "min_engine": ">=3.0",
       "name": "meross.toggle",
-      "provides": ["switch"],
+      "provides": {
+        "entities": [
+          {
+            "defaults": {},
+            "field": "onoff",
+            "key": "switch",
+            "platform": "switch"
+          }
+        ]
+      },
       "quirks": [],
       "version": "2"
     },
@@ -2491,7 +2775,15 @@
       "contract_hash": "ab9690fab4a53bcf3175573b942a449a4176680dd0d09ae9df57d7467e27bdde",
       "min_engine": ">=3.3",
       "name": "meross.toggle",
-      "provides": ["switch"],
+      "provides": {
+        "entities": [
+          {
+            "defaults": {},
+            "key": "switch",
+            "platform": "switch"
+          }
+        ]
+      },
       "quirks": [],
       "version": "3"
     }
