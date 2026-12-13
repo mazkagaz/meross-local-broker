@@ -104,6 +104,33 @@ exceptions:
   cible, action, firmware, evidence, activate, entities, raison, used_by
   (`C2b-EX-03`).
 
+### Runtime firmware — décisions C2c
+
+- l'intégration fournit `descriptor.fw_version` à la compilation, valeur `str`
+  ou `None` (`FW-INT-01`) ;
+- une découverte réussie est autoritative : un firmware absent remplace la
+  valeur par `None` ; un échec de découverte conserve la dernière valeur
+  connue (`FW-INT-02`) ;
+- le firmware fait partie de la clé de cache de compilation (`FW-02`) ;
+- si le firmware est inconnu, les exceptions firmware ne sont pas appliquées
+  et sont tracées (`FW-03`) ;
+- un firmware non nul modifié déclenche une recompilation ; `None` ne
+  déclenche pas de recompilation à lui seul ; une recompilation déclenchée
+  autrement utilise `None` (`FW-04-R1`, `FW-04-R2`, `FW-04-R3`).
+
+### Activation d'un entity module — décisions C2c
+
+- `activate` vers un entity module ne peut viser qu'un module déjà déclaré
+  par le profil (`ACT-01`) ;
+- `entities` est un sous-ensemble des entités déclarées (`ACT-02-R1`) ;
+- une entité listée optionnelle absente est un no-op tracé (`ACT-02-R2`) ;
+- une entité listée non optionnelle absente est une erreur (`ACT-02-R3`) ;
+- une entité non listée n'est pas activée par l'exception (`ACT-02-R4`) ;
+- module non déclaré = erreur ; module déclaré mais optionnel/inactif =
+  no-op tracé ; module actif avec `entities` invalides = erreur
+  (`ACT-03-R1` à `ACT-03-R3`) ;
+- l'activation ou le no-op conserve sa provenance (`ACT-04`).
+
 ## 3. Abilities : états et timing
 
 | État                | Sens                      | Matching                               |

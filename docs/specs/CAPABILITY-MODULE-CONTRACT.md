@@ -102,6 +102,17 @@ runtime: energy_runtime@1
 - les quirks de template/builder existants conservent leur portée actuelle
   (`QK-01-R2`).
 
+### Activation par exception
+
+- un entity module activé par une exception doit déjà être déclaré dans le
+  profil (`ACT-01`) ;
+- la liste `entities` est un sous-ensemble déclaré (`ACT-02`) ;
+- une entité optionnelle absente est un no-op tracé ; une entité non
+  optionnelle absente est une erreur (`ACT-02-R2`, `ACT-02-R3`) ;
+- un module non déclaré produit une erreur ; un module déclaré mais inactif
+  produit un no-op tracé (`ACT-03`) ;
+- l’activation est enregistrée dans la provenance des exceptions (`ACT-04`).
+
 ## 3. Manifeste de capability
 
 ```yaml
