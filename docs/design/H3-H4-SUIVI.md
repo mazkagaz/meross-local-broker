@@ -1,6 +1,6 @@
 # H3/H4 — suivi post-redressement
 
-Statut : `READY` — handoff E10, aucune implémentation démarrée.
+Statut : `IN_PROGRESS` — H3 démarré après G8 ; H4 non autorisé.
 Date : 2026-12-13
 Référence : `M3.2-SPEC-ALIGNMENT.md` §4.5–4.6.
 
@@ -16,10 +16,24 @@ Référence : `M3.2-SPEC-ALIGNMENT.md` §4.5–4.6.
 
 | ID    | Action                                        | Dépendance | Statut      | Preuve                                      |
 | ----- | --------------------------------------------- | ---------- | ----------- | ------------------------------------------- |
-| H3-01 | Validation matérielle MSS/MTS/MSG/MSH/MRS/MSL | G8         | NOT-STARTED | preuves par famille ou non validé explicite |
+| H3-01 | Validation matérielle MSS/MTS/MSG/MSH/MRS/MSL | G8         | IN-PROGRESS | preuves par famille ou non validé explicite |
 | H3-02 | Captures ConsumptionX/H                       | H3-01      | NOT-STARTED | captures + contrat                          |
 | H3-03 | Captures Schedule/ScheduleB                   | H3-01      | NOT-STARTED | captures + contrat                          |
 | H3-04 | Décision MultipleConfig                       | H3-02/03   | NOT-STARTED | décision tracée                             |
+
+## H3 — prérequis d’exécution
+
+H3-01 est démarré côté suivi. Les validations matérielles nécessitent des
+appareils ou des captures fournis par le user :
+
+```text
+MSS / MTS / MSG / MSH / MRS / MSL
+ConsumptionX / ConsumptionH
+Schedule / ScheduleB
+```
+
+Sans ces éléments, H3-01 reste `IN-PROGRESS` avec preuves manquantes ; aucune
+validation ne doit être inventée.
 
 ## H4 — portes de sortie
 
@@ -48,8 +62,8 @@ Référence : `M3.2-SPEC-ALIGNMENT.md` §4.5–4.6.
 ## État
 
 ```text
-H3 : NOT-STARTED
+H3 : IN-PROGRESS — preuves matérielles à fournir
 H4 : NOT-STARTED
-G8 : non validé
+G8 : validé
 release forcée : aucune
 ```
