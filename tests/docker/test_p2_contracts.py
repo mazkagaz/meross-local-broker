@@ -69,4 +69,6 @@ def test_builder_has_controlled_proof_mode():
     normal_tags = normal.split("image-tags: |", 1)[1].split("version:", 1)[0]
     assert "needs.prepare.outputs.version" in normal_tags
     assert "latest" in normal_tags
+    assert 'image="ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}:${tag}"' not in builder
+    assert 'image="${{ matrix.image }}:${tag}"' in builder
 
