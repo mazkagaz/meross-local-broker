@@ -25,9 +25,16 @@ class EngineManifestTest(unittest.TestCase):
         self.assertTrue(manifest["modules"])
         modules = {item["name"]: item for item in manifest["modules"]}
         capabilities = {item["name"]: item for item in manifest["capabilities"]}
-        assert modules["meross.toggle"]["provides"] == ["switch"]
-        assert modules["meross.energy"]["provides"] == [
+        toggle = modules["meross.toggle"]["provides"]["entities"]
+        assert toggle[0]["key"] == "switch"
+        assert toggle[0]["platform"] == "switch"
+        assert toggle[0]["defaults"] == {}
+        energy = modules["meross.energy"]["provides"]["entities"]
+        assert [item["key"] for item in energy] == [
             "power", "voltage", "current", "consumption"]
+        for item in energy:
+            assert item["platform"] == "sensor"
+            assert isinstance(item["defaults"], dict)
         assert "meross.cap.onoff.togglex" in capabilities
         assert "meross.cap.energy.electricity" in capabilities
         for entry in manifest["modules"] + manifest["capabilities"]:

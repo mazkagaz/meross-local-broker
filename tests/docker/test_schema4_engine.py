@@ -15,6 +15,7 @@ CUSTOM = ROOT / "meross_local_broker" / "rootfs" / "opt" / "custom_broker"
 sys.path.insert(0, str(CUSTOM))
 
 from profile_engine import ProfileMeta, compile_profile  # noqa: E402
+from profile_engine import build_engine_manifest  # noqa: E402
 
 
 class Schema4EngineTest(unittest.TestCase):
@@ -436,3 +437,16 @@ class Schema4EngineTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_engine_manifest_preserves_entity_contracts(self):
+        modules = {
+            item["name"]: item for item in build_engine_manifest()["modules"]
+        }
+        toggle = modules["meross.toggle"]["provides"]["entities"]
+        assert toggle[0]["key"] == "switch"
+        assert toggle[0]["platform"] == "switch"
+        assert toggle[0]["defaults"] == {}
+        for module in modules.values():
+            for entity in module["provides"]["entities"]:
+                assert set(("key", "platform", "defaults")) <= set(entity)
+
