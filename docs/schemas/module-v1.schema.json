@@ -164,7 +164,7 @@
     },
     "quirk": {
       "type": "object",
-      "required": ["name", "version"],
+      "required": ["name", "version", "entities"],
       "additionalProperties": false,
       "properties": {
         "name": {
@@ -183,6 +183,19 @@
           }
         },
         "side_effects": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "applies_to": {
           "type": "array",
           "items": {
             "type": "string"

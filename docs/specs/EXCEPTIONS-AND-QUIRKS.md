@@ -88,6 +88,22 @@ exceptions:
 - sa suppression exige une majeure de profil ;
 - une exception fausse se corrige par un profil, pas par un réglage HA.
 
+### Application normative — décisions C2b
+
+- `firmware` est une contrainte d'application : une exception dont la plage ne
+  correspond pas, ou dont le firmware est inconnu, n'est pas appliquée et est
+  tracée (`QK`/`EX-01`) ;
+- `namespaces.observe` crée un `NamespaceSpec` minimal ; ses champs métier sont
+  repris de la capability activée, pas inventés (`C2b-NS-01`,
+  `C2b-NS-04`) ;
+- `namespaces.observe` peut activer une capability sans entité ; l'activation
+  d'un entity module exige `entities` (`C2b-NS-02`, `C2b-EX-02`) ;
+- `namespaces.ignore` ou `abilities.ignore` ne peut pas retirer une ability
+  requise par un module actif : erreur de compilation (`C2b-NS-03`) ;
+- toute exception appliquée ou refusée conserve sa provenance complète :
+  cible, action, firmware, evidence, activate, entities, raison, used_by
+  (`C2b-EX-03`).
+
 ## 3. Abilities : états et timing
 
 | État                | Sens                      | Matching                               |
@@ -191,6 +207,7 @@ ability déclarée, créer une exception depuis un repair ou modifier un quirk.
 quirks:
   - name: msl120d_double_set
     version: "1"
+    entities: [light]
     params_schema:
       type: object
       properties:
@@ -224,6 +241,28 @@ modules:
 - tests unitaire et fonctionnel obligatoires ;
 - quirk listé au manifeste signé ;
 - un quirk inutilisé est signalé comme une exception inutilisée.
+
+### Portée et précédence normatives — décisions C2b
+
+- un quirk de module déclare `entities` ; la liste est obligatoire, non vide,
+  et ne contient que des entités déclarées par le module (`QK-01-R1`,
+  `QK-03-R1`, `QK-03-R2`) ;
+- une cible non déclarée est une erreur (`QK-04-R1`) ; une cible déclarée mais
+  non émise est un no-op tracé si elle est optionnelle, une erreur sinon
+  (`QK-04-R2`) ;
+- un quirk de module n'est actif que s'il est invoqué par le profil dans
+  `modules[].quirks` ; une déclaration seule n'active rien (`QK-05-R1`,
+  `QK-05-R2`) ;
+- précédence : profil > module > builder (`QK-02-R1`) ;
+- un doublon exact est dédupliqué ; un conflit dans une même couche est une
+  erreur (`QK-02-R2`, `QK-02-R3`) ;
+- même `(name, version)` inter-couches : la couche supérieure surcharge les
+  paramètres ; même nom avec version différente : erreur ; paramètres
+  invalides : erreur avant précédence (`QK-06-R1` à `QK-06-R4`) ;
+- le profil ne peut pas modifier `entities` déclarées par le module
+  (`QK-06-R5`) ;
+- les quirks déjà portés par les templates ou builders existants conservent
+  leur portée actuelle tant qu'ils ne sont pas migrés (`QK-01-R2`).
 
 ## 8. Dépréciation et nettoyage
 

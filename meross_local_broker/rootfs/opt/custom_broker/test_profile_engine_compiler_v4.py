@@ -376,9 +376,10 @@ def test_module_quirks_are_published_and_attached():
     module = EntityModuleDefinition(
         name="test.quirks", version="1", min_engine=">=3.0",
         entities=(EntityTemplate(key="switch", platform="switch"),),
-        quirks=({"name": "test_quirk", "version": "1"},))
+        quirks=({"name": "test_quirk", "version": "1", "entities": ("switch",)},))
     from profile_engine.manifest import build_engine_manifest
     manifest = build_engine_manifest(modules=EntityModuleRegistry([module]))
     entry = next(item for item in manifest["modules"]
                  if item["name"] == "test.quirks")
-    assert entry["quirks"] == [{"name": "test_quirk", "version": "1"}]
+    assert entry["quirks"] == [{
+        "name": "test_quirk", "version": "1", "entities": ("switch",)}]
