@@ -223,6 +223,7 @@ créé avant validation de cette revue.
 | PROF-1 | P1       | planned | Revue des profils livrés                                    | Inventaire des 40 profils, classification exact/famille/legacy, convention de nommage `_v4`/`_v4s`, dette de migration et compatibilité des identités    |
 | PROF-2 | P1       | planned | Revue de spec du schéma générique v4                        | Matrice obligatoire/optionnel par famille, abilities ignorées déclarées par le profil, matching firmware/modèle, optionalité des modules et capabilities |
 | PROF-3 | P1       | blocked | Profils génériques v4 avec abilities optionnelles manquants | [#290](https://github.com/mazkagaz/meross-local-broker/issues/290) ; dépend de PROF-2 ; aucun code avant gate de spec                                    |
+| PROF-4 | P2       | planned | Exposer `engine.version` dans l’API tuning et l’UI          | Optionnel : observabilité et diagnostic de compatibilité UI/backend ; aucun effet sur la compilation, les profils ou le matching                         |
 
 ### Portes
 
