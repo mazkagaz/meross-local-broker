@@ -41,7 +41,9 @@
       "properties": {
         "namespaces": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
@@ -91,6 +93,18 @@
       "items": {
         "enum": ["unit", "functional", "golden", "parity"]
       }
+    },
+    "contract_hash": {
+      "type": "string"
+    },
+    "state": {
+      "type": "object"
+    },
+    "payloads": {
+      "type": "object"
+    },
+    "movement": {
+      "type": "object"
     }
   },
   "$defs": {
@@ -100,15 +114,21 @@
       "properties": {
         "all": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "any": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "none": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
@@ -137,6 +157,9 @@
         },
         "payload": {
           "type": "object"
+        },
+        "value_scale": {
+          "type": "number"
         }
       }
     }

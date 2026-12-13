@@ -7,7 +7,13 @@
           "Appliance.RollerShutter.Adjust"
         ]
       },
-      "contract_hash": "2f18adbb693af7de3b72762288562e45919eb92e5d2f57f16d812cc26f3a21d6",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "roller shutter config and calibration",
+        "version": "1.0.0"
+      },
+      "contract_hash": "0a26ceded33100c15caa5561048a1d0f164b60889100bebc1008b79ff6678a8f",
+      "kind": "capability",
       "name": "meross.cap.cover.config",
       "options_schema": {},
       "priority": 10,
@@ -81,7 +87,13 @@
           "Appliance.RollerShutter.Adjust"
         ]
       },
-      "contract_hash": "d94488b655eef7cf25777c54b0016203da31df90b31a5422bc6b324e20017211",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "roller shutter config and calibration",
+        "version": "2.0.0"
+      },
+      "contract_hash": "0f42b64dd344427c413c1f54c7a3746883326c9c005b1bc8fd09c82386bb9071",
+      "kind": "capability",
       "name": "meross.cap.cover.config",
       "options_schema": {},
       "payloads": {
@@ -187,7 +199,13 @@
           "Appliance.RollerShutter.Position"
         ]
       },
-      "contract_hash": "e3a86fd3a636c15c70d0d787fc1729dcf9c4f5970bce94b17161b10f3f287e04",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "roller shutter position and movement",
+        "version": "1.0.0"
+      },
+      "contract_hash": "07df330bceff0866424b5cfd58774bfb7b3917ed8dd6af48f8c807251b8c1c17",
+      "kind": "capability",
       "name": "meross.cap.cover.rollershutter",
       "options_schema": {},
       "priority": 10,
@@ -262,7 +280,13 @@
           "Appliance.RollerShutter.Position"
         ]
       },
-      "contract_hash": "51ca844ecba411b5c13462554b426991533a11e1757b558ad6b3bf5ac85b3404",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "roller shutter position and movement",
+        "version": "2.0.0"
+      },
+      "contract_hash": "258faa1c4932afaa67c5d76bb4d361e04df1844bed717ba185b531e0c9bdbce4",
+      "kind": "capability",
       "movement": {
         "channel": "$channel",
         "fields": {
@@ -375,7 +399,13 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ConsumptionH"]
       },
-      "contract_hash": "657b50d486b502ee2f4663e0fc4635088958e6243ec4544c00b1ffcf161d9b89",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "hourly consumption",
+        "version": "1.0.0"
+      },
+      "contract_hash": "f10b39c174f0ddc5a79ffffe4775852b867e1849b301faf6cde8a60f4d1cb4bd",
+      "kind": "capability",
       "name": "meross.cap.energy.consumptionh",
       "options_schema": {},
       "priority": 10,
@@ -410,7 +440,13 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ConsumptionH"]
       },
-      "contract_hash": "3a2bc7162d362d38f9f122f89f33e3a5e68c13abec7b6198323dc5e89e250d6e",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "hourly consumption",
+        "version": "2.0.0"
+      },
+      "contract_hash": "4fec48013fc0a997112e660eff5e92b4bb9300f962b04f7f11c0d967c45d5215",
+      "kind": "capability",
       "name": "meross.cap.energy.consumptionh",
       "options_schema": {},
       "payloads": {
@@ -470,7 +506,13 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ConsumptionX"]
       },
-      "contract_hash": "1cb4b0ee8e7f6d6568894fce40fc0515f252a7af301c9f2accb34db5d55b7d2b",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "daily consumption",
+        "version": "1.0.0"
+      },
+      "contract_hash": "815bb722c129501041019ce5eee28dcdd0b803339f4df909f8978ec2af41c9ab",
+      "kind": "capability",
       "name": "meross.cap.energy.consumptionx",
       "options_schema": {},
       "priority": 10,
@@ -505,7 +547,13 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ConsumptionX"]
       },
-      "contract_hash": "57a2f1eb3d187713145e8765932c99736aa3d2923e2b0d3275f0f03568d5a96f",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "daily consumption",
+        "version": "2.0.0"
+      },
+      "contract_hash": "2b93f122185e0446e81a0074e6e31cd7b044b50f88bf9300e380dd2fe92af669",
+      "kind": "capability",
       "name": "meross.cap.energy.consumptionx",
       "options_schema": {},
       "payloads": {
@@ -564,7 +612,13 @@
       "consumes": {
         "namespaces": ["Appliance.Control.Electricity"]
       },
-      "contract_hash": "bafb2e21552bdf2ae6bf94b6ca6debbbb5c3d4c6c75a049fc4ea04fd3e1127e3",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "Electricity power/voltage/current/consumption",
+        "version": "1.0.0"
+      },
+      "contract_hash": "9bdd17891d74e053377aecb59f50b53093622103779f72227c1cf79da03631ae",
+      "kind": "capability",
       "name": "meross.cap.energy.electricity",
       "options_schema": {},
       "priority": 10,
@@ -621,7 +675,13 @@
       "consumes": {
         "namespaces": ["Appliance.Control.Electricity"]
       },
-      "contract_hash": "c4abff5d730a8ad47c571cbf0c14c01de41b4965b5279ba01b8ea3829c38aa27",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "Electricity power/voltage/current/consumption",
+        "version": "2.0.0"
+      },
+      "contract_hash": "6c5f1eca4fbb41a51d17421fd99ce512d10fb3aa506a21931f7f31db29a30540",
+      "kind": "capability",
       "name": "meross.cap.energy.electricity",
       "options_schema": {},
       "payloads": {
@@ -709,7 +769,13 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ElectricityX"]
       },
-      "contract_hash": "837c78459fc7c2c11c75c62ed95a652ac0e1024f8eb0145bb836308ce71b3609",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "ElectricityX power/voltage/current",
+        "version": "1.0.0"
+      },
+      "contract_hash": "7260c92371ac60a78ff3b8d65130361a748ea55b9e88a9e4791878931075f593",
+      "kind": "capability",
       "name": "meross.cap.energy.electricityx",
       "options_schema": {},
       "priority": 20,
@@ -758,7 +824,13 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ElectricityX"]
       },
-      "contract_hash": "19d90a61ab30dde9c595b2e194c0a70586332fbd2f24943ed278cbbbb0dc5366",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "ElectricityX power/voltage/current",
+        "version": "2.0.0"
+      },
+      "contract_hash": "b9c6a1b7191b8a3b24006e3e4c6bf4de8dd17cce905b57931defc56d93798f58",
+      "kind": "capability",
       "name": "meross.cap.energy.electricityx",
       "options_schema": {},
       "payloads": {
@@ -847,7 +919,13 @@
       "consumes": {
         "namespaces": ["Appliance.GarageDoor.MultipleConfig"]
       },
-      "contract_hash": "dc22b4a1e9f76b61937f225fd56f3290561ebc62a4efa86d19c4a319e3edbbfb",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "garage door configuration",
+        "version": "1.0.0"
+      },
+      "contract_hash": "9d7a92cc99b208038549bd1967f2025573a31e114a51efa044fada9fcc990cac",
+      "kind": "capability",
       "name": "meross.cap.garage.config",
       "options_schema": {},
       "priority": 10,
@@ -903,7 +981,13 @@
       "consumes": {
         "namespaces": ["Appliance.GarageDoor.MultipleConfig"]
       },
-      "contract_hash": "aa4aa44a185ed541af543e386d691bef03d651e81c59534158a5f8ffa00e7d3d",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "garage door configuration",
+        "version": "2.0.0"
+      },
+      "contract_hash": "1abf9fbcf96aea035d34327b120f14828130343b03775f1ab60b49a0a9674897",
+      "kind": "capability",
       "name": "meross.cap.garage.config",
       "options_schema": {},
       "payloads": {
@@ -1004,7 +1088,13 @@
       "consumes": {
         "namespaces": ["Appliance.GarageDoor.State"]
       },
-      "contract_hash": "ae989c3b577c79d29b028f593707e2eacf23ebd502e5dcbc8bb5a1723d7a3193",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "garage door open/close and state",
+        "version": "1.0.0"
+      },
+      "contract_hash": "72c463ca178dd57f013e3a59a20eb67036ee1a6401d4e25271edcdd1561c1136",
+      "kind": "capability",
       "name": "meross.cap.garage.door",
       "options_schema": {},
       "priority": 10,
@@ -1054,7 +1144,13 @@
       "consumes": {
         "namespaces": ["Appliance.GarageDoor.State"]
       },
-      "contract_hash": "3509e1d945843631a58b72b1749815a9dcbf81d8f81a1278c5ed497eaa3df108",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "garage door open/close and state",
+        "version": "2.0.0"
+      },
+      "contract_hash": "0c9fa94d7c4f742d559f8dce84c627e82d725c93962f772af428e51dd2953472",
+      "kind": "capability",
       "name": "meross.cap.garage.door",
       "options_schema": {},
       "payloads": {
@@ -1133,7 +1229,13 @@
       "consumes": {
         "namespaces": ["Appliance.System.Online"]
       },
-      "contract_hash": "42a089fea052b9a1ae7f886f82e71ed6cc35553f461e8d428f4b630fc30a6e02",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "hub online state and controlled subdevice discovery",
+        "version": "1.0.0"
+      },
+      "contract_hash": "7da473df7c1b31126a655c31800dcfd57b487650f15c3e564588b55c27fa044f",
+      "kind": "capability",
       "name": "meross.cap.hub.online",
       "options_schema": {},
       "priority": 10,
@@ -1162,7 +1264,13 @@
       "consumes": {
         "namespaces": ["Appliance.System.Online"]
       },
-      "contract_hash": "cfa930fe409ec64c0f3e9c0608adb5ee036c3440a364fca7048caa71a0eae089",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "hub online state and controlled subdevice discovery",
+        "version": "2.0.0"
+      },
+      "contract_hash": "9c0f12fd19bed9d5ce7b47fc8e3a096f8ceeae688f0599a3f05e725b01933377",
+      "kind": "capability",
       "name": "meross.cap.hub.online",
       "options_schema": {},
       "payloads": {
@@ -1207,7 +1315,13 @@
       "consumes": {
         "namespaces": ["Appliance.Control.Light"]
       },
-      "contract_hash": "04bb469304f9d3c1fbc2ca66e6008af3433a8dc09e4022dac112639084c70fd2",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "roller shutter backlight",
+        "version": "1.0.0"
+      },
+      "contract_hash": "7a1fdacbb9a726f783dc55f4f26460a6ae63eb9e3113bb96e0ae2a258ddd9dfc",
+      "kind": "capability",
       "name": "meross.cap.light.backlight",
       "options_schema": {},
       "priority": 10,
@@ -1273,7 +1387,13 @@
       "consumes": {
         "namespaces": ["Appliance.Control.Light"]
       },
-      "contract_hash": "9a8d4a828c0e9d9743ebb49f1a82a31448469c2d974c7dcf84e14966780a7923",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "roller shutter backlight",
+        "version": "2.0.0"
+      },
+      "contract_hash": "bc039e3f6100533c0ebeac701bb7dec172b86248a1ea8d3909211178b9cf6f16",
+      "kind": "capability",
       "name": "meross.cap.light.backlight",
       "options_schema": {},
       "payloads": {
@@ -1368,7 +1488,13 @@
       "consumes": {
         "namespaces": ["Appliance.Control.Light"]
       },
-      "contract_hash": "098557e9d720b8f9a98b761ff7c1c9d374785b27cb0ba01d0c5938ce6076e7ba",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "light on/off, brightness and color temperature",
+        "version": "1.0.0"
+      },
+      "contract_hash": "f28ca1e2e2d30e718c43f1778ab8726881840d13668413e97608cc03e11a07cf",
+      "kind": "capability",
       "name": "meross.cap.light.light",
       "options_schema": {},
       "priority": 10,
@@ -1442,7 +1568,13 @@
       "consumes": {
         "namespaces": ["Appliance.Control.Light"]
       },
-      "contract_hash": "b32cce570541be0a6cbf419cf40c3158b3e6c8e3612d8e43e1d33c6ec3e59073",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "light on/off, brightness and color temperature",
+        "version": "2.0.0"
+      },
+      "contract_hash": "871202fea7efc56edb9a795af2d89e9bc8e28cc50766eb9bc073ed7f38bdf8f8",
+      "kind": "capability",
       "name": "meross.cap.light.light",
       "options_schema": {},
       "payloads": {
@@ -1554,7 +1686,13 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ToggleX"]
       },
-      "contract_hash": "9645f55637005e8a8dfcfd1cc10304162ff63ee9018c4a9e9ceaff96d00a5712",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "onoff via ToggleX; object or array payload",
+        "version": "1.0.0"
+      },
+      "contract_hash": "5d53548c65befc841c91f53217f89b0ce7a6c65d82344fa5a98c23d591ebd93e",
+      "kind": "capability",
       "name": "meross.cap.onoff.togglex",
       "options_schema": {
         "additionalProperties": false,
@@ -1612,7 +1750,13 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ToggleX"]
       },
-      "contract_hash": "cf88cf9c57488c1f75ccb12a17ad13a7e8555326878c5eeeaf9cae8cef88f176",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "onoff via ToggleX; object or array payload",
+        "version": "2.0.0"
+      },
+      "contract_hash": "b009016c08864153c4881f1aff945e1ff24d4b4afe2772bd6386ff59a65f1250",
+      "kind": "capability",
       "name": "meross.cap.onoff.togglex",
       "options_schema": {
         "additionalProperties": false,
@@ -1697,7 +1841,13 @@
       "consumes": {
         "namespaces": ["Appliance.Control.Thermostat.Mode"]
       },
-      "contract_hash": "68b08bc57070d5047c4c2417b82f099617c1c802cdef2c0432f8a1ba0e6e6fca",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "thermostat mode and target temperature",
+        "version": "1.0.0"
+      },
+      "contract_hash": "d971531d22a9dc46f5747a58db64b7104c71e3501e88f96dbcc3efe8560c9c10",
+      "kind": "capability",
       "name": "meross.cap.thermostat.mode",
       "options_schema": {},
       "priority": 10,
@@ -1777,7 +1927,13 @@
       "consumes": {
         "namespaces": ["Appliance.Control.Thermostat.Mode"]
       },
-      "contract_hash": "b4292fba73e0e7b720a8a8c769c4bfe741d29aeb3efea47f658e42d39afa4822",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "thermostat mode and target temperature",
+        "version": "2.0.0"
+      },
+      "contract_hash": "6f279aabf620e2827702bbf3af27343477218b18831ecc3642c187a1aee985f1",
+      "kind": "capability",
       "name": "meross.cap.thermostat.mode",
       "options_schema": {},
       "payloads": {
@@ -1906,7 +2062,13 @@
           "Appliance.Control.Thermostat.ScheduleB"
         ]
       },
-      "contract_hash": "4aff2829b7e9f4d240ab4457c0b2b502293d162bec42760c97d72941b4e4ff8e",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "thermostat weekly schedule runtime",
+        "version": "1.0.0"
+      },
+      "contract_hash": "813e34ab21a4aedf69a51898efae23c01d0d5c670f41b283509d7231825b2c19",
+      "kind": "capability",
       "name": "meross.cap.thermostat.schedule",
       "options_schema": {},
       "priority": 10,
@@ -1938,7 +2100,13 @@
           "Appliance.Control.Thermostat.ScheduleB"
         ]
       },
-      "contract_hash": "e589d8d59184a99af1f02ed62bcfb2a551f00f7beeb9fa9940eb6e7e6f004f61",
+      "contract": {
+        "compatibility": "additive-minor",
+        "semantics": "thermostat weekly schedule runtime",
+        "version": "2.0.0"
+      },
+      "contract_hash": "617142eee0cd36a0013dc5cd6edc5df623651b663df0c694cc3dedb6788d46a4",
+      "kind": "capability",
       "name": "meross.cap.thermostat.schedule",
       "options_schema": {},
       "payloads": {
@@ -2104,7 +2272,7 @@
       "version": "2.0.0"
     }
   ],
-  "capability_fingerprint": "a7291ea7dc170c25f4d159a29aa63c07f6a8cf2f9033cecf28f2422c9270c15c",
+  "capability_fingerprint": "b5e35a604c207dcc1679884b6aaeac07edf00311b631a334aec2988f647ec936",
   "engine": "3.3.0",
   "module_fingerprint": "fa9ae2b640b8aa94f7b45188e8d0a49a7dccf501e36cffe6ae0688e62e79e3d5",
   "module_registry": "fa9ae2b640b8aa94f7b45188e8d0a49a7dccf501e36cffe6ae0688e62e79e3d5",

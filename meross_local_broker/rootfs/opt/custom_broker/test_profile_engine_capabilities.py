@@ -1,6 +1,9 @@
 """Tests for shared schema 4 capability definitions."""
 import hashlib
 import json
+from pathlib import Path
+
+import jsonschema
 
 from profile_engine.capabilities import CapabilityRegistry
 from profile_engine.onoff import TOGGLEX_ONOFF
@@ -86,3 +89,24 @@ def test_contract_hashes_recompute_from_published_entries():
             published, sort_keys=True, separators=(",", ":"),
             ensure_ascii=False).encode("utf-8")
         assert hashlib.sha256(body).hexdigest() == expected
+
+
+REPO = Path(__file__).resolve().parents[4]
+SCHEMAS = REPO / "docs" / "schemas"
+
+
+def _validator(name):
+    return jsonschema.Draft202012Validator(
+        json.loads((SCHEMAS / name).read_text(encoding="utf-8")))
+
+
+def test_generated_manifests_match_the_json_schemas():
+    from profile_engine.manifest import build_engine_manifest
+
+    manifest = build_engine_manifest()
+    module_validator = _validator("module-v1.schema.json")
+    capability_validator = _validator("capability-v1.schema.json")
+    for entry in manifest["modules"]:
+        assert list(module_validator.iter_errors(entry)) == [], entry["name"]
+    for entry in manifest["capabilities"]:
+        assert list(capability_validator.iter_errors(entry)) == [], entry["name"]
