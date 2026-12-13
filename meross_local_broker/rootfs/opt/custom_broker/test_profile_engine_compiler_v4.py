@@ -565,3 +565,24 @@ def test_exception_provenance_is_recorded():
     assert record["target"] == "Appliance.Control.ToggleX"
     assert record["action"] == "add"
     assert record["applied"] is True
+
+
+def test_profile_compiler_cache_includes_firmware():
+    from profile_engine.compiler import ProfileCompiler
+
+    data = {
+        "schema_version": 3,
+        "profile": {"id": "test.cache", "version": "1"},
+        "match": {"type": ["test"]},
+        "entities": [],
+        "payloads": {},
+    }
+    profile = ProfileMeta(
+        id="test.cache", version="1", source="test", digest="h",
+        requires_engine=None, data=data)
+    compiler = ProfileCompiler()
+    first = compiler.compile(profile, [], firmware="7.6.20")
+    same = compiler.compile(profile, [], firmware="7.6.20")
+    other = compiler.compile(profile, [], firmware="8.3.7")
+    assert first is same
+    assert first is not other
