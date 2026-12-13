@@ -63,10 +63,7 @@
           "type": "object"
         },
         "provides": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "type": "object"
         },
         "composes": {
           "type": "array",
@@ -110,6 +107,15 @@
         },
         "contract_hash": {
           "type": "string"
+        },
+        "state": {
+          "type": "object"
+        },
+        "payloads": {
+          "type": "object"
+        },
+        "contract": {
+          "type": "object"
         }
       }
     }

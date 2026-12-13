@@ -460,6 +460,13 @@ class Schema4EngineTest(unittest.TestCase):
             ensure_ascii=False).encode("utf-8")
             assert hashlib.sha256(body).hexdigest() == expected
 
+    def test_generated_capabilities_expose_contract_metadata(self):
+        for entry in build_engine_manifest()["capabilities"]:
+            assert entry["kind"] == "capability"
+            assert entry["contract"]["version"] == entry["version"]
+            assert isinstance(entry["contract"]["semantics"], str)
+
+
 
 if __name__ == "__main__":
     unittest.main()

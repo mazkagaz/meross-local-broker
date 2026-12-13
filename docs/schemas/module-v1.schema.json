@@ -30,7 +30,9 @@
         },
         "namespaces": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
@@ -52,8 +54,12 @@
       "type": "array",
       "items": {
         "oneOf": [
-          { "$ref": "#/$defs/capabilityRef" },
-          { "$ref": "#/$defs/group" }
+          {
+            "$ref": "#/$defs/capabilityRef"
+          },
+          {
+            "$ref": "#/$defs/group"
+          }
         ]
       }
     },
@@ -68,6 +74,9 @@
     },
     "runtime": {
       "type": "string"
+    },
+    "contract_hash": {
+      "type": "string"
     }
   },
   "$defs": {
@@ -77,15 +86,21 @@
       "properties": {
         "all": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "any": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         },
         "none": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
@@ -102,6 +117,12 @@
         },
         "defaults": {
           "type": "object"
+        },
+        "field": {
+          "type": "string"
+        },
+        "optional": {
+          "type": "boolean"
         }
       }
     },
@@ -163,7 +184,9 @@
         },
         "side_effects": {
           "type": "array",
-          "items": { "type": "string" }
+          "items": {
+            "type": "string"
+          }
         }
       }
     }

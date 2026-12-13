@@ -106,6 +106,11 @@ def validate_capability(document: dict,
     return _validate(document, "capability-v1.schema.json", schema_dir)
 
 
+def validate_engine_manifest(document: dict,
+                             schema_dir: Path = SCHEMA_DIR) -> List[str]:
+    return _validate(document, "engine-manifest-v1.schema.json", schema_dir)
+
+
 def validate_reference_documents(
         fixture_dir: Path = FIXTURE_DIR,
         schema_dir: Path = SCHEMA_DIR,

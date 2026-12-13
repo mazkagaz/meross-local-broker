@@ -8,8 +8,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+CUSTOM = ROOT / "meross_local_broker" / "rootfs" / "opt" / "custom_broker"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(CUSTOM))
 import check_json_schemas as checker  # noqa: E402
+from profile_engine.manifest import build_engine_manifest  # noqa: E402
 
 
 class CheckJsonSchemasTest(unittest.TestCase):
@@ -71,6 +75,16 @@ class CheckJsonSchemasTest(unittest.TestCase):
             errors = checker.check_schema_files(Path(directory))
 
         self.assertTrue(errors)
+
+    def test_generated_manifests_match_the_contract_schemas(self):
+        manifest = build_engine_manifest()
+        for entry in manifest["modules"]:
+            self.assertEqual(
+                checker.validate_module(entry), [], entry["name"])
+        for entry in manifest["capabilities"]:
+            self.assertEqual(
+                checker.validate_capability(entry), [], entry["name"])
+        self.assertEqual(checker.validate_engine_manifest(manifest), [])
 
 
 if __name__ == "__main__":
