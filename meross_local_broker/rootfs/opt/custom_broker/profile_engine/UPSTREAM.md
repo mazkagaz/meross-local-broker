@@ -1,7 +1,7 @@
 # Shared profile engine — provenance
 
 Source: `mazkagaz/meross-local-cloud`, `custom_components/meross_local_cloud/profiles/`.
-Pinned commit: `ce4b03cc2b9b15750870e1152a17844b29cda96e`.
+Pinned commit: `3ffd3463dc613ddc5543049886b5f9fed786d951`.
 
 These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not edit them here; update the integration, then re-run the sync tool.
 
@@ -10,9 +10,9 @@ These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not e
 | `builtin.py`           | `afb9dbe410e678a80ba52499c60b2aa3e54e5e05bc8e73d016ee44d43fdfe4a1` |
 | `capabilities.py`      | `c2109fa7cc9924a86a2702273d78f7af16250e575ee316cefe67a71efdd41566` |
 | `compiler.py`          | `b5fa6c43169cec42dfc48f7b6112ec2bb142f6f2ab7e926940cbcf300a043685` |
-| `compiler_v4.py`       | `d926a89c2707dcd6cd29b55507988911802d5d0650b462783a558c4aac03af8f` |
+| `compiler_v4.py`       | `f4effb85097996584f1a2e69f054e4024ac454ccfc400691094b261d63a06401` |
 | `entity_plan.py`       | `b10765b5a9138f12455a72069368873187df0a583c212ef9f473649d4b94618c` |
-| `entity_modules.py`    | `f9cdac542bc141d9eba864da47360d1ef3f96b37446cbbfeefb813ee02ff2ad0` |
+| `entity_modules.py`    | `e9938310fda2b68498e153da07a0a897f2d0cfb8f6f1483ed8f8ed1ca97261e8` |
 | `energy_caps.py`       | `659844df943cad9b22a26c1ee4a060c50531f265566c6a5bb5b9c1b43679a2a4` |
 | `energy_entity.py`     | `704c435d20bfc788859b50b5e3e73352e900bb590b8b14e9b021cf9a12c997c4` |
 | `family_helpers.py`    | `77316cd87c8dc13c4b322183b64cc365ff31f4ce6985273e19f2e644a7f0ac7c` |
@@ -33,7 +33,7 @@ These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not e
 | `hub.py`               | `69748ec46314844a5689181855a780de78e84331a5e68463b0a22cea6f732b2e` |
 | `match.py`             | `d46c1d4c4643239b7a4b3d0f138b4d2a15dad84142accd669319a557417c16fd` |
 | `models.py`            | `bf22221a0058d66e0c3e410859d325789898eca2af50179a689e788ed3d41d0d` |
-| `manifest.py`          | `fe5b37ec2c309eb6615637d8ecbbd854eb9be97013e11f9411930a1444912897` |
+| `manifest.py`          | `31001c65431a19ab6d46f2da81d54fd35500cac2816ee483ff37951db49c6b7e` |
 | `modules.py`           | `ab7c5768d5136a8ab139533c99d172d40dd889e76f1e57f78a1dfbb32d3035f7` |
 | `onoff.py`             | `91cdd9796a51faa526b22b2a97fdad2469e55eb5ef7fa597cb3187b78d0f1464` |
 | `paths.py`             | `f60c0c523817f78fb2ef9ade535a164efac1c4e2ba8d062fc1bca98f11fb0876` |
