@@ -92,7 +92,7 @@ exceptions:
 
 - `firmware` est une contrainte d'application : une exception dont la plage ne
   correspond pas, ou dont le firmware est inconnu, n'est pas appliquée et est
-  tracée (`QK`/`EX-01`) ;
+  tracée (`C2b-EX-01`) ;
 - `namespaces.observe` crée un `NamespaceSpec` minimal ; ses champs métier sont
   repris de la capability activée, pas inventés (`C2b-NS-01`,
   `C2b-NS-04`) ;
