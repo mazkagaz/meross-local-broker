@@ -1,6 +1,6 @@
 # H3/H4 — suivi post-redressement
 
-Statut : `IN_PROGRESS` — H3 démarré après G8 ; H4 non autorisé.
+Statut : `BLOCKED` — H3 bloqué par l’audit code/specs ; H4 non autorisé.
 Date : 2026-12-13
 Référence : `M3.2-SPEC-ALIGNMENT.md` §4.5–4.6.
 
@@ -14,17 +14,20 @@ Référence : `M3.2-SPEC-ALIGNMENT.md` §4.5–4.6.
 
 ## H3 — validation matérielle et captures
 
-| ID    | Action                                        | Dépendance | Statut      | Preuve                                      |
-| ----- | --------------------------------------------- | ---------- | ----------- | ------------------------------------------- |
-| H3-01 | Validation matérielle MSS/MTS/MSG/MSH/MRS/MSL | G8         | IN-PROGRESS | preuves par famille ou non validé explicite |
-| H3-02 | Captures ConsumptionX/H                       | H3-01      | NOT-STARTED | captures + contrat                          |
-| H3-03 | Captures Schedule/ScheduleB                   | H3-01      | NOT-STARTED | captures + contrat                          |
-| H3-04 | Décision MultipleConfig                       | H3-02/03   | NOT-STARTED | décision tracée                             |
+| ID    | Action                                        | Dépendance | Statut      | Preuve                                   |
+| ----- | --------------------------------------------- | ---------- | ----------- | ---------------------------------------- |
+| H3-01 | Validation matérielle MSS/MTS/MSG/MSH/MRS/MSL | G8         | BLOCKED     | audit code/specs à corriger avant preuve |
+| H3-02 | Captures ConsumptionX/H                       | H3-01      | NOT-STARTED | captures + contrat                       |
+| H3-03 | Captures Schedule/ScheduleB                   | H3-01      | NOT-STARTED | captures + contrat                       |
+| H3-04 | Décision MultipleConfig                       | H3-02/03   | NOT-STARTED | décision tracée                          |
 
 ## H3 — prérequis d’exécution
 
-H3-01 est démarré côté suivi. Les validations matérielles nécessitent des
-appareils ou des captures fournis par le user :
+H3 est bloqué par l’audit code/specs `FAIL`. Les corrections sont cadrées dans
+`docs/plans/ahhhh/05-correction-specs/PLAN-CORRECTION-SPEC-2026-12-13.md`.
+
+Les validations matérielles nécessiteront aussi des appareils ou des captures
+fournis par le user :
 
 ```text
 MSS / MTS / MSG / MSH / MRS / MSL
@@ -32,7 +35,7 @@ ConsumptionX / ConsumptionH
 Schedule / ScheduleB
 ```
 
-Sans ces éléments, H3-01 reste `IN-PROGRESS` avec preuves manquantes ; aucune
+Sans ces éléments, H3-01 reste `BLOCKED` avec preuves manquantes ; aucune
 validation ne doit être inventée.
 
 ## H4 — portes de sortie
@@ -62,7 +65,7 @@ validation ne doit être inventée.
 ## État
 
 ```text
-H3 : IN-PROGRESS — preuves matérielles à fournir
+H3 : BLOCKED — CODE_AUDIT_FAIL
 H4 : NOT-STARTED
 G8 : validé
 release forcée : aucune
