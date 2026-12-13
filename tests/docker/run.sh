@@ -233,6 +233,7 @@ assert "deny all;" in root
 EOF
 python3 "$ROOT/tests/docker/test_mdns_register.py"
 python3 "$ROOT/tests/docker/test_schema4_engine.py"
+python3 "$ROOT/tests/docker/test_profile_identity.py"
 
 docker network create "$NET" >/dev/null 2>&1 || true
 docker run -d --name "$BROKER" --network "$NET" \

@@ -25,7 +25,7 @@ def _normalized(compiled):
     result = {}
     for key, entity in compiled.entities.items():
         item = asdict(entity)
-        for field in ("uid", "capabilities", "requires"):
+        for field in ("capabilities", "requires"):
             item.pop(field, None)
         result[key] = item
     return result
@@ -514,3 +514,27 @@ def test_activated_slim_profile_compiles_with_plans():
     assert compiled.errors == []
     assert "switch" in compiled.plans
     assert compiled.entities["switch"].capabilities
+
+
+UID_PAIRS = (
+    "garage", "mrs100", "msh300", "msl610", "mss110",
+    "mss305", "mss310", "mts200", "mts300",
+)
+
+
+def test_frozen_uid_is_independent_of_profile_variant():
+    for stem in UID_PAIRS:
+        v4_data = yaml.safe_load((PROFILES / f"{stem}_v4.yaml").read_text())
+        v4s_data = yaml.safe_load((PROFILES / f"{stem}_v4s.yaml").read_text())
+        v4 = _compile(f"{stem}_v4.yaml", None)
+        v4s = _compile(f"{stem}_v4s.yaml", None)
+        assert v4.errors == []
+        assert v4s.errors == []
+        assert {key: entity.uid for key, entity in v4.entities.items()} == {
+            key: entity.uid for key, entity in v4s.entities.items()}
+        for entity in v4.entities.values():
+            assert entity.uid.startswith(f"{entity.platform}:{entity.key}")
+            assert "meross." not in entity.uid
+            assert "energy:" not in entity.uid
+        for template in v4.subdevices + v4s.subdevices:
+            assert template.uid.startswith("subdevice:")
