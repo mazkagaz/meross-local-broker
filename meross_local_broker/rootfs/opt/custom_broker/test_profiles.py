@@ -481,6 +481,10 @@ def test_engine_manifest_exposes_m3_2_modules_and_capabilities():
     capabilities = {(item["name"], item["version"])
                     for item in manifest["capabilities"]}
     assert ("meross.cap.onoff.togglex", "2.0.0") in capabilities
+    modules_by_name = {item["name"]: item for item in manifest["modules"]}
+    for module in modules_by_name.values():
+        for entity in module["provides"]["entities"]:
+            assert set(("key", "platform", "defaults")) <= set(entity)
 
 
 def test_catalog_variant_matrix_has_slim_full_and_schema3():

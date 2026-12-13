@@ -58,3 +58,15 @@ def test_toggle_v3_exposes_capability_metadata():
     assert compiled.errors == []
     assert compiled.entities["switch"].capabilities == {
         "onoff": {"type": "integer", "values": [0, 1]}}
+
+
+def test_engine_manifest_preserves_entity_contracts():
+    from profile_engine.manifest import build_engine_manifest
+
+    modules = {item["name"]: item for item in build_engine_manifest()["modules"]}
+    entities = modules["meross.toggle"]["provides"]["entities"]
+    assert entities[0] == {
+        "key": "switch", "platform": "switch", "defaults": {}}
+    for module in modules.values():
+        for entity in module["provides"]["entities"]:
+            assert set(("key", "platform", "defaults")) <= set(entity)
