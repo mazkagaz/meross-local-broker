@@ -2274,8 +2274,8 @@
   ],
   "capability_fingerprint": "b5e35a604c207dcc1679884b6aaeac07edf00311b631a334aec2988f647ec936",
   "engine": "3.3.0",
-  "module_fingerprint": "fa9ae2b640b8aa94f7b45188e8d0a49a7dccf501e36cffe6ae0688e62e79e3d5",
-  "module_registry": "fa9ae2b640b8aa94f7b45188e8d0a49a7dccf501e36cffe6ae0688e62e79e3d5",
+  "module_fingerprint": "7f7e8ad5599dfe7b94e593458a790a87f7ec5ce96d3069544ec00341ae80bff5",
+  "module_registry": "7f7e8ad5599dfe7b94e593458a790a87f7ec5ce96d3069544ec00341ae80bff5",
   "modules": [
     {
       "composes": [
