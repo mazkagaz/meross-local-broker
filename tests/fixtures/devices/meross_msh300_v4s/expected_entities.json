@@ -75,7 +75,7 @@
       "select_path": null
     },
     "step": null,
-    "subdevice": "meross.msh300.v4s:subdevice:0",
+    "subdevice": "subdevice:0",
     "uid": "humidity",
     "unit": "%"
   },
@@ -115,7 +115,7 @@
       "select_path": null
     },
     "step": null,
-    "subdevice": "meross.msh300.v4s:subdevice:0",
+    "subdevice": "subdevice:0",
     "uid": "temperature",
     "unit": "°C"
   },
@@ -155,7 +155,7 @@
       "select_path": null
     },
     "step": null,
-    "subdevice": "meross.msh300.v4s:subdevice:0",
+    "subdevice": "subdevice:0",
     "uid": "voltage",
     "unit": "V"
   },
@@ -195,7 +195,7 @@
       "select_path": null
     },
     "step": null,
-    "subdevice": "meross.msh300.v4s:subdevice:1",
+    "subdevice": "subdevice:1",
     "uid": "humidity",
     "unit": "%"
   },
@@ -235,7 +235,7 @@
       "select_path": null
     },
     "step": null,
-    "subdevice": "meross.msh300.v4s:subdevice:1",
+    "subdevice": "subdevice:1",
     "uid": "temperature",
     "unit": "°C"
   },
@@ -353,7 +353,7 @@
       "select_path": null
     },
     "step": null,
-    "subdevice": "meross.msh300.v4s:subdevice:2",
+    "subdevice": "subdevice:2",
     "uid": "climate",
     "unit": null
   },
@@ -393,7 +393,7 @@
       "select_path": null
     },
     "step": null,
-    "subdevice": "meross.msh300.v4s:subdevice:3",
+    "subdevice": "subdevice:3",
     "uid": "window",
     "unit": null
   },
@@ -433,7 +433,7 @@
       "select_path": null
     },
     "step": null,
-    "subdevice": "meross.msh300.v4s:subdevice:4",
+    "subdevice": "subdevice:4",
     "uid": "water_leak",
     "unit": null
   },
@@ -473,7 +473,7 @@
       "select_path": null
     },
     "step": null,
-    "subdevice": "meross.msh300.v4s:subdevice:5",
+    "subdevice": "subdevice:5",
     "uid": "fault",
     "unit": null
   },
@@ -513,7 +513,7 @@
       "select_path": null
     },
     "step": null,
-    "subdevice": "meross.msh300.v4s:subdevice:5",
+    "subdevice": "subdevice:5",
     "uid": "interconnect",
     "unit": null
   },
@@ -553,7 +553,7 @@
       "select_path": null
     },
     "step": null,
-    "subdevice": "meross.msh300.v4s:subdevice:5",
+    "subdevice": "subdevice:5",
     "uid": "muted",
     "unit": null
   },
@@ -593,7 +593,7 @@
       "select_path": null
     },
     "step": null,
-    "subdevice": "meross.msh300.v4s:subdevice:5",
+    "subdevice": "subdevice:5",
     "uid": "smoke",
     "unit": null
   },
@@ -649,7 +649,7 @@
       "select_path": null
     },
     "step": 1.0,
-    "subdevice": "meross.msh300.v4s:subdevice:6",
+    "subdevice": "subdevice:6",
     "uid": "duration",
     "unit": "s"
   },
@@ -689,7 +689,7 @@
       "select_path": null
     },
     "step": null,
-    "subdevice": "meross.msh300.v4s:subdevice:6",
+    "subdevice": "subdevice:6",
     "uid": "water_flow",
     "unit": null
   },
@@ -756,7 +756,7 @@
       "select_path": null
     },
     "step": null,
-    "subdevice": "meross.msh300.v4s:subdevice:6",
+    "subdevice": "subdevice:6",
     "uid": "watering",
     "unit": null
   }

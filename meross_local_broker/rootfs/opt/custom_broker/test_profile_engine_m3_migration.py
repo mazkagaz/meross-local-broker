@@ -37,7 +37,7 @@ def _entities(container):
     entities = getattr(container, "entities", container)
     for key, entity in entities.items():
         item = asdict(entity)
-        for field in ("uid", "capabilities", "requires"):
+        for field in ("capabilities", "requires"):
             item.pop(field, None)
         result[key] = item
     return result
@@ -45,7 +45,7 @@ def _entities(container):
 
 def _subdevices(compiled):
     return [
-        (template.name, template.match, _entities(template))
+        (template.uid, template.name, template.match, _entities(template))
         for template in compiled.subdevices
     ]
 
