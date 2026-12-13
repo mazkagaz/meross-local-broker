@@ -75,6 +75,7 @@ options_schema:
 quirks:
   - name: energy_persistence
     version: "1"
+    entities: [energy]
     params_schema: { type: object, additionalProperties: false }
 
 runtime: energy_runtime@1
@@ -91,7 +92,15 @@ runtime: energy_runtime@1
 - `candidates` peuvent avoir une priorité et une plage de version ;
 - `options_schema` valide les options du profil ;
 - `runtime` référence un hook de code, jamais du code dans le profil ;
-- `quirks` liste les quirks autorisés.
+- `quirks` liste les quirks autorisés ;
+- chaque quirk déclare `entities`, liste obligatoire et non vide d'entités
+  déclarées par le module (`QK-03`) ; une cible inconnue est une erreur
+  (`QK-04`) ;
+- un quirk n'est actif que s'il est invoqué par `modules[].quirks`
+  (`QK-05`) ;
+- précédence des paramètres : profil > module > builder (`QK-02`) ;
+- les quirks de template/builder existants conservent leur portée actuelle
+  (`QK-01-R2`).
 
 ## 3. Manifeste de capability
 
