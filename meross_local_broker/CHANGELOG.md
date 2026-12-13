@@ -5,6 +5,43 @@
 English add-on changelog. Entries before 1.10.0 remain in
 [CHANGELOG.fr.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md).
 
+## 2.3.0 — profile engine 3.3.0 and correction-plan alignment
+
+### Profile engine
+
+- derive entity identity from the frozen identity only, independent of profile
+  and module;
+- publish complete module and capability manifests with entity defaults;
+- make contract hashes reproducible from the published manifest;
+- validate generated manifests against the JSON schemas;
+- validate module and capability options, priorities and ties;
+- route builder and energy entities through `EntityPlan` and reject collisions;
+- enforce `min_engine`, orphan identities, `raw` identities and linked
+  platform checks;
+- apply namespace exceptions, module quirks, firmware runtime filtering and
+  module activation;
+- reject unknown `schema_version`, missing or invalid `requires_engine`, and
+  unknown consumed namespaces.
+
+### Tests
+
+- include `uid` in broker and integration parity comparisons;
+- add meta tests preventing the return of `uid` masking;
+- keep schema 3 fallback coverage.
+
+### Scope
+
+- no generic family profile is shipped;
+- no profile migration is performed;
+- H3/H4 remain out of scope;
+- the profile review is tracked separately as PROF-1..PROF-4.
+
+### Compatibility
+
+- existing schema 3 profiles remain supported;
+- schema 4 profiles require the matching engine;
+- no Home Assistant entity identity change is expected from this release.
+
 ## 2.2.2 — schema 4 profile preview fix
 
 - load the schema 4 validator in the tuning preview and import path;
