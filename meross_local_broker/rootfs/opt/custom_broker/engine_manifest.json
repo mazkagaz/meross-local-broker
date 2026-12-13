@@ -7,7 +7,7 @@
           "Appliance.RollerShutter.Adjust"
         ]
       },
-      "contract_hash": "fa3f67f850677ae5728160824c8a7967764a598a8cb8a9d70fc4ea27c0670cd4",
+      "contract_hash": "2f18adbb693af7de3b72762288562e45919eb92e5d2f57f16d812cc26f3a21d6",
       "name": "meross.cap.cover.config",
       "options_schema": {},
       "priority": 10,
@@ -81,7 +81,7 @@
           "Appliance.RollerShutter.Adjust"
         ]
       },
-      "contract_hash": "98025ab6d86ae7e7f5dbcdbfabfb2944a7c4d5cec759c04c08cc0c1def86edd1",
+      "contract_hash": "d94488b655eef7cf25777c54b0016203da31df90b31a5422bc6b324e20017211",
       "name": "meross.cap.cover.config",
       "options_schema": {},
       "payloads": {
@@ -187,7 +187,7 @@
           "Appliance.RollerShutter.Position"
         ]
       },
-      "contract_hash": "39f4574abd4bcc24c308e74ca31c1a0a9722f943f60f290c5cefc65dadd5121b",
+      "contract_hash": "e3a86fd3a636c15c70d0d787fc1729dcf9c4f5970bce94b17161b10f3f287e04",
       "name": "meross.cap.cover.rollershutter",
       "options_schema": {},
       "priority": 10,
@@ -262,7 +262,7 @@
           "Appliance.RollerShutter.Position"
         ]
       },
-      "contract_hash": "1bb923115d769ed33d7437f105e44c78dde6eb058dc437078cfa3b8b2369717c",
+      "contract_hash": "51ca844ecba411b5c13462554b426991533a11e1757b558ad6b3bf5ac85b3404",
       "movement": {
         "channel": "$channel",
         "fields": {
@@ -375,7 +375,7 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ConsumptionH"]
       },
-      "contract_hash": "d99febca10db90140e56177c78faec126af09b1685d2f488c6154a03bca8fa78",
+      "contract_hash": "657b50d486b502ee2f4663e0fc4635088958e6243ec4544c00b1ffcf161d9b89",
       "name": "meross.cap.energy.consumptionh",
       "options_schema": {},
       "priority": 10,
@@ -410,7 +410,7 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ConsumptionH"]
       },
-      "contract_hash": "c77ff21b4c534bb8e299e1e9d3966ca19932bbc7871c8f310205b5ebd86c2fa7",
+      "contract_hash": "3a2bc7162d362d38f9f122f89f33e3a5e68c13abec7b6198323dc5e89e250d6e",
       "name": "meross.cap.energy.consumptionh",
       "options_schema": {},
       "payloads": {
@@ -470,7 +470,7 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ConsumptionX"]
       },
-      "contract_hash": "42689454a58af37fd9fa5f188b14e2620cce2eba05233136ca3ec55c2ebccc25",
+      "contract_hash": "1cb4b0ee8e7f6d6568894fce40fc0515f252a7af301c9f2accb34db5d55b7d2b",
       "name": "meross.cap.energy.consumptionx",
       "options_schema": {},
       "priority": 10,
@@ -505,7 +505,7 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ConsumptionX"]
       },
-      "contract_hash": "ae46d92abf277406190ff9c0b79b9def05f8c0d9f7a316d1f453e142adf6c413",
+      "contract_hash": "57a2f1eb3d187713145e8765932c99736aa3d2923e2b0d3275f0f03568d5a96f",
       "name": "meross.cap.energy.consumptionx",
       "options_schema": {},
       "payloads": {
@@ -564,7 +564,7 @@
       "consumes": {
         "namespaces": ["Appliance.Control.Electricity"]
       },
-      "contract_hash": "61b63955f44ceedda797101017ac0ffe4596b78fc0e4d0e15ef49a864b517c0d",
+      "contract_hash": "bafb2e21552bdf2ae6bf94b6ca6debbbb5c3d4c6c75a049fc4ea04fd3e1127e3",
       "name": "meross.cap.energy.electricity",
       "options_schema": {},
       "priority": 10,
@@ -621,7 +621,7 @@
       "consumes": {
         "namespaces": ["Appliance.Control.Electricity"]
       },
-      "contract_hash": "884cdd34eea01b69328719b6f7d25462078b770c927d8bd6e37ffec6c9e727db",
+      "contract_hash": "c4abff5d730a8ad47c571cbf0c14c01de41b4965b5279ba01b8ea3829c38aa27",
       "name": "meross.cap.energy.electricity",
       "options_schema": {},
       "payloads": {
@@ -709,7 +709,7 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ElectricityX"]
       },
-      "contract_hash": "4ba7257bb274b1fdc86a4b7ad98e928bb665e81979df593ba3cdd35ebb250e78",
+      "contract_hash": "837c78459fc7c2c11c75c62ed95a652ac0e1024f8eb0145bb836308ce71b3609",
       "name": "meross.cap.energy.electricityx",
       "options_schema": {},
       "priority": 20,
@@ -758,7 +758,7 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ElectricityX"]
       },
-      "contract_hash": "d355242fbb8ef26d529b427b18f3f33d2f95016118549fbe9d79975be9c22848",
+      "contract_hash": "19d90a61ab30dde9c595b2e194c0a70586332fbd2f24943ed278cbbbb0dc5366",
       "name": "meross.cap.energy.electricityx",
       "options_schema": {},
       "payloads": {
@@ -847,7 +847,7 @@
       "consumes": {
         "namespaces": ["Appliance.GarageDoor.MultipleConfig"]
       },
-      "contract_hash": "fd6fa16c1057978ad5690d3ddb07b9e35556806f3be07bd346e8df3d99c00436",
+      "contract_hash": "dc22b4a1e9f76b61937f225fd56f3290561ebc62a4efa86d19c4a319e3edbbfb",
       "name": "meross.cap.garage.config",
       "options_schema": {},
       "priority": 10,
@@ -903,7 +903,7 @@
       "consumes": {
         "namespaces": ["Appliance.GarageDoor.MultipleConfig"]
       },
-      "contract_hash": "cb974b78be4e10eeb0a62136a8af65bc2634110ea7620d6db4df561a1d392159",
+      "contract_hash": "aa4aa44a185ed541af543e386d691bef03d651e81c59534158a5f8ffa00e7d3d",
       "name": "meross.cap.garage.config",
       "options_schema": {},
       "payloads": {
@@ -1004,7 +1004,7 @@
       "consumes": {
         "namespaces": ["Appliance.GarageDoor.State"]
       },
-      "contract_hash": "037df7a983c2518e94c4ddb1180a2a42ae2e10f1b916c84cce0c237e7b4e9753",
+      "contract_hash": "ae989c3b577c79d29b028f593707e2eacf23ebd502e5dcbc8bb5a1723d7a3193",
       "name": "meross.cap.garage.door",
       "options_schema": {},
       "priority": 10,
@@ -1054,7 +1054,7 @@
       "consumes": {
         "namespaces": ["Appliance.GarageDoor.State"]
       },
-      "contract_hash": "8e81924112629ef06fac3829851d22c7a4806b9e98790f4381cf04ad32a3e8f1",
+      "contract_hash": "3509e1d945843631a58b72b1749815a9dcbf81d8f81a1278c5ed497eaa3df108",
       "name": "meross.cap.garage.door",
       "options_schema": {},
       "payloads": {
@@ -1133,7 +1133,7 @@
       "consumes": {
         "namespaces": ["Appliance.System.Online"]
       },
-      "contract_hash": "5f8ae71f21df57b054f21e3d2bfc6993372df42653fb6593155b4c299ead30c7",
+      "contract_hash": "42a089fea052b9a1ae7f886f82e71ed6cc35553f461e8d428f4b630fc30a6e02",
       "name": "meross.cap.hub.online",
       "options_schema": {},
       "priority": 10,
@@ -1162,7 +1162,7 @@
       "consumes": {
         "namespaces": ["Appliance.System.Online"]
       },
-      "contract_hash": "1385e3cca418670a47aeb4b1e0f61bea609f71a1c67788be49729cf1b390d15a",
+      "contract_hash": "cfa930fe409ec64c0f3e9c0608adb5ee036c3440a364fca7048caa71a0eae089",
       "name": "meross.cap.hub.online",
       "options_schema": {},
       "payloads": {
@@ -1207,7 +1207,7 @@
       "consumes": {
         "namespaces": ["Appliance.Control.Light"]
       },
-      "contract_hash": "ee1c959bafb9d2ef601d88665f2915c7cb6db2ac955084756d0a6fc125635828",
+      "contract_hash": "04bb469304f9d3c1fbc2ca66e6008af3433a8dc09e4022dac112639084c70fd2",
       "name": "meross.cap.light.backlight",
       "options_schema": {},
       "priority": 10,
@@ -1273,7 +1273,7 @@
       "consumes": {
         "namespaces": ["Appliance.Control.Light"]
       },
-      "contract_hash": "155bd90875f06521c2b084492e444979ec14b7891983dfd7e3cc9710417a9eb4",
+      "contract_hash": "9a8d4a828c0e9d9743ebb49f1a82a31448469c2d974c7dcf84e14966780a7923",
       "name": "meross.cap.light.backlight",
       "options_schema": {},
       "payloads": {
@@ -1368,7 +1368,7 @@
       "consumes": {
         "namespaces": ["Appliance.Control.Light"]
       },
-      "contract_hash": "10a00e7ec41507e8b8ee2e2aa11aae7c87736efd71117c084de2476cfd865c26",
+      "contract_hash": "098557e9d720b8f9a98b761ff7c1c9d374785b27cb0ba01d0c5938ce6076e7ba",
       "name": "meross.cap.light.light",
       "options_schema": {},
       "priority": 10,
@@ -1442,7 +1442,7 @@
       "consumes": {
         "namespaces": ["Appliance.Control.Light"]
       },
-      "contract_hash": "d26c8697d17647b92f0b8d6e9057692b6c8b29b83dca6696c9c5d3ecd75eec44",
+      "contract_hash": "b32cce570541be0a6cbf419cf40c3158b3e6c8e3612d8e43e1d33c6ec3e59073",
       "name": "meross.cap.light.light",
       "options_schema": {},
       "payloads": {
@@ -1554,7 +1554,7 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ToggleX"]
       },
-      "contract_hash": "5ae5098433cb8b79266a1ed49baa01bcf0f2845a862323de18ae68ab50e4560b",
+      "contract_hash": "9645f55637005e8a8dfcfd1cc10304162ff63ee9018c4a9e9ceaff96d00a5712",
       "name": "meross.cap.onoff.togglex",
       "options_schema": {
         "additionalProperties": false,
@@ -1612,7 +1612,7 @@
       "consumes": {
         "namespaces": ["Appliance.Control.ToggleX"]
       },
-      "contract_hash": "b8bc5a4d3d4b23c302323719c24fd6bdc77d4858b31e0dbf7f8217353e6db19e",
+      "contract_hash": "cf88cf9c57488c1f75ccb12a17ad13a7e8555326878c5eeeaf9cae8cef88f176",
       "name": "meross.cap.onoff.togglex",
       "options_schema": {
         "additionalProperties": false,
@@ -1697,7 +1697,7 @@
       "consumes": {
         "namespaces": ["Appliance.Control.Thermostat.Mode"]
       },
-      "contract_hash": "281ae52ffccb62898deb0dbcdf85bb0dd2f33da09131035f81aa6a36e2f97d18",
+      "contract_hash": "68b08bc57070d5047c4c2417b82f099617c1c802cdef2c0432f8a1ba0e6e6fca",
       "name": "meross.cap.thermostat.mode",
       "options_schema": {},
       "priority": 10,
@@ -1777,7 +1777,7 @@
       "consumes": {
         "namespaces": ["Appliance.Control.Thermostat.Mode"]
       },
-      "contract_hash": "60121195c025f3dfd462fad270cc259116399db4c00cba1aeb22e2ca7648b72f",
+      "contract_hash": "b4292fba73e0e7b720a8a8c769c4bfe741d29aeb3efea47f658e42d39afa4822",
       "name": "meross.cap.thermostat.mode",
       "options_schema": {},
       "payloads": {
@@ -1906,7 +1906,7 @@
           "Appliance.Control.Thermostat.ScheduleB"
         ]
       },
-      "contract_hash": "54e6be2ee97a5e28b80c8765b346ac2dcb1b619d5668051e6511eada52ff299c",
+      "contract_hash": "4aff2829b7e9f4d240ab4457c0b2b502293d162bec42760c97d72941b4e4ff8e",
       "name": "meross.cap.thermostat.schedule",
       "options_schema": {},
       "priority": 10,
@@ -1938,7 +1938,7 @@
           "Appliance.Control.Thermostat.ScheduleB"
         ]
       },
-      "contract_hash": "29816c53e3723b3118a9e306e6de941b4c15516b240d69c0d34a3cfeb55a6689",
+      "contract_hash": "e589d8d59184a99af1f02ed62bcfb2a551f00f7beeb9fa9940eb6e7e6f004f61",
       "name": "meross.cap.thermostat.schedule",
       "options_schema": {},
       "payloads": {
@@ -2142,7 +2142,7 @@
           "group": "backlight"
         }
       ],
-      "contract_hash": "7f524112bd4f6cc3a00fecea54a4a0b0995d826a747c3da3b9416f5caddbb75b",
+      "contract_hash": "0ec800dbe98b7d76858650de154af002cb1f681f0946b9f7f944c9cd263867e1",
       "min_engine": ">=3.2",
       "name": "meross.cover",
       "provides": {
@@ -2220,7 +2220,7 @@
           "group": "backlight"
         }
       ],
-      "contract_hash": "b1dff2c50398d0aa39dd69061706789b6f204bc055737dffefc71dae55bd0188",
+      "contract_hash": "85d26ee5ea31a0112be005b9be6dc70d3d99262288288934e5205685b19395ae",
       "min_engine": ">=3.3",
       "name": "meross.cover",
       "provides": {
@@ -2320,7 +2320,7 @@
           "group": "electricity"
         }
       ],
-      "contract_hash": "aae49c9185e2b144e12cb2cd45f457ed82323d623c71080d254c092e79af3442",
+      "contract_hash": "8bc109fcf31a22411138067296a152b53cefa6a0716a45707eda1bb74eacff3d",
       "min_engine": ">=3.1",
       "name": "meross.energy",
       "provides": {
@@ -2389,7 +2389,7 @@
           "group": "electricity"
         }
       ],
-      "contract_hash": "a3e8588a8fac45d94361db1cf361823c0b3072f9d2e2d310d73831a167dfd951",
+      "contract_hash": "948109d3d76476dc6ce10f79744d255719256e0cfbe839b2f17a3042cd2bd1f9",
       "min_engine": ">=3.3",
       "name": "meross.energy",
       "provides": {
@@ -2449,7 +2449,7 @@
           "group": "door"
         }
       ],
-      "contract_hash": "94f9694563df959709e78a35e09d2dd3992959aea5c21e19ee0ebccfd2a35502",
+      "contract_hash": "69fd763dc3ecdda4d9048ad71e1dabecce13cbc33941def0b1ada5a8d7e0463a",
       "min_engine": ">=3.2",
       "name": "meross.garage",
       "provides": {
@@ -2480,7 +2480,7 @@
           "group": "door"
         }
       ],
-      "contract_hash": "d6be5ad7197c2a4570b7c6556dd49ce9e98b02dee7cb6f9bcbdb686bef4b2524",
+      "contract_hash": "6fee9c60057e2d66b3620e7e419e406adf11dbc6d959427410c0accdb9bc2979",
       "min_engine": ">=3.3",
       "name": "meross.garage",
       "provides": {
@@ -2511,7 +2511,7 @@
           "group": "online"
         }
       ],
-      "contract_hash": "33a466922712a3aa0995c7d8fb6e0e2cf33bffa70e2fdb2e21b2697de9da9e8f",
+      "contract_hash": "3d6f851107e216074af5821cef8d2b679445e8613c0ed94d758c34341150ec91",
       "min_engine": ">=3.2",
       "name": "meross.hub",
       "provides": {
@@ -2543,7 +2543,7 @@
           "group": "online"
         }
       ],
-      "contract_hash": "99289e568188c0a447d79c5fd80daf7a22dbf7749fec0440a33b640e56eb7835",
+      "contract_hash": "860f2caa876a546492562f842194254149cbdf68b03d7eb9dfcf06a78af4301c",
       "min_engine": ">=3.3",
       "name": "meross.hub",
       "provides": {
@@ -2585,7 +2585,7 @@
           "group": "onoff"
         }
       ],
-      "contract_hash": "36a2a01d91e01bb215371bd44e083b5e3c6932d5ba2d3fffc8c175912b02f2a0",
+      "contract_hash": "82cda07063900999f4e1f4677c79089c4e2a7f4e5f9e9884c0ef38ae4db07b04",
       "min_engine": ">=3.2",
       "name": "meross.light",
       "provides": {
@@ -2623,7 +2623,7 @@
           "group": "onoff"
         }
       ],
-      "contract_hash": "bd54fda940b481e2a0447b877760fb8b0f4b0dadb6025e19209d67269b9019e5",
+      "contract_hash": "a0002e32dd13b8fa54a1f70c5b560ba7d969bb2f2afd71ba6cb66bef745c99f1",
       "min_engine": ">=3.3",
       "name": "meross.light",
       "provides": {
@@ -2661,7 +2661,7 @@
           "group": "schedule"
         }
       ],
-      "contract_hash": "373fa16bcc0515adb568df4468faf8b7a40b89b1e33cbc59391399b0b009acb6",
+      "contract_hash": "3274032de4325bcd1ceda6f4a6dd83c39be8f97182b5069fc82039dbc50448fc",
       "min_engine": ">=3.2",
       "name": "meross.thermostat",
       "provides": {
@@ -2707,7 +2707,7 @@
           "group": "schedule"
         }
       ],
-      "contract_hash": "f300285b70c54b9de5ded1a20a4542b19750d608a1d179073b99081599217111",
+      "contract_hash": "a4a12a3660d49fac69a14f33362e8112c89e77b5bafcbeedc89028edb464e423",
       "min_engine": ">=3.3",
       "name": "meross.thermostat",
       "provides": {
@@ -2743,7 +2743,7 @@
           "group": "onoff"
         }
       ],
-      "contract_hash": "fe4d58c98a1b7e03b851b827394ff32dfc0ac6e4e6bddea1c95d34f6310ac41d",
+      "contract_hash": "caa214f2b7d6c479e73daeca90c684b66030bf6c7e1f89efc37be99273094fb5",
       "min_engine": ">=3.0",
       "name": "meross.toggle",
       "provides": {
@@ -2772,7 +2772,7 @@
           "group": "onoff"
         }
       ],
-      "contract_hash": "ab9690fab4a53bcf3175573b942a449a4176680dd0d09ae9df57d7467e27bdde",
+      "contract_hash": "9233932e06bad31b2ec12e83568f652e076fa617a29e08d2cbb45b389b46037f",
       "min_engine": ">=3.3",
       "name": "meross.toggle",
       "provides": {
