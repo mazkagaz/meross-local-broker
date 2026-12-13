@@ -126,9 +126,9 @@ exceptions:
 - une entité listée optionnelle absente est un no-op tracé (`ACT-02-R2`) ;
 - une entité listée non optionnelle absente est une erreur (`ACT-02-R3`) ;
 - une entité non listée n'est pas activée par l'exception (`ACT-02-R4`) ;
-- module non déclaré = erreur ; module déclaré mais optionnel/inactif =
-  no-op tracé ; module actif avec `entities` invalides = erreur
-  (`ACT-03-R1` à `ACT-03-R3`) ;
+- module non déclaré = erreur (`ACT-03-R1`) ; module déclaré mais
+  optionnel/inactif = no-op tracé (`ACT-03-R2`) ; module actif avec
+  `entities` invalides = erreur (`ACT-03-R3`) ;
 - l'activation ou le no-op conserve sa provenance (`ACT-04`).
 
 ## 3. Abilities : états et timing
