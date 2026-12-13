@@ -701,6 +701,27 @@ class Schema4EngineTest(unittest.TestCase):
         assert compiled.errors == []
         assert compiled.exceptions[0]["used_by"] == ["test.activate"]
 
+    def test_unknown_schema_version_is_rejected(self):
+        data = {"schema_version": 5, "profile": {"id": "test"}}
+        compiled = compile_profile(ProfileMeta(
+            id="test", version="1", source="test", digest=None,
+            requires_engine=None, data=data))
+        assert any("unknown schema_version" in error
+                   for error in compiled.errors)
+
+    def test_schema4_requires_engine_is_mandatory(self):
+        data = {
+            "schema_version": 4,
+            "profile": {"id": "test.missing", "version": "1"},
+            "match": {"type": ["test"]},
+            "entities": [],
+            "modules": [],
+        }
+        compiled = compile_profile(ProfileMeta(
+            id="test.missing", version="1", source="test", digest=None,
+            requires_engine=None, data=data))
+        assert any("requires_engine" in error for error in compiled.errors)
+
 
 
 if __name__ == "__main__":
