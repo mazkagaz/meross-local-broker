@@ -538,3 +538,10 @@ def test_frozen_uid_is_independent_of_profile_variant():
             assert "energy:" not in entity.uid
         for template in v4.subdevices + v4s.subdevices:
             assert template.uid.startswith("subdevice:")
+
+
+def test_compiled_profile_exposes_exception_records():
+    from profile_engine.models import CompiledProfile
+
+    compiled = CompiledProfile("test", "1", 4)
+    assert compiled.exceptions == ()

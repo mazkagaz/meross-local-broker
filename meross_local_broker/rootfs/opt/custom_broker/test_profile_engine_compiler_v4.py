@@ -534,3 +534,34 @@ def test_module_quirk_rejects_undeclared_entity():
     compiled = _compile_quirk_builder(
         _quirk_builder_module(("rogue",)), _quirk_builder_profile())
     assert any("undeclared" in error for error in compiled.errors)
+
+
+def test_exception_firmware_range_is_enforced():
+    profile = _exception_profile({"abilities": {"add": [{
+        "ability": "Appliance.Control.ToggleX",
+        "reason": "observed",
+        "evidence": {"kind": "test", "id": "x", "date": "2026-12-13"},
+        "firmware": ">=7.6.20 <8.0",
+    }]}})
+    matching = compile_profile(profile, [], firmware="7.7.0")
+    unknown = compile_profile(profile, [], firmware=None)
+    mismatching = compile_profile(profile, [], firmware="8.1.0")
+    assert "switch" in matching.entities
+    assert "switch" not in unknown.entities
+    assert "switch" not in mismatching.entities
+    assert unknown.exceptions[0]["applied"] is False
+    assert mismatching.exceptions[0]["applied"] is False
+
+
+def test_exception_provenance_is_recorded():
+    profile = _exception_profile({"abilities": {"add": [{
+        "ability": "Appliance.Control.ToggleX",
+        "reason": "observed",
+        "evidence": {"kind": "test", "id": "x", "date": "2026-12-13"},
+    }]}})
+    compiled = compile_profile(profile, [])
+    record = compiled.exceptions[0]
+    assert record["kind"] == "ability"
+    assert record["target"] == "Appliance.Control.ToggleX"
+    assert record["action"] == "add"
+    assert record["applied"] is True
