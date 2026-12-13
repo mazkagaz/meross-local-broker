@@ -649,3 +649,46 @@ def test_exception_activation_rejects_undeclared_module():
                     digest=None, requires_engine=">=3.3", data=data),
         None, entity_modules=EntityModuleRegistry([]))
     assert any("not declared" in error for error in compiled.errors)
+
+
+def test_unknown_schema_version_is_rejected():
+    data = {"schema_version": 5, "profile": {"id": "test"}}
+    compiled = compile_profile(ProfileMeta(
+        id="test", version="1", source="test", digest=None,
+        requires_engine=None, data=data))
+    assert any("unknown schema_version" in error for error in compiled.errors)
+
+
+def test_schema4_requires_engine_is_mandatory():
+    data = dict(_profile().data)
+    data["profile"] = dict(data["profile"])
+    data["profile"].pop("requires_engine", None)
+    compiled = compile_profile(ProfileMeta(
+        id="meross.mss310", version="1", source="test", digest=None,
+        requires_engine=None, data=data))
+    assert any("requires_engine" in error for error in compiled.errors)
+
+
+def test_schema4_requires_engine_must_be_satisfied():
+    data = dict(_profile().data)
+    data["profile"] = dict(data["profile"], requires_engine=">=99.0")
+    compiled = compile_profile(ProfileMeta(
+        id="meross.mss310", version="1", source="test", digest=None,
+        requires_engine=">=99.0", data=data))
+    assert any("requires_engine" in error for error in compiled.errors)
+
+
+def test_capability_cannot_consume_an_unknown_namespace():
+    from profile_engine.capabilities import CapabilityRegistry
+    from profile_engine.compiler_v4 import compile_profile_v4
+    from profile_engine.entity_modules import EntityModuleRegistry
+    module, capability = _namespace_module_and_capability()
+    profile = _identity_profile(
+        [{"key": "switch", "platform": "switch", "channel": 0}],
+        [{"name": "test.module", "version": "1", "options": {}}])
+    compiled = compile_profile_v4(
+        profile, ["Appliance.Test"],
+        capabilities=CapabilityRegistry([capability]),
+        entity_modules=EntityModuleRegistry([module]))
+    assert any("consumes unknown namespace" in error
+               for error in compiled.errors)
