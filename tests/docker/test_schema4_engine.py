@@ -6,6 +6,8 @@ shared engine is exercised with the same Python/dependency set as the broker.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -435,9 +437,6 @@ class Schema4EngineTest(unittest.TestCase):
         self.assertIn("power", compiled.plans)
         self.assertEqual(compiled.entities["power"].name, "Power")
 
-if __name__ == "__main__":
-    unittest.main()
-
     def test_engine_manifest_preserves_entity_contracts(self):
         modules = {
             item["name"]: item for item in build_engine_manifest()["modules"]
@@ -450,3 +449,17 @@ if __name__ == "__main__":
             for entity in module["provides"]["entities"]:
                 assert set(("key", "platform", "defaults")) <= set(entity)
 
+
+
+    def test_manifest_contract_hashes_are_recomputable(self):
+        for entry in build_engine_manifest()["modules"]:
+            published = dict(entry)
+            expected = published.pop("contract_hash")
+            body = json.dumps(
+                published, sort_keys=True, separators=(",", ":"),
+            ensure_ascii=False).encode("utf-8")
+            assert hashlib.sha256(body).hexdigest() == expected
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,7 +1,7 @@
 # Shared profile engine — provenance
 
 Source: `mazkagaz/meross-local-cloud`, `custom_components/meross_local_cloud/profiles/`.
-Pinned commit: `b8eff07a181f3b81868c0977f42a33b0d51c4642`.
+Pinned commit: `d72f48bd0f44c1f237da2a3fe5ea65400cf6ef73`.
 
 These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not edit them here; update the integration, then re-run the sync tool.
 
@@ -33,7 +33,7 @@ These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not e
 | `hub.py`               | `69748ec46314844a5689181855a780de78e84331a5e68463b0a22cea6f732b2e` |
 | `match.py`             | `d46c1d4c4643239b7a4b3d0f138b4d2a15dad84142accd669319a557417c16fd` |
 | `models.py`            | `bf22221a0058d66e0c3e410859d325789898eca2af50179a689e788ed3d41d0d` |
-| `manifest.py`          | `1759c42e31ffed0916b2d03f4992424da4c50cfada20024e62846dd985b69adb` |
+| `manifest.py`          | `fe5b37ec2c309eb6615637d8ecbbd854eb9be97013e11f9411930a1444912897` |
 | `modules.py`           | `ab7c5768d5136a8ab139533c99d172d40dd889e76f1e57f78a1dfbb32d3035f7` |
 | `onoff.py`             | `91cdd9796a51faa526b22b2a97fdad2469e55eb5ef7fa597cb3187b78d0f1464` |
 | `paths.py`             | `f60c0c523817f78fb2ef9ade535a164efac1c4e2ba8d062fc1bca98f11fb0876` |

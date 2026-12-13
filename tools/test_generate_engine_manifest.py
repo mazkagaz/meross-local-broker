@@ -40,6 +40,10 @@ class EngineManifestTest(unittest.TestCase):
         for entry in manifest["modules"] + manifest["capabilities"]:
             self.assertIn("contract_hash", entry)
             self.assertEqual(len(entry["contract_hash"]), 64)
+            published = dict(entry)
+            expected = published.pop("contract_hash")
+            self.assertEqual(
+                generator.contract_hash(published), expected, entry["name"])
 
     def test_write_then_check(self):
         with tempfile.TemporaryDirectory() as directory:

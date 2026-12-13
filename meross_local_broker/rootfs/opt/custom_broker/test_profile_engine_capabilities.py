@@ -1,4 +1,7 @@
 """Tests for shared schema 4 capability definitions."""
+import hashlib
+import json
+
 from profile_engine.capabilities import CapabilityRegistry
 from profile_engine.onoff import TOGGLEX_ONOFF
 
@@ -70,3 +73,16 @@ def test_engine_manifest_preserves_entity_contracts():
     for module in modules.values():
         for entity in module["provides"]["entities"]:
             assert set(("key", "platform", "defaults")) <= set(entity)
+
+
+def test_contract_hashes_recompute_from_published_entries():
+    from profile_engine.manifest import build_engine_manifest
+
+    manifest = build_engine_manifest()
+    for entry in manifest["modules"] + manifest["capabilities"]:
+        published = dict(entry)
+        expected = published.pop("contract_hash")
+        body = json.dumps(
+            published, sort_keys=True, separators=(",", ":"),
+            ensure_ascii=False).encode("utf-8")
+        assert hashlib.sha256(body).hexdigest() == expected
