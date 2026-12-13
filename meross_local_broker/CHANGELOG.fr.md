@@ -4,6 +4,43 @@
 
 Historique français. La version anglaise courante est dans [CHANGELOG.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.md).
 
+## 2.3.0 — moteur de profils 3.3.0 et alignement du plan de correction
+
+### Moteur de profils
+
+- identité `uid` dérivée uniquement de l’identité figée, indépendante du profil
+  et du module ;
+- manifestes complets des modules et capabilities avec les valeurs par défaut ;
+- hash de contrat reproductible depuis le manifeste publié ;
+- validation des manifestes générés contre les schémas JSON ;
+- validation des options, priorités et égalités de capabilities ;
+- builder et énergie via `EntityPlan`, avec rejet des collisions ;
+- vérification de `min_engine`, des identités orphelines, des identités `raw`
+  et de la plateforme liée ;
+- application des exceptions de namespaces, des quirks, du filtrage firmware et
+  de l’activation des modules ;
+- rejet d’un `schema_version` inconnu, d’un `requires_engine` absent ou
+  invalide, et d’un namespace consommé inconnu.
+
+### Tests
+
+- `uid` inclus dans les comparaisons de parité broker et intégration ;
+- tests méta empêchant le retour du masquage de `uid` ;
+- couverture du repli schéma 3 conservée.
+
+### Portée
+
+- aucun profil générique de famille n’est livré ;
+- aucune migration de profil n’est effectuée ;
+- H3/H4 restent hors périmètre ;
+- la revue des profils est suivie séparément via PROF-1..PROF-4.
+
+### Compatibilité
+
+- les profils schéma 3 restent pris en charge ;
+- les profils schéma 4 nécessitent le moteur correspondant ;
+- aucun changement d’identité d’entité Home Assistant n’est attendu.
+
 ## 1.10.0 — Debian trixie, runtime non-root et rotation dans Configuration
 
 - **Plateforme**
