@@ -121,6 +121,8 @@ class Schema4EngineTest(unittest.TestCase):
             {"switch", "power", "voltage", "current", "consumption",
              "energy_total", "energy_today", "energy_hour"})
         self.assertIsNotNone(compiled.energy)
+        for key in ("energy_total", "energy_today", "energy_hour"):
+            self.assertIn(key, compiled.plans)
 
     def test_mss305_profile_skips_consumption(self):
         data = self._energy_profile(self._entities(False))

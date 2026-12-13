@@ -206,3 +206,75 @@ def test_profile_priority_changes_the_selected_capability():
          _options_capability("test.cap.b", priority=10)])
     assert compiled.errors == []
     assert compiled.entities["switch"].capabilities is not None
+
+
+def _builder_profile(entities):
+    return ProfileMeta(
+        id="test.builder", version="1", source="test", digest=None,
+        requires_engine=">=3.3",
+        data={
+            "schema_version": 4,
+            "profile": {"id": "test.builder", "version": "1",
+                        "requires_engine": ">=3.3"},
+            "match": {"type": ["test"]},
+            "payloads": {"test.ns": {"methods": ["GETACK"], "fields": {}}},
+            "entities": [{"key": "switch", "platform": "switch", "channel": 0}],
+            "modules": [{"name": "test.builder", "version": "1",
+                         "options": {}}],
+        },
+    ), entities
+
+
+def _builder_module(entities):
+    from profile_engine.entity_modules import (
+        EntityModuleDefinition, EntityTemplate, ModuleBuild,
+    )
+    return EntityModuleDefinition(
+        name="test.builder", version="1", min_engine=">=3.0",
+        entities=(EntityTemplate(key="switch", platform="switch"),),
+        builder=lambda context: ModuleBuild(entities=tuple(entities)),
+    )
+
+
+def _compile_builder(module):
+    from profile_engine.capabilities import CapabilityRegistry
+    from profile_engine.compiler_v4 import compile_profile_v4
+    from profile_engine.entity_modules import EntityModuleRegistry
+    profile, _ = _builder_profile([])
+    return compile_profile_v4(
+        profile, None, capabilities=CapabilityRegistry(),
+        entity_modules=EntityModuleRegistry([module]))
+
+
+def test_builder_cannot_create_an_undeclared_entity():
+    compiled = _compile_builder(_builder_module([{
+        "key": "rogue", "platform": "switch",
+        "state": {"namespace": "test.ns", "fields": {}},
+    }]))
+    assert any("undeclared" in error for error in compiled.errors)
+    assert compiled.entities == {}
+
+
+def test_builder_creates_a_plan_for_a_declared_entity():
+    compiled = _compile_builder(_builder_module([{
+        "key": "switch", "platform": "switch",
+        "state": {"namespace": "test.ns", "fields": {"value": "value"}},
+    }]))
+    assert compiled.errors == []
+    assert "switch" in compiled.entities
+    assert "switch" in compiled.plans
+
+
+def test_energy_outputs_are_plans():
+    import yaml
+    from pathlib import Path
+    from profile_engine import ProfileMeta, compile_profile
+
+    root = Path(__file__).resolve().parent / "device_profiles"
+    data = yaml.safe_load((root / "mss310_v4.yaml").read_text(encoding="utf-8"))
+    compiled = compile_profile(ProfileMeta(
+        id=data["profile"]["id"], version="1", source="test",
+        digest=None, requires_engine=data["profile"].get("requires_engine"),
+        data=data), ["Appliance.Control.ToggleX", "Appliance.Control.Electricity"])
+    assert "energy_total" in compiled.entities
+    assert "energy_total" in compiled.plans
