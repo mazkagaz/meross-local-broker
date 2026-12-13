@@ -5,6 +5,11 @@
 The project supports the families with a shipped broker profile. The MRS100 is
 the reference device, not the only supported one.
 
+> **Schema 4 migration:** the broker serves profile engine `3.3.0`. Schema 4
+> profiles use `v4` (full fallback) and `v4s` (slim, engine `>=3.3`); schema 3
+> remains supported through the integration `4.1.7` line. The hardware matrix
+> below is unchanged by this migration.
+
 <!-- BEGIN DEVICE TABLE -->
 
 | Family                   | Category               | Profile + tests | Real hardware                 | Notes                                                           |

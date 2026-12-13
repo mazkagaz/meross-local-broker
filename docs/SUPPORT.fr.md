@@ -5,6 +5,12 @@
 Le projet prend en charge les familles pour lesquelles un profil broker est
 livré. Le MRS100 est la référence de test, pas le seul appareil supporté.
 
+> **Migration schéma 4 :** le broker sert le moteur de profils `3.3.0`. Les
+> profils schéma 4 utilisent `v4` (repli complet) et `v4s` (slim, moteur
+> `>=3.3`) ; le schéma 3 reste pris en charge via la ligne d’intégration
+> `4.1.7`. La matrice matérielle ci-dessous n’est pas modifiée par cette
+> migration.
+
 <!-- BEGIN DEVICE TABLE -->
 
 | Famille                      | Catégorie                    | Profil + tests | Matériel réel                     | Remarques                                                       |

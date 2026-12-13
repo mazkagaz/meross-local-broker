@@ -24,8 +24,8 @@ components:
         key: version,
       }
     notes:
-      en: "Profile engine **3.2.0** and schema 4 socle; **5.1.0** activates the MSS energy pilot; **5.2.0** adds the schema 4 family engine and the MSL610 pilot with schema 3 fallback; **5.2.1** fixes tuning and override selection; **5.3.0** aligns profile engine 3.3.0 and the correction plan; **4.1.7** remains the schema 3 line."
-      fr: "Moteur de profils **3.2.0** et socle schéma 4 ; **5.1.0** active le pilote énergie MSS ; **5.2.0** ajoute le moteur des familles schéma 4 et le pilote MSL610 avec repli schéma 3 ; **5.2.1** corrige le tuning et la sélection des overrides ; **5.3.0** aligne le moteur de profils 3.3.0 et le plan de correction ; **4.1.7** reste la ligne schéma 3."
+      en: "Profile engine **3.3.0** and schema 4 socle; **5.1.0** activates the MSS energy pilot; **5.2.0** adds the schema 4 family engine and the MSL610 pilot with schema 3 fallback; **5.2.1** fixes tuning and override selection; **5.3.0** aligns engine 3.3.0 and the correction plan; **5.3.1** adds the compact diagnostic sensor; **4.1.7** remains the schema 3 line."
+      fr: "Moteur de profils **3.3.0** et socle schéma 4 ; **5.1.0** active le pilote énergie MSS ; **5.2.0** ajoute le moteur des familles schéma 4 et le pilote MSL610 avec repli schéma 3 ; **5.2.1** corrige le tuning et la sélection des overrides ; **5.3.0** aligne le moteur 3.3.0 et le plan de correction ; **5.3.1** ajoute le capteur de diagnostic compact ; **4.1.7** reste la ligne schéma 3."
   pairer:
     labels: { en: Meross Local Pairer, fr: Meross Local Pairer }
     version:
