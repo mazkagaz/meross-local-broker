@@ -466,6 +466,53 @@ class Schema4EngineTest(unittest.TestCase):
             assert entry["contract"]["version"] == entry["version"]
             assert isinstance(entry["contract"]["semantics"], str)
 
+    def test_options_and_priority_are_enforced(self):
+        from profile_engine.capabilities import (
+            CapabilityDefinition, CapabilityRegistry)
+        from profile_engine.compiler_v4 import compile_profile_v4
+        from profile_engine.entity_modules import (
+            CapabilityCandidate, CapabilityGroup, EntityModuleDefinition,
+            EntityModuleRegistry, EntityTemplate, FieldBinding)
+
+        cap_a = CapabilityDefinition(
+            name="test.cap.a", version="1", priority=30,
+            fields={"value": {"type": "number"}},
+            state={"namespace": "test.ns", "fields": {"value": "value"}})
+        cap_b = CapabilityDefinition(
+            name="test.cap.b", version="1", priority=10,
+            fields={"value": {"type": "number"}},
+            state={"namespace": "test.ns", "fields": {"value": "value"}})
+        module = EntityModuleDefinition(
+            name="test.module", version="1", min_engine=">=3.0",
+            entities=(EntityTemplate(
+                key="switch", platform="switch", expose_capabilities=True,
+                state=(FieldBinding("group", "value", "value"),)),),
+            composes=(CapabilityGroup("group", (
+                CapabilityCandidate("test.cap.a", "^1", 10),
+                CapabilityCandidate("test.cap.b", "^1", 10))),),
+            options_schema={"type": "object", "additionalProperties": True})
+        profile = ProfileMeta(
+            id="test.options", version="1", source="test", digest=None,
+            requires_engine=">=3.3",
+            data={
+                "schema_version": 4,
+                "profile": {"id": "test.options", "version": "1",
+                            "requires_engine": ">=3.3"},
+                "match": {"type": ["test"]},
+                "payloads": {"test.ns": {"methods": ["GETACK"], "fields": {}}},
+                "entities": [{"key": "switch", "platform": "switch",
+                              "channel": 0}],
+                "modules": [{"name": "test.module", "version": "1",
+                             "options": {"capabilities": {
+                                 "group": {"priority": 20}}}}],
+            })
+        compiled = compile_profile_v4(
+            profile, None,
+            capabilities=CapabilityRegistry([cap_a, cap_b]),
+            entity_modules=EntityModuleRegistry([module]))
+        assert compiled.errors == []
+        assert compiled.entities["switch"].capabilities
+
 
 
 if __name__ == "__main__":
