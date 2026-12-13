@@ -110,3 +110,9 @@ def test_generated_manifests_match_the_json_schemas():
         assert list(module_validator.iter_errors(entry)) == [], entry["name"]
     for entry in manifest["capabilities"]:
         assert list(capability_validator.iter_errors(entry)) == [], entry["name"]
+
+
+def test_module_manifest_exposes_quirks():
+    from profile_engine.builtin import DEFAULT_ENTITY_MODULES
+    for module in DEFAULT_ENTITY_MODULES.manifest():
+        assert isinstance(module["quirks"], list)

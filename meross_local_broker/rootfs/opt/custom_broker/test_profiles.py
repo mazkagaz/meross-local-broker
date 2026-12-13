@@ -486,6 +486,8 @@ def test_engine_manifest_exposes_m3_2_modules_and_capabilities():
     for module in modules_by_name.values():
         for entity in module["provides"]["entities"]:
             assert set(("key", "platform", "defaults")) <= set(entity)
+    for module in manifest["modules"]:
+        assert isinstance(module["quirks"], list)
     for entry in manifest["capabilities"]:
         assert entry["kind"] == "capability"
         assert entry["contract"]["version"] == entry["version"]

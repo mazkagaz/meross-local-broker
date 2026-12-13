@@ -337,3 +337,48 @@ def test_raw_identity_is_compiled():
     compiled = compile_profile_v4(profile, None)
     assert compiled.errors == []
     assert "legacy" in compiled.entities
+
+
+def _exception_profile(exception):
+    profile = _profile()
+    data = dict(profile.data)
+    data["exceptions"] = exception
+    return ProfileMeta(
+        id=profile.id, version=profile.version, source="test",
+        digest=None, requires_engine=">=3.0", data=data)
+
+
+def test_exception_adds_an_ability():
+    compiled = compile_profile(
+        _exception_profile({"abilities": {"add": [{
+            "ability": "Appliance.Control.ToggleX",
+            "reason": "observed",
+            "evidence": {"kind": "test", "id": "x", "date": "2026-12-13"},
+        }]}}), [])
+    assert compiled.errors == []
+    assert "switch" in compiled.entities
+
+
+def test_exception_ignores_an_ability():
+    compiled = compile_profile(
+        _exception_profile({"abilities": {"ignore": [{
+            "ability": "Appliance.Control.ToggleX",
+            "reason": "advertised but unusable",
+            "evidence": {"kind": "test", "id": "x", "date": "2026-12-13"},
+        }]}}), ["Appliance.Control.ToggleX"])
+    assert compiled.entities == {}
+    assert any("no capability selected" in error for error in compiled.errors)
+
+
+def test_module_quirks_are_published_and_attached():
+    from profile_engine.entity_modules import (
+        EntityModuleDefinition, EntityTemplate, EntityModuleRegistry)
+    module = EntityModuleDefinition(
+        name="test.quirks", version="1", min_engine=">=3.0",
+        entities=(EntityTemplate(key="switch", platform="switch"),),
+        quirks=({"name": "test_quirk", "version": "1"},))
+    from profile_engine.manifest import build_engine_manifest
+    manifest = build_engine_manifest(modules=EntityModuleRegistry([module]))
+    entry = next(item for item in manifest["modules"]
+                 if item["name"] == "test.quirks")
+    assert entry["quirks"] == [{"name": "test_quirk", "version": "1"}]
