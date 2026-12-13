@@ -1,6 +1,6 @@
 # Meross Local Broker — Roadmap
 
-**Last verified:** 2026-12-12
+**Last verified:** 2026-12-13
 **Current version:** 2.2.2
 
 ## Artefacts 2.2.2
@@ -208,6 +208,29 @@ Décisions et contrats :
 - couverture et hash signé ;
 - parité broker/cloud ;
 - rollback M1 et M2/M3.
+
+## Profile review — profils livrés et schéma générique
+
+Objectif : stabiliser le catalogue actuel, définir un schéma de famille v4 avec
+abilities optionnelles, puis seulement implémenter les profils génériques.
+
+Le document de travail `DEFINITION-FAMILLES-GENERIQUES.md` (DRAFT, hors dépôt
+broker) sert de base à la revue de spec. Aucun profil générique ne doit être
+créé avant validation de cette revue.
+
+| ID     | Priority | Status  | Scope                                                       | Validation / notes                                                                                                                                       |
+| ------ | -------- | ------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| PROF-1 | P1       | planned | Revue des profils livrés                                    | Inventaire des 40 profils, classification exact/famille/legacy, convention de nommage `_v4`/`_v4s`, dette de migration et compatibilité des identités    |
+| PROF-2 | P1       | planned | Revue de spec du schéma générique v4                        | Matrice obligatoire/optionnel par famille, abilities ignorées déclarées par le profil, matching firmware/modèle, optionalité des modules et capabilities |
+| PROF-3 | P1       | blocked | Profils génériques v4 avec abilities optionnelles manquants | [#290](https://github.com/mazkagaz/meross-local-broker/issues/290) ; dépend de PROF-2 ; aucun code avant gate de spec                                    |
+
+### Portes
+
+- PROF-1 et PROF-2 sont des revues, pas des implémentations ;
+- PROF-3 reste `blocked` jusqu'à validation de PROF-2 ;
+- aucune nouvelle convention `_v4`/`_v4s` avant PROF-1 ;
+- aucun profil générique ni migration de masse avant PROF-3 ;
+- les profils livrés restent inchangés pendant les revues.
 
 ## Test review actions
 
