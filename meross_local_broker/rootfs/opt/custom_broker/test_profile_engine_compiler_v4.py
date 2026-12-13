@@ -383,3 +383,86 @@ def test_module_quirks_are_published_and_attached():
                  if item["name"] == "test.quirks")
     assert entry["quirks"] == [{
         "name": "test_quirk", "version": "1", "entities": ("switch",)}]
+
+
+def _namespace_exception_profile(exceptions, payloads=None):
+    return ProfileMeta(
+        id="test.nsexc", version="1", source="test", digest=None,
+        requires_engine=">=3.3",
+        data={
+            "schema_version": 4,
+            "profile": {"id": "test.nsexc", "version": "1",
+                        "requires_engine": ">=3.3"},
+            "match": {"type": ["test"]},
+            "payloads": payloads or {},
+            "entities": [{"key": "switch", "platform": "switch", "channel": 0}],
+            "modules": [{"name": "test.module", "version": "1",
+                         "options": {"entity": "switch"}}],
+            "exceptions": exceptions,
+        },
+    )
+
+
+def _namespace_module_and_capability(ability="Appliance.Test"):
+    from profile_engine.capabilities import CapabilityDefinition
+    from profile_engine.entity_modules import (
+        CapabilityCandidate, CapabilityGroup, EntityModuleDefinition,
+        EntityTemplate, FieldBinding)
+    module = EntityModuleDefinition(
+        name="test.module", version="1", min_engine=">=3.0",
+        entities=(EntityTemplate(
+            key="switch", platform="switch", expose_capabilities=True,
+            state=(FieldBinding("group", "value", "value"),)),),
+        composes=(CapabilityGroup("group", (
+            CapabilityCandidate("test.cap.a", "^1", 10),)),),
+        options_schema={"type": "object", "additionalProperties": True})
+    capability = CapabilityDefinition(
+        name="test.cap.a", version="1.0.0", priority=10,
+        requires_abilities=(ability,),
+        consumes_namespaces=("Appliance.Observed",),
+        fields={"value": {"type": "number"}},
+        state={"namespace": "Appliance.Observed",
+               "fields": {"value": "value"}})
+    return module, capability
+
+
+def test_namespace_observe_registers_minimal_namespace_and_activates_capability():
+    from profile_engine.capabilities import CapabilityRegistry
+    from profile_engine.compiler_v4 import compile_profile_v4
+    from profile_engine.entity_modules import EntityModuleRegistry
+    module, capability = _namespace_module_and_capability()
+    profile = _namespace_exception_profile({
+        "namespaces": {"observe": [{
+            "namespace": "Appliance.Observed",
+            "reason": "PUSHed but not advertised",
+            "evidence": {"kind": "test", "id": "x", "date": "2026-12-13"},
+            "activate": "test.cap.a",
+        }]}})
+    compiled = compile_profile_v4(
+        profile, [],
+        capabilities=CapabilityRegistry([capability]),
+        entity_modules=EntityModuleRegistry([module]))
+    assert compiled.errors == []
+    assert "Appliance.Observed" in compiled.namespaces
+    assert compiled.namespaces["Appliance.Observed"].fields
+    assert "switch" in compiled.entities
+
+
+def test_namespace_ignore_removes_namespace_and_rejects_required_consumer():
+    from profile_engine.capabilities import CapabilityRegistry
+    from profile_engine.compiler_v4 import compile_profile_v4
+    from profile_engine.entity_modules import EntityModuleRegistry
+    module, capability = _namespace_module_and_capability()
+    profile = _namespace_exception_profile({
+        "namespaces": {"ignore": [{
+            "namespace": "Appliance.Observed",
+            "reason": "empty payload",
+            "evidence": {"kind": "test", "id": "x", "date": "2026-12-13"},
+        }]}}, {"Appliance.Observed": {
+            "methods": ["PUSH"], "fields": {"value": "value"}}})
+    compiled = compile_profile_v4(
+        profile, ["Appliance.Test"],
+        capabilities=CapabilityRegistry([capability]),
+        entity_modules=EntityModuleRegistry([module]))
+    assert "Appliance.Observed" not in compiled.namespaces
+    assert any("ignored namespace" in error for error in compiled.errors)
