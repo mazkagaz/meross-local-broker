@@ -257,8 +257,9 @@ modules:
 - un doublon exact est dédupliqué ; un conflit dans une même couche est une
   erreur (`QK-02-R2`, `QK-02-R3`) ;
 - même `(name, version)` inter-couches : la couche supérieure surcharge les
-  paramètres ; même nom avec version différente : erreur ; paramètres
-  invalides : erreur avant précédence (`QK-06-R1` à `QK-06-R4`) ;
+  paramètres (`QK-06-R1`) ; même couche avec paramètres différents : erreur
+  (`QK-06-R2`) ; même nom avec version différente : erreur (`QK-06-R3`) ;
+  paramètres invalides : erreur avant précédence (`QK-06-R4`) ;
 - le profil ne peut pas modifier `entities` déclarées par le module
   (`QK-06-R5`) ;
 - les quirks déjà portés par les templates ou builders existants conservent
