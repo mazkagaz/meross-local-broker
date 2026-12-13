@@ -515,6 +515,28 @@ class Schema4EngineTest(unittest.TestCase):
         assert compiled.errors == []
         assert compiled.entities["switch"].capabilities
 
+    def test_raw_identity_is_compiled(self):
+        from profile_engine.compiler_v4 import compile_profile_v4
+        data = {
+            "schema_version": 4,
+            "profile": {"id": "test.raw", "version": "1",
+                        "requires_engine": ">=3.3"},
+            "match": {"type": ["test"]},
+            "payloads": {"test.ns": {"methods": ["GETACK"], "fields": {}}},
+            "entities": [{
+                "key": "legacy", "platform": "switch", "channel": 0,
+                "raw": True,
+                "state": {"namespace": "test.ns",
+                          "fields": {"value": "value"}},
+            }],
+            "modules": [],
+        }
+        compiled = compile_profile_v4(ProfileMeta(
+            id="test.raw", version="1", source="test", digest=None,
+            requires_engine=">=3.3", data=data))
+        assert compiled.errors == []
+        assert "legacy" in compiled.entities
+
 
 
 if __name__ == "__main__":
