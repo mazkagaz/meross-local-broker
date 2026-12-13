@@ -278,3 +278,62 @@ def test_energy_outputs_are_plans():
         data=data), ["Appliance.Control.ToggleX", "Appliance.Control.Electricity"])
     assert "energy_total" in compiled.entities
     assert "energy_total" in compiled.plans
+
+
+def _identity_profile(entities, modules):
+    return ProfileMeta(
+        id="test.identity", version="1", source="test", digest=None,
+        requires_engine=">=3.3",
+        data={
+            "schema_version": 4,
+            "profile": {"id": "test.identity", "version": "1",
+                        "requires_engine": ">=3.3"},
+            "match": {"type": ["test"]},
+            "payloads": {"test.ns": {"methods": ["GETACK"], "fields": {}}},
+            "entities": entities,
+            "modules": modules,
+        },
+    )
+
+
+def test_min_engine_is_enforced():
+    from profile_engine.entity_modules import (
+        EntityModuleDefinition, EntityTemplate, EntityModuleRegistry)
+    module = EntityModuleDefinition(
+        name="test.future", version="1", min_engine=">=99.0",
+        entities=(EntityTemplate(key="switch", platform="switch"),))
+    profile = _identity_profile(
+        [{"key": "switch", "platform": "switch", "channel": 0}],
+        [{"name": "test.future", "version": "1", "options": {}}])
+    from profile_engine.compiler_v4 import compile_profile_v4
+    compiled = compile_profile_v4(
+        profile, None, entity_modules=EntityModuleRegistry([module]))
+    assert any("min_engine" in error for error in compiled.errors)
+
+
+def test_unowned_identity_is_rejected():
+    from profile_engine.entity_modules import (
+        EntityModuleDefinition, EntityTemplate, EntityModuleRegistry)
+    module = EntityModuleDefinition(
+        name="test.module", version="1", min_engine=">=3.0",
+        entities=(EntityTemplate(key="switch", platform="switch"),))
+    profile = _identity_profile(
+        [{"key": "switch", "platform": "switch", "channel": 0},
+         {"key": "orphan", "platform": "sensor", "channel": 0}],
+        [{"name": "test.module", "version": "1", "options": {}}])
+    from profile_engine.compiler_v4 import compile_profile_v4
+    compiled = compile_profile_v4(
+        profile, None, entity_modules=EntityModuleRegistry([module]))
+    assert any("unowned identity" in error and "orphan" in error
+               for error in compiled.errors)
+
+
+def test_raw_identity_is_compiled():
+    from profile_engine.compiler_v4 import compile_profile_v4
+    profile = _identity_profile([{
+        "key": "legacy", "platform": "switch", "channel": 0, "raw": True,
+        "state": {"namespace": "test.ns", "fields": {"value": "value"}},
+    }], [])
+    compiled = compile_profile_v4(profile, None)
+    assert compiled.errors == []
+    assert "legacy" in compiled.entities
