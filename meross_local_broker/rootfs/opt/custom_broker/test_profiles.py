@@ -5,6 +5,7 @@
 Run with: python3 -m unittest test_profiles
 """
 
+import hashlib
 import json
 import shutil
 import tempfile
@@ -485,6 +486,13 @@ def test_engine_manifest_exposes_m3_2_modules_and_capabilities():
     for module in modules_by_name.values():
         for entity in module["provides"]["entities"]:
             assert set(("key", "platform", "defaults")) <= set(entity)
+    for entry in manifest["modules"] + manifest["capabilities"]:
+        published = dict(entry)
+        expected = published.pop("contract_hash")
+        body = json.dumps(
+            published, sort_keys=True, separators=(",", ":"),
+            ensure_ascii=False).encode("utf-8")
+        assert hashlib.sha256(body).hexdigest() == expected
 
 
 def test_catalog_variant_matrix_has_slim_full_and_schema3():
