@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 import tempfile
 import unittest
+from subprocess import CompletedProcess
 from pathlib import Path
 from unittest import mock
 
@@ -50,6 +51,24 @@ class ProfileEnginePinTest(unittest.TestCase):
             with mock.patch.object(pin, "PIN_FILES", (path,)):
                 with self.assertRaises(SystemExit):
                     pin.update_refs("b" * 40)
+
+    def test_resolve_cloud_pr_returns_merge_commit(self):
+        with mock.patch.object(pin.subprocess, "run") as run:
+            run.return_value = CompletedProcess(
+                [], 0, stdout="c" * 40 + "\n", stderr="")
+            assert pin.resolve_cloud_pr(164) == "c" * 40
+        assert "164" in run.call_args.args[0]
+
+    def test_resolve_cloud_pr_rejects_unmerged(self):
+        with mock.patch.object(pin.subprocess, "run") as run:
+            run.return_value = CompletedProcess(
+                [], 0, stdout="", stderr="")
+            with self.assertRaises(SystemExit):
+                pin.resolve_cloud_pr(164)
+
+    def test_cloud_pr_requires_apply_or_verify(self):
+        with self.assertRaises(SystemExit):
+            pin.main(["--cloud-pr", "164"])
 
 
 if __name__ == "__main__":

@@ -15,10 +15,13 @@ It never commits, tags or releases.
 from __future__ import annotations
 
 import argparse
+import json
+import os
 import re
 import subprocess
 import sys
 import tempfile
+import urllib.request
 from pathlib import Path
 from typing import Iterable, Sequence
 
@@ -80,6 +83,54 @@ def validate_commit(cloud: Path, commit: str, main_ref: str) -> None:
             ["git", "-C", str(cloud), "merge-base", "--is-ancestor",
              commit, main_ref], capture_output=True).returncode != 0:
         raise SystemExit(f"{commit} is not an ancestor of {main_ref}")
+
+
+DEFAULT_CLOUD_REPO = "mazkagaz/meross-local-cloud"
+
+
+def _resolve_cloud_pr_api(number: int, repo: str) -> str:
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    if not token:
+        raise SystemExit(
+            "gh is unavailable and GITHUB_TOKEN/GH_TOKEN is not set")
+    request = urllib.request.Request(
+        f"https://api.github.com/repos/{repo}/pulls/{number}",
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Accept": "application/vnd.github+json",
+        })
+    try:
+        with urllib.request.urlopen(request) as response:
+            payload = json.load(response)
+    except Exception as error:  # noqa: BLE001 - report the API failure
+        raise SystemExit(
+            f"cannot resolve cloud PR #{number}: {error}") from None
+    commit = payload.get("merge_commit_sha")
+    if not payload.get("merged") or not isinstance(commit, str):
+        raise SystemExit(f"cloud PR #{number} is not merged")
+    return commit
+
+
+def resolve_cloud_pr(number: int, repo: str = DEFAULT_CLOUD_REPO) -> str:
+    """Resolve the merge commit of a merged GitHub pull request."""
+    command = [
+        "gh", "pr", "view", str(number), "--repo", repo,
+        "--json", "mergeCommit", "--jq", ".mergeCommit.oid",
+    ]
+    try:
+        result = subprocess.run(
+            command, capture_output=True, text=True)
+    except FileNotFoundError:
+        commit = _resolve_cloud_pr_api(number, repo)
+    else:
+        if result.returncode != 0:
+            commit = _resolve_cloud_pr_api(number, repo)
+        else:
+            commit = result.stdout.strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise SystemExit(
+            f"cloud PR #{number} has no merge commit: {commit!r}")
+    return commit
 
 
 def _worktree(cloud: Path, commit: str):
@@ -157,7 +208,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="origin/main")
     parser.add_argument("--head", default="HEAD")
-    parser.add_argument("--commit", help="cloud merge commit to pin")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--commit", help="cloud merge commit to pin")
+    source.add_argument("--cloud-pr", type=int,
+                        help="merged cloud PR whose merge commit to pin")
+    parser.add_argument("--repo", default=DEFAULT_CLOUD_REPO,
+                        help="cloud GitHub repository for --cloud-pr")
     parser.add_argument("--cloud", type=Path,
                         default=ROOT.parent / "meross-cloud")
     parser.add_argument("--apply", action="store_true")
@@ -166,15 +222,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.apply and args.verify:
         parser.error("choose --apply or --verify")
     if args.apply or args.verify:
-        if not args.commit:
-            parser.error("--commit is required")
-        if args.apply:
-            apply_pin(args.cloud.resolve(), args.commit)
-            print(f"PIN-APPLIED {args.commit}")
+        if not args.commit and not args.cloud_pr:
+            parser.error("--commit or --cloud-pr is required")
+        if args.cloud_pr is not None:
+            commit = resolve_cloud_pr(args.cloud_pr, args.repo)
         else:
-            verify_pin(args.cloud.resolve(), args.commit)
-            print(f"PIN-VERIFIED {args.commit}")
+            commit = args.commit
+        if args.apply:
+            apply_pin(args.cloud.resolve(), commit)
+            print(f"PIN-APPLIED {commit}")
+        else:
+            verify_pin(args.cloud.resolve(), commit)
+            print(f"PIN-VERIFIED {commit}")
         return 0
+    if args.cloud_pr is not None:
+        parser.error("--cloud-pr requires --apply or --verify")
     shared = classify_paths(changed_paths(args.base, args.head))
     if shared:
         print("PIN-REQUIRED")
