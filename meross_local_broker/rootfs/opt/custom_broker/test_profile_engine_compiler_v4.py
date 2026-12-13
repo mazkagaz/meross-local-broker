@@ -1,5 +1,6 @@
 """Tests for the schema 4 pilot compiler in the shared engine."""
 from profile_engine import ProfileMeta, compile_profile
+from profile_engine.entity_modules import CapabilityCandidate
 
 
 def _profile():
@@ -88,3 +89,120 @@ def test_m3_family_builder_compiles_without_abilities():
         requires_engine=">=3.2", data=data), [])
     assert compiled.errors == []
     assert "light" in compiled.entities
+
+
+def _options_profile(options):
+    return ProfileMeta(
+        id="test.options", version="1", source="test", digest=None,
+        requires_engine=">=3.3",
+        data={
+            "schema_version": 4,
+            "profile": {"id": "test.options", "version": "1",
+                        "requires_engine": ">=3.3"},
+            "match": {"type": ["test"]},
+            "payloads": {"test.ns": {"methods": ["GETACK"], "fields": {}}},
+            "entities": [{"key": "switch", "platform": "switch", "channel": 0}],
+            "modules": [{"name": "test.module", "version": "1",
+                         "options": options}],
+        },
+    )
+
+
+def _options_module(candidates, options_schema=None):
+    from profile_engine.entity_modules import (
+        CapabilityCandidate, CapabilityGroup, EntityModuleDefinition,
+        EntityTemplate, FieldBinding,
+    )
+    return EntityModuleDefinition(
+        name="test.module", version="1", min_engine=">=3.0",
+        entities=(EntityTemplate(
+            key="switch", platform="switch", expose_capabilities=True,
+            state=(FieldBinding("group", "value", "value"),)),),
+        composes=(CapabilityGroup("group", tuple(candidates)),),
+        options_schema=options_schema or {"type": "object"},
+    )
+
+
+def _options_capability(name, priority=10, options_schema=None):
+    from profile_engine.capabilities import CapabilityDefinition
+    return CapabilityDefinition(
+        name=name, version="1.0.0", priority=priority,
+        fields={"value": {"type": "number"}},
+        state={"namespace": "test.ns", "fields": {"value": "value"}},
+        options_schema=options_schema or {"type": "object"},
+    )
+
+
+def _compile_options(module, options, capabilities):
+    from profile_engine.capabilities import CapabilityRegistry
+    from profile_engine.entity_modules import EntityModuleRegistry
+    from profile_engine.compiler_v4 import compile_profile_v4
+    return compile_profile_v4(
+        _options_profile(options), None,
+        capabilities=CapabilityRegistry(capabilities),
+        entity_modules=EntityModuleRegistry([module]))
+
+
+def test_module_options_are_validated_against_the_schema():
+    module = _options_module(
+        [CapabilityCandidate("test.cap.a", "^1", 10)],
+        {"type": "object", "additionalProperties": False,
+         "properties": {"entity": {"type": "string"}}})
+    compiled = _compile_options(
+        module, {"unknown": True}, [_options_capability("test.cap.a")])
+    assert any("options" in error and "unknown" in error
+               for error in compiled.errors)
+
+
+def test_capability_options_are_validated_against_the_schema():
+    module = _options_module(
+        [CapabilityCandidate("test.cap.a", "^1", 10)],
+        {"type": "object", "additionalProperties": True})
+    compiled = _compile_options(
+        module,
+        {"capabilities": {"group": {"options": {"unknown": True}}}},
+        [_options_capability(
+            "test.cap.a",
+            options_schema={"type": "object", "additionalProperties": False})])
+    assert any("test.cap.a" in error and "unknown" in error
+               for error in compiled.errors)
+
+
+def test_select_must_belong_to_the_group():
+    module = _options_module(
+        [CapabilityCandidate("test.cap.a", "^1", 10)],
+        {"type": "object", "additionalProperties": True})
+    compiled = _compile_options(
+        module,
+        {"capabilities": {"group": {"select": "test.cap.missing"}}},
+        [_options_capability("test.cap.a")])
+    assert any("select" in error and "test.cap.missing" in error
+               for error in compiled.errors)
+
+
+def test_equal_effective_priorities_are_rejected():
+    module = _options_module([
+        CapabilityCandidate("test.cap.a", "^1", 10),
+        CapabilityCandidate("test.cap.b", "^1", 10),
+    ], {"type": "object", "additionalProperties": True})
+    compiled = _compile_options(
+        module, {}, [
+            _options_capability("test.cap.a", priority=10),
+            _options_capability("test.cap.b", priority=10),
+        ])
+    assert any("priority" in error and "tie" in error
+               for error in compiled.errors)
+
+
+def test_profile_priority_changes_the_selected_capability():
+    module = _options_module([
+        CapabilityCandidate("test.cap.a", "^1", 10),
+        CapabilityCandidate("test.cap.b", "^1", 20),
+    ], {"type": "object", "additionalProperties": True})
+    compiled = _compile_options(
+        module,
+        {"capabilities": {"group": {"priority": 20}}},
+        [_options_capability("test.cap.a", priority=30),
+         _options_capability("test.cap.b", priority=10)])
+    assert compiled.errors == []
+    assert compiled.entities["switch"].capabilities is not None
