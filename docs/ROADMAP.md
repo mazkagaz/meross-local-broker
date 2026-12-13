@@ -1,7 +1,7 @@
 # Meross Local Broker — Roadmap
 
 **Last verified:** 2026-12-13
-**Current version:** 2.2.2
+**Current version:** 2.3.0
 
 ## Artefacts 2.2.2
 
