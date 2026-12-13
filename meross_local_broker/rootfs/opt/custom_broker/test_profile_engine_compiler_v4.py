@@ -586,3 +586,66 @@ def test_profile_compiler_cache_includes_firmware():
     other = compiler.compile(profile, [], firmware="8.3.7")
     assert first is same
     assert first is not other
+
+
+def test_exception_activates_declared_module_subset():
+    from profile_engine.capabilities import CapabilityRegistry
+    from profile_engine.compiler_v4 import compile_profile_v4
+    from profile_engine.entity_modules import (
+        EntityModuleDefinition, EntityModuleRegistry, EntityTemplate,
+        ModuleBuild)
+    module = EntityModuleDefinition(
+        name="test.activate", version="1", min_engine=">=3.0",
+        entities=(EntityTemplate(key="switch", platform="switch"),),
+        builder=lambda context: ModuleBuild(entities=({
+            "key": "switch", "platform": "switch",
+            "state": {"namespace": "test.ns",
+                      "fields": {"value": "value"}},
+        },)))
+    data = {
+        "schema_version": 4,
+        "profile": {"id": "test.activate", "version": "1",
+                    "requires_engine": ">=3.3"},
+        "match": {"type": ["test"]},
+        "payloads": {"test.ns": {"methods": ["GETACK"], "fields": {}}},
+        "entities": [{"key": "switch", "platform": "switch", "channel": 0}],
+        "modules": [{"name": "test.activate", "version": "1",
+                     "options": {}}],
+        "exceptions": {"abilities": {"add": [{
+            "ability": "Appliance.Test", "reason": "test",
+            "evidence": {"kind": "test", "id": "x",
+                         "date": "2026-12-13"},
+            "activate": "test.activate", "entities": ["switch"],
+        }]}},
+    }
+    compiled = compile_profile_v4(
+        ProfileMeta(id="test.activate", version="1", source="test",
+                    digest=None, requires_engine=">=3.3", data=data),
+        None, capabilities=CapabilityRegistry(),
+        entity_modules=EntityModuleRegistry([module]))
+    assert compiled.errors == []
+    assert compiled.exceptions[0]["used_by"] == ["test.activate"]
+
+
+def test_exception_activation_rejects_undeclared_module():
+    from profile_engine.compiler_v4 import compile_profile_v4
+    from profile_engine.entity_modules import EntityModuleRegistry
+    data = {
+        "schema_version": 4,
+        "profile": {"id": "test.activate", "version": "1",
+                    "requires_engine": ">=3.3"},
+        "match": {"type": ["test"]},
+        "entities": [],
+        "modules": [],
+        "exceptions": {"abilities": {"add": [{
+            "ability": "Appliance.Test", "reason": "test",
+            "evidence": {"kind": "test", "id": "x",
+                         "date": "2026-12-13"},
+            "activate": "meross.missing", "entities": ["switch"],
+        }]}},
+    }
+    compiled = compile_profile_v4(
+        ProfileMeta(id="test.activate", version="1", source="test",
+                    digest=None, requires_engine=">=3.3", data=data),
+        None, entity_modules=EntityModuleRegistry([]))
+    assert any("not declared" in error for error in compiled.errors)
