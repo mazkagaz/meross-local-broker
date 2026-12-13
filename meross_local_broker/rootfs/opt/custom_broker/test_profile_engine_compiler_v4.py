@@ -376,13 +376,13 @@ def test_module_quirks_are_published_and_attached():
     module = EntityModuleDefinition(
         name="test.quirks", version="1", min_engine=">=3.0",
         entities=(EntityTemplate(key="switch", platform="switch"),),
-        quirks=({"name": "test_quirk", "version": "1", "entities": ("switch",)},))
+        quirks=({"name": "garage_door", "version": "1", "entities": ("switch",)},))
     from profile_engine.manifest import build_engine_manifest
     manifest = build_engine_manifest(modules=EntityModuleRegistry([module]))
     entry = next(item for item in manifest["modules"]
                  if item["name"] == "test.quirks")
     assert entry["quirks"] == [{
-        "name": "test_quirk", "version": "1", "entities": ("switch",)}]
+        "name": "garage_door", "version": "1", "entities": ("switch",)}]
 
 
 def _namespace_exception_profile(exceptions, payloads=None):
@@ -466,3 +466,71 @@ def test_namespace_ignore_removes_namespace_and_rejects_required_consumer():
         entity_modules=EntityModuleRegistry([module]))
     assert "Appliance.Observed" not in compiled.namespaces
     assert any("ignored namespace" in error for error in compiled.errors)
+
+
+def _quirk_builder_module(quirk_entities=("switch",)):
+    from profile_engine.entity_modules import (
+        EntityModuleDefinition, EntityTemplate, ModuleBuild)
+    return EntityModuleDefinition(
+        name="test.quirks", version="1", min_engine=">=3.0",
+        entities=(EntityTemplate(key="switch", platform="switch"),),
+        quirks=({"name": "garage_door", "version": "1",
+                 "entities": quirk_entities,
+                 "params": {"level": 1}},),
+        builder=lambda context: ModuleBuild(entities=({
+            "key": "switch", "platform": "switch",
+            "state": {"namespace": "test.ns",
+                      "fields": {"value": "value"}},
+        },)),
+    )
+
+
+def _quirk_builder_profile(invocations=None):
+    data = {
+        "schema_version": 4,
+        "profile": {"id": "test.quirks", "version": "1",
+                    "requires_engine": ">=3.3"},
+        "match": {"type": ["test"]},
+        "payloads": {"test.ns": {"methods": ["GETACK"], "fields": {}}},
+        "entities": [{"key": "switch", "platform": "switch", "channel": 0}],
+        "modules": [{"name": "test.quirks", "version": "1",
+                     "options": {}}],
+    }
+    if invocations is not None:
+        data["modules"][0]["quirks"] = invocations
+    return ProfileMeta(
+        id="test.quirks", version="1", source="test", digest=None,
+        requires_engine=">=3.3", data=data)
+
+
+def _compile_quirk_builder(module, profile):
+    from profile_engine.capabilities import CapabilityRegistry
+    from profile_engine.compiler_v4 import compile_profile_v4
+    from profile_engine.entity_modules import EntityModuleRegistry
+    return compile_profile_v4(
+        profile, None, capabilities=CapabilityRegistry(),
+        entity_modules=EntityModuleRegistry([module]))
+
+
+def test_module_quirk_is_inactive_without_profile_invocation():
+    compiled = _compile_quirk_builder(
+        _quirk_builder_module(), _quirk_builder_profile())
+    assert compiled.errors == []
+    assert compiled.entities["switch"].quirks == ()
+
+
+def test_module_quirk_is_active_only_for_invoked_profile_and_target():
+    compiled = _compile_quirk_builder(
+        _quirk_builder_module(), _quirk_builder_profile([
+            {"name": "garage_door", "params": {"level": 2}}]))
+    assert compiled.errors == []
+    quirks = compiled.entities["switch"].quirks
+    assert any(item["name"] == "garage_door"
+               and item.get("params", {}).get("level") == 2
+               for item in quirks)
+
+
+def test_module_quirk_rejects_undeclared_entity():
+    compiled = _compile_quirk_builder(
+        _quirk_builder_module(("rogue",)), _quirk_builder_profile())
+    assert any("undeclared" in error for error in compiled.errors)
