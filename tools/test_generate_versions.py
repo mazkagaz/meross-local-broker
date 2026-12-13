@@ -223,3 +223,44 @@ class GenerateVersionsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_structured_notes_keep_only_three_recent_entries(self):
+        registry = json.loads(json.dumps(REGISTRY))
+        registry["components"]["broker"]["notes"] = {
+            "en": {
+                "minimum": "Minimum 1.0.0.",
+                "recent": [f"**2.{index}.0** change {index}." for index in range(1, 6)],
+                "changelog": "https://example.test/CHANGELOG.md",
+            },
+            "fr": {
+                "minimum": "Minimum 1.0.0.",
+                "recent": [f"**2.{index}.0** changement {index}." for index in range(1, 6)],
+                "changelog": "https://example.test/CHANGELOG.md",
+            },
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._fixture(Path(directory))
+            self._write_registry(root, registry)
+            registry = self._registry(root)
+            versions = generate_versions.load_versions(
+                registry, root / "broker", root / "cloud", root / "pairer")
+            rendered = generate_versions.render_document(
+                DOC, registry, versions, registry["documents"]["broker_en"])
+            self.assertIn("Minimum 1.0.0.", rendered)
+            self.assertIn("2.1.0", rendered)
+            self.assertIn("2.3.0", rendered)
+            self.assertNotIn("2.4.0", rendered)
+            self.assertNotIn("2.5.0", rendered)
+            self.assertIn("[Changelog](https://example.test/CHANGELOG.md)", rendered)
+
+    def test_rejects_incomplete_structured_notes(self):
+        registry = json.loads(json.dumps(REGISTRY))
+        registry["components"]["broker"]["notes"] = {
+            "en": {"minimum": "Minimum 1.0.0.", "recent": []},
+            "fr": {"minimum": "Minimum 1.0.0.", "recent": []},
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "registry.json"
+            path.write_text(json.dumps(registry), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                generate_versions.load_registry(path)

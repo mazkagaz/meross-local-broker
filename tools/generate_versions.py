@@ -20,6 +20,7 @@ HEADERS = {
     "fr": ("Brique", "Version actuelle", "Remarques"),
 }
 GRADLE_VERSION_RE = re.compile(r'versionName\s+["\']([^"\']+)')
+RECENT_LIMIT = 3
 
 
 COMPONENT_KEYS = {"labels", "version", "notes"}
@@ -98,6 +99,28 @@ def load_versions(registry: Dict[str, Any],
     return versions
 
 
+def _note(component: Dict[str, Any], language: str, name: str) -> str:
+    notes = component.get("notes") or {}
+    value = notes.get(language)
+    if isinstance(value, str):
+        return value
+    if not isinstance(value, dict):
+        raise ValueError(f"missing {language} note for {name}")
+    minimum = value.get("minimum")
+    recent = value.get("recent")
+    changelog = value.get("changelog")
+    if not isinstance(minimum, str) or not minimum:
+        raise ValueError(f"missing {language} minimum note for {name}")
+    if not isinstance(recent, list) or not all(
+            isinstance(item, str) and item for item in recent):
+        raise ValueError(f"invalid {language} recent notes for {name}")
+    if not isinstance(changelog, str) or not changelog:
+        raise ValueError(f"missing {language} changelog for {name}")
+    parts = [minimum, *recent[:RECENT_LIMIT]]
+    parts.append(f"[Changelog]({changelog})")
+    return " ".join(parts)
+
+
 def _table(registry: Dict[str, Any], versions: Dict[str, str],
            rows: List[str], language: str) -> str:
     header = HEADERS.get(language)
@@ -109,7 +132,7 @@ def _table(registry: Dict[str, Any], versions: Dict[str, str],
         if component is None:
             raise ValueError(f"unknown component: {name}")
         label = (component.get("labels") or {}).get(language)
-        note = (component.get("notes") or {}).get(language)
+        note = _note(component, language, name)
         if not label or not note:
             raise ValueError(f"missing {language} label or note for {name}")
         cells.append((label, versions[name], note))
