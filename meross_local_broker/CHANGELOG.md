@@ -5,6 +5,22 @@
 English add-on changelog. Entries before 1.10.0 remain in
 [CHANGELOG.fr.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md).
 
+## 2.3.1 — MXSH0 light capacity 5 and fallback
+
+### Profile
+
+- bump `meross.msxh0` to profile version `2026.12.2`;
+- use native `capacity: 5` with `luminance: $brightness` for RGB when brightness is known;
+- add `set_rgb_fallback` with `capacity: 1` when brightness is unknown;
+- keep `set_brightness`, `turn_on` and `turn_off` unchanged;
+- add sanitized real-frame regression fixtures and MXSH0 capture tests.
+
+### Compatibility
+
+- update the cloud integration before deploying this profile;
+- older integrations using the new profile can raise `UnknownToken` when the MXSH0 state brightness is unknown;
+- no tank or water-level entity is added.
+
 ## 2.3.0 — profile engine 3.3.0 and correction-plan alignment
 
 ### Profile engine

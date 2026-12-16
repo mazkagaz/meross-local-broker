@@ -4,6 +4,22 @@
 
 Historique français. La version anglaise courante est dans [CHANGELOG.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.md).
 
+## 2.3.1 — lumière MXSH0 capacity 5 et repli
+
+### Profil
+
+- passer `meross.msxh0` au profil `2026.12.2` ;
+- utiliser le mode natif `capacity: 5` avec `luminance: $brightness` pour RGB lorsque la luminosité est connue ;
+- ajouter `set_rgb_fallback` en `capacity: 1` lorsque la luminosité est inconnue ;
+- conserver `set_brightness`, `turn_on` et `turn_off` inchangés ;
+- ajouter les fixtures de trames réelles pseudonymisées et les tests de capture MXSH0.
+
+### Compatibilité
+
+- mettre à jour l’intégration cloud avant de déployer ce profil ;
+- une ancienne intégration peut lever `UnknownToken` avec le nouveau profil si la luminosité d’état MXSH0 est inconnue ;
+- aucune entité de réservoir ou de niveau d’eau n’est ajoutée.
+
 ## 2.3.0 — moteur de profils 3.3.0 et alignement du plan de correction
 
 ### Moteur de profils
