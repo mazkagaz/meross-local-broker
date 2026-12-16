@@ -214,10 +214,19 @@ jobs:
           cp -a meross_local_broker .lint-addon
           sed -i '/^panel_admin: true$/d' .lint-addon/config.yaml
 
+      - name: Log in to Docker Hub
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: printf '%s' "$DOCKERHUB_TOKEN" | docker login docker.io -u mazkagaz --password-stdin
+
       - name: Run Home Assistant Add-on Lint
         uses: frenck/action-addon-linter@479f4f053b96ed00a83ce2c7d8f858e22475aa98 # v2.21.3
         with:
           path: "./.lint-addon"
+
+      - name: Log out from Docker Hub
+        if: always()
+        run: docker logout docker.io || true
 
   standalone:
     name: Standalone
@@ -317,6 +326,10 @@ jobs:
         run: sudo mkdir -p /run/supervisor/core
       - name: Log in to GHCR
         run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Log in to Docker Hub
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: printf '%s' "$DOCKERHUB_TOKEN" | docker login docker.io -u mazkagaz --password-stdin
       - name: Run the add-on under a real Supervisor
         env:
           BASE_IMAGE: ghcr.io/mazkagaz/amd64-meross_local_broker:ci-${{ github.sha }}
@@ -327,6 +340,12 @@ jobs:
           docker ps -a
           docker logs --tail 120 hassio_supervisor_ci 2>&1 || true
           docker logs --tail 120 app_local_meross_broker_ci 2>&1 || true
+      - name: Log out from Docker Hub
+        if: always()
+        run: docker logout docker.io || true
+      - name: Log out from GHCR
+        if: always()
+        run: docker logout ghcr.io || true
 
   webui:
     name: Web UI

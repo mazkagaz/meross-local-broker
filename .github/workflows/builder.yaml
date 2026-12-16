@@ -158,6 +158,11 @@ jobs:
         if: github.event_name == 'push'
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
 
+      - name: Log in to Docker Hub
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: printf '%s' "$DOCKERHUB_TOKEN" | docker login docker.io -u mazkagaz --password-stdin
+
       - name: Build ${{ matrix.arch }} image
         uses: home-assistant/builder/actions/build-image@7412f0023ea9b6e58e8bb5059f1660f51376f49a # 2026.09.0
         with:
@@ -185,3 +190,6 @@ jobs:
           cosign verify "$image" \
             --certificate-identity-regexp "^https://github.com/${{ github.repository }}/.github/workflows/builder.yaml@refs/heads/main$" \
             --certificate-oidc-issuer https://token.actions.githubusercontent.com
+      - name: Log out from Docker Hub
+        if: always()
+        run: docker logout docker.io || true
