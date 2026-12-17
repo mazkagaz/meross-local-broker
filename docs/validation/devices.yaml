@@ -1,5 +1,5 @@
 schema_version: 1
-last_verified: "2026-12-07"
+last_verified: "2026-12-17"
 devices:
   - model: MRS100
     family_en: MRS100 (roller shutters)
@@ -39,7 +39,8 @@ devices:
     category_en: Diffusers
     category_fr: Diffuseurs
     profile: true
-    status: in_progress
+    status: validated
+    firmware: 3.1.5
   - model: MSS305
     family_en: MSS305 (plugs)
     family_fr: MSS305 (prises)
