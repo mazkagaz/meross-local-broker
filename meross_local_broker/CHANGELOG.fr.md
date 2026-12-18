@@ -4,6 +4,22 @@
 
 Historique français. La version anglaise courante est dans [CHANGELOG.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.md).
 
+## 2.3.2 — profil multiprise MSS425f
+
+### Profil
+
+- ajouter le profil `meross.mss425f` version `2026.12.18.1` pour la multiprise MSS425f ;
+- exposer six interrupteurs nommés : `Master` sur le canal 0, `Outlet 1` à `Outlet 4` sur les canaux 1 à 4, et `USB` sur le canal 5 ;
+- conserver `Appliance.Control.ToggleX` en PUSH uniquement, sans `GET`/`GETACK`, car un GET ToggleX redémarre l’appareil ;
+- envoyer le SET ToggleX sous forme d’objet, sans `channel` racine ni liste ;
+- conserver le profil historique `meross.mss425` inchangé.
+
+### Compatibilité
+
+- compatible avec les intégrations existantes utilisant le moteur de profils schéma 3 ;
+- aucune identité d’entité ni aucun profil modifié pour les autres appareils ;
+- l’intégration cloud `5.3.3` ajoute les fixtures et tests de couverture du profil MSS425f.
+
 ## 2.3.1 — lumière MXSH0 capacity 5 et repli
 
 ### Profil
