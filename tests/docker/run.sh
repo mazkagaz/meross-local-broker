@@ -93,7 +93,7 @@ import profile_engine
 assert profile_engine.ENGINE_VERSION == "3.3.0"
 from profiles import get_catalog
 catalog = get_catalog()
-assert len(catalog.profiles) == 40, len(catalog.profiles)
+assert len(catalog.profiles) == 41, len(catalog.profiles)
 for profile_id in (
         "meross.mss110.v4s", "meross.mss305.v4s", "meross.mss310.v4s",
         "meross.mts200.v4s", "meross.mts300.v4s", "meross.garage.v4s",

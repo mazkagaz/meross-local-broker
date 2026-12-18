@@ -53,7 +53,7 @@ class ProfileCatalogTest(unittest.TestCase):
         second = ProfileCatalog(str(PROFILES))
 
         self.assertEqual(first.errors, [])
-        self.assertEqual(len(first.profiles), 40)
+        self.assertEqual(len(first.profiles), 41)
         self.assertEqual(first.revision, second.revision)
         self.assertEqual(len(first.revision), 64)
         self.assertIn("meross.mrs100", first.profiles)
@@ -94,7 +94,7 @@ modules:
 
         revision = catalog.revision_payload()
         self.assertEqual(revision["schema_version"], 2)
-        self.assertEqual(revision["count"], 40)
+        self.assertEqual(revision["count"], 41)
         self.assertEqual(revision["errors"], 0)
 
         payload = catalog.payload()
@@ -139,7 +139,7 @@ modules:
             "meross.msl610", "meross.msl610.v4", "meross.msl610.v4s", "meross.mss",
             "meross.mss.optional", "meross.mss110.v4", "meross.mss110.v4s", "meross.mss305",
             "meross.mss305.v4", "meross.mss305.v4s", "meross.mss310", "meross.mss310.v4",
-            "meross.mss310.v4s", "meross.mss425", "meross.mss5", "meross.msxh0", "meross.mts200",
+            "meross.mss310.v4s", "meross.mss425", "meross.mss425f", "meross.mss5", "meross.msxh0", "meross.mts200",
             "meross.mts200.v4", "meross.mts200.v4s", "meross.mts300", "meross.mts300.v4",
             "meross.mts300.v4s",
         ])
@@ -215,7 +215,7 @@ modules:
 
     def test_mss_profiles_do_not_poll_togglex(self):
         catalog = ProfileCatalog(str(PROFILES))
-        for profile_id in ("meross.mss", "meross.mss310"):
+        for profile_id in ("meross.mss", "meross.mss310", "meross.mss425f"):
             methods = catalog.profiles[profile_id]["payloads"][
                 "Appliance.Control.ToggleX"]["methods"]
             self.assertIn("PUSH", methods)
@@ -250,6 +250,50 @@ modules:
             for command in ("turn_on", "turn_off"):
                 payload = entity["commands"][command]["payload"]
                 self.assertIsInstance(payload["togglex"], dict)
+
+    def test_mss425f_profile_contract(self):
+        catalog = ProfileCatalog(str(PROFILES))
+        data = catalog.profiles["meross.mss425f"]
+
+        self.assertEqual(data["profile"]["version"], "2026.12.18")
+        self.assertEqual(data["match"]["type"], ["mss425f"])
+        self.assertEqual(data["match"]["abilities"]["all"],
+                         ["Appliance.Control.ToggleX"])
+        togglex = data["payloads"]["Appliance.Control.ToggleX"]
+        self.assertEqual(togglex["methods"], ["SET", "SETACK", "PUSH"])
+        self.assertNotIn("GET", togglex["methods"])
+        self.assertNotIn("GETACK", togglex["methods"])
+        entity = next(item for item in data["entities"]
+                      if item["key"] == "outlet")
+        self.assertEqual(entity["channel"], "$channels")
+        for command, onoff in (("turn_on", 1), ("turn_off", 0)):
+            payload = entity["commands"][command]["payload"]
+            self.assertEqual(payload, {
+                "togglex": {"channel": "$channel", "onoff": onoff}})
+            self.assertNotIn("channel", payload)
+            self.assertIsInstance(payload["togglex"], dict)
+
+    def test_mss425f_exact_profile_wins_over_mss425_prefix(self):
+        catalog = ProfileCatalog(str(PROFILES))
+        metas = []
+        for profile_id in ("meross.mss425", "meross.mss425f"):
+            data = catalog.profiles[profile_id]
+            metas.append(profile_engine.ProfileMeta(
+                id=profile_id,
+                version=data["profile"]["version"],
+                source="test",
+                digest=None,
+                requires_engine=None,
+                data=data,
+            ))
+        result = profile_engine.match_candidates(
+            metas,
+            profile_engine.MatchContext(
+                type="mss425f",
+                abilities=frozenset({"Appliance.Control.ToggleX"}),
+            ),
+        )
+        self.assertEqual(result.profile.id, "meross.mss425f")
 
     def test_mss310_measurement_scales_units_and_energy_entity(self):
         catalog = ProfileCatalog(str(PROFILES))

@@ -81,6 +81,7 @@ suivie via `PROF-1`..`PROF-4` dans la roadmap.
 | meross.mss310.v4    | mss310                                   |
 | meross.mss310.v4s   | mss310                                   |
 | meross.mss425       | mss425, msp844                           |
+| meross.mss425f      | mss425f                                  |
 | meross.mss5         | mss5                                     |
 | meross.mss.optional | mss, mss2, mss3, mop, p11, r10, r11, r21 |
 | meross.msxh0        | msxh0                                    |
