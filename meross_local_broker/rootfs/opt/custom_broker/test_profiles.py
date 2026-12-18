@@ -255,7 +255,7 @@ modules:
         catalog = ProfileCatalog(str(PROFILES))
         data = catalog.profiles["meross.mss425f"]
 
-        self.assertEqual(data["profile"]["version"], "2026.12.18")
+        self.assertEqual(data["profile"]["version"], "2026.12.18.1")
         self.assertEqual(data["match"]["type"], ["mss425f"])
         self.assertEqual(data["match"]["abilities"]["all"],
                          ["Appliance.Control.ToggleX"])
@@ -263,15 +263,26 @@ modules:
         self.assertEqual(togglex["methods"], ["SET", "SETACK", "PUSH"])
         self.assertNotIn("GET", togglex["methods"])
         self.assertNotIn("GETACK", togglex["methods"])
-        entity = next(item for item in data["entities"]
-                      if item["key"] == "outlet")
-        self.assertEqual(entity["channel"], "$channels")
-        for command, onoff in (("turn_on", 1), ("turn_off", 0)):
-            payload = entity["commands"][command]["payload"]
-            self.assertEqual(payload, {
-                "togglex": {"channel": "$channel", "onoff": onoff}})
-            self.assertNotIn("channel", payload)
-            self.assertIsInstance(payload["togglex"], dict)
+        expected = [
+            ("outlet_1", 0, "Master"),
+            ("outlet_2", 1, "Outlet 1"),
+            ("outlet_3", 2, "Outlet 2"),
+            ("outlet_4", 3, "Outlet 3"),
+            ("outlet_5", 4, "Outlet 4"),
+            ("outlet_6", 5, "USB"),
+        ]
+        self.assertEqual(
+            [(item["key"], item["channel"], item["name"])
+             for item in data["entities"]],
+            expected)
+        for entity in data["entities"]:
+            self.assertEqual(entity["platform"], "switch")
+            for command, onoff in (("turn_on", 1), ("turn_off", 0)):
+                payload = entity["commands"][command]["payload"]
+                self.assertEqual(payload, {
+                    "togglex": {"channel": "$channel", "onoff": onoff}})
+                self.assertNotIn("channel", payload)
+                self.assertIsInstance(payload["togglex"], dict)
 
     def test_mss425f_exact_profile_wins_over_mss425_prefix(self):
         catalog = ProfileCatalog(str(PROFILES))

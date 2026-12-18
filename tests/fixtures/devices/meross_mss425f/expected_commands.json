@@ -1,5 +1,115 @@
 {
-  "outlet": {
+  "outlet_1": {
+    "turn_off": {
+      "namespace": "Appliance.Control.ToggleX",
+      "payload": {
+        "togglex": {
+          "channel": "$channel",
+          "onoff": 0
+        }
+      },
+      "value_scale": null
+    },
+    "turn_on": {
+      "namespace": "Appliance.Control.ToggleX",
+      "payload": {
+        "togglex": {
+          "channel": "$channel",
+          "onoff": 1
+        }
+      },
+      "value_scale": null
+    }
+  },
+  "outlet_2": {
+    "turn_off": {
+      "namespace": "Appliance.Control.ToggleX",
+      "payload": {
+        "togglex": {
+          "channel": "$channel",
+          "onoff": 0
+        }
+      },
+      "value_scale": null
+    },
+    "turn_on": {
+      "namespace": "Appliance.Control.ToggleX",
+      "payload": {
+        "togglex": {
+          "channel": "$channel",
+          "onoff": 1
+        }
+      },
+      "value_scale": null
+    }
+  },
+  "outlet_3": {
+    "turn_off": {
+      "namespace": "Appliance.Control.ToggleX",
+      "payload": {
+        "togglex": {
+          "channel": "$channel",
+          "onoff": 0
+        }
+      },
+      "value_scale": null
+    },
+    "turn_on": {
+      "namespace": "Appliance.Control.ToggleX",
+      "payload": {
+        "togglex": {
+          "channel": "$channel",
+          "onoff": 1
+        }
+      },
+      "value_scale": null
+    }
+  },
+  "outlet_4": {
+    "turn_off": {
+      "namespace": "Appliance.Control.ToggleX",
+      "payload": {
+        "togglex": {
+          "channel": "$channel",
+          "onoff": 0
+        }
+      },
+      "value_scale": null
+    },
+    "turn_on": {
+      "namespace": "Appliance.Control.ToggleX",
+      "payload": {
+        "togglex": {
+          "channel": "$channel",
+          "onoff": 1
+        }
+      },
+      "value_scale": null
+    }
+  },
+  "outlet_5": {
+    "turn_off": {
+      "namespace": "Appliance.Control.ToggleX",
+      "payload": {
+        "togglex": {
+          "channel": "$channel",
+          "onoff": 0
+        }
+      },
+      "value_scale": null
+    },
+    "turn_on": {
+      "namespace": "Appliance.Control.ToggleX",
+      "payload": {
+        "togglex": {
+          "channel": "$channel",
+          "onoff": 1
+        }
+      },
+      "value_scale": null
+    }
+  },
+  "outlet_6": {
     "turn_off": {
       "namespace": "Appliance.Control.ToggleX",
       "payload": {
