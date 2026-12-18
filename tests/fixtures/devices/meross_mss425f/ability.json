@@ -1,0 +1,6 @@
+{
+  "abilities": ["Appliance.Control.ToggleX"],
+  "namespaces": ["Appliance.Control.ToggleX"],
+  "source": "profile-declaration",
+  "status": "reported"
+}

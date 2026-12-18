@@ -161,6 +161,15 @@ class MssOptionalMatchTest(unittest.TestCase):
             }))
         self.assertEqual(matches["mss620"]["id"], "meross.mss")
 
+    def test_mss425f_exact_profile_wins_over_mss425(self):
+        strip = device("strip", "mss425f",
+                       {"Appliance.Control.ToggleX": {}})
+        matches = profile_match.match_devices(
+            self.catalog, [strip], ability_getter({
+                "Appliance.Control.ToggleX": {},
+            }))
+        self.assertEqual(matches["strip"]["id"], "meross.mss425f")
+
     def test_exact_mss310_still_wins_over_optional_profile(self):
         plug = device("mss310", "mss310", {
             "Appliance.Control.ToggleX": {},

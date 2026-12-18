@@ -518,7 +518,7 @@ class HttpApiCompatibilityTest(unittest.TestCase):
         result = response.get_json()['data']
         self.assertEqual(response.get_json()['apiStatus'], 0)
         self.assertEqual(result['schema_version'], 2)
-        self.assertEqual(result['count'], 40)
+        self.assertEqual(result['count'], 41)
         self.assertEqual(len(result['revision']), 64)
         assert_contract('profiles_rev.json', result)
 
@@ -545,7 +545,7 @@ class HttpApiCompatibilityTest(unittest.TestCase):
             'meross.msl610', 'meross.msl610.v4', 'meross.msl610.v4s', 'meross.mss',
             'meross.mss.optional', 'meross.mss110.v4', 'meross.mss110.v4s', 'meross.mss305',
             'meross.mss305.v4', 'meross.mss305.v4s', 'meross.mss310', 'meross.mss310.v4',
-            'meross.mss310.v4s', 'meross.mss425', 'meross.mss5', 'meross.msxh0', 'meross.mts200',
+            'meross.mss310.v4s', 'meross.mss425', 'meross.mss425f', 'meross.mss5', 'meross.msxh0', 'meross.mts200',
             'meross.mts200.v4', 'meross.mts200.v4s', 'meross.mts300', 'meross.mts300.v4',
             'meross.mts300.v4s',
         ])
