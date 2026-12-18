@@ -1,7 +1,7 @@
 # Shared profile engine — provenance
 
 Source: `mazkagaz/meross-local-cloud`, `custom_components/meross_local_cloud/profiles/`.
-Pinned commit: `8ad2411eda6b242b272b0677e6b5772be3d6b2f4`.
+Pinned commit: `58e3a5eeeb09efab407fdea49021abe2f95bb376`.
 
 These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not edit them here; update the integration, then re-run the sync tool.
 
