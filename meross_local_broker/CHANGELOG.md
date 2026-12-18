@@ -5,6 +5,22 @@
 English add-on changelog. Entries before 1.10.0 remain in
 [CHANGELOG.fr.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md).
 
+## 2.3.2 — MSS425f power strip profile
+
+### Profile
+
+- add `meross.mss425f` profile version `2026.12.18.1` for the MSS425f power strip;
+- expose six named switches: `Master` on channel 0, `Outlet 1`–`Outlet 4` on channels 1–4, and `USB` on channel 5;
+- keep `Appliance.Control.ToggleX` PUSH-only with no `GET`/`GETACK`, because ToggleX GET resets the device;
+- send ToggleX SET as an object without a root `channel` or list;
+- keep the legacy `meross.mss425` profile unchanged.
+
+### Compatibility
+
+- compatible with existing integrations using the schema 3 profile engine;
+- no entity identity or profile change for other devices;
+- cloud integration `5.3.3` adds the MSS425f profile coverage fixtures and tests.
+
 ## 2.3.1 — MXSH0 light capacity 5 and fallback
 
 ### Profile
