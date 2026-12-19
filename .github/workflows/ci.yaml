@@ -109,6 +109,16 @@ jobs:
           python tools/sync_profile_engine.py \
             --source "$MEROSS_CLOUD_REPO" --check
 
+      - name: Check out the cloud main profile engine (freshness)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: mazkagaz/meross-local-cloud
+          ref: main
+          path: cloud-main
+
+      - name: Check profile engine freshness
+        run: python tools/profile_engine_pin.py --freshness --cloud cloud-main
+
       - name: Check documentation translations
         run: python tools/check_docs_translations.py
 

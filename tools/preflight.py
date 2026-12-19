@@ -80,6 +80,9 @@ def docs_checks(fix: bool) -> None:
 def profile_checks(sync_fixtures: bool) -> None:
     if PROFILES.is_dir():
         run([str(PROFILES.parent / "profile_lint.py"), str(PROFILES)])
+    if not CLOUD.is_dir():
+        print("preflight: cloud clone not found; freshness check skipped")
+        return
     fixtures = CLOUD / "tests" / "fixtures" / "profiles"
     if not fixtures.is_dir():
         print("preflight: cloud fixtures not found; cross-repo checks skipped")
@@ -104,6 +107,7 @@ def profile_checks(sync_fixtures: bool) -> None:
             + "\nRun tools/preflight.py --sync-fixtures after committing the "
               "broker profile, then update the cloud pin.")
     pin_checks(fixtures)
+    run(["tools/profile_engine_pin.py", "--freshness", "--cloud", str(CLOUD)])
 
 
 def pin_checks(fixtures: Path) -> None:
