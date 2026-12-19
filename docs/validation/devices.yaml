@@ -50,6 +50,15 @@ devices:
     status: validated
     firmware: 8.3.15
     issue: 52
+  - model: MSS425f
+    family_en: MSS425f (power strip)
+    family_fr: MSS425f (multiprise)
+    category_en: Power strips
+    category_fr: Multiprises
+    profile: true
+    status: validated
+    firmware: 4.2.3
+    issue: 187
   - model: MSS510X
     family_en: MSS510X (plugs)
     family_fr: MSS510X (prises)
