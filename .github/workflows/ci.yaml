@@ -115,6 +115,7 @@ jobs:
           repository: mazkagaz/meross-local-cloud
           ref: main
           path: cloud-main
+          fetch-depth: 0
 
       - name: Check profile engine freshness
         run: python tools/profile_engine_pin.py --freshness --cloud cloud-main
