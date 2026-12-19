@@ -1,7 +1,7 @@
 # Spécification — schéma de profil 4
 
 - **Statut** : normatif à partir du moteur 3.0 ; modules optionnels spécifiés
-  le 2026-12-19, implémentation moteur 3.4.0 à venir.
+  le 2026-12-19, implémentation moteur 3.4.0.
 - **Remplace** : le schéma 3 pour les nouveaux profils. Le schéma 3 reste
   compilable en mode legacy jusqu’à M4.
 - **Schéma JSON** : [`docs/schemas/profile-v4.schema.json`](../schemas/profile-v4.schema.json).

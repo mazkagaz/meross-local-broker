@@ -4,6 +4,28 @@
 
 Historique français. La version anglaise courante est dans [CHANGELOG.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.md).
 
+## 2.4.0 — moteur de profils 3.4.0 et modules optionnels
+
+### Moteur de profils
+
+- synchroniser le moteur partagé sur le moteur de profils **3.4.0** ;
+- prendre en charge les modules optionnels du schéma 4 déclarés dans le profil (`optional: true` sur un module à templates liés) ;
+- activer un module optionnel seulement si tous ses groupes de capabilities sélectionnent un candidat ; les abilities inconnues conservent la sélection optimiste ;
+- réserver et consommer les identités des modules optionnels inactifs, les omettre de `compiled.modules` et de `module_behaviors`, et ignorer l’énergie dérivée ;
+- refuser un module optionnel sur un builder ou un module mono-capability legacy et exiger `requires_engine >=3.4.0` dès que la clé est présente ;
+- distinguer dans le cache de `ProfileCompiler` les abilities inconnues (`None`) d’un ensemble d’abilities vide explicite.
+
+### Tests
+
+- ajouter la couverture compilateur, parité, lint et runtime Docker des modules optionnels ;
+- conserver les profils existants et les identités d’entités inchangés.
+
+### Compatibilité
+
+- le moteur 3.3 et les versions antérieures rejettent les profils qui utilisent la clé `optional` ;
+- les profils schéma 3 et schéma 4 existants compilent sans changement ;
+- aucun profil n’est ajouté ou modifié par cette version.
+
 ## 2.3.2 — profil multiprise MSS425f
 
 ### Profil

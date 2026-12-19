@@ -692,3 +692,400 @@ def test_capability_cannot_consume_an_unknown_namespace():
         entity_modules=EntityModuleRegistry([module]))
     assert any("consumes unknown namespace" in error
                for error in compiled.errors)
+
+
+MSS_ENTITIES = [
+    {"key": "switch", "platform": "switch", "channel": 0},
+    {"key": "power", "platform": "sensor", "channel": 0,
+     "legacy_classifiers": ["power", "W"]},
+    {"key": "voltage", "platform": "sensor", "channel": 0,
+     "legacy_classifiers": ["voltage", "V"]},
+    {"key": "current", "platform": "sensor", "channel": 0,
+     "legacy_classifiers": ["current", "A"]},
+    {"key": "consumption", "platform": "sensor", "channel": 0,
+     "legacy_classifiers": ["consumption", "kWh"]},
+]
+
+
+def _mss_v4_profile(*, requires_engine=">=3.4.0", optional=True):
+    return ProfileMeta(
+        id="meross.mss.v4s", version="1", source="test", digest=None,
+        requires_engine=requires_engine,
+        data={
+            "schema_version": 4,
+            "profile": {
+                "id": "meross.mss.v4s", "version": "1",
+                "requires_engine": requires_engine,
+            },
+            "match": {"kind": "device", "type": ["mss"]},
+            "entities": MSS_ENTITIES,
+            "modules": [
+                {
+                    "name": "meross.toggle", "version": "3",
+                    "options": {
+                        "entity": "switch",
+                        "capabilities": {
+                            "onoff": {
+                                "select": "meross.cap.onoff.togglex",
+                                "options": {"payload_shape": "object"},
+                            },
+                        },
+                    },
+                },
+                {
+                    "name": "meross.energy", "version": "3",
+                    "optional": optional,
+                    "options": {
+                        "source": "power",
+                        "capabilities": {
+                            "electricity": {
+                                "select": "meross.cap.energy.electricity",
+                            },
+                        },
+                    },
+                },
+            ],
+        },
+    )
+
+
+def _optional_capability(name, ability=None, priority=10):
+    from profile_engine.capabilities import CapabilityDefinition
+    return CapabilityDefinition(
+        name=name, version="1.0.0", priority=priority,
+        requires_abilities=(ability,) if ability else (),
+        fields={"value": {"type": "number"}},
+        state={"namespace": "test.ns", "fields": {"value": "value"}},
+        options_schema={"type": "object", "additionalProperties": True},
+    )
+
+
+def _bound_module(name, capability, *, runtime_fn=None, quirks=()):
+    from profile_engine.entity_modules import (
+        CapabilityCandidate, CapabilityGroup, EntityModuleDefinition,
+        EntityTemplate, FieldBinding)
+    return EntityModuleDefinition(
+        name=name, version="1", min_engine=">=3.0",
+        entities=(EntityTemplate(
+            key="switch", platform="switch",
+            state=(FieldBinding("group", "value", "value"),)),),
+        composes=(CapabilityGroup(
+            "group", (CapabilityCandidate(capability, "^1", 10),)),),
+        options_schema={"type": "object", "additionalProperties": True},
+        runtime_fn=runtime_fn,
+        quirks=tuple(quirks),
+    )
+
+
+def _compile_custom(modules, capabilities, *, abilities, entities=None,
+                    module_entries=None):
+    from profile_engine.capabilities import CapabilityRegistry
+    from profile_engine.compiler_v4 import compile_profile_v4
+    from profile_engine.entity_modules import EntityModuleRegistry
+    data = {
+        "schema_version": 4,
+        "profile": {"id": "test.optional", "version": "1",
+                    "requires_engine": ">=3.4.0"},
+        "match": {"type": ["test"]},
+        "payloads": {"test.ns": {"methods": ["GETACK"], "fields": {}}},
+        "entities": entities or [{
+            "key": "switch", "platform": "switch", "channel": 0}],
+        "modules": module_entries or [
+            {"name": module.name, "version": module.version, "options": {}}
+            for module in modules
+        ],
+    }
+    return compile_profile_v4(
+        ProfileMeta(id="test.optional", version="1", source="test",
+                    digest=None, requires_engine=">=3.4.0", data=data),
+        abilities,
+        capabilities=CapabilityRegistry(capabilities),
+        entity_modules=EntityModuleRegistry(modules),
+    )
+
+
+def test_optional_energy_module_active_and_inactive():
+    active = compile_profile(
+        _mss_v4_profile(),
+        ["Appliance.Control.ToggleX", "Appliance.Control.Electricity"])
+    assert active.errors == []
+    assert set(active.entities) == {
+        "switch", "power", "voltage", "current", "consumption",
+        "energy_total", "energy_today", "energy_hour",
+    }
+    assert active.modules == ("meross.toggle@3", "meross.energy@3")
+    assert active.energy is not None
+
+    inactive = compile_profile(
+        _mss_v4_profile(), ["Appliance.Control.ToggleX"])
+    assert inactive.errors == []
+    assert set(inactive.entities) == {"switch"}
+    assert inactive.modules == ("meross.toggle@3",)
+    assert inactive.energy is None
+    assert "Appliance.Control.Electricity" not in inactive.namespaces
+
+    unknown = compile_profile(_mss_v4_profile(), None)
+    assert unknown.errors == []
+    assert "energy_total" in unknown.entities
+    assert unknown.energy is not None
+
+
+def test_optional_energy_module_disabled_and_selection_errors():
+    from copy import deepcopy
+    data = deepcopy(_mss_v4_profile().data)
+    data["modules"][1]["options"]["capabilities"]["electricity"][
+        "enabled"] = False
+    disabled = compile_profile(ProfileMeta(
+        id="meross.mss.v4s", version="1", source="test", digest=None,
+        requires_engine=">=3.4.0", data=data),
+        ["Appliance.Control.ToggleX", "Appliance.Control.Electricity"])
+    assert disabled.errors == []
+    assert set(disabled.entities) == {"switch"}
+    assert disabled.modules == ("meross.toggle@3",)
+
+    data = deepcopy(_mss_v4_profile().data)
+    data["modules"][1]["options"]["capabilities"]["electricity"]["select"] = (
+        "meross.cap.energy.missing")
+    broken = compile_profile(ProfileMeta(
+        id="meross.mss.v4s", version="1", source="test", digest=None,
+        requires_engine=">=3.4.0", data=data), ["Appliance.Control.ToggleX"])
+    assert any("select" in error for error in broken.errors)
+    assert set(broken.entities) == {"switch"}
+
+
+def test_optional_module_all_groups_no_composes_and_ties():
+    from profile_engine.entity_modules import (
+        CapabilityCandidate, CapabilityGroup, EntityModuleDefinition,
+        EntityTemplate, FieldBinding)
+    cap_a = _optional_capability("test.cap.a", "Appliance.A")
+    cap_b = _optional_capability("test.cap.b", "Appliance.B")
+    grouped = EntityModuleDefinition(
+        name="test.groups", version="1", min_engine=">=3.0",
+        entities=(EntityTemplate(
+            key="switch", platform="switch",
+            state=(FieldBinding("group", "value", "value"),)),),
+        composes=(
+            CapabilityGroup("group", (
+                CapabilityCandidate("test.cap.a", "^1", 10),)),
+            CapabilityGroup("second", (
+                CapabilityCandidate("test.cap.b", "^1", 10),)),
+        ),
+        options_schema={"type": "object", "additionalProperties": True},
+    )
+    entries = [{"name": "test.groups", "version": "1",
+                "optional": True, "options": {}}]
+    partial = _compile_custom(
+        [grouped], [cap_a, cap_b], abilities=["Appliance.A"],
+        module_entries=entries)
+    assert partial.errors == []
+    assert partial.entities == {}
+    assert partial.modules == ()
+
+    complete = _compile_custom(
+        [grouped], [cap_a, cap_b], abilities=["Appliance.A", "Appliance.B"],
+        module_entries=entries)
+    assert complete.errors == []
+    assert "switch" in complete.entities
+
+    no_compose = EntityModuleDefinition(
+        name="test.nocompose", version="1", min_engine=">=3.0",
+        entities=(EntityTemplate(
+            key="switch", platform="switch",
+            state=(FieldBinding("group", "value", "value"),)),),
+        options_schema={"type": "object", "additionalProperties": True},
+    )
+    compiled = _compile_custom(
+        [no_compose], [], abilities=[],
+        module_entries=[{"name": "test.nocompose", "version": "1",
+                         "optional": True, "options": {}}])
+    assert any("capability group 'group' is not selected" in error
+               for error in compiled.errors)
+
+    tie = EntityModuleDefinition(
+        name="test.tie", version="1", min_engine=">=3.0",
+        entities=(EntityTemplate(
+            key="switch", platform="switch",
+            state=(FieldBinding("group", "value", "value"),)),),
+        composes=(CapabilityGroup("group", (
+            CapabilityCandidate("test.cap.a", "^1", 10),
+            CapabilityCandidate("test.cap.b", "^1", 10),
+        )),),
+        options_schema={"type": "object", "additionalProperties": True},
+    )
+    compiled = _compile_custom(
+        [tie], [_optional_capability("test.cap.a"),
+                _optional_capability("test.cap.b")], abilities=[],
+        module_entries=[{"name": "test.tie", "version": "1",
+                         "optional": True, "options": {}}])
+    assert any("priority tie" in error for error in compiled.errors)
+    assert compiled.modules == ()
+
+
+def test_optional_module_reserved_identity_and_collisions():
+    cap_a = _optional_capability("test.cap.a", "Appliance.A")
+    cap_b = _optional_capability("test.cap.b", "Appliance.B")
+    active = _bound_module("test.active", "test.cap.a")
+    inactive = _bound_module("test.inactive", "test.cap.b")
+    compiled = _compile_custom(
+        [active, inactive], [cap_a, cap_b], abilities=["Appliance.A"],
+        module_entries=[
+            {"name": "test.inactive", "version": "1",
+             "optional": True, "options": {}},
+            {"name": "test.active", "version": "1", "options": {}},
+        ])
+    assert any("collision on entity key 'switch'" in error
+               for error in compiled.errors)
+
+    second = _bound_module("test.second", "test.cap.b")
+    compiled = _compile_custom(
+        [inactive, second], [cap_b], abilities=[],
+        module_entries=[
+            {"name": "test.inactive", "version": "1",
+             "optional": True, "options": {}},
+            {"name": "test.second", "version": "1",
+             "optional": True, "options": {}},
+        ])
+    assert any("collision on entity key 'switch'" in error
+               for error in compiled.errors)
+
+
+def test_optional_module_exceptions_and_runtime_registration():
+    from copy import deepcopy
+    data = deepcopy(_mss_v4_profile().data)
+    data["exceptions"] = {"abilities": {"add": [{
+        "ability": "Appliance.Test", "reason": "test",
+        "evidence": {"kind": "test", "id": "x", "date": "2026-12-13"},
+        "activate": "meross.energy", "entities": ["consumption"],
+    }]}}
+    compiled = compile_profile(ProfileMeta(
+        id="meross.mss.v4s", version="1", source="test", digest=None,
+        requires_engine=">=3.4.0", data=data), ["Appliance.Control.ToggleX"])
+    assert any("entity 'consumption' is not active" in error
+               for error in compiled.errors)
+    assert compiled.exceptions[0]["reason"] == "entity not active"
+    assert compiled.exceptions[0]["applied"] is False
+
+    data = deepcopy(_mss_v4_profile().data)
+    data["exceptions"] = {"abilities": {"add": [{
+        "ability": "Appliance.Control.Electricity", "reason": "test",
+        "evidence": {"kind": "test", "id": "x", "date": "2026-12-13"},
+    }]}}
+    compiled = compile_profile(ProfileMeta(
+        id="meross.mss.v4s", version="1", source="test", digest=None,
+        requires_engine=">=3.4.0", data=data), ["Appliance.Control.ToggleX"])
+    assert compiled.errors == []
+    assert "energy_total" in compiled.entities
+
+    cap = _optional_capability("test.cap.a", "Appliance.A")
+    runtime_module = _bound_module(
+        "test.runtime", "test.cap.a",
+        runtime_fn=lambda context, options: object())
+    entries = [{"name": "test.runtime", "version": "1",
+                "optional": True, "options": {}}]
+    inactive = _compile_custom(
+        [runtime_module], [cap], abilities=[], module_entries=entries)
+    assert inactive.errors == []
+    assert inactive.modules == ()
+    assert inactive.module_behaviors == ()
+    active = _compile_custom(
+        [runtime_module], [cap], abilities=["Appliance.A"],
+        module_entries=entries)
+    assert active.errors == []
+    assert active.modules == ("test.runtime@1",)
+    assert len(active.module_behaviors) == 1
+
+
+def test_optional_module_validation_and_guard():
+    from profile_engine.entity_modules import (
+        EntityModuleDefinition, EntityTemplate, ModuleBuild)
+    from copy import deepcopy
+    builder = EntityModuleDefinition(
+        name="test.builder", version="1", min_engine=">=3.0",
+        entities=(EntityTemplate(key="switch", platform="switch"),),
+        builder=lambda context: ModuleBuild())
+    compiled = _compile_custom(
+        [builder], [], abilities=[],
+        module_entries=[{"name": "test.builder", "version": "1",
+                         "optional": True, "options": {}}])
+    assert any("optional is not supported for this module" in error
+               for error in compiled.errors)
+
+    legacy = EntityModuleDefinition(
+        name="test.legacy", version="1", min_engine=">=3.0",
+        entities=(EntityTemplate(key="switch", platform="switch"),),
+        composes=(), options_schema={
+            "type": "object", "additionalProperties": True})
+    compiled = _compile_custom(
+        [legacy], [], abilities=[],
+        module_entries=[{"name": "test.legacy", "version": "1",
+                         "optional": True, "options": {}}])
+    assert any("optional is not supported for this module" in error
+               for error in compiled.errors)
+
+    data = deepcopy(_mss_v4_profile().data)
+    data["modules"][1]["optional"] = "yes"
+    compiled = compile_profile(ProfileMeta(
+        id="meross.mss.v4s", version="1", source="test", digest=None,
+        requires_engine=">=3.4.0", data=data), ["Appliance.Control.ToggleX"])
+    assert any("optional must be a boolean" in error
+               for error in compiled.errors)
+
+    for value in (True, False):
+        profile = _mss_v4_profile(requires_engine=">=3.3", optional=value)
+        compiled = compile_profile(profile, ["Appliance.Control.ToggleX"])
+        assert any("optional modules require requires_engine >=3.4.0"
+                   in error for error in compiled.errors)
+
+
+def test_optional_module_quirks_and_energy_inactive_skip():
+    from profile_engine.entity_modules import (
+        EntityModuleDefinition, EntityTemplate, FieldBinding)
+    cap = _optional_capability("test.cap.a", "Appliance.A")
+    module = _bound_module(
+        "test.quirks", "test.cap.a",
+        quirks=({"name": "garage_door", "version": "1",
+                 "entities": ("switch",)},))
+    entries = [{
+        "name": "test.quirks", "version": "1", "optional": True,
+        "options": {}, "quirks": [{"name": "garage_door", "params": {}}],
+    }]
+    inactive = _compile_custom(
+        [module], [cap], abilities=[], module_entries=entries)
+    assert inactive.errors == []
+    active = _compile_custom(
+        [module], [cap], abilities=["Appliance.A"], module_entries=entries)
+    assert active.entities["switch"].quirks[0]["name"] == "garage_door"
+
+    from copy import deepcopy
+    data = deepcopy(_mss_v4_profile().data)
+    data["modules"] = [data["modules"][1]]
+    data["entities"] = [
+        entity for entity in data["entities"] if entity["key"] != "switch"]
+    energy = compile_profile(ProfileMeta(
+        id="meross.mss.v4s", version="1", source="test", digest=None,
+        requires_engine=">=3.4.0", data=data), ["Appliance.Control.ToggleX"])
+    assert energy.errors == []
+    assert energy.entities == {}
+    assert energy.energy is None
+    assert energy.modules == ()
+
+
+def test_profile_compiler_preserves_none_and_distinguishes_cache():
+    from copy import deepcopy
+    from profile_engine.compiler import ProfileCompiler
+    data = deepcopy(_mss_v4_profile().data)
+    data["modules"] = [data["modules"][1]]
+    data["entities"] = [
+        entity for entity in data["entities"] if entity["key"] != "switch"]
+    profile = ProfileMeta(
+        id="meross.mss.v4s", version="1", source="test", digest="h",
+        requires_engine=">=3.4.0", data=data)
+    compiler = ProfileCompiler()
+    unknown = compiler.compile(profile, None)
+    empty = compiler.compile(profile, [])
+    assert unknown.errors == []
+    assert empty.errors == []
+    assert "energy_total" in unknown.entities
+    assert empty.entities == {}
+    assert unknown is not empty
+    assert compiler.cache_size == 2

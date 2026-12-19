@@ -5,6 +5,28 @@
 English add-on changelog. Entries before 1.10.0 remain in
 [CHANGELOG.fr.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md).
 
+## 2.4.0 — profile engine 3.4.0 and optional modules
+
+### Profile engine
+
+- sync the shared engine on profile engine **3.4.0**;
+- support schema 4 optional modules declared in the profile (`optional: true` on a template-bound module);
+- activate an optional module only when all its capability groups select a candidate; unknown abilities keep the optimistic selection;
+- reserve and consume identities of inactive optional modules, omit them from `compiled.modules` and `module_behaviors`, and skip derived energy;
+- reject optional modules on builders or legacy mono-capability modules and require `requires_engine >=3.4.0` whenever the key is present;
+- keep `ProfileCompiler` cache entries distinct for unknown abilities (`None`) and an explicit empty ability set.
+
+### Tests
+
+- add optional-module compiler, parity, lint and Docker runtime coverage;
+- keep existing profiles and entity identities unchanged.
+
+### Compatibility
+
+- engine 3.3 and earlier reject profiles that use the `optional` key;
+- existing schema 3 and schema 4 profiles compile unchanged;
+- no profile is added or changed by this release.
+
 ## 2.3.2 — MSS425f power strip profile
 
 ### Profile

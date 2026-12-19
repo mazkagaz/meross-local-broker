@@ -516,3 +516,34 @@ def test_schema4_documented_overlap_is_accepted():
         [("overlap-ok.yaml", data)],
         load_schema(DEFAULT_SCHEMA), load_schema(DEFAULT_SCHEMA_V4))
     assert not any("x-allow-overlap" in error for error in errors)
+
+
+def test_schema4_optional_module_key_is_validated():
+    data = {
+        "schema_version": 4,
+        "profile": {"id": "test.optional", "version": "1",
+                    "requires_engine": ">=3.4.0"},
+        "match": {"type": ["mss"]},
+        "entities": [{"key": "switch", "platform": "switch", "channel": 0}],
+        "modules": [{
+            "name": "meross.energy", "version": "3", "optional": True,
+            "options": {"source": "power"},
+        }],
+    }
+    errors, _ = lint_documents(
+        [("optional.yaml", data)],
+        load_schema(DEFAULT_SCHEMA), load_schema(DEFAULT_SCHEMA_V4))
+    assert errors == []
+
+    data["modules"][0]["optional"] = "yes"
+    errors, _ = lint_documents(
+        [("optional-bad.yaml", data)],
+        load_schema(DEFAULT_SCHEMA), load_schema(DEFAULT_SCHEMA_V4))
+    assert any("optional" in error or "boolean" in error for error in errors)
+
+    data["modules"][0]["optional"] = True
+    data["modules"][0]["surprise"] = True
+    errors, _ = lint_documents(
+        [("optional-unknown.yaml", data)],
+        load_schema(DEFAULT_SCHEMA), load_schema(DEFAULT_SCHEMA_V4))
+    assert any("surprise" in error or "additional" in error for error in errors)

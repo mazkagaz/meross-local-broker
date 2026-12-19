@@ -28,15 +28,16 @@ refusent un profil schéma 4 sans cette garde.
 
 ## 3. Matrice de compatibilité
 
-| #   | Intégration | Broker | Moteur | Profils            | Résultat attendu            |
-| --- | ----------- | ------ | ------ | ------------------ | --------------------------- |
-| 1   | 5.0         | 2.0    | 3.0    | schéma 3 + 4       | paire recommandée           |
-| 2   | 5.0         | 1.11   | 2.8    | schéma 3           | legacy, doit fonctionner    |
-| 3   | 4.1.7       | 1.11   | 2.8    | schéma 3           | baseline                    |
-| 4   | 4.1.7       | 2.0    | 2.8    | schéma 3 + 4       | schéma 4 sauté, schéma 3 OK |
-| 5   | 5.0         | 2.0    | 3.0    | schéma 3 seul      | legacy via moteur 3.0       |
-| 6   | 5.1         | 2.1    | 3.1    | schéma 4 pilote    | pilote M2                   |
-| 7   | 5.0         | 2.0    | 3.0    | catalogue schéma 4 | interdit                    |
+| #   | Intégration | Broker | Moteur | Profils                       | Résultat attendu            |
+| --- | ----------- | ------ | ------ | ----------------------------- | --------------------------- |
+| 1   | 5.0         | 2.0    | 3.0    | schéma 3 + 4                  | paire recommandée           |
+| 2   | 5.0         | 1.11   | 2.8    | schéma 3                      | legacy, doit fonctionner    |
+| 3   | 4.1.7       | 1.11   | 2.8    | schéma 3                      | baseline                    |
+| 4   | 4.1.7       | 2.0    | 2.8    | schéma 3 + 4                  | schéma 4 sauté, schéma 3 OK |
+| 5   | 5.0         | 2.0    | 3.0    | schéma 3 seul                 | legacy via moteur 3.0       |
+| 6   | 5.1         | 2.1    | 3.1    | schéma 4 pilote               | pilote M2                   |
+| 7   | 5.0         | 2.0    | 3.0    | catalogue schéma 4            | interdit                    |
+| 8   | 5.4         | 2.4    | 3.4    | schéma 4 + modules optionnels | modules optionnels          |
 
 ## 4. Conditions de non-casse
 
@@ -56,6 +57,8 @@ refusent un profil schéma 4 sans cette garde.
 11. Tout profil schéma 4 qui remplace un profil schéma 3 validé passe le test
     de [parité de migration](../testing/SCHEMA4-MIGRATION-PARITY.md) avant
     activation production.
+12. Tout profil déclarant `optional` porte `requires_engine >=3.4.0` ; les
+    moteurs antérieurs rejettent le profil.
 
 ## 5. Ordre de release
 
@@ -85,6 +88,7 @@ Pins :
 | Test                                  | Cas                                                    |
 | ------------------------------------- | ------------------------------------------------------ |
 | `test_schema4_requires_engine_guard`  | profil schéma 4 sans `requires_engine` → refus         |
+| `test_optional_module_schema4`        | module optionnel actif/inactif, garde `>=3.4.0`        |
 | `test_old_engine_skips_schema4`       | moteur 2.8 + profil `>=3.0` → skip                     |
 | `test_catalog_schema_stays_2`         | catalogue M1–M3 en schéma 2                            |
 | `test_broker2_keeps_schema3_profiles` | broker 2.0 sert les profils schéma 3                   |
