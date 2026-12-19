@@ -1,5 +1,5 @@
 schema_version: 1
-last_verified: "2026-12-17"
+last_verified: "2026-12-19"
 devices:
   - model: MRS100
     family_en: MRS100 (roller shutters)
@@ -32,7 +32,7 @@ devices:
     category_fr: Prises
     profile: true
     status: in_progress
-    issue: 45
+    issue: 199
   - model: MSXH0
     family_en: MSXH0 (diffuser)
     family_fr: MSXH0 (diffuseur)

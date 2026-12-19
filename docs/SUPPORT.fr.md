@@ -1,6 +1,6 @@
 # Appareils supportés
 
-**Dernière vérification :** 2026-12-17
+**Dernière vérification :** 2026-12-19
 
 Le projet prend en charge les familles pour lesquelles un profil broker est
 livré. Le MRS100 est la référence de test, pas le seul appareil supporté.
@@ -13,17 +13,17 @@ livré. Le MRS100 est la référence de test, pas le seul appareil supporté.
 
 <!-- BEGIN DEVICE TABLE -->
 
-| Famille                      | Catégorie                    | Profil + tests | Matériel réel                     | Remarques                                                       |
-| ---------------------------- | ---------------------------- | -------------- | --------------------------------- | --------------------------------------------------------------- |
-| MRS100 (volets)              | Volets                       | Oui            | Référence — validé                | —                                                               |
-| MSS110 (prises)              | Prises                       | Oui            | Validé (firmware 2.2.4)           | [#31](https://github.com/mazkagaz/meross-local-cloud/issues/31) |
-| MSL610 (lumière)             | Éclairage                    | Oui            | Validé                            | —                                                               |
-| MSS310 (prises)              | Prises                       | Oui            | En cours                          | [#45](https://github.com/mazkagaz/meross-local-cloud/issues/45) |
-| MSXH0 (diffuseur)            | Diffuseurs                   | Oui            | Validé (firmware 3.1.5)           | —                                                               |
-| MSS305 (prises)              | Prises                       | Oui            | Validé (firmware 8.3.15)          | [#52](https://github.com/mazkagaz/meross-local-cloud/issues/52) |
-| MSS510X (prises)             | Prises                       | Oui            | Rapporté fonctionnel (2026-12-04) | —                                                               |
-| MSG100 (portes de garage)    | Portes de garage             | Oui            | Rapporté fonctionnel (2026-12-04) | —                                                               |
-| Autres familles du catalogue | Autres familles du catalogue | Oui            | Non validé                        | —                                                               |
+| Famille                      | Catégorie                    | Profil + tests | Matériel réel                     | Remarques                                                         |
+| ---------------------------- | ---------------------------- | -------------- | --------------------------------- | ----------------------------------------------------------------- |
+| MRS100 (volets)              | Volets                       | Oui            | Référence — validé                | —                                                                 |
+| MSS110 (prises)              | Prises                       | Oui            | Validé (firmware 2.2.4)           | [#31](https://github.com/mazkagaz/meross-local-cloud/issues/31)   |
+| MSL610 (lumière)             | Éclairage                    | Oui            | Validé                            | —                                                                 |
+| MSS310 (prises)              | Prises                       | Oui            | En cours                          | [#199](https://github.com/mazkagaz/meross-local-cloud/issues/199) |
+| MSXH0 (diffuseur)            | Diffuseurs                   | Oui            | Validé (firmware 3.1.5)           | —                                                                 |
+| MSS305 (prises)              | Prises                       | Oui            | Validé (firmware 8.3.15)          | [#52](https://github.com/mazkagaz/meross-local-cloud/issues/52)   |
+| MSS510X (prises)             | Prises                       | Oui            | Rapporté fonctionnel (2026-12-04) | —                                                                 |
+| MSG100 (portes de garage)    | Portes de garage             | Oui            | Rapporté fonctionnel (2026-12-04) | —                                                                 |
+| Autres familles du catalogue | Autres familles du catalogue | Oui            | Non validé                        | —                                                                 |
 
 <!-- END DEVICE TABLE -->
 
