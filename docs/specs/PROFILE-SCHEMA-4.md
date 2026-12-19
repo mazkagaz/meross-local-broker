@@ -1,6 +1,7 @@
 # Spécification — schéma de profil 4
 
-- **Statut** : normatif à partir du moteur 3.0.
+- **Statut** : normatif à partir du moteur 3.0 ; modules optionnels spécifiés
+  le 2026-12-19, implémentation moteur 3.4.0 à venir.
 - **Remplace** : le schéma 3 pour les nouveaux profils. Le schéma 3 reste
   compilable en mode legacy jusqu’à M4.
 - **Schéma JSON** : [`docs/schemas/profile-v4.schema.json`](../schemas/profile-v4.schema.json).
@@ -187,7 +188,231 @@ capabilities:
 - un profil ne peut pas sélectionner une capability que le module ne compose
   pas.
 
-## 7. Bloc `exceptions`
+## 7. Modules optionnels
+
+### Principe
+
+Un profil schéma 4 peut déclarer un **module optionnel**. L’optionnalité vit
+dans la **déclaration du module dans le profil**, jamais dans la définition du
+module : `meross.energy@3` reste inchangé, pas de version `@4`, pas de
+changement de manifeste ni d’empreinte de module. Les profils exacts existants
+conservent la sémantique stricte actuelle ; seul le profil qui déclare
+`optional` change de comportement.
+
+Un module optionnel est **tout ou rien** : actif, il fournit l’intégralité de
+son contrat (toutes ses entités attendues, erreurs bloquantes conservées) ;
+inactif, il est entièrement absent du profil compilé.
+
+### Déclaration
+
+```yaml
+modules:
+  - name: meross.energy
+    version: "3"
+    optional: true
+    options:
+      source: power
+```
+
+- `optional` est une clé de l’entrée module, au même niveau que `name`,
+  `version`, `options` et `quirks` ;
+- c’est un booléen strict (`true` / `false`), de valeur par défaut `false`
+  (comportement actuel) ;
+- il est refusé avec une erreur de compilation explicite pour un module hors
+  périmètre v1 (voir **Périmètre v1** ci-dessous).
+
+### Règle d’activation
+
+| État des abilities                                                     | Module optionnel |
+| ---------------------------------------------------------------------- | ---------------- |
+| Abilities connues, tous les groupes composés sélectionnent un candidat | actif            |
+| Abilities connues, au moins un groupe composé sans candidat            | inactif          |
+| Abilities inconnues (`abilities=None` : lint, aperçu, fixtures)        | actif            |
+
+- chaque groupe composé (`CapabilityGroup`) doit sélectionner un candidat via
+  la sélection existante (`_module_capabilities` / `_candidate_capability`) :
+  **tous** les groupes, pas au moins un ; les compositions nues (candidat hors
+  groupe) sont traitées comme des groupes implicites ;
+- le mécanisme reste piloté par les abilities : les candidats sont déjà
+  filtrés par `requires_abilities` (groupe `electricity` :
+  `Appliance.Control.Electricity` / `ElectricityX`) ; le module optionnel est
+  donc actif uniquement si l’ability est déclarée par l’appareil ;
+- `enabled: false` sur le seul candidat d’un groupe rend le groupe sans
+  sélection, donc le module inactif ; ce comportement est documenté ;
+- **les erreurs de configuration restent bloquantes même si le module serait
+  inactif** : `select` inconnu, égalité de priorité, namespace ignoré requis,
+  options invalides, quirk malformé ; le skip porte sur l’activation, jamais
+  sur la validation du profil.
+
+Justification du cas « abilities inconnues » : cohérence avec la règle
+existante des capabilities (sélection optimiste quand les abilities sont
+inconnues) ; le lint doit valider le contrat complet du module (identités,
+options, quirks), sinon un profil générique ne serait quasiment jamais linté ;
+en runtime les abilities sont toujours connues, donc le comportement réel
+reste correct. Écart assumé avec la philosophie schéma 3 (docstring de
+`compile_profile` : les déclarations optionnelles sont omises quand
+l’appelant ne fournit pas de faits).
+
+Note d’implémentation : « abilities inconnues » signifie que le compilateur
+reçoit `None`. `ProfileCompiler.compile` transforme aujourd’hui `None` en
+ensemble vide (abilities connues et vides, donc module inactif) ; il doit
+passer `None` au travers et sa clé de cache doit distinguer « inconnues » de
+« vides ».
+
+### Module inactif
+
+- les identités déclarées pour ses entités sont **réservées et consommées
+  sans être compilées** : pas d’erreur `missing entity identity`, pas
+  d’erreur `unowned identity` en fin de compilation ;
+- collisions : identité réservée contre entité compilée, ou deux identités
+  réservées par deux modules optionnels inactifs → erreur de compilation ;
+- le module est **absent** de `compiled.modules` et de `module_behaviors` ;
+  son runtime n’est pas enregistré. Les fingerprints du moteur sont ceux des
+  registres de modules et de capabilities, indépendants des profils : ils ne
+  changent pas, conformément au principe ci-dessus ;
+- le bloc d’énergie dérivée (`energy_total`, `energy_today`, `energy_hour`)
+  n’est **pas créé** (`compiled.energy` absent) ; il suit l’activité du module
+  au lieu d’exiger `source` inconditionnellement ;
+- les quirks valides ne sont pas appliqués (validation inchangée, application
+  skippée).
+
+### Module actif
+
+Sémantique strictement inchangée : identités exigées (erreur
+`missing entity identity`), erreurs `capability group … is not selected`
+conservées, collisions détectées. Pour `meross.energy@3`, les quatre entités
+`power`, `voltage`, `current` et `consumption` sont attendues ; `consumption`
+reste optionnelle au niveau entité (champ absent de la capability sélectionnée).
+
+### Interactions avec les exceptions
+
+- `exceptions.activate` ciblant une entité d’un module inactif est une
+  **erreur** (il ne doit pas retomber sur le cas silencieux « optional entity
+  absent ») ; `_apply_module_activations` doit connaître l’état d’activité du
+  module ;
+- `exceptions.abilities.add` (preuve requise) s’applique avant la boucle des
+  modules et peut **activer** un module optionnel : c’est l’outil des quirks
+  modèle ; en mode abilities inconnues, l’ajout est sans effet observable (le
+  module est déjà actif).
+
+### Garde de compatibilité
+
+- `ENGINE_VERSION` passe de 3.3.0 à **3.4.0** ;
+- tout profil utilisant `optional` porte `requires_engine: ">=3.4.0"` ; les
+  moteurs 3.3 rejettent le profil au contrôle `requires_engine` existant ;
+- **validation explicite de `optional` dans `compile_profile_v4`** : le
+  compilateur actuel ignore les clés inconnues d’une entrée module (seul le
+  lint JSON les rejette) ; la clé doit être vérifiée (booléen, périmètre du
+  module) côté compilateur ;
+- les schémas sont mis à jour des deux côtés (`device_profiles/schema_v4.json`
+  et `docs/schemas/profile-v4.schema.json`), puis le moteur broker/cloud est
+  synchronisé et le pin mis à jour.
+
+### Périmètre v1
+
+- admis uniquement pour les **modules à templates liés** (chemin
+  `_compile_bound_entity`) : `meross.toggle@3`, `meross.energy@3` ;
+- refusé pour les chemins builder (`_build_module` : light, cover, thermostat,
+  garage, hub) et mono-capability legacy (`_select_capability`) : erreur
+  « optional is not supported for this module » ;
+- le contrat d’activation des modules à builder est reporté jusqu’à un cas
+  réel qui l’exige.
+
+### Cas d’usage : profil générique `mss.v4s`
+
+```yaml
+schema_version: 4
+profile:
+  id: meross.mss.v4s
+  version: "2027.1.0"
+  requires_engine: ">=3.4.0"
+  description: "Famille MSS : switch ToggleX PUSH-only, énergie optionnelle."
+match:
+  kind: device
+  type: [mss, mss2, mss3] # match préfixe familles, priorité sous les profils exacts
+  abilities:
+    all: [Appliance.Control.ToggleX]
+entities:
+  - key: switch
+    platform: switch
+    channel: 0
+  - key: power
+    platform: sensor
+    channel: 0
+  - key: voltage
+    platform: sensor
+    channel: 0
+  - key: current
+    platform: sensor
+    channel: 0
+  - key: consumption
+    platform: sensor
+    channel: 0
+modules:
+  - name: meross.toggle
+    version: "3"
+    options:
+      entity: switch
+      capabilities:
+        onoff:
+          select: meross.cap.onoff.togglex
+          options:
+            payload_shape: object
+  - name: meross.energy
+    version: "3"
+    optional: true
+    options:
+      source: power
+      capabilities:
+        electricity:
+          select: meross.cap.energy.electricity
+```
+
+- couvre les types MSS sans profil exact (MSS620 et suivants) ; les profils
+  exacts validés (`mss110_v4s`, `mss305_v4s`, `mss310_v4s`, `mss425f`) restent
+  prioritaires par le matching ;
+- le standard ToggleX PUSH-only / payload objet reste le contrat commun de la
+  famille ;
+- les quatre identités énergie sont déclarées (parité avec `mss.yaml`) ; le
+  module optionnel les compile ou les réserve selon la déclaration d’ability
+  de l’appareil ;
+- le profil force `select: meross.cap.energy.electricity` : parité stricte
+  avec `mss.yaml` ; `meross.cap.energy.electricityx` (priorité supérieure,
+  consommé aujourd’hui par la famille EM) est hors périmètre MSS ; un appareil
+  MSS exposant `ElectricityX` passera par un profil exact ou une exception
+  signée, pas par le générique.
+
+### Parité et tests
+
+Parité exigée avec le schéma 3 (`mss.yaml`, `mss_optional.yaml`) :
+
+- présence/absence de `Appliance.Control.Electricity` : mêmes entités, mêmes
+  `unique_id` ;
+- candidats énergie : le générique force
+  `select: meross.cap.energy.electricity` ; `electricityx` (priorité
+  supérieure dans le module) ne doit pas pouvoir être sélectionné par un
+  profil MSS générique sans décision explicite ;
+- `consumption` absent de la trame : entité présente, pas de donnée
+  (comportement inchangé) ;
+- entités dérivées `energy_total` / `energy_today` / `energy_hour` présentes
+  si et seulement si le module énergie est actif ;
+- aucune régression des profils exacts ni du legacy `mss425` / `msp844`.
+
+Tests au menu :
+
+- `test_profile_engine_compiler_v4.py` : actif/inactif, abilities inconnues,
+  `enabled: false`, `select`, égalités de priorité, exceptions `activate` et
+  `abilities.add`, identités réservées et collisions ;
+- chemin `ProfileCompiler` : `None` transmis au travers, distinct d’un
+  ensemble d’abilities vide (clé de cache comprise) ;
+- `test_profile_engine_energy_entity.py` : module `meross.energy@3` inchangé ;
+- `test_profile_engine_parity.py` : parité schéma 3 / schéma 4 pour le
+  générique MSS ;
+- tests lint : `schema_v4.json`, clés d’entrée module ;
+- tests runtime/docker : énergie absente, bloc dérivé absent ;
+- goldens broker/cloud et parité du pin.
+
+## 8. Bloc `exceptions`
 
 Voir [EXCEPTIONS-AND-QUIRKS](EXCEPTIONS-AND-QUIRKS.md).
 
@@ -207,7 +432,7 @@ exceptions:
     ignore: []
 ```
 
-## 8. Bloc `payloads`
+## 9. Bloc `payloads`
 
 `payloads` ne contient que les namespaces d’infrastructure ou propres au
 profil qui ne sont pas fournis par une capability :
@@ -231,7 +456,7 @@ payloads:
     content: control
 ```
 
-## 9. Bloc `subdevices`
+## 10. Bloc `subdevices`
 
 Réservé aux profils `kind: hub`. Chaque template est un mini-profil :
 
@@ -264,7 +489,7 @@ Règles :
 - un sous-appareil sans template reste `unknown` et ne crée aucune entité ;
 - les capabilities sont les mêmes que pour un appareil autonome.
 
-## 10. Validation
+## 11. Validation
 
 Un profil est refusé si :
 
@@ -276,13 +501,18 @@ Un profil est refusé si :
 - un module est inconnu, incompatible ou non signé ;
 - une option est inconnue ;
 - un `select` sort du groupe ;
+- `optional` n’est pas un booléen, est utilisé sur un module hors périmètre v1
+  ou avec un `requires_engine` inférieur à `>=3.4.0` ;
+- une identité réservée par un module optionnel inactif entre en collision avec
+  une entité compilée ou avec une identité réservée par un autre module
+  optionnel inactif ;
 - deux capabilities fournissent le même champ ou la même commande sans
   override déclaré ;
 - un profil mélange schéma 3 et schéma 4 ;
 - un template de sous-appareil apparaît hors hub ;
 - un namespace de `payloads` chevauche une capability.
 
-## 11. Évolution
+## 12. Évolution
 
 - `schema_version` est une version **majeure** ;
 - un ajout optionnel ne change pas la version ;
@@ -291,7 +521,7 @@ Un profil est refusé si :
 - un champ cœur inconnu est refusé ;
 - le schéma 3 reste figé jusqu’à M4.
 
-## 12. Références
+## 13. Références
 
 - [Contrat module/capability](CAPABILITY-MODULE-CONTRACT.md)
 - [Exceptions et quirks](EXCEPTIONS-AND-QUIRKS.md)
