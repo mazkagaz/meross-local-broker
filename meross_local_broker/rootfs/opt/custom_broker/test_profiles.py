@@ -89,6 +89,37 @@ modules:
         self.assertIn("test.schema4", catalog.profiles)
         self.assertEqual(catalog.profiles["test.schema4"]["schema_version"], 4)
 
+    def test_schema4_optional_module_profile_is_loaded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            shutil.copy(PROFILES / "schema.json", root / "schema.json")
+            shutil.copy(PROFILES / "schema_v4.json", root / "schema_v4.json")
+            (root / "schema4_optional.yaml").write_text("""
+schema_version: 4
+profile:
+  id: test.schema4.optional
+  version: "1"
+  requires_engine: ">=3.4.0"
+match:
+  kind: device
+  type: [test]
+entities:
+  - key: power
+    platform: sensor
+    channel: 0
+modules:
+  - name: meross.energy
+    version: "3"
+    optional: true
+    options:
+      source: power
+""", encoding="utf-8")
+
+            catalog = ProfileCatalog(str(root), overrides_directory=str(root))
+
+        self.assertEqual(catalog.errors, [])
+        self.assertIn("test.schema4.optional", catalog.profiles)
+
     def test_revision_payload_and_catalog_shape(self):
         catalog = ProfileCatalog(str(PROFILES))
 
@@ -525,6 +556,13 @@ def test_schema4_payload_exposes_documented_overlap():
         encoding="utf-8"))
     properties = schema["$defs"]["payload"]["properties"]
     assert properties["x-allow-overlap"]["type"] == "string"
+
+
+def test_engine_manifest_version_matches_engine_version():
+    manifest = json.loads(
+        (HERE / "engine_manifest.json").read_text(encoding="utf-8"))
+    assert manifest["engine"] == profile_engine.ENGINE_VERSION
+    assert manifest["version"] == profile_engine.ENGINE_VERSION
 
 
 def test_engine_manifest_exposes_m3_2_modules_and_capabilities():
