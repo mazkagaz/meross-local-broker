@@ -272,6 +272,11 @@
           "type": "string",
           "minLength": 1
         },
+        "optional": {
+          "type": "boolean",
+          "default": false,
+          "description": "Optional module (engine 3.4.0+, profile.requires_engine >=3.4.0). v1 scope: template-bound modules only (meross.toggle@3, meross.energy@3)."
+        },
         "options": {
           "type": "object",
           "properties": {

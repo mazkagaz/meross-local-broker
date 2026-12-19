@@ -1,7 +1,7 @@
 # Shared profile engine — provenance
 
 Source: `mazkagaz/meross-local-cloud`, `custom_components/meross_local_cloud/profiles/`.
-Pinned commit: `58e3a5eeeb09efab407fdea49021abe2f95bb376`.
+Pinned commit: `55c5462ea30a19e8aac22e2315721670a29d6cc9`.
 
 These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not edit them here; update the integration, then re-run the sync tool.
 
@@ -9,8 +9,8 @@ These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not e
 | ---------------------- | ------------------------------------------------------------------ |
 | `builtin.py`           | `afb9dbe410e678a80ba52499c60b2aa3e54e5e05bc8e73d016ee44d43fdfe4a1` |
 | `capabilities.py`      | `c2109fa7cc9924a86a2702273d78f7af16250e575ee316cefe67a71efdd41566` |
-| `compiler.py`          | `20d1674766b9efad94035382eaf1876e4076f86113e3ef883811ed0324f7aa27` |
-| `compiler_v4.py`       | `fb5bd47219ca7d1e44c9837a5b1ab62913c507c4a6e541376c79c9588eb74f5c` |
+| `compiler.py`          | `5404ec9c58d6ae26caa01206a1cbfdefdf3becdb6ef2b1104565b9704a040eb0` |
+| `compiler_v4.py`       | `3747cb97fd06bd22df14b5c75aac0f73b1f6195a8d16b4a7b1e3df24d99a8035` |
 | `entity_plan.py`       | `b10765b5a9138f12455a72069368873187df0a583c212ef9f473649d4b94618c` |
 | `entity_modules.py`    | `e9938310fda2b68498e153da07a0a897f2d0cfb8f6f1483ed8f8ed1ca97261e8` |
 | `energy_caps.py`       | `659844df943cad9b22a26c1ee4a060c50531f265566c6a5bb5b9c1b43679a2a4` |
@@ -26,7 +26,7 @@ These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not e
 | `thermostat_entity.py` | `d76fc5b4d62d0a4189cdfc2583f571c0d7a438c2bbfc8471f5675583a0057fe6` |
 | `garage_entity.py`     | `fa7c5c8114cef3f9b763792b4e3d58c9af756a7db15483d5ec6a027a7e0f295d` |
 | `hub_entity.py`        | `6bdc43ecd87d451947043af0a6d1110cae101a2c152179956c8300fb6d7cf79a` |
-| `constants.py`         | `1a5fe626f4a70fd5d87bbaa227864e33d87c85d189aa24e74a0eca6485cfbfe3` |
+| `constants.py`         | `a13ae5e4c311d839511e0e026ef47da25378386169acdcb583c77d041df3997c` |
 | `cover.py`             | `d3e24972f5924f1841a05082c5773d390fbeeee1deb20cec78102d48ed11263c` |
 | `energy.py`            | `63d56b7a6f9861f8ebc279446f52e8d0017741d455ce24781bbd8be3ac7e8908` |
 | `garage.py`            | `be09ddba681d4d9b29047fb47f11c9f896842e2f541547b0b1c945f7412780eb` |

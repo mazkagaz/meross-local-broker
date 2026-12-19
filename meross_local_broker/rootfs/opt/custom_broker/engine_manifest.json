@@ -2273,7 +2273,7 @@
     }
   ],
   "capability_fingerprint": "b5e35a604c207dcc1679884b6aaeac07edf00311b631a334aec2988f647ec936",
-  "engine": "3.3.0",
+  "engine": "3.4.0",
   "module_fingerprint": "7f7e8ad5599dfe7b94e593458a790a87f7ec5ce96d3069544ec00341ae80bff5",
   "module_registry": "7f7e8ad5599dfe7b94e593458a790a87f7ec5ce96d3069544ec00341ae80bff5",
   "modules": [
@@ -2957,5 +2957,5 @@
     }
   ],
   "schema": 4,
-  "version": "3.3.0"
+  "version": "3.4.0"
 }

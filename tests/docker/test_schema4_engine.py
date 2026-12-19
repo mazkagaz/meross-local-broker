@@ -722,6 +722,62 @@ class Schema4EngineTest(unittest.TestCase):
             requires_engine=None, data=data))
         assert any("requires_engine" in error for error in compiled.errors)
 
+    def test_optional_energy_module_absence_at_runtime(self):
+        from profile_engine import DeviceRuntime
+        data = {
+            "schema_version": 4,
+            "profile": {"id": "test.mss.optional", "version": "1",
+                        "requires_engine": ">=3.4.0"},
+            "match": {"type": ["mss"]},
+            "entities": [
+                {"key": "switch", "platform": "switch", "channel": 0},
+                {"key": "power", "platform": "sensor", "channel": 0},
+                {"key": "voltage", "platform": "sensor", "channel": 0},
+                {"key": "current", "platform": "sensor", "channel": 0},
+                {"key": "consumption", "platform": "sensor", "channel": 0},
+            ],
+            "modules": [
+                {"name": "meross.toggle", "version": "3", "options": {
+                    "entity": "switch",
+                    "capabilities": {"onoff": {
+                        "select": "meross.cap.onoff.togglex",
+                        "options": {"payload_shape": "object"},
+                    }},
+                }},
+                {"name": "meross.energy", "version": "3", "optional": True,
+                 "options": {"source": "power", "capabilities": {
+                     "electricity": {
+                         "select": "meross.cap.energy.electricity",
+                     },
+                 }}},
+            ],
+        }
+        profile = ProfileMeta(
+            id="test.mss.optional", version="1", source="test", digest=None,
+            requires_engine=">=3.4.0", data=data)
+        without = compile_profile(profile, ["Appliance.Control.ToggleX"])
+        assert without.errors == []
+        assert set(without.entities) == {"switch"}
+        assert without.energy is None
+        runtime = DeviceRuntime("u1", without)
+        assert "power" not in runtime.entities
+        assert "energy_total" not in runtime.entities
+
+        active = compile_profile(profile, [
+            "Appliance.Control.ToggleX",
+            "Appliance.Control.Electricity",
+        ])
+        assert active.errors == []
+        assert "energy_total" in active.entities
+        runtime = DeviceRuntime("u1", active)
+        runtime.dispatch("Appliance.Control.Electricity", "PUSH", {
+            "channel": 0,
+            "electricity": {"power": 1000, "voltage": 2300, "current": 500},
+        })
+        assert "consumption" in runtime.entities
+        assert "value" not in runtime.entities["consumption"].values
+        assert "energy_total" in runtime.entities
+
 
 
 if __name__ == "__main__":
