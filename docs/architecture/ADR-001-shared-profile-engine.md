@@ -36,6 +36,16 @@ dans `profile_engine/`, générée par `tools/sync_profile_engine.py`.
 - Les types et la syntaxe du moteur doivent rester compatibles avec les
   environnements cibles du broker et de l’intégration.
 
+## Fraîcheur du pin et auto-maintenance
+
+La source de vérité de la fraîcheur est le contenu de `custom_components/meross_local_cloud/profiles` sur `main` du dépôt cloud, pas l'identité du commit de `main` ni un tag. Le pin vise le merge commit de `main` ayant amené le dernier changement du moteur ; la contrainte de merge commit de `tools/profile_engine_pin.py` exclut un squash-merge côté cloud.
+
+Le contrôle de fraîcheur est exécuté par `python tools/profile_engine_pin.py --freshness --cloud <clone-cloud>` : dans le job `tests` de la CI broker, dans le workflow planifié quotidien `pin-freshness.yaml` (05:30 UTC) et dans le preflight local. Il compare les hashes des fichiers de `FILES` entre le pin et `origin/main`, vérifie que le répertoire `profiles/` ne contient aucun fichier inconnu hors `IGNORED_FILES` et vérifie l'auto-maintenance des fichiers de `FILES` (aucun import `from ..` ou `import ..` hors commentaire ou docstring). Un échec `PIN-STALE` liste les fichiers dérivés, inconnus, manquants ou non auto-contenus, indique le dernier commit moteur et affiche la remédiation `python tools/profile_engine_pin.py --apply --cloud-pr <numéro de la PR cloud>`.
+
+`IGNORED_FILES` contient `__init__.py` (artefact d'empaquetage du cloud, le broker possède son propre `profile_engine/__init__.py`) et `scheduler.py` (importe `../clock_diagnostics`, hors périmètre de `FILES`, suivi par https://github.com/mazkagaz/meross-local-cloud/issues/198 ; à vendorer avec de vrais tests après résolution de cette issue et à retirer alors de l'allowlist).
+
+Le contrôle de parité octet pour octet `tools/sync_profile_engine.py --check` contre le commit épinglé reste bloquant et inchangé. Le contrôle de fraîcheur compare des hashes et n'échoue pas sur l'écart d'identité de commit ni sur la ligne `UPSTREAM.md`. `test_release_pins_match` (`RELEASE-COMPATIBILITY.md` §7) reste une sémantique distincte et n'est pas fusionné avec ce contrôle.
+
 ## Alternatives écartées
 
 - **Dupliquer le moteur dans le broker** : dérive garantie et tests de parité

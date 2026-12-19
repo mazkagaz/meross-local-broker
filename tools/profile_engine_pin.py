@@ -15,12 +15,14 @@ It never commits, tags or releases.
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+import tokenize
 import urllib.request
 from pathlib import Path
 from typing import Iterable, Sequence
@@ -33,6 +35,12 @@ from sync_profile_engine import FILES  # noqa: E402
 
 SHARED_PREFIX = (
     "meross_local_broker/rootfs/opt/custom_broker/profile_engine/")
+PROFILES_PREFIX = "custom_components/meross_local_cloud/profiles"
+# __init__.py is the cloud package wrapper; the broker owns its own
+# profile_engine/__init__.py. scheduler.py imports ../clock_diagnostics outside
+# profiles/ and is tracked by https://github.com/mazkagaz/meross-local-cloud/issues/198
+# before it can be vendored with real tests.
+IGNORED_FILES = {"__init__.py", "scheduler.py"}
 PIN_FILES = (
     ROOT / ".github" / "workflows" / "ci.yaml",
     ROOT / ".github" / "workflows" / "release.yaml",
@@ -61,6 +69,112 @@ def _git(*args: str, cwd: Path = ROOT) -> str:
         ["git", "-C", str(cwd), *args], check=True, text=True,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     return result.stdout.strip()
+
+
+def pinned_ref() -> str:
+    refs = read_refs()
+    if len(refs) != 4:
+        raise SystemExit(f"expected 4 pinned refs, found {len(refs)}")
+    if len(set(refs)) != 1:
+        raise SystemExit(f"pinned refs disagree: {sorted(set(refs))}")
+    return refs[0]
+
+
+def _has_parent_import(text: str) -> bool:
+    """Return True for a real ``from ..`` or ``import ..`` statement.
+
+    Tokenisation ignores comments and docstrings so examples inside strings are
+    not reported as non-self-contained imports.
+    """
+    try:
+        tokens = list(tokenize.generate_tokens(io.StringIO(text).readline))
+    except (IndentationError, SyntaxError, tokenize.TokenError):
+        return False
+    ignored = {
+        tokenize.ENCODING,
+        tokenize.NL,
+        tokenize.NEWLINE,
+        tokenize.INDENT,
+        tokenize.DEDENT,
+        tokenize.COMMENT,
+    }
+    for index, token in enumerate(tokens):
+        if token.type != tokenize.NAME or token.string not in ("from", "import"):
+            continue
+        following = []
+        for next_token in tokens[index + 1:]:
+            if next_token.type in ignored:
+                continue
+            following.append(next_token)
+            if len(following) == 2:
+                break
+        if (len(following) == 2 and following[0].string == "."
+                and following[1].string == "."):
+            return True
+    return False
+
+
+def check_freshness(cloud: Path, pin: str, main_ref: str = "origin/main") -> int:
+    """Compare the pinned engine hashes with the engine on the cloud main ref."""
+    try:
+        directory = _git(
+            "ls-tree", "--name-only",
+            f"{main_ref}:{PROFILES_PREFIX}", cwd=cloud)
+    except subprocess.CalledProcessError as error:
+        print(f"PIN-STALE: cannot list {main_ref}:{PROFILES_PREFIX}: {error}")
+        return 1
+    main_files = set(directory.splitlines()) if directory else set()
+    derived = []
+    unknown = sorted(main_files - set(FILES) - IGNORED_FILES)
+    missing = sorted(set(FILES) - main_files)
+    not_self_contained = []
+    for name in FILES:
+        if name not in main_files:
+            continue
+        relative = f"{PROFILES_PREFIX}/{name}"
+        try:
+            pin_hash = _git("rev-parse", f"{pin}:{relative}", cwd=cloud)
+        except subprocess.CalledProcessError:
+            pin_hash = None
+            derived.append(name)
+        main_hash = _git("rev-parse", f"{main_ref}:{relative}", cwd=cloud)
+        if pin_hash is not None and pin_hash != main_hash:
+            derived.append(name)
+        for ref, label in ((pin, "pin"), (main_ref, "main")):
+            try:
+                content = _git("show", f"{ref}:{relative}", cwd=cloud)
+            except subprocess.CalledProcessError:
+                continue
+            if _has_parent_import(content):
+                not_self_contained.append(f"{name} ({label})")
+    derived = sorted(set(derived))
+    if derived or unknown or missing or not_self_contained:
+        print("PIN-STALE")
+        for name in derived:
+            print(f"  derived: {name}")
+        for name in unknown:
+            print(f"  unknown engine file: {name}")
+        for name in missing:
+            print(f"  missing from {main_ref}: {name}")
+        for name in sorted(set(not_self_contained)):
+            print(f"  not self-contained: {name}")
+        try:
+            last_commit = _git(
+                "log", "-1", "--format=%H", main_ref, "--",
+                PROFILES_PREFIX, cwd=cloud)
+        except subprocess.CalledProcessError:
+            last_commit = ""
+        if last_commit:
+            print(f"Last engine commit: {last_commit}")
+        print("Remediation: python tools/profile_engine_pin.py "
+              "--apply --cloud-pr <cloud PR number>")
+        return 1
+    try:
+        main_sha = _git("rev-parse", main_ref, cwd=cloud)
+    except subprocess.CalledProcessError:
+        main_sha = main_ref
+    print(f"PIN-FRESH {pin} {main_sha}")
+    return 0
 
 
 def changed_paths(base: str, head: str = "HEAD") -> list[str]:
@@ -216,11 +330,18 @@ def main(argv: Sequence[str] | None = None) -> int:
                         help="cloud GitHub repository for --cloud-pr")
     parser.add_argument("--cloud", type=Path,
                         default=ROOT.parent / "meross-cloud")
-    parser.add_argument("--apply", action="store_true")
-    parser.add_argument("--verify", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--apply", action="store_true")
+    mode.add_argument("--verify", action="store_true")
+    mode.add_argument("--freshness", action="store_true",
+                      help="compare pinned engine hashes with main")
+    parser.add_argument("--main-ref", default="origin/main",
+                        help="cloud freshness reference (default: origin/main)")
     args = parser.parse_args(list(argv) if argv is not None else None)
-    if args.apply and args.verify:
-        parser.error("choose --apply or --verify")
+    if args.freshness:
+        if args.commit or args.cloud_pr is not None:
+            parser.error("--freshness does not accept --commit or --cloud-pr")
+        return check_freshness(args.cloud.resolve(), pinned_ref(), args.main_ref)
     if args.apply or args.verify:
         if not args.commit and not args.cloud_pr:
             parser.error("--commit or --cloud-pr is required")
