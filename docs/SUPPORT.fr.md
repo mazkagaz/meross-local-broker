@@ -21,6 +21,7 @@ livré. Le MRS100 est la référence de test, pas le seul appareil supporté.
 | MSS310 (prises)              | Prises                       | Oui            | En cours                          | [#199](https://github.com/mazkagaz/meross-local-cloud/issues/199) |
 | MSXH0 (diffuseur)            | Diffuseurs                   | Oui            | Validé (firmware 3.1.5)           | —                                                                 |
 | MSS305 (prises)              | Prises                       | Oui            | Validé (firmware 8.3.15)          | [#52](https://github.com/mazkagaz/meross-local-cloud/issues/52)   |
+| MSS425f (multiprise)         | Multiprises                  | Oui            | Validé (firmware 4.2.3)           | [#187](https://github.com/mazkagaz/meross-local-cloud/issues/187) |
 | MSS510X (prises)             | Prises                       | Oui            | Rapporté fonctionnel (2026-12-04) | —                                                                 |
 | MSG100 (portes de garage)    | Portes de garage             | Oui            | Rapporté fonctionnel (2026-12-04) | —                                                                 |
 | Autres familles du catalogue | Autres familles du catalogue | Oui            | Non validé                        | —                                                                 |

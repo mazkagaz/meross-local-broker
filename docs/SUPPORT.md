@@ -20,6 +20,7 @@ the reference device, not the only supported one.
 | MSS310 (plugs)           | Plugs                  | Yes             | In progress                   | [#199](https://github.com/mazkagaz/meross-local-cloud/issues/199) |
 | MSXH0 (diffuser)         | Diffusers              | Yes             | Validated (firmware 3.1.5)    | —                                                                 |
 | MSS305 (plugs)           | Plugs                  | Yes             | Validated (firmware 8.3.15)   | [#52](https://github.com/mazkagaz/meross-local-cloud/issues/52)   |
+| MSS425f (power strip)    | Power strips           | Yes             | Validated (firmware 4.2.3)    | [#187](https://github.com/mazkagaz/meross-local-cloud/issues/187) |
 | MSS510X (plugs)          | Plugs                  | Yes             | Reported working (2026-12-04) | —                                                                 |
 | MSG100 (garage doors)    | Garage doors           | Yes             | Reported working (2026-12-04) | —                                                                 |
 | Other catalog families   | Other catalog families | Yes             | Not validated                 | —                                                                 |
