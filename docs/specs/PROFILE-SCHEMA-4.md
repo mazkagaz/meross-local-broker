@@ -86,6 +86,13 @@ match:
 Le matching ne déclenche pas l’activation d’une capability : il choisit le
 profil. L’activation est ensuite filtrée par abilities et exceptions.
 
+Note de décision (PROF-2, 2026-12-20) : il n’existe pas, et il n’est pas
+prévu, de critère firmware, matériel ou modèle supplémentaire dans `match` ;
+le matching par `type` existant reste inchangé. Les particularités
+matériel/firmware passent par des profils exacts ou des exceptions signées
+(`abilities.add` avec preuve). Cette décision ne se rouvre que sur cas réel
+prouvé, via une décision explicite.
+
 ## 5. Bloc `entities`
 
 `entities` porte **l’identité et les métadonnées**, pas le comportement.
@@ -259,6 +266,13 @@ ensemble vide (abilities connues et vides, donc module inactif) ; il doit
 passer `None` au travers et sa clé de cache doit distinguer « inconnues » de
 « vides ».
 
+Abilities non consommées (statu quo, décision PROF-2 du 2026-12-20) : les
+abilities annoncées par l’appareil et non consommées par le profil sont
+ignorées en silence ; aucune clé déclarative dédiée n’existe dans le profil
+(les exceptions signées, dont `abilities.ignore`, restent l’outil des quirks
+modèle) ; la détection des lacunes repose sur l’observation terrain et la
+capture MQTT.
+
 ### Module inactif
 
 - les identités déclarées pour ses entités sont **réservées et consommées
@@ -310,13 +324,28 @@ reste optionnelle au niveau entité (champ absent de la capability sélectionné
 
 ### Périmètre v1
 
-- admis uniquement pour les **modules à templates liés** (chemin
-  `_compile_bound_entity`) : `meross.toggle@3`, `meross.energy@3` ;
-- refusé pour les chemins builder (`_build_module` : light, cover, thermostat,
-  garage, hub) et mono-capability legacy (`_select_capability`) : erreur
-  « optional is not supported for this module » ;
-- le contrat d’activation des modules à builder est reporté jusqu’à un cas
-  réel qui l’exige.
+Deux niveaux distincts (décision PROF-2 du 2026-12-20) :
+
+- **mécanisme d’admission** (`_module_supports_optional`, `compiler_v4.py`) :
+  module sans builder dont au moins un template porte
+  state/movement/commands (chemin `_compile_bound_entity`). Remplissent le
+  critère : `meross.toggle@3`, `meross.energy@3`, `meross.light@3`,
+  `meross.cover@3`, `meross.garage@3`, `meross.hub@3`,
+  `meross.thermostat@3`. Sont refusés les chemins builder (`_build_module` :
+  les versions `@2` avec builder — light, cover, thermostat, garage, hub) et
+  le chemin mono-capability legacy (`_select_capability`, dont
+  `meross.toggle@2` et `meross.energy@2`, sans builder ni template lié) :
+  erreur « optional is not supported for this module » ; le contrat
+  d’activation des modules à builder reste reporté jusqu’à un cas réel qui
+  l’exige.
+- **périmètre v1 de gouvernance (usage)** : `meross.toggle@3` et
+  `meross.energy@3` uniquement. La description des schémas JSON (« v1 scope:
+  template-bound modules only (meross.toggle@3, meross.energy@3) », présente
+  à l’identique dans `device_profiles/schema_v4.json` et
+  `docs/schemas/profile-v4.schema.json`) se lit comme ce périmètre d’usage et
+  **reste exacte** ; les schémas ne sont pas modifiés ici — une mise à jour
+  éventuelle de leurs descriptions voyagera dans une PR moteur/profils
+  ultérieure.
 
 ### Cas d’usage : profil générique `mss.v4s`
 
@@ -329,7 +358,12 @@ profile:
   description: "Famille MSS : switch ToggleX PUSH-only, énergie optionnelle."
 match:
   kind: device
-  type: [mss, mss2, mss3] # match préfixe familles, priorité sous les profils exacts
+  type: [mss, mss2, mss3] # match préfixe familles
+  # Convention de priorité (priorités existantes inchangées) : schéma 3 = 0
+  # par défaut (10 pour meross.mss.optional), v4 = 100, v4s = 200. À tier
+  # égal, la priorité départage (200 bat 10 et 0) ; les profils exacts
+  # gagnent par tier, indépendamment de la priorité.
+  priority: 200
   abilities:
     all: [Appliance.Control.ToggleX]
 entities:
@@ -339,15 +373,19 @@ entities:
   - key: power
     platform: sensor
     channel: 0
+    legacy_classifiers: [power, W]
   - key: voltage
     platform: sensor
     channel: 0
+    legacy_classifiers: [voltage, V]
   - key: current
     platform: sensor
     channel: 0
+    legacy_classifiers: [current, A]
   - key: consumption
     platform: sensor
     channel: 0
+    legacy_classifiers: [consumption, kWh]
 modules:
   - name: meross.toggle
     version: "3"
@@ -411,6 +449,20 @@ Tests au menu :
 - tests lint : `schema_v4.json`, clés d’entrée module ;
 - tests runtime/docker : énergie absente, bloc dérivé absent ;
 - goldens broker/cloud et parité du pin.
+
+Mécanismes réels identifiés au cycle 1 (à couvrir par ces tests) :
+
+- fixtures `tests/fixtures/devices/` : 41 entrées aujourd’hui, une par profil
+  du catalogue (correspondance 1:1) ; l’ajout de `mss.v4s` porte le catalogue
+  à 42 profils et exige une 42e fixture ;
+- compteurs de profils : `test_profiles.py` et `test_http_api.py` assertent
+  41 profils ; ils passent à 42 avec `mss.v4s` ;
+- `SUPPORT` régénéré (`tools/generate_support.py`) : la table des profils y
+  gagne une ligne ;
+- pas de signature par profil : le catalogue est signé par payload/révision
+  (`profile_signing.py`) ; pas de régénération de manifeste —
+  `engine_manifest.json` est construit depuis les registres du moteur
+  (capabilities, modules), indépendants des profils.
 
 ## 8. Bloc `exceptions`
 

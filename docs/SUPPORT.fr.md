@@ -44,7 +44,9 @@ et les issues liées suivent l'état réel des appareils.
 Les profils schéma 4 slim (`v4s`) sont livrés pour les familles avec un contrat
 slim validé : garage, MSH300, MRS100, MSL610, MSS110, MSS305, MSS310, MTS200 et
 MTS300. Les autres familles du catalogue restent en schéma 3 ou en repli `v4`
-complet. Les profils génériques de famille ne sont pas livrés ; cette revue est
+complet. Les profils génériques de famille en schéma 4 (ex. `meross.mss.v4s`)
+ne sont pas livrés ; les profils à préfixe de famille du schéma 3
+(`meross.mss`, `meross.mss.optional`) restent livrés en repli. Cette revue est
 suivie via `PROF-1`..`PROF-4` dans la roadmap.
 
 <!-- BEGIN PROFILE TABLE -->
