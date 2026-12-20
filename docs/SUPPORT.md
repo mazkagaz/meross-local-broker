@@ -42,7 +42,9 @@ issues track real-device status.
 Schema 4 slim (`v4s`) profiles are shipped for the families with a validated
 slim contract: garage, MSH300, MRS100, MSL610, MSS110, MSS305, MSS310, MTS200
 and MTS300. The other catalog families remain on schema 3 or the full `v4`
-fallback. Generic family profiles are not shipped; that review is tracked as
+fallback. Generic family profiles in schema 4 (e.g. `meross.mss.v4s`) are not
+shipped; the schema 3 family-prefix profiles (`meross.mss`,
+`meross.mss.optional`) remain shipped as fallback. That review is tracked as
 `PROF-1`..`PROF-4` in the roadmap.
 
 <!-- BEGIN PROFILE TABLE -->

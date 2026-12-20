@@ -10,8 +10,8 @@
     {
       "source": "docs/SUPPORT.fr.md",
       "translation": "docs/SUPPORT.md",
-      "source_sha256": "656b2bdc83187cc6f44978cbd0c7a67517e02de280fcff9b95273aac84a9c746",
-      "translation_sha256": "f6b68ff8dbc7318d0de239eb93d6cde77d9a00dc268f74c400d0da47c117e50d"
+      "source_sha256": "4649eff469e32780ac7951ca47318a58ed1d98fca34d12462c3921ff4dca9536",
+      "translation_sha256": "811f14bf8dc72fa198e1c65e334d6084dab46f0df25da3c37ddea39845d246d3"
     },
     {
       "source": "meross_local_broker/DOCS.fr.md",
