@@ -1,5 +1,5 @@
 schema_version: 1
-last_verified: "2026-12-18"
+last_verified: "2026-12-20"
 
 components:
   broker:
@@ -15,16 +15,16 @@ components:
       en:
         minimum: "Minimum 1.2.1 (1.3.0 for the integration)."
         recent:
+          - "**2.4.0** adds profile engine 3.4.0, schema 4 optional modules and the generic `meross.mss.v4s` profile."
           - "**2.3.2** adds the MSS425f profile with named Master/Outlet/USB switches."
           - "**2.3.1** adds MXSH0 light capacity 5 with capacity 1 fallback."
-          - "**2.3.0** aligns the profile engine with 3.3.0 and the correction plan."
         changelog: "https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.md"
       fr:
         minimum: "Minimum 1.2.1 (1.3.0 pour l'intégration)."
         recent:
+          - "**2.4.0** ajoute le moteur de profils 3.4.0, les modules optionnels schéma 4 et le profil générique `meross.mss.v4s`."
           - "**2.3.2** ajoute le profil MSS425f avec les interrupteurs nommés Master/Outlet/USB."
           - "**2.3.1** ajoute la capacité 5 MXSH0 avec repli capacité 1."
-          - "**2.3.0** aligne le moteur de profils sur 3.3.0 et le plan de correction."
         changelog: "https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md"
   cloud:
     labels: { en: Meross Local Cloud, fr: Meross Local Cloud }
@@ -37,18 +37,18 @@ components:
       }
     notes:
       en:
-        minimum: "Profile engine **3.3.0** and schema 4 socle; **4.1.7** remains the schema 3 line."
+        minimum: "Profile engine **3.4.0** and schema 4 socle; **4.1.7** remains the schema 3 line."
         recent:
+          - "**5.4.0** adds schema 4 optional modules and `meross.mss.v4s` coverage."
           - "**5.3.3** adds MSS425f profile coverage."
           - "**5.3.2** adds MXSH0 light capacity 5 with capacity 1 fallback."
-          - "**5.3.1** adds the compact diagnostic sensor."
         changelog: "https://github.com/mazkagaz/meross-local-cloud/blob/main/CHANGELOG.md"
       fr:
-        minimum: "Moteur de profils **3.3.0** et socle schéma 4 ; **4.1.7** reste la ligne schéma 3."
+        minimum: "Moteur de profils **3.4.0** et socle schéma 4 ; **4.1.7** reste la ligne schéma 3."
         recent:
+          - "**5.4.0** ajoute les modules optionnels schéma 4 et la couverture `meross.mss.v4s`."
           - "**5.3.3** ajoute la couverture du profil MSS425f."
           - "**5.3.2** ajoute la capacité 5 MXSH0 avec repli capacité 1."
-          - "**5.3.1** ajoute le capteur de diagnostic compact."
         changelog: "https://github.com/mazkagaz/meross-local-cloud/blob/main/CHANGELOG.md"
   pairer:
     labels: { en: Meross Local Pairer, fr: Meross Local Pairer }
