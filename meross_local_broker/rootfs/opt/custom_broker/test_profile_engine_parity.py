@@ -200,3 +200,113 @@ class MssOptionalCompilationTest(unittest.TestCase):
         self.assertIn("energy_total", compiled.entities)
         self.assertIn("Appliance.Control.Electricity", compiled.namespaces)
         self.assertIsNotNone(compiled.energy)
+
+
+class MssGenericV4sParityTest(unittest.TestCase):
+    """Parity between the schema 3 family profile meross.mss and the
+    schema 4 generic profile meross.mss.v4s (PROF-3).
+
+    The unknown-abilities case (abilities=None) is excluded from this
+    parity: schema 3 treats None as empty abilities (optional
+    declarations omitted) while schema 4 treats None as unknown
+    (optional module active). That case is covered by the engine 3.4.0
+    tests and is not duplicated here.
+    """
+
+    def setUp(self):
+        self.catalog = ProfileCatalog(str(PROFILES))
+
+    def compile(self, profile_id, abilities):
+        data = self.catalog.profiles[profile_id]
+        return profile_engine.compile_profile(profile_engine.ProfileMeta(
+            id=profile_id, version=data["profile"].get("version"),
+            source="test", digest=None, requires_engine=None, data=data,
+        ), abilities)
+
+    def test_parity_with_electricity(self):
+        abilities = {"Appliance.Control.ToggleX",
+                     "Appliance.Control.Electricity"}
+        v3 = self.compile("meross.mss", abilities)
+        v4 = self.compile("meross.mss.v4s", abilities)
+
+        self.assertEqual(v3.errors, [])
+        self.assertEqual(v4.errors, [])
+        # Same entities, same unique_ids: the silent-migration criterion.
+        self.assertEqual(set(v3.entities), set(v4.entities))
+        for key in sorted(set(v3.entities) & set(v4.entities)):
+            self.assertEqual(v3.entities[key].uid, v4.entities[key].uid, key)
+        self.assertEqual(
+            set(v4.entities),
+            {"switch", "power", "voltage", "current", "consumption",
+             "energy_total", "energy_today", "energy_hour"})
+        # Derived energy block present on both sides, same source.
+        self.assertIsNotNone(v3.energy)
+        self.assertIsNotNone(v4.energy)
+        self.assertEqual(v3.energy.source, v4.energy.source)
+
+        # Documented accepted gap (PROF-1 corrigendum, 2026-12-19): the
+        # v3 meross.energy@1 behavior of meross.mss compiles the derived
+        # entities with channel None while the v4 module compiles them at
+        # the source channel (0). unique_ids are identical on both sides;
+        # this gap is specific to meross.mss and never generalized.
+        for key in ("energy_total", "energy_today", "energy_hour"):
+            self.assertIsNone(v3.entities[key].channel)
+            self.assertEqual(v4.entities[key].channel, 0)
+
+    def test_parity_without_electricity(self):
+        abilities = {"Appliance.Control.ToggleX"}
+        v3 = self.compile("meross.mss", abilities)
+        v4 = self.compile("meross.mss.v4s", abilities)
+
+        self.assertEqual(v3.errors, [])
+        self.assertEqual(v4.errors, [])
+        # Optional module inactive: energy entities reserved, not
+        # compiled; derived block absent. Same compiled surface as
+        # schema 3.
+        self.assertEqual(set(v3.entities), {"switch"})
+        self.assertEqual(set(v4.entities), {"switch"})
+        for key in sorted(set(v3.entities) & set(v4.entities)):
+            self.assertEqual(v3.entities[key].uid, v4.entities[key].uid, key)
+        self.assertIsNone(v3.energy)
+        self.assertIsNone(v4.energy)
+        self.assertNotIn("Appliance.Control.Electricity", v4.namespaces)
+
+    def test_optional_module_follows_the_electricity_ability(self):
+        active = self.compile("meross.mss.v4s", {
+            "Appliance.Control.ToggleX",
+            "Appliance.Control.Electricity",
+        })
+        inactive = self.compile("meross.mss.v4s", {
+            "Appliance.Control.ToggleX",
+        })
+
+        self.assertIn("power", active.entities)
+        self.assertIn("energy_total", active.entities)
+        self.assertIsNotNone(active.energy)
+        self.assertNotIn("power", inactive.entities)
+        self.assertNotIn("energy_total", inactive.entities)
+        self.assertIsNone(inactive.energy)
+
+    def test_exact_and_legacy_profiles_are_unaffected(self):
+        abilities = {"Appliance.Control.ToggleX",
+                     "Appliance.Control.Electricity",
+                     "Appliance.Control.Light"}
+        expected = {
+            "meross.mss110.v4s": {"switch"},
+            "meross.mss305.v4s": {"switch", "power", "voltage", "current",
+                                  "energy_total", "energy_today",
+                                  "energy_hour"},
+            "meross.mss310.v4s": {"switch", "power", "voltage", "current",
+                                  "consumption", "energy_total",
+                                  "energy_today", "energy_hour"},
+            "meross.mss425f": {"outlet_1", "outlet_2", "outlet_3",
+                               "outlet_4", "outlet_5", "outlet_6"},
+            # meross.mss425 also matches the legacy msp844 type.
+            "meross.mss425": {"outlet"},
+            "meross.mss5": {"light"},
+        }
+        for profile_id, entity_keys in expected.items():
+            with self.subTest(profile=profile_id):
+                compiled = self.compile(profile_id, abilities)
+                self.assertEqual(compiled.errors, [])
+                self.assertEqual(set(compiled.entities), entity_keys)

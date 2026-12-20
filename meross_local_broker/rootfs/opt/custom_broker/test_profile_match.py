@@ -135,31 +135,59 @@ if __name__ == "__main__":
     unittest.main()
 
 
-class MssOptionalMatchTest(unittest.TestCase):
+class MssGenericV4sMatchTest(unittest.TestCase):
+    """Matching of the generic schema 4 profile meross.mss.v4s (PROF-3).
+
+    The admin/tuning path (profile_match) applies no requires_engine
+    filter, unlike the service path (registry); the expectations below
+    are those of this path.
+    """
+
     def setUp(self):
         self.catalog = ProfileCatalog(str(PROFILES))
 
-    def test_optional_profile_wins_for_electricity_capable_mss(self):
-        plug = device("mss620", "mss620", {
+    def match(self, device_type, abilities):
+        unit = device(device_type, device_type, abilities)
+        matches = profile_match.match_devices(
+            self.catalog, [unit], ability_getter(abilities))
+        return matches[device_type]
+
+    def test_generic_v4s_wins_for_electricity_capable_mss(self):
+        # mss620 has no exact profile: at equal tier and prefix length,
+        # priority 200 beats meross.mss (0) and meross.mss.optional (10).
+        info = self.match("mss620", {
             "Appliance.Control.ToggleX": {},
             "Appliance.Control.Electricity": {},
         })
-        matches = profile_match.match_devices(
-            self.catalog, [plug], ability_getter({
-                "Appliance.Control.ToggleX": {},
-                "Appliance.Control.Electricity": {},
-            }))
-        self.assertEqual(matches["mss620"]["id"], "meross.mss.optional")
+        self.assertEqual(info["id"], "meross.mss.v4s")
 
-    def test_optional_profile_falls_back_without_electricity(self):
-        plug = device("mss620", "mss620", {
+    def test_generic_v4s_wins_without_electricity(self):
+        # meross.mss.optional requires Electricity and does not match;
+        # the generic v4s (200) takes over from meross.mss (0).
+        info = self.match("mss620", {"Appliance.Control.ToggleX": {}})
+        self.assertEqual(info["id"], "meross.mss.v4s")
+
+    def test_no_profile_without_togglex_for_uncovered_type(self):
+        # Every prefix profile requires ToggleX (meross.mss too); mss620
+        # has no exact profile, so nothing matches, before and after.
+        info = self.match("mss620", {"Appliance.Control.Light": {}})
+        self.assertIsNone(info)
+
+    def test_mss5_exact_profile_keeps_matching_without_togglex(self):
+        # Exact profile without a ToggleX requirement: unchanged by the
+        # generic v4s (exact tier beats prefix tier, whatever the priority).
+        info = self.match("mss5", {"Appliance.Control.Light": {}})
+        self.assertEqual(info["id"], "meross.mss5")
+
+    def test_non_mss_prefix_types_keep_their_matching(self):
+        # mop is not prefixed by mss: the generic v4s does not apply.
+        # With no requires_engine filter on this path, meross.mss.optional
+        # still wins for mop with ToggleX + Electricity, as before.
+        info = self.match("mop", {
             "Appliance.Control.ToggleX": {},
+            "Appliance.Control.Electricity": {},
         })
-        matches = profile_match.match_devices(
-            self.catalog, [plug], ability_getter({
-                "Appliance.Control.ToggleX": {},
-            }))
-        self.assertEqual(matches["mss620"]["id"], "meross.mss")
+        self.assertEqual(info["id"], "meross.mss.optional")
 
     def test_mss425f_exact_profile_wins_over_mss425(self):
         strip = device("strip", "mss425f",
@@ -170,7 +198,9 @@ class MssOptionalMatchTest(unittest.TestCase):
             }))
         self.assertEqual(matches["strip"]["id"], "meross.mss425f")
 
-    def test_exact_mss310_still_wins_over_optional_profile(self):
+    def test_exact_mss310_still_wins_over_generic_profiles(self):
+        # Exact tier beats the prefix tier of the generic v4s, whatever
+        # the priority (200 on both sides here).
         plug = device("mss310", "mss310", {
             "Appliance.Control.ToggleX": {},
             "Appliance.Control.Electricity": {},
@@ -181,6 +211,21 @@ class MssOptionalMatchTest(unittest.TestCase):
                 "Appliance.Control.Electricity": {},
             }))
         self.assertEqual(matches["mss310"]["id"], "meross.mss310.v4s")
+
+    def test_generic_v4s_match_is_unambiguous(self):
+        from profile_engine import MatchContext, match_candidates
+
+        metas = [profile_match.profile_meta(self.catalog, profile_id)
+                 for profile_id in self.catalog.profiles]
+        result = match_candidates(metas, MatchContext(
+            type="mss620",
+            abilities=frozenset({
+                "Appliance.Control.ToggleX",
+                "Appliance.Control.Electricity"})),
+        )
+        self.assertEqual(result.profile.id, "meross.mss.v4s")
+        self.assertFalse(result.ambiguous)
+        self.assertEqual(result.candidates, ("meross.mss.v4s",))
 
 
 

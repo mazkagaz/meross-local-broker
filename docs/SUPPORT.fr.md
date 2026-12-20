@@ -44,10 +44,12 @@ et les issues liées suivent l'état réel des appareils.
 Les profils schéma 4 slim (`v4s`) sont livrés pour les familles avec un contrat
 slim validé : garage, MSH300, MRS100, MSL610, MSS110, MSS305, MSS310, MTS200 et
 MTS300. Les autres familles du catalogue restent en schéma 3 ou en repli `v4`
-complet. Les profils génériques de famille en schéma 4 (ex. `meross.mss.v4s`)
-ne sont pas livrés ; les profils à préfixe de famille du schéma 3
-(`meross.mss`, `meross.mss.optional`) restent livrés en repli. Cette revue est
-suivie via `PROF-1`..`PROF-4` dans la roadmap.
+complet. Le profil générique de famille `meross.mss.v4s` est livré pour les
+types MSS sans profil exact ; les autres profils génériques de famille (MSL,
+MRS, EM, diffuseurs) ne sont pas encore livrés et sont suivis dans
+[#290](https://github.com/mazkagaz/meross-local-broker/issues/290). Les profils
+à préfixe de famille du schéma 3 (`meross.mss`, `meross.mss.optional`) restent
+livrés en repli. Cette revue est suivie via `PROF-1`..`PROF-4` dans la roadmap.
 
 <!-- BEGIN PROFILE TABLE -->
 
@@ -87,6 +89,7 @@ suivie via `PROF-1`..`PROF-4` dans la roadmap.
 | meross.mss425f      | mss425f                                  |
 | meross.mss5         | mss5                                     |
 | meross.mss.optional | mss, mss2, mss3, mop, p11, r10, r11, r21 |
+| meross.mss.v4s      | mss, mss2, mss3                          |
 | meross.msxh0        | msxh0                                    |
 | meross.mts200       | mts2                                     |
 | meross.mts200.v4    | mts2                                     |

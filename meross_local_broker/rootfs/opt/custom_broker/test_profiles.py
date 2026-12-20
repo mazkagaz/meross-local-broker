@@ -53,7 +53,7 @@ class ProfileCatalogTest(unittest.TestCase):
         second = ProfileCatalog(str(PROFILES))
 
         self.assertEqual(first.errors, [])
-        self.assertEqual(len(first.profiles), 41)
+        self.assertEqual(len(first.profiles), 42)
         self.assertEqual(first.revision, second.revision)
         self.assertEqual(len(first.revision), 64)
         self.assertIn("meross.mrs100", first.profiles)
@@ -125,7 +125,7 @@ modules:
 
         revision = catalog.revision_payload()
         self.assertEqual(revision["schema_version"], 2)
-        self.assertEqual(revision["count"], 41)
+        self.assertEqual(revision["count"], 42)
         self.assertEqual(revision["errors"], 0)
 
         payload = catalog.payload()
@@ -168,7 +168,7 @@ modules:
             "meross.mrs100.v4", "meross.mrs100.v4s", "meross.ms600", "meross.msh300",
             "meross.msh300.v4", "meross.msh300.v4s", "meross.msl", "meross.msl120",
             "meross.msl610", "meross.msl610.v4", "meross.msl610.v4s", "meross.mss",
-            "meross.mss.optional", "meross.mss110.v4", "meross.mss110.v4s", "meross.mss305",
+            "meross.mss.optional", "meross.mss.v4s", "meross.mss110.v4", "meross.mss110.v4s", "meross.mss305",
             "meross.mss305.v4", "meross.mss305.v4s", "meross.mss310", "meross.mss310.v4",
             "meross.mss310.v4s", "meross.mss425", "meross.mss425f", "meross.mss5", "meross.msxh0", "meross.mts200",
             "meross.mts200.v4", "meross.mts200.v4s", "meross.mts300", "meross.mts300.v4",
