@@ -4,7 +4,14 @@
 
 Historique français. La version anglaise courante est dans [CHANGELOG.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.md).
 
-## 2.4.0 — moteur de profils 3.4.0 et modules optionnels
+## 2.4.0 — moteur de profils 3.4.0, modules optionnels et mss.v4s
+
+### Profil
+
+- ajouter le profil générique `meross.mss.v4s` version `2027.1.0` pour les appareils `mss`, `mss2` et `mss3` ;
+- exiger `Appliance.Control.ToggleX`, exposer l’interrupteur sur le canal 0 et garder `meross.toggle@3` obligatoire ;
+- rendre `meross.energy@3` optionnel : puissance, tension, courant et consommation ne sont exposés que si `Appliance.Control.Electricity` est présent ;
+- conserver les profils exacts prioritaires sur le profil générique et laisser inchangés les profils schéma 3 `mss`, `mss.optional`, `mss305`, `mss310`, `mss110` et `mss5`.
 
 ### Moteur de profils
 
@@ -18,13 +25,15 @@ Historique français. La version anglaise courante est dans [CHANGELOG.md](https
 ### Tests
 
 - ajouter la couverture compilateur, parité, lint et runtime Docker des modules optionnels ;
+- ajouter la couverture catalogue, matching, compilateur et parité broker/intégration de `meross.mss.v4s` avec et sans Electricity ;
 - conserver les profils existants et les identités d’entités inchangés.
 
 ### Compatibilité
 
-- le moteur 3.3 et les versions antérieures rejettent les profils qui utilisent la clé `optional` ;
+- le moteur 3.3 et les versions antérieures rejettent les profils qui utilisent la clé `optional` et ignorent `meross.mss.v4s` via `requires_engine >=3.4.0`, en conservant le repli schéma 3 ;
 - les profils schéma 3 et schéma 4 existants compilent sans changement ;
-- aucun profil n’est ajouté ou modifié par cette version.
+- l’intégration cloud `5.4.0` embarque le même moteur et la couverture `meross.mss.v4s` ;
+- association recommandée : broker **2.4.0** avec l’intégration cloud **5.4.0**.
 
 ## 2.3.2 — profil multiprise MSS425f
 

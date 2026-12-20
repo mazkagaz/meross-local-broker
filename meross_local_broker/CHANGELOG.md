@@ -5,7 +5,14 @@
 English add-on changelog. Entries before 1.10.0 remain in
 [CHANGELOG.fr.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md).
 
-## 2.4.0 — profile engine 3.4.0 and optional modules
+## 2.4.0 — profile engine 3.4.0, optional modules and mss.v4s
+
+### Profile
+
+- add the generic `meross.mss.v4s` profile version `2027.1.0` for `mss`, `mss2` and `mss3` devices;
+- require `Appliance.Control.ToggleX`, expose the switch on channel 0 and keep `meross.toggle@3` required;
+- make `meross.energy@3` optional: power, voltage, current and consumption are exposed only when `Appliance.Control.Electricity` is present;
+- keep exact profiles matched before the generic profile and keep the schema 3 `mss`, `mss.optional`, `mss305`, `mss310`, `mss110` and `mss5` profiles unchanged.
 
 ### Profile engine
 
@@ -19,13 +26,15 @@ English add-on changelog. Entries before 1.10.0 remain in
 ### Tests
 
 - add optional-module compiler, parity, lint and Docker runtime coverage;
+- add `meross.mss.v4s` catalog, matching, compiler and broker/integration parity coverage with and without Electricity;
 - keep existing profiles and entity identities unchanged.
 
 ### Compatibility
 
-- engine 3.3 and earlier reject profiles that use the `optional` key;
+- engine 3.3 and earlier reject profiles that use the `optional` key and skip `meross.mss.v4s` through `requires_engine >=3.4.0`, keeping the schema 3 fallback;
 - existing schema 3 and schema 4 profiles compile unchanged;
-- no profile is added or changed by this release.
+- cloud integration `5.4.0` carries the same engine and the `meross.mss.v4s` coverage;
+- recommended pairing: broker **2.4.0** with cloud integration **5.4.0**.
 
 ## 2.3.2 — MSS425f power strip profile
 
