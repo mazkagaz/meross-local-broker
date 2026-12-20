@@ -1,0 +1,31 @@
+{
+  "consumption": {},
+  "current": {},
+  "energy_hour": {},
+  "energy_today": {},
+  "energy_total": {},
+  "power": {},
+  "switch": {
+    "turn_off": {
+      "namespace": "Appliance.Control.ToggleX",
+      "payload": {
+        "togglex": {
+          "channel": "$channel",
+          "onoff": 0
+        }
+      },
+      "value_scale": null
+    },
+    "turn_on": {
+      "namespace": "Appliance.Control.ToggleX",
+      "payload": {
+        "togglex": {
+          "channel": "$channel",
+          "onoff": 1
+        }
+      },
+      "value_scale": null
+    }
+  },
+  "voltage": {}
+}
