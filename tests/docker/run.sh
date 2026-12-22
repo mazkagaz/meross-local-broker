@@ -83,17 +83,34 @@ entities:
       namespace: Appliance.Control.ToggleX
       fields: { onoff: "togglex[0].onoff" }
 EOF
+# Expected values are computed from the sources on each run so this packaging
+# contract cannot drift from the shipped engine and profile catalog.
+EXPECT_ENGINE_VERSION=$(sed -n 's/^ENGINE_VERSION = "\(.*\)"/\1/p' \
+    "$R/opt/custom_broker/profile_engine/constants.py")
+EXPECT_PROFILE_COUNT=$(find "$R/opt/custom_broker/device_profiles" \
+    -maxdepth 1 -name '*.yaml' | wc -l | tr -d ' ')
+if [[ -z "$EXPECT_ENGINE_VERSION" ]]; then
+    echo "could not read ENGINE_VERSION from profile_engine/constants.py" >&2
+    exit 1
+fi
+
 # T-B6 packaging contract: the production image must carry the release profile
-# engine version. Update this pin together with the shared engine.
-docker run --rm --entrypoint python3 -e PYTHONPATH=/opt/custom_broker \
+# engine version and the full profile catalog. The expected values are computed
+# from the sources above on each run instead of being pinned by hand here.
+docker run --rm -i --entrypoint python3 -e PYTHONPATH=/opt/custom_broker \
+    -e EXPECT_ENGINE_VERSION="$EXPECT_ENGINE_VERSION" \
+    -e EXPECT_PROFILE_COUNT="$EXPECT_PROFILE_COUNT" \
     "$BROKER_IMAGE" - <<'PYENGINE'
+import os
 import yaml
 from pathlib import Path
 import profile_engine
-assert profile_engine.ENGINE_VERSION == "3.3.0"
+assert profile_engine.ENGINE_VERSION == os.environ["EXPECT_ENGINE_VERSION"], \
+    profile_engine.ENGINE_VERSION
 from profiles import get_catalog
 catalog = get_catalog()
-assert len(catalog.profiles) == 41, len(catalog.profiles)
+assert len(catalog.profiles) == int(os.environ["EXPECT_PROFILE_COUNT"]), \
+    len(catalog.profiles)
 for profile_id in (
         "meross.mss110.v4s", "meross.mss305.v4s", "meross.mss310.v4s",
         "meross.mts200.v4s", "meross.mts300.v4s", "meross.garage.v4s",
@@ -353,18 +370,19 @@ fi
 
 # T-B6 packaging contract: paho-mqtt 2.x. The image must ship the pinned client
 # version and expose the V2 callback API used by the agent, bridge and probe.
-docker exec "$BROKER" python3 - <<'PYCHECK'
+docker exec -i "$BROKER" python3 - <<'PYCHECK'
 from importlib.metadata import version
 import paho.mqtt.client as mqtt
 
 installed = version("paho-mqtt")
 assert installed == "2.2.0", installed
 assert mqtt.CallbackAPIVersion.VERSION2
+print("paho-mqtt packaging: OK")
 PYCHECK
 
 # T-B6 packaging contract: SQLAlchemy 2.x. The image must ship the pinned
 # version, keep the no-Alembic approach, and expose a usable SQLite schema.
-docker exec -w /opt/custom_broker "$BROKER" python3 - <<'PYCHECK'
+docker exec -i -w /opt/custom_broker "$BROKER" python3 - <<'PYCHECK'
 from importlib.metadata import version
 import importlib.util
 import sqlite3
@@ -379,6 +397,7 @@ tables = {row[0] for row in conn.execute(
 assert "users" in tables, tables
 assert "alembic_version" not in tables, tables
 assert conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] >= 1
+print("sqlalchemy packaging: OK")
 PYCHECK
 
 # Diagnostic route logging must expose the topic and namespace of the
