@@ -50,7 +50,7 @@
 | `meross.mss310.v4` | 2026.12.1 | 4 | v4 complète | mss310 | exact | Appliance.Control.ToggleX | 100 | >=3.1 | device | — | — |
 | `meross.mss310.v4s` | 2026.12.1 | 4 | v4s slim | mss310 | exact | Appliance.Control.ToggleX | 200 | >=3.3 | device | — | — |
 | `meross.mss425` | 2026.11.0 | 3 | — | mss425, msp844 | exact | Appliance.Control.ToggleX | 0 | >=2.3 | device (défaut) | — | — |
-| `meross.mss425f` | 2026.12.18.1 | 3 | — | mss425f | exact | Appliance.Control.ToggleX | 0 | >=2.3 | device (défaut) | — | — |
+| `meross.mss425f` | 2026.12.0 | 3 | — | mss425f | exact | Appliance.Control.ToggleX | 0 | >=2.3 | device (défaut) | — | — |
 | `meross.mss5` | 2026.11.0 | 3 | — | mss5 | famille | Appliance.Control.Light | 0 | >=2.2 | device (défaut) | — | — |
 | `meross.mss.optional` | 2026.12.1 | 3 | — | mss, mss2, mss3, mop, p11, r10, r11, r21 | famille | Appliance.Control.ToggleX, Appliance.Control.Electricity | 10 | <2.8 | device (défaut) | — | — |
 | `meross.msxh0` | 2026.12.2 | 3 | — | msxh0 | exact | Appliance.Control.Spray, Appliance.Control.Light | 0 | >=2.5 | device (défaut) | — | — |

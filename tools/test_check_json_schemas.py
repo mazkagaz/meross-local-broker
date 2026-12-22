@@ -22,7 +22,7 @@ class CheckJsonSchemasTest(unittest.TestCase):
             "schema_version": 4,
             "profile": {
                 "id": "test.schema4",
-                "version": "1",
+                "version": "2026.12.0",
                 "requires_engine": ">=3.0",
             },
             "match": {"kind": "device", "type": ["test"]},

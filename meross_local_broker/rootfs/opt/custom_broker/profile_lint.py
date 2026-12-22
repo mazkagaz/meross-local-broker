@@ -30,6 +30,7 @@ DEFAULT_SCHEMA_V4 = (
 )
 DEFAULT_PROFILES = Path(__file__).with_name("device_profiles")
 _ENGINE_REQUIREMENT_RE = re.compile(r"^\s*>=\s*([0-9][0-9A-Za-z.\-]*)\s*$")
+_PROFILE_VERSION_RE = re.compile(r"^[0-9]{4}\.[0-9]{2}\.[0-9]+$")
 
 
 def load_schema(path: Path) -> jsonschema.Draft202012Validator:
@@ -131,6 +132,14 @@ def lint_documents(
                     f"{filename}: schema 4 validator is not configured")
                 continue
             selected = schema4_validator
+        meta = profile.get("profile")
+        if isinstance(meta, dict):
+            profile_version = meta.get("version")
+            if (isinstance(profile_version, str)
+                    and not _PROFILE_VERSION_RE.fullmatch(profile_version)):
+                errors.append(
+                    f"{filename}: profile {meta.get('id')!r} version "
+                    f"{profile_version!r} does not match YYYY.MM.rev")
         schema_errors = sorted(
             selected.iter_errors(profile), key=lambda item: list(item.path))
         if schema_errors:

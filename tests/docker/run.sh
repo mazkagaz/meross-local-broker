@@ -53,7 +53,7 @@ from profile_lint import DEFAULT_SCHEMA, DEFAULT_SCHEMA_V4, lint_documents, load
 
 data = {
     "schema_version": 4,
-    "profile": {"id": "test.preview", "version": "1",
+    "profile": {"id": "test.preview", "version": "2026.12.0",
                 "requires_engine": ">=3.2"},
     "match": {"type": ["mrs100"]},
     "payloads": {},
@@ -70,7 +70,7 @@ cat > "$WORK/invalid-profile.yaml" <<'EOF'
 schema_version: 3
 profile:
   id: test.invalid
-  version: "1"
+  version: "2026.12.0"
 match:
   type: [test]
 payloads:

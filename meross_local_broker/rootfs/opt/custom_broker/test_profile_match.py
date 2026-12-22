@@ -116,7 +116,7 @@ class ProfileMatchTest(unittest.TestCase):
         overrides.mkdir()
         source = PROFILES / "mrs100.yaml"
         data = yaml.safe_load(source.read_text())
-        data["profile"]["version"] = "custom-1"
+        data["profile"]["version"] = "2026.12.1"
         (overrides / "mrs100.yaml").write_text(
             yaml.safe_dump(data, sort_keys=False))
         catalog = ProfileCatalog(str(PROFILES), str(overrides))
@@ -128,7 +128,7 @@ class ProfileMatchTest(unittest.TestCase):
                 "Appliance.RollerShutter.State": {}}))
         info = matches["roller"]
         self.assertEqual(info["source"], "override")
-        self.assertEqual(info["version"], "custom-1")
+        self.assertEqual(info["version"], "2026.12.1")
 
 
 if __name__ == "__main__":
