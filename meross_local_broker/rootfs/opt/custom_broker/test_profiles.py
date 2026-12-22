@@ -21,7 +21,7 @@ HERE = Path(__file__).parent
 PROFILES = HERE / "device_profiles"
 
 
-def minimal(profile_id, version="1", **overrides):
+def minimal(profile_id, version="2026.12.0", **overrides):
     data = {
         "schema_version": 2,
         "profile": {"id": profile_id, "version": version},
@@ -67,7 +67,7 @@ class ProfileCatalogTest(unittest.TestCase):
 schema_version: 4
 profile:
   id: test.schema4
-  version: "1"
+  version: "2026.12.0"
   requires_engine: ">=3.0"
 match:
   kind: device
@@ -98,7 +98,7 @@ modules:
 schema_version: 4
 profile:
   id: test.schema4.optional
-  version: "1"
+  version: "2026.12.0"
   requires_engine: ">=3.4.0"
 match:
   kind: device
@@ -286,7 +286,7 @@ modules:
         catalog = ProfileCatalog(str(PROFILES))
         data = catalog.profiles["meross.mss425f"]
 
-        self.assertEqual(data["profile"]["version"], "2026.12.18.1")
+        self.assertEqual(data["profile"]["version"], "2026.12.0")
         self.assertEqual(data["match"]["type"], ["mss425f"])
         self.assertEqual(data["match"]["abilities"]["all"],
                          ["Appliance.Control.ToggleX"])
@@ -381,7 +381,7 @@ modules:
         }
         good = {
             "schema_version": 2,
-            "profile": {"id": "test.good", "version": "1"},
+            "profile": {"id": "test.good", "version": "2026.12.0"},
             "match": {"type": ["test"]},
             "payloads": {
                 "Appliance.Control.ToggleX": {"methods": ["GETACK"]},
@@ -391,7 +391,7 @@ modules:
         }
         bad = {
             "schema_version": 2,
-            "profile": {"id": "test.bad", "version": "1"},
+            "profile": {"id": "test.bad", "version": "2026.12.0"},
             "match": {"type": ["test"]},
             "payloads": {
                 "Appliance.Control.ToggleX": {"methods": ["GETACK"]},
@@ -439,14 +439,14 @@ class ProfileOverrideTest(unittest.TestCase):
             bundled, overrides = Path(bundled_tmp), Path(override_tmp)
             self.prepare(bundled, {})
             (overrides / "base.yaml").write_text(
-                json.dumps(minimal("test.base", version="2")),
+                json.dumps(minimal("test.base", version="2026.12.1")),
                 encoding="utf-8")
 
             catalog = ProfileCatalog(str(bundled), str(overrides))
 
         self.assertEqual(catalog.errors, [])
         self.assertEqual(catalog.profiles["test.base"]["profile"]["version"],
-                         "2")
+                         "2026.12.1")
         self.assertEqual(catalog.sources["test.base"], "override")
         served = catalog.payload()["profiles"][0]
         self.assertEqual(served["source"], "override")
@@ -457,13 +457,13 @@ class ProfileOverrideTest(unittest.TestCase):
             bundled, overrides = Path(bundled_tmp), Path(override_tmp)
             self.prepare(bundled, {})
             (overrides / "broken.yaml").write_text(
-                json.dumps({**minimal("test.base", version="2"),
+                json.dumps({**minimal("test.base", version="2026.12.1"),
                             "surprise": 1}), encoding="utf-8")
 
             catalog = ProfileCatalog(str(bundled), str(overrides))
 
         self.assertEqual(catalog.profiles["test.base"]["profile"]["version"],
-                         "1")
+                         "2026.12.0")
         self.assertEqual(catalog.sources["test.base"], "bundled")
         self.assertEqual(len(catalog.errors), 1)
         self.assertTrue(catalog.errors[0]["file"].startswith("override:"))
@@ -489,7 +489,7 @@ class ProfileOverrideTest(unittest.TestCase):
             self.prepare(bundled, {})
             plain = ProfileCatalog(str(bundled), "")
             (overrides / "base.yaml").write_text(
-                json.dumps(minimal("test.base", version="2")),
+                json.dumps(minimal("test.base", version="2026.12.1")),
                 encoding="utf-8")
             overridden = ProfileCatalog(str(bundled), str(overrides))
 
@@ -501,10 +501,10 @@ class ProfileOverrideTest(unittest.TestCase):
             bundled, overrides = Path(bundled_tmp), Path(override_tmp)
             self.prepare(bundled, {})
             (overrides / "a.yaml").write_text(
-                json.dumps(minimal("test.base", version="2")),
+                json.dumps(minimal("test.base", version="2026.12.1")),
                 encoding="utf-8")
             (overrides / "b.yaml").write_text(
-                json.dumps(minimal("test.base", version="3")),
+                json.dumps(minimal("test.base", version="2026.12.2")),
                 encoding="utf-8")
 
             catalog = ProfileCatalog(str(bundled), str(overrides))
@@ -527,7 +527,7 @@ class ProfileOverrideTest(unittest.TestCase):
                             str(overrides)):
                     first = profiles_module.get_catalog()
                     (overrides / "base.yaml").write_text(
-                        json.dumps({**minimal("test.base", version="2"),
+                        json.dumps({**minimal("test.base", version="2026.12.1"),
                                     "x-note": "changed"}),
                         encoding="utf-8")
                     second = profiles_module.get_catalog()

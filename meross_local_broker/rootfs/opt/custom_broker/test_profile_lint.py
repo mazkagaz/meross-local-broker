@@ -23,7 +23,7 @@ from profile_lint import (
 def profile(profile_id="test.device", entities=None, **overrides):
     data = {
         "schema_version": 2,
-        "profile": {"id": profile_id, "version": "1"},
+        "profile": {"id": profile_id, "version": "2026.12.0"},
         "match": {"type": ["test"]},
         "payloads": {
             "Appliance.Control.ToggleX": {
@@ -384,7 +384,7 @@ class Schema4ProfileTest(unittest.TestCase):
             "schema_version": 4,
             "profile": {
                 "id": "test.schema4",
-                "version": "1",
+                "version": "2026.12.0",
                 "requires_engine": ">=3.0",
             },
             "match": {"kind": "device", "type": ["test"]},
@@ -471,7 +471,7 @@ def test_default_schema_v4_is_available():
 def test_schema4_profile_payload_cannot_own_capability_namespace():
     data = {
         "schema_version": 4,
-        "profile": {"id": "test.overlap", "version": "1",
+        "profile": {"id": "test.overlap", "version": "2026.12.0",
                     "requires_engine": ">=3.3"},
         "match": {"type": ["mrs100"]},
         "payloads": {
@@ -496,7 +496,7 @@ def test_schema4_profile_payload_cannot_own_capability_namespace():
 def test_schema4_documented_overlap_is_accepted():
     data = {
         "schema_version": 4,
-        "profile": {"id": "test.overlap-ok", "version": "1",
+        "profile": {"id": "test.overlap-ok", "version": "2026.12.0",
                     "requires_engine": ">=3.3"},
         "match": {"type": ["mrs100"]},
         "payloads": {
@@ -521,7 +521,7 @@ def test_schema4_documented_overlap_is_accepted():
 def test_schema4_optional_module_key_is_validated():
     data = {
         "schema_version": 4,
-        "profile": {"id": "test.optional", "version": "1",
+        "profile": {"id": "test.optional", "version": "2026.12.0",
                     "requires_engine": ">=3.4.0"},
         "match": {"type": ["mss"]},
         "entities": [{"key": "switch", "platform": "switch", "channel": 0}],
@@ -547,3 +547,50 @@ def test_schema4_optional_module_key_is_validated():
         [("optional-unknown.yaml", data)],
         load_schema(DEFAULT_SCHEMA), load_schema(DEFAULT_SCHEMA_V4))
     assert any("surprise" in error or "additional" in error for error in errors)
+
+
+class ProfileVersionFormatTest(unittest.TestCase):
+    """profile.version must match the YYYY.MM.rev convention."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.validator = load_schema(DEFAULT_SCHEMA)
+        cls.validator4 = load_schema(DEFAULT_SCHEMA_V4)
+
+    def lint(self, version):
+        data = profile()
+        data["profile"]["version"] = version
+        return lint_documents(
+            [("version.yaml", data)], self.validator, self.validator4)
+
+    def test_valid_versions_are_accepted(self):
+        for version in ("2026.12.0", "2026.12.1", "2027.01.0"):
+            errors, _ = self.lint(version)
+            self.assertEqual(errors, [], version)
+
+    def test_invalid_versions_are_rejected_with_a_named_message(self):
+        for version in ("1", "2026.12.18.1", "2027.1.0", "2026.1.0"):
+            errors, _ = self.lint(version)
+            self.assertTrue(
+                any("test.device" in error and version in error
+                    and "YYYY.MM.rev" in error for error in errors),
+                (version, errors))
+
+    def test_schema4_profile_version_is_checked(self):
+        data = {
+            "schema_version": 4,
+            "profile": {"id": "test.schema4", "version": "1",
+                        "requires_engine": ">=3.0"},
+            "match": {"kind": "device", "type": ["test"]},
+            "entities": [{"key": "switch", "platform": "switch",
+                          "channel": 0}],
+            "modules": [{"name": "meross.toggle", "version": "2",
+                         "options": {"entity": "switch"}}],
+        }
+        errors, _ = lint_documents(
+            [("schema4-version.yaml", data)],
+            self.validator, self.validator4)
+        self.assertTrue(
+            any("test.schema4" in error and "YYYY.MM.rev" in error
+                for error in errors),
+            errors)

@@ -28,7 +28,7 @@ schema_version: 4
 
 profile:
   id: meross.mss310
-  version: "2027.1.0"
+  version: "2026.12.1"
   requires_engine: ">=3.0"
   description: "Prise MSS310 : switch et mesures."
 
@@ -353,7 +353,7 @@ Deux niveaux distincts (décision PROF-2 du 2026-12-20) :
 schema_version: 4
 profile:
   id: meross.mss.v4s
-  version: "2027.1.0"
+  version: "2026.12.0"
   requires_engine: ">=3.4.0"
   description: "Famille MSS : switch ToggleX PUSH-only, énergie optionnelle."
 match:

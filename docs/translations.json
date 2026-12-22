@@ -46,8 +46,8 @@
     {
       "source": "docs/specs/PROFILE-AUTHORING.md",
       "translation": "docs/specs/PROFILE-AUTHORING.en.md",
-      "source_sha256": "5f66abf58b24aec7010212f0289596dc3a2a3cf1c6e43e7eb2c1936ffc4d5ef2",
-      "translation_sha256": "8bc03cf5c820ee46af5be1c887b39dd6191724329ef139528cd2746e3e58f9e6"
+      "source_sha256": "fcb7c53cbd34d8f3acb10e8fe490f6bbbe630a3824be9d8d8e3b14614eae0bac",
+      "translation_sha256": "3ad61dfe56b82e8e3fc9cd7463e65540567d0efb95eb515e8d09ab25307b67b2"
     },
     {
       "source": "docs/specs/API-CONTRACTS.md",

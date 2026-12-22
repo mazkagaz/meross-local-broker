@@ -26,7 +26,8 @@
           "pattern": "^[a-z0-9][a-z0-9._-]*$"
         },
         "version": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[0-9]{4}\\.[0-9]{2}\\.[0-9]+$"
         },
         "requires_engine": {
           "type": "string",

@@ -123,6 +123,12 @@ entities:
           { channel: $channel, togglex: [{ channel: $channel, onoff: 1 }] }
 ```
 
+`profile.version` follows the **YYYY.MM.rev** convention: year (4 digits),
+month (2 digits) and revision (integer). The year.month pair identifies the
+profile release; `rev` starts at `0` and increments with each revision of the
+profile within that same month (e.g. `2026.12.0`, then `2026.12.1`). This
+format is enforced by `profile_lint.py` and the JSON schemas.
+
 ## Entities
 
 Common fields: `key`, `platform`, `name`, `channel`, `device`

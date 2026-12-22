@@ -50,7 +50,7 @@ class FakeProbe:
         return self._invoke()
 
 
-def profile_text(profile_id: str, version: str = "test") -> str:
+def profile_text(profile_id: str, version: str = "2026.12.0") -> str:
     return f"""schema_version: 2
 profile:
   id: {profile_id}
@@ -222,7 +222,7 @@ class TuningStoreTest(unittest.TestCase):
                          current["override_hash"])
 
         saved = self.store.save_override(
-            "test.profile", profile_text("test.profile", "2"),
+            "test.profile", profile_text("test.profile", "2026.12.1"),
             expected_hash=current["override_hash"])
         self.assertIn("@@", saved["diff"])
         backups = list(self.backups.glob("*-test.profile.yaml"))
@@ -242,11 +242,11 @@ class TuningStoreTest(unittest.TestCase):
         with patch("tuning.os.replace", side_effect=OSError("disk full")):
             with self.assertRaises(OSError):
                 self.store.save_override(
-                    "test.profile", profile_text("test.profile", "2"))
+                    "test.profile", profile_text("test.profile", "2026.12.1"))
         self.assertEqual(override.read_text(), before)
         self.assertFalse(list(self.overrides.glob(".test.profile.yaml.*")))
         self.assertEqual(
-            self.store.get_profile("test.profile")["version"], "test")
+            self.store.get_profile("test.profile")["version"], "2026.12.0")
 
     def test_conflict_does_not_write(self):
         self.store.save_override("test.profile",
@@ -254,7 +254,7 @@ class TuningStoreTest(unittest.TestCase):
         before = (self.overrides / "test.profile.yaml").read_text()
         with self.assertRaises(TuningConflict):
             self.store.save_override(
-                "test.profile", profile_text("test.profile", "2"),
+                "test.profile", profile_text("test.profile", "2026.12.1"),
                 expected_hash="0" * 64)
         self.assertEqual(
             (self.overrides / "test.profile.yaml").read_text(), before)
@@ -715,7 +715,7 @@ def test_schema4_preview_uses_the_v4_validator():
 
     data = {
         "schema_version": 4,
-        "profile": {"id": "meross.mrs100.v4", "version": "1",
+        "profile": {"id": "meross.mrs100.v4", "version": "2026.12.0",
                     "requires_engine": ">=3.2"},
         "match": {"type": ["mrs100"]},
         "payloads": {},
