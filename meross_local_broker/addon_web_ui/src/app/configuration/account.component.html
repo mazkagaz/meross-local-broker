@@ -103,6 +103,32 @@ Upstream: https://github.com/albertogeniola/ha-meross-local-broker (Apache-2.0).
         </button>
       </mat-card-content>
     </mat-card>
+
+    <mat-card class="account-card maintenance-card">
+      <mat-card-title>HTTP sessions</mat-card-title>
+      <mat-card-content>
+        <p>
+          Revoke every HTTP session token of the local account. The Home Assistant integration and Meross Local
+          Pairer will have to log in again. MQTT devices and this Web UI stay connected.
+        </p>
+        <button
+          mat-stroked-button
+          color="warn"
+          type="button"
+          [disabled]="revokingSessions"
+          (click)="revokeAllSessions()"
+          matTooltip="Revoke all HTTP session tokens. The Home Assistant integration and the pairer must log in again."
+        >
+          <mat-icon>logout</mat-icon>
+          Revoke all sessions
+        </button>
+      </mat-card-content>
+      <mat-card-footer>
+        @if (revokingSessions) {
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        }
+      </mat-card-footer>
+    </mat-card>
     }
   </div>
 </div>

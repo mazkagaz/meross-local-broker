@@ -187,4 +187,15 @@ export class AdminService {
         catchError(this.handleError<boolean>('rotateAgentSecret', false))
       );
   }
+
+  revokeAllSessions(): Observable<number | null> {
+    var headers = new HttpHeaders();
+    headers.append('Content-Type', 'application/json; charset=utf-8');
+    return this.http
+      .post<{ revoked?: number }>(environment.backend + '/_admin_/auth/revokeAll', null, { headers })
+      .pipe(
+        map((result) => (typeof result?.revoked === 'number' ? result.revoked : 0)),
+        catchError(this.handleError<number | null>('revokeAllSessions', null))
+      );
+  }
 }

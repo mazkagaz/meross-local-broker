@@ -53,4 +53,26 @@ describe('AdminService', () => {
 
     expect(result).toBeTrue();
   });
+
+  it('posts revokeAll and maps the revoked count', () => {
+    let result: number | null | undefined;
+    service.revokeAllSessions().subscribe((value) => (result = value));
+
+    const request = http.expectOne(environment.backend + '/_admin_/auth/revokeAll');
+    expect(request.request.method).toBe('POST');
+    request.flush({ revoked: 3 });
+
+    expect(result).toBe(3);
+  });
+
+  it('maps a malformed revokeAll response to 0', () => {
+    let result: number | null | undefined;
+    service.revokeAllSessions().subscribe((value) => (result = value));
+
+    const request = http.expectOne(environment.backend + '/_admin_/auth/revokeAll');
+    expect(request.request.method).toBe('POST');
+    request.flush({});
+
+    expect(result).toBe(0);
+  });
 });
