@@ -16,12 +16,13 @@ import { AboutModule } from './about/about.module';
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
 import { AccountComponent } from './configuration/account.component';
+import { RevokeSessionsDialogComponent } from './configuration/revoke-sessions-dialog.component';
 import { QRCodeComponent } from 'angularx-qrcode';
 import { WizardComponent } from './wizard/wizard.component';
 import { SetupComponent } from './setup/setup.component';
 
 @NgModule({
-  declarations: [AppComponent, AccountComponent, WizardComponent, SetupComponent],
+  declarations: [AppComponent, AccountComponent, WizardComponent, SetupComponent, RevokeSessionsDialogComponent],
   bootstrap: [AppComponent],
   imports: [
     BrowserModule,

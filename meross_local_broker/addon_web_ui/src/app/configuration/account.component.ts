@@ -9,6 +9,8 @@ import { Validators } from '@angular/forms';
 import { Output, EventEmitter } from '@angular/core';
 import { Configuration } from '@app/model/configuration';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { MatDialog } from '@angular/material/dialog';
+import { RevokeSessionsDialogComponent } from './revoke-sessions-dialog.component';
 
 @Component({
   selector: 'configuration-account',
@@ -36,11 +38,13 @@ export class AccountComponent implements OnInit {
   public configuration: Configuration = null;
   @Input() showAgentMaintenance: boolean = false;
   public rotatingAgentSecret: boolean = false;
+  public revokingSessions: boolean = false;
 
   constructor(
     private fb: UntypedFormBuilder,
     private adminService: AdminService,
-    private snackBarService: MatSnackBar
+    private snackBarService: MatSnackBar,
+    private dialog: MatDialog
   ) {}
 
   private loadConfiguration(conf: Configuration | null) {
@@ -86,6 +90,40 @@ export class AccountComponent implements OnInit {
       this.rotatingAgentSecret = false;
       this.snackBarService.open(ok ? 'Local Agent secret rotated.' : 'Local Agent secret rotation failed.', 'Dismiss', {
         duration: 5000,
+      });
+    });
+  }
+
+  revokeAllSessions(): void {
+    const dialogRef = this.dialog.open(RevokeSessionsDialogComponent, {
+      width: '440px',
+      data: {
+        title: 'Revoke all sessions?',
+        message:
+          'Every HTTP session token of the local account will be revoked.\n\n' +
+          '• Home Assistant integration: must re-authenticate\n' +
+          '• Meross Local Pairer: must re-authenticate\n' +
+          '• MQTT devices and this Web UI: not affected',
+        confirm: 'Revoke',
+      },
+    });
+
+    dialogRef.afterClosed().subscribe((confirmed) => {
+      if (!confirmed) {
+        return;
+      }
+      this.revokingSessions = true;
+      this.adminService.revokeAllSessions().subscribe((count) => {
+        this.revokingSessions = false;
+        if (count === null) {
+          // Error already surfaced by the service error snackbar.
+          return;
+        }
+        this.snackBarService.open(
+          count > 0 ? `All session tokens revoked (${count}).` : 'No active session token to revoke.',
+          'Dismiss',
+          { duration: 5000 }
+        );
       });
     });
   }
