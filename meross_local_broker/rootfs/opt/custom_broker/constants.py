@@ -6,7 +6,7 @@ from compat import MEROSS_SECRET as _SECRET
 
 
 _DB_PATH = '/data/database.db'
-TOKEN_ABSOLUTE_TTL = timedelta(days=30)
+TOKEN_ABSOLUTE_TTL = timedelta(days=180)
 TOKEN_IDLE_TTL = timedelta(days=7)
 TOKEN_TOUCH_INTERVAL = timedelta(hours=1)
 BASE62_ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"

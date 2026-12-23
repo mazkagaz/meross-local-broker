@@ -76,6 +76,23 @@ def reload_profiles():
     return jsonify(result)
 
 
+@admin_blueprint.route('/auth/revokeAll', methods=['POST'])
+def revoke_all_sessions():
+    """Revoke all HTTP session tokens of the local account.
+
+    HTTP scope only: the MQTT key, paired devices and the admin ingress are
+    left untouched. Every HTTP client (integration, Web UI, pairer) must log
+    in again.
+    """
+    n = dbhelper.delete_all_user_tokens(DEFAULT_USER_ID)
+    dbhelper.store_event(EventType.USER_TOKENS_REVOKED,
+                         user_id=str(DEFAULT_USER_ID),
+                         details=f"All HTTP session tokens revoked ({n}).")
+    _LOGGER.warning("All HTTP session tokens revoked for user %s (%d).",
+                    DEFAULT_USER_ID, n)
+    return jsonify({"revoked": n})
+
+
 @admin_blueprint.route('/capture/status', methods=['GET'])
 def capture_status():
     return jsonify(get_capture_manager().status() or {})
