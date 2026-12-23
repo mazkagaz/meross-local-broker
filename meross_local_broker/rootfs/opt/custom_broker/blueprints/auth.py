@@ -7,12 +7,16 @@ from compat import HttpApiError
 from logger import get_logger
 from typing import Dict, Optional, Tuple
 
-from flask import Blueprint, request
+from flask import Blueprint, g, request
 
 from authentication import _user_login
+from constants import TOKEN_IDLE_TTL
+from db_helper import dbhelper
 from decorator import meross_http_api
 from messaging import make_api_response
+from model.exception import TokenError
 from packaging.version import Version, parse as parse_version, InvalidVersion
+from time_utils import as_utc
 
 
 auth_blueprint = Blueprint('auth', __name__)
@@ -76,6 +80,25 @@ def login(api_payload: Dict, *args, **kwargs):
         "email": str(user.email)
     }
     return make_api_response(data=data)
+
+
+@auth_blueprint.route('/session', methods=['POST'])
+@meross_http_api(login_required=True)
+def session_info(api_payload: Dict, *args, **kwargs):
+    """Return the expiry dates of the current session token.
+
+    The decorator has already validated the token: an expired or invalid
+    token is refused (1022) before reaching this handler, so this endpoint
+    never returns a past date. Dates are serialized as ISO 8601 UTC with the
+    +00:00 offset. `session_idle_expires_at` is purely informational.
+    """
+    ut = dbhelper.get_user_token(g.user_token)
+    if ut is None:
+        raise TokenError("token_invalid")
+    return make_api_response(data={
+        "session_expires_at": as_utc(ut.absolute_expires_at).isoformat(),
+        "session_idle_expires_at": as_utc(ut.last_used_at + TOKEN_IDLE_TTL).isoformat(),
+    })
 
 
 def _parse_client_version(user_agent: str) -> Tuple[str, Optional[str]]:

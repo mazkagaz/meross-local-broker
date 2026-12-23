@@ -19,6 +19,33 @@ copy and CI compares the two repositories.
 | `pubkey.json`                | `POST /v1/Device/profiles/pubkey`     | Ed25519 public key          |
 | `roller_shutter_config.json` | `POST /v1/Device/rollerShutterConfig` | roller-shutter config cache |
 
+## Session token lifecycle
+
+- `POST /v1/Auth/signIn` issues a token stored **hashed** (SHA-256); several
+  valid tokens may coexist for the single local account.
+- Lifetimes: an absolute cap of **180 days** (`TOKEN_ABSOLUTE_TTL`) and an
+  **idle** expiry after **7 days** without use (`TOKEN_IDLE_TTL`);
+  `last_used_at` is refreshed at most once per hour (`TOKEN_TOUCH_INTERVAL`).
+  Whichever limit is reached first invalidates the token: `apiStatus 1022`
+  (`token_expired` / `token_idle_expired`) over HTTP 200, and the token is
+  deleted.
+- Raising the cap does not change already-issued tokens: each keeps its
+  stored `absolute_expires_at`.
+- `POST /v1/Profile/logout` revokes the presented token;
+  `POST /_admin_/auth/revokeAll` (admin `X-Admin-Auth` auth) revokes **all**
+  HTTP tokens of the local account. HTTP scope only: MQTT key, paired devices
+  and admin ingress are unchanged; every HTTP client (integration, Web UI,
+  pairer) must re-authenticate.
+- `POST /v1/Auth/session` (authenticated, signed envelope) returns in `data`:
+  - `session_expires_at`: absolute expiry of the current token;
+  - `session_idle_expires_at`: `last_used_at + 7 d`, **informational**
+    (no alert is triggered on this value).
+
+  Both instants are serialized as **ISO 8601 UTC** with the `+00:00` offset
+  (e.g. `2027-06-23T03:14:42+00:00`). An already-expired token is refused
+  (`1022`) by the decorator before reaching the handler: the endpoint never
+  returns a past date.
+
 ## Catalog and schema 4
 
 - The catalog keeps `schema_version: 2`; schema 4 is a **profile** schema, not
@@ -46,6 +73,8 @@ copy and CI compares the two repositories.
   by the application. The `UTCDateTime` type performs the conversion.
 - Tuning and admin endpoints serialize dates as ISO 8601 UTC with the `Z`
   suffix.
+- `POST /v1/Auth/session` serializes its two instants as ISO 8601 UTC with
+  the `+00:00` offset (not the `Z` suffix).
 - Meross endpoints (`devList`, `_admin_/events`) keep their HTTP GMT date
   format; the `fromTimestamp`/`toTimestamp` filters remain UTC epochs.
 - The API must never expose a naive date or a local time.

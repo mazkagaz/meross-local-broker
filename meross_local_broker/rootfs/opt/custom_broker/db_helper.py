@@ -129,6 +129,17 @@ class DbHelper:
             self._s.delete(row)
             self._s.commit()
 
+    def delete_all_user_tokens(self, user_id: int) -> int:
+        """Delete every HTTP session token of a user; returns the count.
+
+        HTTP scope only: the MQTT key, paired devices and the admin ingress
+        are left untouched.
+        """
+        q = self._s.query(UserToken).filter(UserToken.user_id == user_id)
+        n = q.delete(synchronize_session=False)
+        self._s.commit()
+        return n
+
     def get_user_by_id(self, userid: int) -> Optional[User]:
         return self._s.query(User).filter(User.user_id == userid).first()
 
@@ -155,6 +166,11 @@ class DbHelper:
             self._s.commit()
 
         return ut.user, None
+
+    def get_user_token(self, token: str) -> Optional[UserToken]:
+        """Read-only lookup of a token row; never touches or deletes it."""
+        return self._s.query(UserToken).filter(
+            UserToken.token_hash == hash_token(token)).first()
 
     def find_user_owner_by_device_uuid(self, device_uuid: str) -> Optional[User]:
         dev = self._s.query(Device).filter(Device.uuid == device_uuid).first()

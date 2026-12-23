@@ -52,8 +52,8 @@
     {
       "source": "docs/specs/API-CONTRACTS.md",
       "translation": "docs/specs/API-CONTRACTS.en.md",
-      "source_sha256": "811bb3b5ab869c554cbcf036c42e9bc3441137458587508116a74535e598b44d",
-      "translation_sha256": "272498f34af441d1896172b4a10513df3beaf635cd02f5f85a8c40106a31851c"
+      "source_sha256": "af2abfc54a65992a68de10d5d934c7bcccbe23335ea1e1d0cefab6f4dd4ed611",
+      "translation_sha256": "b06ab2172e1a65dfa8ab90ff0a47de8c317fdac69f8d5e79588295c7b2835afe"
     }
   ]
 }

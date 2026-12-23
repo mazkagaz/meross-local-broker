@@ -43,7 +43,7 @@ Chaque scénario note son harnais : **Auto** (CI), **Semi** (banc + script),
 | F1.3 | Mauvais mot de passe                         | Erreur « invalid_credentials », aucune entrée                             | Auto |
 | F1.4 | Broker injoignable ou TLS invalide           | Erreur explicite, pas de boucle de retry                                  | Auto |
 | F1.5 | CA changée                                   | Nouvelle CA acceptée selon la politique, avertissement visible            | Semi |
-| F1.6 | Token expiré                                 | `ConfigEntryAuthFailed`, réauthentification, reprise sans perte d’entités | Auto |
+| F1.6 | Token expiré                                 | `ConfigEntryAuthFailed`, réauthentification ; en cours de route, polling HTTP arrêté mais MQTT inchangé ; au setup/reload, entrée non chargée jusqu’à réauth | Auto |
 | F1.7 | Changement d’options                         | Entrée rechargée, comportement appliqué                                   | Auto |
 | F1.8 | Deuxième instance                            | Refus `single_instance_allowed`                                           | Auto |
 

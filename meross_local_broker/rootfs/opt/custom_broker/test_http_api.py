@@ -225,12 +225,103 @@ class HttpApiCompatibilityTest(unittest.TestCase):
 
         token = self.sign_in().get_json()['data']['token']
         headers = {'Authorization': f'Basic {token}'}
-        future = datetime.now(timezone.utc) + timedelta(days=31)
+        future = datetime.now(timezone.utc) + timedelta(days=181)
         with patch('db_helper._utcnow', return_value=future):
             response = self.client.post('/v1/Device/devList', json=self.envelope({}),
                                         headers=headers)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json()['info'], 'token_expired')
+
+    def test_absolute_ttl_is_180_days(self):
+        import constants
+        from model.db_models import UserToken
+        self.assertEqual(constants.TOKEN_ABSOLUTE_TTL, timedelta(days=180))
+        self.sign_in()
+        self.database.db_session.remove()
+        from db_helper import dbhelper
+        stored = dbhelper._s.query(UserToken).first()
+        self.assertIsNotNone(stored)
+        self.assertEqual(stored.absolute_expires_at - stored.created_at,
+                         timedelta(days=180))
+
+    def test_get_user_token_is_read_only(self):
+        from model.db_models import UserToken
+        token = self.sign_in().get_json()['data']['token']
+        self.database.db_session.remove()
+        from db_helper import dbhelper
+        row = dbhelper.get_user_token(token)
+        self.assertIsNotNone(row)
+        last_used_at = row.last_used_at
+        # Unknown token: None, with no side effect on the stored row.
+        self.assertIsNone(dbhelper.get_user_token('unknown-token'))
+        self.database.db_session.remove()
+        stored = dbhelper._s.query(UserToken).all()
+        self.assertEqual(len(stored), 1)
+        self.assertEqual(stored[0].last_used_at, last_used_at)
+
+    def test_session_endpoint_returns_expiry(self):
+        from time_utils import as_utc
+        from model.db_models import UserToken
+        token = self.sign_in().get_json()['data']['token']
+        response = self.client.post('/v1/Auth/session', json=self.envelope({}),
+                                    headers={'Authorization': f'Basic {token}'})
+        self.assertEqual(response.status_code, 200)
+        result = response.get_json()
+        self.assertEqual(result['apiStatus'], 0)
+        data = result['data']
+        expires = datetime.fromisoformat(data['session_expires_at'])
+        self.assertEqual(expires.utcoffset(), timedelta(0))
+        idle = datetime.fromisoformat(data['session_idle_expires_at'])
+        self.assertEqual(idle.utcoffset(), timedelta(0))
+        self.database.db_session.remove()
+        from db_helper import dbhelper
+        stored = dbhelper._s.query(UserToken).first()
+        self.assertEqual(data['session_expires_at'],
+                         as_utc(stored.absolute_expires_at).isoformat())
+
+    def test_session_endpoint_never_returns_expired_token(self):
+        from compat import ErrorCodes
+        from model.db_models import UserToken
+        token = self.sign_in().get_json()['data']['token']
+        self.database.db_session.remove()
+        from db_helper import dbhelper
+        stored = dbhelper._s.query(UserToken).first()
+        stored.absolute_expires_at = datetime.now(timezone.utc) - timedelta(days=1)
+        dbhelper._s.add(stored)
+        dbhelper._s.commit()
+        response = self.client.post('/v1/Auth/session', json=self.envelope({}),
+                                    headers={'Authorization': f'Basic {token}'})
+        self.assertEqual(response.status_code, 200)
+        result = response.get_json()
+        self.assertEqual(result['apiStatus'], ErrorCodes.CODE_TOKEN_ERROR.value)
+        self.assertEqual(result['info'], 'token_expired')
+        self.assertIsNone(result['data'])
+
+    def test_admin_revoke_all_sessions(self):
+        from compat import ErrorCodes
+        from db_helper import dbhelper
+        from model.enums import EventType
+        tokens = [self.sign_in().get_json()['data']['token'] for _ in range(2)]
+        response = self.client.post('/_admin_/auth/revokeAll',
+                                    headers=self.INGRESS)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json(), {'revoked': 2})
+        for token in tokens:
+            response = self.client.post('/v1/Device/devList',
+                                        json=self.envelope({}),
+                                        headers={'Authorization': f'Basic {token}'})
+            self.assertEqual(response.get_json()['apiStatus'],
+                             ErrorCodes.CODE_TOKEN_ERROR.value)
+        # HTTP-only scope: the MQTT key is unchanged.
+        self.assertEqual(dbhelper.get_user_by_id(int(self.user_id)).mqtt_key,
+                         self.mqtt_key)
+        events = dbhelper.get_events(event_type=EventType.USER_TOKENS_REVOKED)
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0].user_id, self.user_id)
+        # Admin authentication is still enforced.
+        client = self.app.test_client()
+        response = client.post('/_admin_/auth/revokeAll')
+        self.assertEqual(response.status_code, 403)
 
     def test_admin_events_epoch_filters_are_utc(self):
         from db_helper import dbhelper
