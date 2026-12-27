@@ -161,7 +161,14 @@ jobs:
       - name: Log in to Docker Hub
         env:
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
-        run: printf '%s' "$DOCKERHUB_TOKEN" | docker login docker.io -u mazkagaz --password-stdin
+        run: |
+          # Fork pull requests do not receive repository secrets. Skip the login
+          # and keep going with anonymous Docker Hub access instead of failing.
+          if [ -n "$DOCKERHUB_TOKEN" ]; then
+            printf '%s' "$DOCKERHUB_TOKEN" | docker login docker.io -u mazkagaz --password-stdin
+          else
+            echo "DOCKERHUB_TOKEN is not set (fork pull request?): continuing with anonymous Docker Hub access."
+          fi
 
       - name: Build ${{ matrix.arch }} image
         uses: home-assistant/builder/actions/build-image@7412f0023ea9b6e58e8bb5059f1660f51376f49a # 2026.09.0
