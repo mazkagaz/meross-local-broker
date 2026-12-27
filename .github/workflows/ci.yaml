@@ -229,7 +229,14 @@ jobs:
       - name: Log in to Docker Hub
         env:
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
-        run: printf '%s' "$DOCKERHUB_TOKEN" | docker login docker.io -u mazkagaz --password-stdin
+        run: |
+          # Fork pull requests do not receive repository secrets. Skip the login
+          # and keep going with anonymous Docker Hub access instead of failing.
+          if [ -n "$DOCKERHUB_TOKEN" ]; then
+            printf '%s' "$DOCKERHUB_TOKEN" | docker login docker.io -u mazkagaz --password-stdin
+          else
+            echo "DOCKERHUB_TOKEN is not set (fork pull request?): continuing with anonymous Docker Hub access."
+          fi
 
       - name: Run Home Assistant Add-on Lint
         uses: frenck/action-addon-linter@479f4f053b96ed00a83ce2c7d8f858e22475aa98 # v2.21.3
@@ -341,7 +348,14 @@ jobs:
       - name: Log in to Docker Hub
         env:
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
-        run: printf '%s' "$DOCKERHUB_TOKEN" | docker login docker.io -u mazkagaz --password-stdin
+        run: |
+          # Fork pull requests do not receive repository secrets. Skip the login
+          # and keep going with anonymous Docker Hub access instead of failing.
+          if [ -n "$DOCKERHUB_TOKEN" ]; then
+            printf '%s' "$DOCKERHUB_TOKEN" | docker login docker.io -u mazkagaz --password-stdin
+          else
+            echo "DOCKERHUB_TOKEN is not set (fork pull request?): continuing with anonymous Docker Hub access."
+          fi
       - name: Run the add-on under a real Supervisor
         env:
           BASE_IMAGE: ghcr.io/mazkagaz/amd64-meross_local_broker:ci-${{ github.sha }}
@@ -401,7 +415,7 @@ jobs:
   image:
     name: Image
     needs: [changes, webui]
-    if: (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.image == 'true'
+    if: (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch') && needs.changes.outputs.image == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -520,9 +534,22 @@ jobs:
       - name: Check feature test coverage for this pull request
         if: github.event_name == 'pull_request'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           EXCEPTION: ${{ contains(github.event.pull_request.labels.*.name, 'test-gate:exception') }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          # github.event.pull_request.base.sha is stored when the PR is opened and does
+          # not track the base branch as it moves, while the checkout is the test merge
+          # commit recomputed against the CURRENT base. Diffing the stale base against
+          # that merge commit sweeps in the base branch's own changes. On pull_request
+          # the checkout HEAD is the merge commit whose first parent (HEAD^1) is the
+          # current base head, so diff HEAD^1..HEAD instead.
+          if ! git rev-parse --verify HEAD^2 >/dev/null 2>&1; then
+            echo "::error::HEAD is not a merge commit; cannot determine the PR base."; exit 1
+          fi
+          if [ "$(git rev-parse HEAD^2)" != "$PR_HEAD_SHA" ]; then
+            echo "::error::HEAD^2 does not match the pull request head."; exit 1
+          fi
+          BASE_SHA=$(git rev-parse HEAD^1)
           args=(--base "$BASE_SHA")
           if [[ "$EXCEPTION" == "true" ]]; then
             args+=(--exception "label test-gate:exception")
@@ -541,11 +568,16 @@ jobs:
           fetch-depth: 0
       - name: Require roadmap update
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           ACTOR: ${{ github.actor }}
         run: |
+          # Same stale-base issue as the feature-test gate: use the merge commit's
+          # first parent (current base head) instead of the stored base.sha.
+          if ! git rev-parse --verify HEAD^2 >/dev/null 2>&1; then
+            echo "::error::HEAD is not a merge commit; cannot determine the PR base."; exit 1
+          fi
+          BASE_SHA=$(git rev-parse HEAD^1)
           changed=$(git diff --name-only "$BASE_SHA"...HEAD)
 
           if printf '%s\n' "$changed" | grep -qx 'docs/ROADMAP.md'; then
