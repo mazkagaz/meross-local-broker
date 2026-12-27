@@ -89,6 +89,18 @@ class SupportSummaryTest(unittest.TestCase):
             with contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(generate_support_summary.main(self._args(root)), 1)
 
+    def test_rejects_empty_registry_before_writing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = self._fixture(Path(directory))
+            registry = {"schema_version": 1, "devices": []}
+            (root / "registry.json").write_text(json.dumps(registry))
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                code = generate_support_summary.main(self._args(root) + ["--write"])
+            self.assertEqual(code, 1)
+            self.assertIn("no devices", stderr.getvalue())
+            self.assertEqual((root / "broker" / "README.md").read_text(), DOC)
+
     def test_rejects_missing_registry(self):
         with tempfile.TemporaryDirectory() as directory:
             root = self._fixture(Path(directory))

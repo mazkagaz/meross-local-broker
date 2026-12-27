@@ -91,6 +91,8 @@ def summary(devices: List[Dict[str, Any]], profile_count: int, lang: str) -> str
         rows.append((family,
                      "Yes" if device.get("profile") else "No",
                      _hardware_text(device, lang)))
+    if not rows:
+        raise ValueError(f"no devices to display for language {lang}")
     widths = [max(len(header[0]), *(len(row[0]) for row in rows)),
               max(len(header[1]), *(len(row[1]) for row in rows)),
               max(len(header[2]), *(len(row[2]) for row in rows))]
