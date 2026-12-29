@@ -39,6 +39,7 @@ components:
       en:
         minimum: "Profile engine **3.4.0** and schema 4 socle; **4.1.7** remains the schema 3 line."
         recent:
+          - "**5.5.2** applies the real initial state at startup for switches and lights (fixes #215)."
           - "**5.5.1** adds the session token expiry alert, renewal and old-token revocation."
           - "**5.4.0** adds schema 4 optional modules and `meross.mss.v4s` coverage."
           - "**5.3.3** adds MSS425f profile coverage."
@@ -46,6 +47,7 @@ components:
       fr:
         minimum: "Moteur de profils **3.4.0** et socle schéma 4 ; **4.1.7** reste la ligne schéma 3."
         recent:
+          - "**5.5.2** applique l'état initial réel au démarrage des interrupteurs et lumières (corrige #215)."
           - "**5.5.1** ajoute l'alerte d'expiration du token de session, le renouvellement et la révocation de l'ancien token."
           - "**5.4.0** ajoute les modules optionnels schéma 4 et la couverture `meross.mss.v4s`."
           - "**5.3.3** ajoute la couverture du profil MSS425f."
