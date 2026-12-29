@@ -5,6 +5,35 @@
 English add-on changelog. Entries before 1.10.0 remain in
 [CHANGELOG.fr.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.fr.md).
 
+## 2.5.0 — session token lifecycle, profile version fixes and CI hardening
+
+### Session token lifecycle
+
+- extend the session token absolute TTL from 30 to **180 days** (the 7-day idle TTL and the 1-hour touch interval are unchanged);
+- add `POST /v1/Auth/session` (authenticated) returning `session_expires_at` and `session_idle_expires_at` in ISO 8601 UTC so the integration can alert before expiry;
+- add `POST /_admin_/auth/revokeAll` (admin) to revoke every session token of the local account at once, and log a `USER_TOKENS_REVOKED` event;
+- make the token lookup read-only and add a bulk-delete helper backing the revocation.
+
+### Web UI
+
+- add a **« Revoke all sessions »** button on the account page (agent maintenance card) with a confirmation dialog; it calls `POST /_admin_/auth/revokeAll` and warns that the integration and the pairer must log in again.
+
+### Profile
+
+- correct the `mss425f` / `meross.mss.v4s` profile version anomalies and enforce the `YYYY.MM.rev` version format.
+
+### CI and tooling
+
+- reactivate the dormant E2E check blocks and guard the Docker heredocs;
+- make the support summary generator report an empty device summary and restore its executable mode;
+- support fork pull requests in CI (stale `base.sha` and missing Docker Hub secret).
+
+### Compatibility
+
+- session tokens now live up to **180 days** instead of 30; the 7-day idle expiry is unchanged;
+- `POST /v1/Auth/session` is consumed by integration **5.5.0** for the expiry alert; older integrations are unaffected;
+- recommended pairing: broker **2.5.0** with integration **5.5.0**.
+
 ## 2.4.0 — profile engine 3.4.0, optional modules and mss.v4s
 
 ### Profile
