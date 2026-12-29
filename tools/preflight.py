@@ -24,7 +24,11 @@ CLOUD = Path(os.environ.get(
     "MEROSS_CLOUD_REPO", ROOT.parent / "meross-cloud"))
 PAIRER = Path(os.environ.get(
     "MEROSS_PAIRER_REPO", ROOT.parent / "meross-local-pairer"))
-PIN_RE = re.compile(r"^\s*ref:\s*([0-9a-f]{40})\s*$", re.MULTILINE)
+BROKER_REPOSITORY = "repository: mazkagaz/meross-local-broker"
+BROKER_PATH = "path: broker-src"
+CLOUD_PIN_WORKFLOWS = ("ci.yaml", "release.yaml")
+REF_LINE_RE = re.compile(r"^ref:\s*([0-9a-f]{40})$")
+ANY_REF40_RE = re.compile(r"^ref:\s*[0-9a-f]{40}$")
 
 
 def run(args: list[str], *, capture: bool = False) -> subprocess.CompletedProcess:
@@ -111,40 +115,96 @@ def profile_checks(sync_fixtures: bool) -> None:
     run(["tools/profile_engine_pin.py", "--freshness", "--cloud", str(CLOUD)])
 
 
+def _indent(line: str) -> str:
+    return line[: len(line) - len(line.lstrip())]
+
+
+def _find_broker_ref(lines: list[str], name: str) -> str:
+    """Return the broker-contracts sha in *lines* (block logic shared with the cloud tool)."""
+    repo_idx = [i for i, line in enumerate(lines) if line.strip() == BROKER_REPOSITORY]
+    if len(repo_idx) != 1:
+        raise SystemExit(
+            f"preflight: {name}: expected exactly one '{BROKER_REPOSITORY}' block, "
+            f"found {len(repo_idx)}")
+    ri = repo_idx[0]
+    ind = _indent(lines[ri])
+    ref_idx = None
+    for j in range(ri + 1, len(lines)):
+        line = lines[j]
+        if not line.strip():
+            continue
+        cur = _indent(line)
+        if len(cur) < len(ind):
+            break  # dedented out of the block
+        if line.strip().startswith("repository:"):
+            break  # another repository before any ref -> malformed block
+        if cur == ind and REF_LINE_RE.match(line.strip()):
+            ref_idx = j
+            break
+    if ref_idx is None:
+        raise SystemExit(f"preflight: {name}: no 'ref: <40-hex>' at the broker block")
+    match = REF_LINE_RE.match(lines[ref_idx].strip())
+    sha = match.group(1) if match else ""
+    path_ok = False
+    for j in range(ref_idx + 1, min(ref_idx + 3, len(lines))):
+        line = lines[j]
+        if not line.strip():
+            continue
+        if len(_indent(line)) < len(ind):
+            break
+        if line.strip() == BROKER_PATH and _indent(line) == ind:
+            path_ok = True
+            break
+    if not path_ok:
+        raise SystemExit(f"preflight: {name}: broker block not followed by '{BROKER_PATH}'")
+    for i, line in enumerate(lines):
+        if i != ref_idx and ANY_REF40_RE.match(line.strip()):
+            raise SystemExit(f"preflight: {name}: ambiguous extra 'ref: <40-hex>' at line {i + 1}")
+    return sha
+
+
 def pin_checks(fixtures: Path) -> None:
-    workflows = sorted((CLOUD / ".github" / "workflows").glob("*.yaml"))
-    pins = set()
-    for workflow in workflows:
-        pins.update(PIN_RE.findall(workflow.read_text(encoding="utf-8")))
-    if not pins:
-        print("preflight: no broker pin found in cloud workflows")
+    if not CLOUD.is_dir():
+        print("preflight: cloud clone not found; pin check skipped")
         return
-    for pin in sorted(pins):
-        exists = subprocess.run(
-            ["git", "-C", str(ROOT), "cat-file", "-e", f"{pin}^{{commit}}"],
+    # Coherence of the two broker-contracts refs in the cloud workflows: explicit files,
+    # broker block logic shared with the cloud tool. Catches divergence, a missing ref or
+    # a broken block, and makes the former silent skip loud.
+    refs = {}
+    for name in CLOUD_PIN_WORKFLOWS:
+        path = CLOUD / ".github" / "workflows" / name
+        if not path.is_file():
+            raise SystemExit(f"preflight: cloud workflow not found: {path}")
+        refs[name] = _find_broker_ref(path.read_text(encoding="utf-8").splitlines(), name)
+    if len(set(refs.values())) != 1:
+        raise SystemExit(f"preflight: broker refs diverge in cloud workflows: {refs}")
+    pin = next(iter(refs.values()))
+    # Existing existence + fixtures verification on the validated pin.
+    exists = subprocess.run(
+        ["git", "-C", str(ROOT), "cat-file", "-e", f"{pin}^{{commit}}"],
+        capture_output=True,
+    ).returncode == 0
+    if not exists:
+        raise SystemExit(
+            f"cloud pin {pin[:10]} is not available in the broker clone; "
+            "fetch the broker commit before pushing")
+    stale = []
+    for fixture in sorted(fixtures.glob("*.yaml")):
+        relative = (PROFILES / fixture.name).relative_to(ROOT)
+        source = subprocess.run(
+            ["git", "-C", str(ROOT), "show", f"{pin}:{relative}"],
             capture_output=True,
-        ).returncode == 0
-        if not exists:
-            raise SystemExit(
-                f"cloud pin {pin[:10]} is not available in the broker clone; "
-                "fetch the broker commit before pushing")
-        stale = []
-        for fixture in sorted(fixtures.glob("*.yaml")):
-            relative = (PROFILES / fixture.name).relative_to(ROOT)
-            source = subprocess.run(
-                ["git", "-C", str(ROOT), "show", f"{pin}:{relative}"],
-                capture_output=True,
-            )
-            if source.returncode != 0:
-                continue
-            if source.stdout != fixture.read_bytes():
-                stale.append(fixture.name)
-        if stale:
-            raise SystemExit(
-                f"cloud pin {pin[:10]} does not contain the current profile "
-                "fixtures: " + ", ".join(stale)
-                + "\nUpdate the pin in the cloud workflows after the broker "
-                  "profile commit is pushed.")
+        )
+        if source.returncode != 0:
+            continue
+        if source.stdout != fixture.read_bytes():
+            stale.append(fixture.name)
+    if stale:
+        raise SystemExit(
+            f"cloud pin {pin[:10]} does not contain the current profile "
+            "fixtures: " + ", ".join(stale)
+            + "\nUpdate the pin in the cloud workflows after the broker "
+              "profile commit is pushed.")
 
 
 def main() -> int:
