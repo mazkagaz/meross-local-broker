@@ -516,6 +516,8 @@ jobs:
         run: |
           python3 tools/check_docker_heredocs.py
           python3 tools/test_check_docker_heredocs.py
+      - name: Test the preflight broker-refs coherence checks
+        run: python3 tools/test_preflight.py
 
   feature_tests:
     name: Feature tests
