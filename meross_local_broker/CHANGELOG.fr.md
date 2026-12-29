@@ -4,6 +4,35 @@
 
 Historique français. La version anglaise courante est dans [CHANGELOG.md](https://github.com/mazkagaz/meross-local-broker/blob/main/meross_local_broker/CHANGELOG.md).
 
+## 2.5.0 — cycle de vie du token de session, corrections de versions de profils et durcissement CI
+
+### Cycle de vie du token de session
+
+- porter le TTL absolu du token de session de 30 à **180 jours** (le TTL d’inactivité de 7 jours et l’intervalle de touch de 1 heure sont inchangés) ;
+- ajouter `POST /v1/Auth/session` (authentifié) retournant `session_expires_at` et `session_idle_expires_at` en ISO 8601 UTC pour permettre à l’intégration d’alerter avant expiration ;
+- ajouter `POST /_admin_/auth/revokeAll` (admin) pour révoquer d’un coup tous les tokens de session du compte local, et journaliser un événement `USER_TOKENS_REVOKED` ;
+- rendre la lecture du token read-only et ajouter un helper de suppression en masse pour la révocation.
+
+### Web UI
+
+- ajouter un bouton **« Revoke all sessions »** sur la page compte (carte maintenance de l’agent) avec une boîte de confirmation ; il appelle `POST /_admin_/auth/revokeAll` et avertit que l’intégration et le pairer devront se reconnecter.
+
+### Profil
+
+- corriger les anomalies de version des profils `mss425f` / `meross.mss.v4s` et imposer le format de version `YYYY.MM.rev`.
+
+### CI et outillage
+
+- réactiver les blocs de vérification E2E dormants et protéger les heredocs Docker ;
+- faire en sorte que le générateur de résumé de support rapporte un résumé d’appareils vide et retrouve son mode exécutable ;
+- prendre en charge les PR de fork dans la CI (`base.sha` obsolète et secret Docker Hub manquant).
+
+### Compatibilité
+
+- les tokens de session vivent désormais jusqu’à **180 jours** au lieu de 30 ; l’expiration d’inactivité de 7 jours est inchangée ;
+- `POST /v1/Auth/session` est consommé par l’intégration **5.5.0** pour l’alerte d’expiration ; les intégrations plus anciennes ne sont pas affectées ;
+- appairage recommandé : broker **2.5.0** avec l’intégration **5.5.0**.
+
 ## 2.4.0 — moteur de profils 3.4.0, modules optionnels et mss.v4s
 
 ### Profil
