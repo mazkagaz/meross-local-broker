@@ -4,6 +4,15 @@
 - **Objectif** : aucun profil existant ne change d’entité, de commande ou
   d’identité par accident.
 
+> **État d'implémentation (2026-12-30).** Le vocabulaire des statuts du §2
+> (`validated` / `in-progress` / `reported` / `unsupported`) est la **cible
+> canonique**. À date, le générateur `tools/check_device_fixtures.py` estampille
+> **toutes** les fixtures `reported` / `profile-declaration` (valeur codée en
+> dur) : les statuts différenciés et les `frames.jsonl` par fixture (§1) ne sont
+> pas encore implémentés. La convergence du code vers ce vocabulaire est un
+> chantier séparé. Le golden gate s'exécute en CI sur les changements de code
+> (job Tests) et dans le preflight broker.
+
 ## 1. Principe
 
 Chaque appareil du corpus a une fixture de compilation, pas seulement les
