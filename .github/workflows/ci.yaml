@@ -128,6 +128,9 @@ jobs:
         working-directory: meross_local_broker/rootfs/opt/custom_broker
         run: python profile_lint.py
 
+      - name: Check device fixtures match bundled profiles
+        run: python tools/check_device_fixtures.py
+
       - name: Prepare test reports
         run: mkdir -p reports
 
