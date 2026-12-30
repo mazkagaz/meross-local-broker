@@ -37,10 +37,10 @@ SHARED_PREFIX = (
     "meross_local_broker/rootfs/opt/custom_broker/profile_engine/")
 PROFILES_PREFIX = "custom_components/meross_local_cloud/profiles"
 # __init__.py is the cloud package wrapper; the broker owns its own
-# profile_engine/__init__.py. scheduler.py imports ../clock_diagnostics outside
-# profiles/ and is tracked by https://github.com/mazkagaz/meross-local-cloud/issues/198
-# before it can be vendored with real tests.
-IGNORED_FILES = {"__init__.py", "scheduler.py"}
+# profile_engine/__init__.py. scheduler.py was moved out of profiles/ (cloud
+# issue #198): it is integration-only runtime orchestration, now at the cloud
+# package root, so it is no longer part of profiles/ or of this allowlist.
+IGNORED_FILES = {"__init__.py"}
 PIN_FILES = (
     ROOT / ".github" / "workflows" / "ci.yaml",
     ROOT / ".github" / "workflows" / "release.yaml",
