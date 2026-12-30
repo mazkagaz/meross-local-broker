@@ -54,6 +54,14 @@ class SharedProfileEngineTest(unittest.TestCase):
                 self.assertTrue(
                     compiled.entities or compiled.subdevices,
                     f"{profile_id} exposes no entity or template")
+                # Ability split (A2-full): the effective set is stored, the
+                # unknown flag reflects abilities=None, and raw == effective
+                # when the profile declares no ability exception.
+                self.assertIsInstance(compiled.effective_abilities, tuple)
+                self.assertEqual(compiled.abilities_unknown, abilities is None)
+                if not (data.get("exceptions") or {}).get("abilities"):
+                    self.assertEqual(
+                        compiled.effective_abilities, compiled.abilities)
 
     def test_release_engine_version_is_installed(self):
         self.assertEqual(profile_engine.ENGINE_VERSION, "3.4.0")

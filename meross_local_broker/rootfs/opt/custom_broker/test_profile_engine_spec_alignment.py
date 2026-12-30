@@ -545,6 +545,30 @@ def test_compiled_profile_exposes_exception_records():
 
     compiled = CompiledProfile("test", "1", 4)
     assert compiled.exceptions == ()
+    # Ability split (A2-full): a legacy construction without abilities falls
+    # back to the raw snapshot and is never None after __post_init__.
+    assert compiled.abilities == ()
+    assert compiled.effective_abilities == ()
+    assert compiled.abilities_unknown is False
+
+
+def test_compiled_profile_effective_abilities_fallback():
+    from profile_engine.models import CompiledProfile
+
+    raw_only = CompiledProfile(
+        profile_id="test", version="1", schema_version=4,
+        abilities=("Appliance.Control.ToggleX",))
+    assert raw_only.effective_abilities == raw_only.abilities
+    assert raw_only.abilities_unknown is False
+
+    # An explicit empty effective set stays empty (no fallback): exceptions
+    # may legitimately discard every ability.
+    emptied = CompiledProfile(
+        profile_id="test", version="1", schema_version=4,
+        abilities=("Appliance.Control.ToggleX",), effective_abilities=(),
+        abilities_unknown=True)
+    assert emptied.effective_abilities == ()
+    assert emptied.abilities_unknown is True
 
 
 def test_no_test_masks_uid_in_parity_normalisation():

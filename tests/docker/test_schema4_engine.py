@@ -54,6 +54,51 @@ class Schema4EngineTest(unittest.TestCase):
         self.assertEqual(
             entity.commands["turn_on"].payload["togglex"]["onoff"], 1)
 
+    def test_raw_and_effective_abilities_are_exposed(self):
+        data = {
+            "schema_version": 4,
+            "profile": {
+                "id": "meross.schema4.abilities",
+                "version": "1",
+                "requires_engine": ">=3.0",
+            },
+            "match": {"kind": "device", "type": ["mss310"]},
+            "entities": [{"key": "switch", "platform": "switch", "channel": 0}],
+            "modules": [{
+                "name": "meross.toggle",
+                "version": "2",
+                "options": {"entity": "switch"},
+            }],
+            "exceptions": {"abilities": {"add": [{
+                "ability": "Appliance.Control.ElectricityX",
+                "reason": "fixture",
+            }]}},
+        }
+        profile = ProfileMeta(
+            id="meross.schema4.abilities",
+            version="1",
+            source="test",
+            digest=None,
+            requires_engine=">=3.0",
+            data=data,
+        )
+
+        compiled = compile_profile(profile, ["Appliance.Control.ToggleX"])
+
+        # Raw snapshot frozen at compile start...
+        self.assertEqual(compiled.abilities, ("Appliance.Control.ToggleX",))
+        # ...effective set stored after the exception.
+        self.assertEqual(
+            compiled.effective_abilities,
+            ("Appliance.Control.ElectricityX", "Appliance.Control.ToggleX"))
+        self.assertFalse(compiled.abilities_unknown)
+
+        unknown = compile_profile(profile, None)
+        self.assertEqual(unknown.abilities, ())
+        self.assertTrue(unknown.abilities_unknown)
+        self.assertIn(
+            "Appliance.Control.ElectricityX", unknown.effective_abilities)
+
     def _energy_profile(self, entities):
         return {
             "schema_version": 4,
