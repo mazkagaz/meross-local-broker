@@ -4,6 +4,16 @@
 - **Décisions** : [ADR 003](../architecture/ADR-003-capability-modules.md).
 - **Schéma JSON** : `coverage-v1.schema.json`.
 
+> **État d'implémentation (2026-12-30).** Le présent document décrit la cible
+> normative. L'outil réel `tools/check_coverage.py` est à date un **validateur
+> de rapport JSON fourni** (`load_report` / `validate_schema` / `check_gates` /
+> `render_markdown`) : il ne charge ni manifeste, ni catalogue, ni inventaire,
+> ni fixtures, et ne calcule aucun hash. En CI, seul son test unitaire
+> (`tools/test_check_coverage.py`) est exécuté ; il n'est pas appelé par le
+> preflight broker. Les §5 (hash/signature), §6 (gates sur rapport réel) et §8
+> (génération depuis les sources, exécution CI + preflight) décrivent la cible,
+> suivie dans un chantier dédié — ne pas les lire comme l'état actuel.
+
 ## 1. Objet
 
 La matrice répond à une question vérifiable : chaque namespace et chaque
