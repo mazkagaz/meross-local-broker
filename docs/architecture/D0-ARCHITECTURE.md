@@ -215,7 +215,7 @@ Appareil ──MQTT/TLS──> Broker ──profils/révisions──> Intégrati
 - Entités : plateformes étendues, hubs/sous-appareils, restauration et
   disponibilité ; `unique_id` existants conservés.
 
-**État** : socle et entités livrés. `profiles/scheduler.py` fournit une tâche
+**État** : socle et entités livrés. côté intégration, `scheduler.py` (racine du paquet cloud, hors `profiles/`) fournit une tâche
 et un verrou par appareil, le plan de polling, le batching
 `Appliance.Control.Multiple`, la file lazy, le rate limiting et le backoff ;
 les réponses sollicitées ne sont plus dispatchées deux fois.

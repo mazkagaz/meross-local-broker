@@ -76,7 +76,7 @@ class ProfileEnginePinTest(unittest.TestCase):
                    files=None, sources=None, pin_ref="a" * 40,
                    main_ref="origin/main",
                    main_sha="b" * 40):
-        all_files = set(pin.FILES) | {"__init__.py", "scheduler.py"}
+        all_files = set(pin.FILES) | {"__init__.py"}
         active_files = set(all_files if files is None else files)
         pin_hashes = dict(
             pin_hashes or {name: f"pin-{name}" for name in pin.FILES})
@@ -134,7 +134,7 @@ class ProfileEnginePinTest(unittest.TestCase):
         assert "--apply --cloud-pr" in output
 
     def test_freshness_reports_unknown_engine_file(self):
-        files = set(pin.FILES) | {"__init__.py", "scheduler.py", "new_module.py"}
+        files = set(pin.FILES) | {"__init__.py", "new_module.py"}
         code, output = self._freshness(files=files)
         assert code == 1
         assert "PIN-STALE" in output
@@ -145,14 +145,15 @@ class ProfileEnginePinTest(unittest.TestCase):
         assert code == 0
         assert "PIN-FRESH" in output
 
-    def test_freshness_allows_scheduler_dependency_exception(self):
+    def test_freshness_rejects_scheduler_as_unknown(self):
         files = set(pin.FILES) | {"__init__.py", "scheduler.py"}
         code, output = self._freshness(files=files)
-        assert code == 0
-        assert "scheduler.py" not in output
+        assert code == 1
+        assert "PIN-STALE" in output
+        assert "unknown engine file: scheduler.py" in output
 
     def test_freshness_reports_missing_file(self):
-        files = set(pin.FILES) | {"__init__.py", "scheduler.py"}
+        files = set(pin.FILES) | {"__init__.py"}
         files.remove("toggle.py")
         code, output = self._freshness(files=files)
         assert code == 1
