@@ -1089,3 +1089,47 @@ def test_profile_compiler_preserves_none_and_distinguishes_cache():
     assert empty.entities == {}
     assert unknown is not empty
     assert compiler.cache_size == 2
+
+
+def test_raw_and_effective_abilities_split_on_exception_add():
+    from copy import deepcopy
+
+    data = deepcopy(_profile().data)
+    data["exceptions"] = {"abilities": {"add": [{
+        "ability": "Appliance.Control.ElectricityX", "reason": "fixture"}]}}
+    profile = ProfileMeta(
+        id="meross.mss310", version="1", source="test", digest=None,
+        requires_engine=">=3.0", data=data)
+
+    compiled = compile_profile(profile, ["Appliance.Control.ToggleX"])
+
+    # Raw snapshot frozen at compile start, effective set after the exception.
+    assert compiled.abilities == ("Appliance.Control.ToggleX",)
+    assert compiled.effective_abilities == (
+        "Appliance.Control.ElectricityX", "Appliance.Control.ToggleX")
+    assert compiled.abilities_unknown is False
+
+
+def test_effective_abilities_reflect_exception_ignore():
+    from copy import deepcopy
+
+    data = deepcopy(_profile().data)
+    data["exceptions"] = {"abilities": {"ignore": [{
+        "ability": "Appliance.Control.ToggleX", "reason": "fixture"}]}}
+    profile = ProfileMeta(
+        id="meross.mss310", version="1", source="test", digest=None,
+        requires_engine=">=3.0", data=data)
+
+    compiled = compile_profile(profile, ["Appliance.Control.ToggleX"])
+
+    assert compiled.abilities == ("Appliance.Control.ToggleX",)
+    # Explicit empty effective set: no fallback to the raw snapshot.
+    assert compiled.effective_abilities == ()
+
+
+def test_abilities_unknown_flag_is_stored():
+    compiled = compile_profile(_profile(), None)
+
+    assert compiled.abilities == ()
+    assert compiled.abilities_unknown is True
+    assert compiled.effective_abilities == ()
