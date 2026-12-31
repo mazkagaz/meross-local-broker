@@ -1,7 +1,7 @@
 # Shared profile engine — provenance
 
 Source: `mazkagaz/meross-local-cloud`, `custom_components/meross_local_cloud/profiles/`.
-Pinned commit: `75697e9fa872f21da93c30465d899d962160b47a`.
+Pinned commit: `67dfa5659ae9be33de8056b17f631cbb7e32d8ed`.
 
 These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not edit them here; update the integration, then re-run the sync tool.
 
@@ -9,7 +9,7 @@ These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not e
 | --- | --- |
 | `builtin.py` | `afb9dbe410e678a80ba52499c60b2aa3e54e5e05bc8e73d016ee44d43fdfe4a1` |
 | `capabilities.py` | `c2109fa7cc9924a86a2702273d78f7af16250e575ee316cefe67a71efdd41566` |
-| `compiler.py` | `8f653826cdb14f4f7abc0659419b2bf2c199d0d4567ce4479fd47f62d78f2c06` |
+| `compiler.py` | `b5b92b3315d8068b15a246a796e5e10aa8af362f8b461f8df4b140eceaefbb18` |
 | `compiler_v4.py` | `a796de4e8c06b5dbbeabf6cf9f0dbacb21b34b4135c3ce20578d83df702381a6` |
 | `entity_plan.py` | `b10765b5a9138f12455a72069368873187df0a583c212ef9f473649d4b94618c` |
 | `entity_modules.py` | `e9938310fda2b68498e153da07a0a897f2d0cfb8f6f1483ed8f8ed1ca97261e8` |
@@ -32,9 +32,9 @@ These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not e
 | `garage.py` | `be09ddba681d4d9b29047fb47f11c9f896842e2f541547b0b1c945f7412780eb` |
 | `hub.py` | `69748ec46314844a5689181855a780de78e84331a5e68463b0a22cea6f732b2e` |
 | `match.py` | `d46c1d4c4643239b7a4b3d0f138b4d2a15dad84142accd669319a557417c16fd` |
-| `models.py` | `6c0d96968d1e8767192bc7941283fe0066e62e37ad8bc39203f0a71079cedb0c` |
+| `models.py` | `0d456818711760e79b30567bfc810a137c53e55a3c394100133c892a7b23678a` |
 | `manifest.py` | `31001c65431a19ab6d46f2da81d54fd35500cac2816ee483ff37951db49c6b7e` |
-| `modules.py` | `b6e562072d71c6ea2a61025699307c3a8063cbd639ce1764fbc5efaef8c88f99` |
+| `modules.py` | `a05fee0b51a64d010faf3ab5f4bf3cb032318ad5df6ebe318e1876989d18a717` |
 | `onoff.py` | `91cdd9796a51faa526b22b2a97fdad2469e55eb5ef7fa597cb3187b78d0f1464` |
 | `paths.py` | `f60c0c523817f78fb2ef9ade535a164efac1c4e2ba8d062fc1bca98f11fb0876` |
 | `registry.py` | `a582e0adbadf6be6670313016fa0ee4464afed934e29a838dbbfcced87909ec4` |

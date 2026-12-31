@@ -85,19 +85,33 @@ class Schema4EngineTest(unittest.TestCase):
 
         compiled = compile_profile(profile, ["Appliance.Control.ToggleX"])
 
-        # Raw snapshot frozen at compile start...
+        # Caller-supplied compiler input frozen before exceptions...
         self.assertEqual(compiled.abilities, ("Appliance.Control.ToggleX",))
         # ...effective set stored after the exception.
         self.assertEqual(
             compiled.effective_abilities,
             ("Appliance.Control.ElectricityX", "Appliance.Control.ToggleX"))
         self.assertFalse(compiled.abilities_unknown)
+        self.assertIn("switch", compiled.entities)
 
         unknown = compile_profile(profile, None)
         self.assertEqual(unknown.abilities, ())
         self.assertTrue(unknown.abilities_unknown)
-        self.assertIn(
-            "Appliance.Control.ElectricityX", unknown.effective_abilities)
+        self.assertEqual(unknown.errors, [])
+        self.assertIn("switch", unknown.entities)
+        self.assertEqual(
+            unknown.effective_abilities, ("Appliance.Control.ElectricityX",))
+
+        empty = compile_profile(profile, [])
+        self.assertEqual(empty.abilities, ())
+        self.assertFalse(empty.abilities_unknown)
+        self.assertEqual(empty.effective_abilities, unknown.effective_abilities)
+        self.assertEqual(empty.entities, {})
+        self.assertTrue(any(
+            "no capability selected" in error for error in empty.errors))
+        # Identical raw/effective tuples do not imply identical semantics:
+        # only None marks the caller input as unknown and keeps the optimistic
+        # capability admission used by this fixture.
 
     def _energy_profile(self, entities):
         return {
