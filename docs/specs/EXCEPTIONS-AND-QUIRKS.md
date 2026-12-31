@@ -229,14 +229,19 @@ coverage:
   - { namespace: Appliance.Control.Light, status: exception }
 ```
 
-Une exception appliquée produit un log `INFO` unique au setup :
+Le log ci-dessous et les règles associées sont des **propositions
+conceptuelles dont le statut d’implémentation n’est pas établi** ; ils ne
+décrivent pas un comportement actuel garanti. Toute activation éventuelle
+devra être spécifiée dans un chantier d’observabilité séparé :
 
 ```text
 profile meross.mrs100: exception ability add Control.Light
 (firmware >=7.6.20, evidence devices/mrs100/...), activated meross.light
 ```
 
-Pas de log par polling. Le détail du fait set est en `DEBUG`.
+Les règles « pas de log par polling » et « détail du fait set en `DEBUG` »
+suivent la même réserve : leur statut d’implémentation n’est pas établi et
+elles ne constituent ni un gate ni une garantie actuelle.
 
 ## 5. Repairs et notifications
 
@@ -311,7 +316,7 @@ modules:
 - idempotent, effets de bord déclarés ;
 - version majeure si signature ou sémantique change ;
 - tests unitaire et fonctionnel obligatoires ;
-- quirk listé au manifeste signé ;
+- quirk listé dans le manifeste moteur inclus au catalogue signé ;
 - un quirk inutilisé est signalé comme une exception inutilisée.
 
 ### Portée et précédence normatives — décisions C2b

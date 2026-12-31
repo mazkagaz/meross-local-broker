@@ -54,8 +54,14 @@ identique et la CI compare les deux dépôts.
 - La réponse `profiles.json` peut contenir des profils schéma 3 et 4.
 - Tout profil schéma 4 porte `profile.requires_engine: ">=3.0"` ; une
   intégration 4.1.x le saute au lieu de le compiler partiellement.
-- Le manifeste moteur 3.0 expose les modules, capabilities, contrats et le
-  hash de couverture ; il est couvert par la signature Ed25519 du catalogue.
+- Le manifeste moteur expose modules et capabilities ; leurs entrées
+  portent un `contract_hash`. Le catalogue, manifeste inclus, est signé
+  Ed25519. Le paramètre optionnel `coverage_hash` n’est pas renseigné par le
+  builder du runtime broker actuel ; les champs additifs reçus et recopiés ne
+  sont pas pour autant validés. La signature prouve l’intégrité du payload
+  signé, pas la couverture sémantique. Le calcul et la vérification de couverture
+  restent la cible du chantier C (A4/S4-7), détaillée dans
+  [COVERAGE-MATRIX](COVERAGE-MATRIX.md) ;
 - Aucun endpoint nouveau n’est requis en M1 : les champs sont additifs et
   optionnels dans le contrat v1.
 - Une ancienne intégration continue à recevoir les profils schéma 3 servis par

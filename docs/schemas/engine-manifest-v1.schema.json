@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/mazkagaz/meross-local-broker/docs/schemas/engine-manifest-v1.schema.json",
   "title": "Meross Local engine manifest (v1)",
-  "description": "Generated and signed manifest of the shared profile engine: module registry, capability contracts and coverage hash.",
+  "description": "Generated manifest of the shared profile engine: module registry and capability contracts, included in the signed catalog rather than signed independently. The optional coverage_hash is not populated by the broker's current manifest builder; additive fields received are not thereby validated; catalog signature and schema validation do not prove semantic coverage.",
   "type": "object",
   "required": ["engine", "schema", "modules", "capabilities"],
   "additionalProperties": false,

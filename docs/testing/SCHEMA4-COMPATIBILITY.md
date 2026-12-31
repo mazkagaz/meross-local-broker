@@ -37,9 +37,16 @@ Chaque release M1–M4 exécute :
 1. compiler le catalogue broker épinglé avec l’intégration cible ;
 2. vérifier les profils chargés/sautés et les notifications ;
 3. comparer les entités, commandes et `unique_id` aux goldens ;
-4. vérifier la signature et le hash de couverture ;
+4. vérifier la signature Ed25519 du catalogue, sans en déduire une
+   couverture sémantique ;
 5. exécuter la matrice N/N-1 ;
-6. archiver le rapport avec la release.
+6. archiver avec la release les rapports de tests et le manifeste
+   d’evidence (`manifest.json`) produits par le workflow de release.
+
+Le `coverage_hash`, les gates de couverture sémantique et l’archivage d’un
+rapport `coverage-v1` ne sont pas des contrôles actuels de cette procédure :
+ils restent la cible du chantier C (A4/S4-7), décrite dans
+[COVERAGE-MATRIX](../specs/COVERAGE-MATRIX.md).
 
 ## 4. Échecs attendus
 
