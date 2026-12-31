@@ -269,7 +269,10 @@ stateful partagé vit dans le module runtime ou dans un quirk.
 - les modules épinglent une plage (`range: "^2"`) ;
 - le profil épingle les modules, pas les capabilities ;
 - le moteur supporte la majeure courante et la précédente ;
-- un hash de contrat est inclus dans le manifeste signé.
+- chaque entrée de module/capability porte un `contract_hash` dans le
+  manifeste moteur ; ce manifeste est inclus dans le catalogue signé
+  Ed25519. Ces hashes de contrat ne sont pas un `coverage_hash` et ne
+  prouvent pas la couverture sémantique.
 
 La CI `check_capability_compat.py` doit :
 
@@ -280,7 +283,13 @@ La CI `check_capability_compat.py` doit :
 5. tester la matrice inverse ;
 6. comparer les goldens entités/commandes/`unique_id` ;
 7. vérifier la parité broker/intégration ;
-8. vérifier le hash signé.
+8. vérifier les `contract_hash` et la signature du catalogue, sans preuve de
+   couverture sémantique (cible normative).
+
+Note D1 : la liste CI ci-dessus est normative. À ce jour,
+`check_capability_compat.py` compare les champs/commandes et les ranges
+parents ; il ne vérifie ni les `contract_hash`, ni la signature du catalogue,
+ni une couverture sémantique. La CI exécute `test_check_capability_compat.py`.
 
 ## 9. Sécurité
 

@@ -53,8 +53,14 @@ copy and CI compares the two repositories.
 - The `profiles.json` response may contain schema 3 and schema 4 profiles.
 - Every schema 4 profile carries `profile.requires_engine: ">=3.0"`; a 4.1.x
   integration skips it instead of compiling it partially.
-- The 3.0 engine manifest exposes modules, capabilities, contracts and the
-  coverage hash; it is covered by the catalog Ed25519 signature.
+- The engine manifest exposes modules and capabilities; their entries
+  carry a `contract_hash`. The catalog, including the manifest, is
+  Ed25519-signed. The optional `coverage_hash` parameter is not populated by
+  the broker’s current manifest builder; additive fields received and
+  re-exported are not thereby validated. The signature proves the integrity
+  of the signed payload, not semantic coverage. Coverage calculation and verification
+  remain the target of the C workstream (A4/S4-7), detailed in the
+  [coverage matrix](COVERAGE-MATRIX.md);
 - No new endpoint is required in M1: fields are additive and optional in
   contract v1.
 - An older integration keeps receiving schema 3 profiles served by broker 2.0.

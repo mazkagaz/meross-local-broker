@@ -206,7 +206,9 @@ Décisions et contrats :
 - garde `requires_engine` et skip par l’ancien moteur ;
 - matrice ancien/nouveau broker × intégration ;
 - goldens par appareil ;
-- couverture et hash signé ;
+- signature du catalogue ; couverture sémantique et `coverage_hash` : chantier C
+  ouvert (A4/S4-7) ; aucun gate C n’est branché sur un rapport réel en CI ou
+  en preflight ;
 - parité broker/cloud ;
 - rollback M1 et M2/M3.
 
@@ -224,8 +226,9 @@ namespaces tardifs et recompilation sont hors B3. D10 est strictement
 documentaire : aucun code, schema, workflow ou pin.
 
 D6/D7 sont livrés dans le périmètre **O3 amendé** par
-[cloud #235](https://github.com/mazkagaz/meross-local-cloud/pull/235) et la
-présente PR broker de synchronisation D9 : preuve HA end-to-end jusqu’au
+[cloud #235](https://github.com/mazkagaz/meross-local-cloud/pull/235) et
+[broker #334](https://github.com/mazkagaz/meross-local-broker/pull/334),
+toutes deux mergées : preuve HA end-to-end jusqu’au
 `RuntimeContext`, aux entités HA et aux diagnostics ; contrats brut
 caller/effectif/`abilities_unknown` et `exception.applied` alignés ; moteur
 broker resynchronisé sur le merge cloud `67dfa56`. Visibilité du profil compilé
