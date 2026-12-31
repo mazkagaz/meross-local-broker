@@ -234,16 +234,20 @@ modules:
 | ---------------------------------------------------------------------- | ---------------- |
 | Abilities connues, tous les groupes composés sélectionnent un candidat | actif            |
 | Abilities connues, au moins un groupe composé sans candidat            | inactif          |
-| Abilities inconnues (`abilities=None` : lint, aperçu, fixtures)        | actif            |
+| Abilities inconnues (`abilities=None`) — compilation (lint, aperçu, fixtures et certains chemins tuning broker), pas un fallback runtime | actif |
 
 - chaque groupe composé (`CapabilityGroup`) doit sélectionner un candidat via
   la sélection existante (`_module_capabilities` / `_candidate_capability`) :
   **tous** les groupes, pas au moins un ; les compositions nues (candidat hors
   groupe) sont traitées comme des groupes implicites ;
-- le mécanisme reste piloté par les abilities : les candidats sont déjà
-  filtrés par `requires_abilities` (groupe `electricity` :
-  `Appliance.Control.Electricity` / `ElectricityX`) ; le module optionnel est
-  donc actif uniquement si l’ability est déclarée par l’appareil ;
+- le mécanisme reste piloté par le fait set effectif : lorsque les abilities
+  sont connues, les candidats sont filtrés par `requires_abilities` sur le
+  **fait set effectif après exceptions signées** (groupe `electricity` :
+  `Appliance.Control.Electricity` / `ElectricityX`), ainsi que par les
+  sélections explicites via `observed_caps` / `exceptions.activate` prévues
+  par le compilateur ; le module optionnel est actif selon le résultat de
+  cette sélection, pas selon une condition universelle de présence des
+  abilities initiales ;
 - `enabled: false` sur le seul candidat d’un groupe rend le groupe sans
   sélection, donc le module inactif ; ce comportement est documenté ;
 - **les erreurs de configuration restent bloquantes même si le module serait
@@ -251,20 +255,23 @@ modules:
   options invalides, quirk malformé ; le skip porte sur l’activation, jamais
   sur la validation du profil.
 
-Justification du cas « abilities inconnues » : cohérence avec la règle
-existante des capabilities (sélection optimiste quand les abilities sont
-inconnues) ; le lint doit valider le contrat complet du module (identités,
-options, quirks), sinon un profil générique ne serait quasiment jamais linté ;
-en runtime les abilities sont toujours connues, donc le comportement réel
-reste correct. Écart assumé avec la philosophie schéma 3 (docstring de
-`compile_profile` : les déclarations optionnelles sont omises quand
-l’appelant ne fournit pas de faits).
+Justification du cas « abilities inconnues » : cohérence avec la sélection
+optimiste des capabilities pour que le lint valide le contrat complet du module.
+Ce choix est une **sémantique de compilation**, pas une autorisation de fallback
+runtime. Le describe cloud est propriétaire du fait runtime de référence ; la
+persistance broker de `System.Ability` est une observation distincte avec ses
+consommateurs matching actuels. Lint/aperçu/fixtures et plusieurs chemins tuning
+broker peuvent toutefois appeler le compilateur sans abilities, donc avec `None`.
+Ces appels ne prouvent pas que les abilities de l’appareil sont connues et ne
+suppriment pas les consommateurs matching existants.
 
-Note d’implémentation : « abilities inconnues » signifie que le compilateur
-reçoit `None`. `ProfileCompiler.compile` transforme aujourd’hui `None` en
-ensemble vide (abilities connues et vides, donc module inactif) ; il doit
-passer `None` au travers et sa clé de cache doit distinguer « inconnues » de
-« vides ».
+Note d’implémentation actuelle : `ProfileCompiler.compile` conserve `None` et
+utilise une clé de cache distincte de celle de `[]`. `abilities_unknown` vaut
+`abilities is None`. Dans le compilateur legacy, l’ensemble de faits est vide et
+les requirements filtrent les déclarations, tout en renseignant le flag unknown ;
+en schéma 4, unknown contourne le filtrage des capabilities. Cette divergence
+v3/v4 doit être couverte par les tests de parité concernés ; elle ne crée pas un
+état `abilities_partial` et ne devient pas un `allow_unknown_abilities` implicite.
 
 Abilities non consommées (statu quo, décision PROF-2 du 2026-12-20) : les
 abilities annoncées par l’appareil et non consommées par le profil sont
@@ -308,6 +315,12 @@ reste optionnelle au niveau entité (champ absent de la capability sélectionné
   modules et peut **activer** un module optionnel : c’est l’outil des quirks
   modèle ; en mode abilities inconnues, l’ajout est sans effet observable (le
   module est déjà actif).
+
+Limite B3/D6 : la chaîne describe empty/failed → matching → compilation
+(exceptions `add`/`ignore`, appliquées avant la sélection des modules) →
+activation n’est pas couverte end-to-end. Avant d’utiliser les exceptions comme
+substitut à `allow_unknown_abilities`, une décision explicite et un test de
+cette chaîne sont requis ; le présent paragraphe ne valide pas ce chemin runtime.
 
 ### Garde de compatibilité
 

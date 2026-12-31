@@ -28,6 +28,11 @@ une activation production sans validation explicite.
    - le type, le sous-type, le firmware ;
    - les abilities ;
    - le digest et les namespaces observés ;
+
+Ces éléments sont des observations de parité ; ils ne reconstituent pas les
+abilities et ne choisissent aucun fallback. `payload.all.digest` conserve ses
+usages distincts pour les hubs, sous-appareils et canaux.
+
 3. compiler le profil **schéma 3** avec ce fait set ;
 4. compiler le profil **schéma 4** avec le **même** fait set ;
 5. normaliser les deux résultats ;
@@ -56,22 +61,25 @@ fonctionnelle, mais conservée dans le rapport.
 
 - abilities complètes ;
 - abilities vides ;
-- abilities partielles ;
 - absence d’une ability optionnelle (par exemple Electricity) ;
 - variantes de firmware connues ;
 - ancienne intégration qui saute le profil schéma 4 ;
 - intégration cible qui charge le profil schéma 4 ;
 - rollback vers le profil schéma 3 ;
 - runtime et sous-appareils lorsqu’ils existent ;
-- cas dégradés : offline, abilities partielles, namespace absent, payload
-  incomplet et reconnexion.
+- cas dégradés : offline, namespace absent, payload incomplet et reconnexion.
+
+Les cas `abilities_partial` sont différés (D3) tant qu’un référentiel de
+complétude et un consommateur ne sont pas actés. Une fixture peut documenter un
+sous-ensemble d’abilities pour vérifier la parité, sans le nommer
+`abilities_partial` ni en déduire un fallback digest.
 
 ## 5. Fixtures
 
 ```text
 tests/fixtures/migrations/<profil>/
-├── frames.jsonl          # System.All, System.Ability, digest/PUSH
-├── ability.json          # fait set attendu après découverte
+├── frames.jsonl          # System.All, System.Ability, digest/PUSH : observations brutes
+├── ability.json          # fait set attendu après découverte, jamais déduit du digest
 ├── v3_profile.yaml       # profil schéma 3 de référence
 ├── v4_profile.yaml       # profil schéma 4 candidat
 ├── expected_entities.json
