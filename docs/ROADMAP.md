@@ -210,6 +210,26 @@ Décisions et contrats :
 - parité broker/cloud ;
 - rollback M1 et M2/M3.
 
+### B3 / D10 — décisions documentaires (2026-12-31)
+
+Les arbitrages D1–D10 retiennent la décision C : exceptions signées dans le
+profil + diagnostics. Le describe cloud est propriétaire du fait abilities
+runtime de référence ; la persistance broker de `System.Ability` est une
+observation distincte avec ses consommateurs matching actuels. `abilities_partial`
+est différé sans prédicat mesurable et consommateur ; aucun fallback
+`payload.all.digest`/`control` ne sert au matching ou à l’activation ;
+`allow_unknown_abilities` est différé. Les usages actuels du digest pour l’état
+initial, les hubs, les sous-appareils et les canaux sont inchangés. Repairs,
+namespaces tardifs et recompilation sont hors B3. D10 est strictement
+documentaire : aucun code, schema, workflow ou pin.
+
+Suivis séparés, non résolus par D10 : contradiction `ACT-03-R2`,
+`match.abilities.none`, commentaire cloud de `diagnostics.py` (PR code/docs D7),
+garde empty/failed + exceptions et test describe empty/failed → matching →
+compilation (exceptions `add`/`ignore`) → activation (D6), guidance historique
+`MIGRATION-5.0` EN/FR avec renvoi dans `CONFIG-REPAIRS.md`, cas mss210 sans
+priorité et option B d’observabilité uniquement sur besoin mesuré.
+
 ## Profile review — profils livrés et schéma générique
 
 Objectif : stabiliser le catalogue actuel, définir un schéma de famille v4 avec

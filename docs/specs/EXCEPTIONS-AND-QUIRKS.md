@@ -131,36 +131,79 @@ exceptions:
   `entities` invalides = erreur (`ACT-03-R3`) ;
 - l'activation ou le no-op conserve sa provenance (`ACT-04`).
 
-## 3. Abilities : états et timing
+## 3. Abilities : contrats cloud et broker, limites B3
 
-| État                | Sens                      | Matching                               |
-| ------------------- | ------------------------- | -------------------------------------- |
-| `abilities_ok`      | ability non vide          | normal                                 |
-| `abilities_empty`   | describe OK, ability vide | digest, puis `allow_unknown_abilities` |
-| `abilities_failed`  | describe échoué           | retry, pas de match par défaut         |
-| `abilities_partial` | ability incomplète        | digest + warning                       |
+### 3.1 Contrat cloud `describe`
 
-Séquence :
+Pour un descripteur retourné, le rapport initial et le matching ne sont
+conservés que si la construction du descripteur ou du rapport et le tri des
+abilities réussissent ; sinon le descripteur est exclu et le rapport devient
+`abilities_failed`. En post-appel, `describe_error` peut provenir de ces échecs ;
+seule l’erreur de tri prévue par le code conserve `ability_missing` ou
+`ability_invalid`.
 
-1. describe avec timeout **15 s par défaut** ;
-2. 3 tentatives (1 s, 3 s, 9 s, jitter) ;
-3. escalade à **30 s maximum** pour l’appareil concerné ;
-4. describes en parallèle borné (4 proposés) ;
-5. lecture de `System.Ability` ;
-6. fallback sur les clés du digest ;
-7. namespaces observés pour la couverture seulement ;
-8. matching après résolution ou statut explicite.
+| État / catégorie | Sens | Traitement actuel |
+| ---------------- | ---- | ----------------- |
+| `abilities_ok` | mapping `ability` non vide | `source: ability`, `error_category: null`, matching actuel si la construction et le tri réussissent |
+| `abilities_empty` | mapping présent et vide | `source: ability`, `error_category: null`, liste vide pour le matching actuel si la construction et le tri réussissent, sans fallback |
+| `abilities_failed` / `ability_missing` | racine `ability` absente | descripteur retourné ; traitement actuel conservé si sa construction et le tri réussissent, sinon exclusion |
+| `abilities_failed` / `ability_invalid` | valeur non mapping ou malformée | même distinction : un descripteur itérable peut conserver le traitement actuel ; un échec de construction ou de tri l’exclut |
+| `abilities_failed` / `timeout` | `TimeoutError` de l’appel, direct ou dans la cause | pas de descripteur ; retry B2 selon la politique livrée |
+| `abilities_failed` / `describe_error` (appel) | exception de l’appel non timeout | pas de descripteur ; pas de retry B2 |
+| `abilities_failed` / `describe_error` (post-appel) | échec de construction du descripteur ou du rapport, y compris tri ou latence | descripteur exclu ; pas de retry ; la catégorie finale suit le code, avec conservation de `ability_missing`/`ability_invalid` uniquement pour l’échec de tri prévu |
+| `abilities_partial` | **différé** | aucun état produit ; prédicat et consommateur à définir dans une spec séparée |
 
-`allow_unknown_abilities: true` est opt-in, défaut `false`. Un namespace tardif
-met à jour la couverture, pas l’activation. Une recompilation runtime est
-opt-in, débouncée, et n’ajoute jamais d’entité sans identité déclarée.
+Séquence cloud livrée en B2 :
+
+1. appel initial avec timeout **15 s**, puis timeouts **30 s** pour les retries ;
+2. **4 appels maximum**, attentes **1/3/9 s** avec jitter **±20 %** ;
+3. retry uniquement sur `TimeoutError`, direct ou dans la chaîne explicite
+   `__cause__` avec garde de cycle ; pas de retry sur les autres erreurs ;
+4. **4 workers maximum**, déduplication par première occurrence d’UUID,
+   tentatives séquentielles par UUID et appareils hors ligne inclus ;
+5. `async_identify()` enchaîne System.All puis System.Ability, avec un timeout
+   couvrant l’appel complet ;
+6. budget describe `ceil(N_uniques / 4) × 120,6 s` et enveloppes pré/post-describe
+   indépendantes de **20 s** ;
+7. matching de l’appareil principal sur les abilities du descripteur, **sans
+   fallback digest ou `control`**. Le matching cloud des sous-appareils est un
+   chemin distinct, construit sans abilities, et n’est pas modifié par D10.
+
+### 3.2 Chemin broker persistance et matching
+
+Le broker demande `System.Ability` avec un refresh de 24 h et un cooldown de
+300 s, refuse la demande hors ligne et ne persiste qu’un dictionnaire non vide ;
+une ability vide est ignorée avec un warning. À la lecture, absent, JSON
+invalide, payload non dictionnaire et dictionnaire vide produisent le même
+`frozenset()` vide, sans statut known/unknown/empty/failed/partial.
+
+Cette persistance alimente aussi le matching broker : elle est distincte du
+rapport cloud `describe`, pas limitée à l’admin/tuning. Toute restriction de ces
+consommateurs serait un changement produit/code séparé.
+
+`payload.all.digest` conserve ses usages distincts pour les hubs, sous-appareils
+et canaux. Aucun digest ou `control` ne reconstitue les abilities pour le
+matching ou l’activation.
+
+### 3.3 Limites B3
+
+`abilities_partial` est différé : partiel transport et partiel de contenu sont
+distincts, et toute observabilité bornée du split All/Ability fera l’objet d’une
+spec additive et versionnée séparée, sans matching. `allow_unknown_abilities`
+est différé faute de consommateur et de preuve. Namespaces tardifs,
+recompilation runtime et repairs sont hors B3 (D8).
 
 ## 4. Observabilité
 
-Le diagnostic HA contient :
+L’exemple ci-dessous illustre des concepts, pas le schéma d’export actuel. Le
+sous-objet cloud `describe` et ses cinq champs sont définis dans
+`SECURITY-DIAGNOSTICS.md` cloud ; ce bloc ne redéfinit pas le schéma des champs
+`profile` exportés par `diagnostics.py`. L’absence de `profile.digest` dans cet
+exemple est volontaire : une empreinte de contenu de profil, un chemin
+`state.digest` et le document `System.All.digest` sont trois objets distincts ;
+aucun ne prouve la complétude des abilities. La couverture reste le chantier C.
 
 ```yaml
-profile: { id, version, digest, source }
 abilities:
   raw: [...]
   effective: [...]
@@ -197,12 +240,14 @@ Pas de log par polling. Le détail du fait set est en `DEBUG`.
 
 ## 5. Repairs et notifications
 
-Pas de notification pour une exception normale. Une notification/repair est
-créée pour :
+Pas de notification pour une exception normale. Les repairs abilities suivants
+sont des propositions hors B3, **non livrées** :
 
 - `abilities_failed` ou `abilities_empty` persistant : « capacités non lues »,
-  avec **Réessayer** et **Ouvrir un rapport** ;
-- un appareil matché via `allow_unknown_abilities` : « support partiel » ;
+  avec **Réessayer** et **Ouvrir un rapport** — cycle de vie et tests à spécifier
+  dans un chantier produit séparé (D8) ;
+- un appareil matché via `allow_unknown_abilities` : « support partiel » — champ
+  différé (D5), donc aucun repair actif sur ce chemin ;
 - une exception inutilisée : réservé au rapport de maintenance, pas au repair
   utilisateur.
 
