@@ -561,6 +561,16 @@ def test_compiled_profile_effective_abilities_fallback():
     assert raw_only.effective_abilities == raw_only.abilities
     assert raw_only.abilities_unknown is False
 
+    # Manual constructions keep their input types and may set the flag
+    # independently; __post_init__ does not infer device facts.
+    manual = CompiledProfile(
+        profile_id="test", version="1", schema_version=4,
+        abilities=["A"], abilities_unknown=True)
+    assert isinstance(manual.abilities, list)
+    assert isinstance(manual.effective_abilities, list)
+    assert manual.effective_abilities == ["A"]
+    assert manual.abilities_unknown is True
+
     # An explicit empty effective set stays empty (no fallback): exceptions
     # may legitimately discard every ability.
     emptied = CompiledProfile(
@@ -569,6 +579,99 @@ def test_compiled_profile_effective_abilities_fallback():
         abilities_unknown=True)
     assert emptied.effective_abilities == ()
     assert emptied.abilities_unknown is True
+
+
+def test_legacy_none_and_empty_filter_alike_but_flag_differs():
+    namespace = "Appliance.Control.ToggleX"
+    requires = {"abilities": [namespace]}
+    data = {
+        "schema_version": 2,
+        "profile": {"id": "test.legacy-abilities", "version": "1"},
+        "match": {"type": ["mss310"]},
+        "payloads": {
+            namespace: {
+                "methods": ["GETACK", "PUSH"],
+                "fields": {
+                    "channel": {"type": "integer"},
+                    "onoff": {"type": "integer"},
+                },
+                "requires": requires,
+            },
+        },
+        "entities": [{
+            "key": "optional",
+            "platform": "switch",
+            "channel": 0,
+            "state": {
+                "namespace": namespace,
+                "channel": "$channel",
+                "fields": {"onoff": "onoff"},
+            },
+            "commands": {
+                "turn_on": {
+                    "namespace": namespace,
+                    "payload": {"channel": "$channel", "onoff": 1},
+                },
+            },
+            "requires": requires,
+        }],
+    }
+
+    def meta():
+        return ProfileMeta(
+            id="test.legacy-abilities", version="1", source="test",
+            digest=None, requires_engine=None, data=data)
+
+    without = compile_profile(meta())
+    empty = compile_profile(meta(), [])
+    known = compile_profile(meta(), [namespace])
+
+    assert without.entities == empty.entities == {}
+    assert without.namespaces == empty.namespaces == {}
+    assert without.errors == empty.errors == []
+    assert without.abilities == empty.abilities == ()
+    assert without.effective_abilities == empty.effective_abilities == ()
+    assert without.abilities_unknown is True
+    assert empty.abilities_unknown is False
+    assert known.abilities_unknown is False
+    assert set(known.entities) == {"optional"}
+    assert set(known.namespaces) == {namespace}
+
+
+def test_module_runtime_context_uses_effective_abilities_and_preserves_flag():
+    from profile_engine.models import CompiledProfile
+    from profile_engine.modules import ModuleDefinition
+
+    seen = {}
+
+    def runtime_fn(context, options):
+        seen["context"] = context
+        return object()
+
+    module = ModuleDefinition(
+        name="test.module",
+        version="1",
+        min_engine=">=2.8.0",
+        runtime_fn=runtime_fn,
+    )
+    compiled = CompiledProfile(
+        profile_id="test.module", version="1", schema_version=2,
+        abilities=("Appliance.Control.ToggleX",),
+        effective_abilities=(
+            "Appliance.Control.ToggleX", "Appliance.Control.ElectricityX"),
+        abilities_unknown=True,
+        module_behaviors=((module, {}),),
+    )
+
+    runtime = DeviceRuntime("u1", compiled)
+
+    assert runtime.errors == []
+    context = seen["context"]
+    assert context.abilities == compiled.effective_abilities
+    assert context.abilities != compiled.abilities
+    assert context.compiled is compiled
+    assert context.compiled.abilities == ("Appliance.Control.ToggleX",)
+    assert context.compiled.abilities_unknown is True
 
 
 def test_no_test_masks_uid_in_parity_normalisation():

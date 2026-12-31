@@ -267,11 +267,16 @@ suppriment pas les consommateurs matching existants.
 
 Note d’implémentation actuelle : `ProfileCompiler.compile` conserve `None` et
 utilise une clé de cache distincte de celle de `[]`. `abilities_unknown` vaut
-`abilities is None`. Dans le compilateur legacy, l’ensemble de faits est vide et
-les requirements filtrent les déclarations, tout en renseignant le flag unknown ;
-en schéma 4, unknown contourne le filtrage des capabilities. Cette divergence
-v3/v4 doit être couverte par les tests de parité concernés ; elle ne crée pas un
-état `abilities_partial` et ne devient pas un `allow_unknown_abilities` implicite.
+`abilities is None`. Dans le compilateur legacy, `None` et `[]` filtrent avec un
+ensemble de faits vide, mais seul `None` renseigne le flag unknown ; les
+`requires` legacy restent appliqués. En schéma 4, `None` court-circuite seulement
+les filtres d’admission basés sur `observed_caps` et/ou `requires_abilities`
+dans `_candidate_capability`, `_module_capabilities` et `_select_capability` ;
+les `requires` legacy sur l’effectif restent appliqués. `unknown` ne modifie pas
+les autres contrôles existants, sans prétendre que chaque chemin les implémente
+tous. Cette divergence v3/v4 doit être couverte par les tests de parité
+concernés ; elle ne crée pas un état `abilities_partial` et ne devient pas un
+`allow_unknown_abilities` implicite.
 
 Abilities non consommées (statu quo, décision PROF-2 du 2026-12-20) : les
 abilities annoncées par l’appareil et non consommées par le profil sont
@@ -313,14 +318,26 @@ reste optionnelle au niveau entité (champ absent de la capability sélectionné
   module ;
 - `exceptions.abilities.add` (preuve requise) s’applique avant la boucle des
   modules et peut **activer** un module optionnel : c’est l’outil des quirks
-  modèle ; en mode abilities inconnues, l’ajout est sans effet observable (le
-  module est déjà actif).
+  modèle. Même lorsque le module est déjà actif en mode abilities inconnues,
+  l’ajout modifie `effective_abilities` et le record d’exception, tandis que le
+  brut caller reste figé avant exceptions.
 
-Limite B3/D6 : la chaîne describe empty/failed → matching → compilation
-(exceptions `add`/`ignore`, appliquées avant la sélection des modules) →
-activation n’est pas couverte end-to-end. Avant d’utiliser les exceptions comme
-substitut à `allow_unknown_abilities`, une décision explicite et un test de
-cette chaîne sont requis ; le présent paragraphe ne valide pas ce chemin runtime.
+`exception.applied` commence comme résultat du filtrage firmware. Pour les
+enregistrements `activate` de module traités par `_apply_module_activations()`,
+les activations de capabilities sont ignorées et une validation ultérieure du
+module ou des entités peut passer `applied` à `False`. Cette valeur ne prouve ni
+support matériel ni activation effective.
+
+Preuve D6 cloud livrée par
+[#235](https://github.com/mazkagaz/meross-local-cloud/pull/235) dans le
+périmètre **O3 amendé** : la chaîne `async_start` → describe → matching →
+compilation → `RuntimeContext`/ready → `async_add_entities` → diagnostics est
+couverte end-to-end. Empty/missing/invalid matched conservent brut, effectif et
+`abilities_unknown` visibles ; timeout/describe_error ne crée ni runtime, ni
+entité HA, ni `profile`. Cette preuve de visibilité ne change pas le matching
+broker et n’exporte pas le brut d’un descripteur non matché, toujours différé
+pour un cadrage sécurité/spécification séparé. Les exceptions ne deviennent pas
+un substitut à `allow_unknown_abilities`, qui reste différé.
 
 ### Garde de compatibilité
 

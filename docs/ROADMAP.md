@@ -210,7 +210,7 @@ Décisions et contrats :
 - parité broker/cloud ;
 - rollback M1 et M2/M3.
 
-### B3 / D10 — décisions documentaires (2026-12-31)
+### B3 / D6–D10 — décisions et livraisons (2026-12-31)
 
 Les arbitrages D1–D10 retiennent la décision C : exceptions signées dans le
 profil + diagnostics. Le describe cloud est propriétaire du fait abilities
@@ -223,12 +223,24 @@ initial, les hubs, les sous-appareils et les canaux sont inchangés. Repairs,
 namespaces tardifs et recompilation sont hors B3. D10 est strictement
 documentaire : aucun code, schema, workflow ou pin.
 
-Suivis séparés, non résolus par D10 : contradiction `ACT-03-R2`,
-`match.abilities.none`, commentaire cloud de `diagnostics.py` (PR code/docs D7),
-garde empty/failed + exceptions et test describe empty/failed → matching →
-compilation (exceptions `add`/`ignore`) → activation (D6), guidance historique
-`MIGRATION-5.0` EN/FR avec renvoi dans `CONFIG-REPAIRS.md`, cas mss210 sans
-priorité et option B d’observabilité uniquement sur besoin mesuré.
+D6/D7 sont livrés dans le périmètre **O3 amendé** par
+[cloud #235](https://github.com/mazkagaz/meross-local-cloud/pull/235) et la
+présente PR broker de synchronisation D9 : preuve HA end-to-end jusqu’au
+`RuntimeContext`, aux entités HA et aux diagnostics ; contrats brut
+caller/effectif/`abilities_unknown` et `exception.applied` alignés ; moteur
+broker resynchronisé sur le merge cloud `67dfa56`. Visibilité du profil compilé
+et de `describe`, sans interdiction d’activation par exception signée, sans
+changement du matching broker et sans export du brut d’un descripteur non
+matché.
+
+Suivis séparés restant ouverts : contradiction `ACT-03-R2`,
+`match.abilities.none`, export du brut d’un descripteur non matché en attente
+d’un cadrage sécurité/spécification cloud, chantier C couverture/hash
+(A4/S4-7), `abilities_partial`, `allow_unknown_abilities` et fallback digest,
+guidance historique `MIGRATION-5.0` EN/FR avec renvoi dans
+`CONFIG-REPAIRS.md`, cas mss210 sans priorité, specs d’observabilité bornée,
+variantes sur capture/preuve et option B d’observabilité uniquement sur besoin
+mesuré.
 
 ## Profile review — profils livrés et schéma générique
 
