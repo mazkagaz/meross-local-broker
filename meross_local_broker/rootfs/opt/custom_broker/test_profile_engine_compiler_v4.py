@@ -1,4 +1,5 @@
 """Tests for the schema 4 pilot compiler in the shared engine."""
+import pytest
 from profile_engine import ProfileMeta, compile_profile
 from profile_engine.entity_modules import CapabilityCandidate
 
@@ -625,6 +626,35 @@ def test_exception_activates_declared_module_subset():
         entity_modules=EntityModuleRegistry([module]))
     assert compiled.errors == []
     assert compiled.exceptions[0]["used_by"] == ["test.activate"]
+
+
+@pytest.mark.parametrize(
+    "activate", ["meross.cap.missing", "test.cap.registered"])
+def test_capability_activation_records_are_skipped(activate):
+    """Capability activate records keep their firmware result, used_by absent."""
+    from profile_engine.capabilities import (
+        CapabilityDefinition, CapabilityRegistry)
+    from profile_engine.compiler_v4 import _apply_module_activations
+    from profile_engine.entity_modules import EntityModuleRegistry
+    from profile_engine.models import CompiledProfile
+
+    compiled = CompiledProfile(
+        profile_id="test", version="1", schema_version=4,
+        exceptions=({
+            "kind": "ability", "target": "Appliance.Test", "action": "add",
+            "activate": activate, "entities": ["ghost"], "applied": True,
+            "reason": "firmware match",
+        },))
+    capabilities = CapabilityRegistry([
+        CapabilityDefinition(name="test.cap.registered", version="1")])
+
+    _apply_module_activations(
+        {}, EntityModuleRegistry(), compiled, capabilities)
+
+    assert compiled.errors == []
+    assert compiled.exceptions[0]["applied"] is True
+    assert compiled.exceptions[0]["reason"] == "firmware match"
+    assert "used_by" not in compiled.exceptions[0]
 
 
 def test_exception_activation_rejects_undeclared_module():
