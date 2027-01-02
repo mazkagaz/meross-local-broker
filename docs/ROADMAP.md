@@ -1,6 +1,6 @@
 # Meross Local Broker — Roadmap
 
-**Last verified:** 2026-12-29
+**Last verified:** 2027-01-02
 **Current version:** 2.5.0
 
 ## Artefacts 2.2.2
@@ -236,6 +236,19 @@ et de `describe`, sans interdiction d’activation par exception signée, sans
 changement du matching broker et sans export du brut d’un descripteur non
 matché.
 
+### D2-A — contrat des exceptions, moteur 3.5.0 (2027-01-02)
+
+D2-A livre le moteur **3.5.0** après [cloud #241](https://github.com/mazkagaz/meross-local-cloud/pull/241), mergée sur `da60459`, puis resynchronisation et pin broker :
+
+- `observed_caps` est limité aux `namespaces.observe` valides et matchés, avec `activate` textuel hors namespace ignoré ; les records `abilities.add` / `ignore`, même avec `activate`, n’en sont plus une source ;
+- l’admission commune applique les vetos namespace et ability avec erreurs stables pour toute candidate effectivement évaluée, y compris non gagnante ou dans un module optionnel déjà/devient inactif. Le prédicat direct/groupé est aligné, sans changer les early returns, le matching ou `_apply_module_activations()` ;
+- la grammaire `exceptions.*.firmware` est ASCII, fail-closed et stable : spec invalide → erreur et `applied: false` ; spec valide avec firmware device absent/malformed → simple non-correspondance. `requires_engine` et `min_engine` sont inchangés ;
+- les miroirs de tests broker, les frontières de version 3.5.0/3.6.0, l’assertion littérale du manifeste et les preuves Docker publics sont alignés. Aucun profil YAML de production ni schéma JSON n’est migré.
+
+**Suivis D2/D4 ouverts :** records V2 D2-B et alignement `ACT-03-R2`, durcissement JSON/redaction D4, rejet technique obligatoire des `subdevices[].exceptions`, arbitrage produit `unknown` × `abilities.ignore`, options/priorités des compositions directes et agrégation des erreurs/early returns. Aucun nouvel usage production de `activate:` n’est autorisé par D2-A.
+
+### Suivis B3 et produit restant ouverts
+
 Suivis séparés restant ouverts : contradiction `ACT-03-R2`,
 `match.abilities.none`, export du brut d’un descripteur non matché en attente
 d’un cadrage sécurité/spécification cloud, chantier C couverture/hash
@@ -244,6 +257,13 @@ guidance historique `MIGRATION-5.0` EN/FR avec renvoi dans
 `CONFIG-REPAIRS.md`, cas mss210 sans priorité, specs d’observabilité bornée,
 variantes sur capture/preuve et option B d’observabilité uniquement sur besoin
 mesuré.
+
+**Report des documents de version D2-A — 2027-01-02.** Les README, SUPPORT,
+`docs/versions.yaml`, CHANGELOG et tables de traduction concernés sont
+classifiés `main` ou release publiée avant toute réécriture. Leur alignement
+est reporté à la première PR de préparation de release suivant le merge broker
+D2-A, et avant tout tag associé. Aucun générateur CI ne détecte cette
+obsolescence ; aucune version applicative n’est déduite du seul bump moteur.
 
 ## Profile review — profils livrés et schéma générique
 

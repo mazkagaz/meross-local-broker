@@ -561,6 +561,9 @@ def test_schema4_payload_exposes_documented_overlap():
 def test_engine_manifest_version_matches_engine_version():
     manifest = json.loads(
         (HERE / "engine_manifest.json").read_text(encoding="utf-8"))
+    assert profile_engine.ENGINE_VERSION == "3.5.0"
+    assert manifest["engine"] == "3.5.0"
+    assert manifest["version"] == "3.5.0"
     assert manifest["engine"] == profile_engine.ENGINE_VERSION
     assert manifest["version"] == profile_engine.ENGINE_VERSION
 

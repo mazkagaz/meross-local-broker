@@ -38,6 +38,15 @@ refusent un profil schéma 4 sans cette garde.
 | 6   | 5.1         | 2.1    | 3.1    | schéma 4 pilote               | pilote M2                   |
 | 7   | 5.0         | 2.0    | 3.0    | catalogue schéma 4            | interdit                    |
 | 8   | 5.4         | 2.4    | 3.4    | schéma 4 + modules optionnels | modules optionnels          |
+| 9   | non arbitrée | non arbitrée | 3.5 | schéma 4 + exceptions D2-A | aucune release déduite du bump moteur |
+
+**Ligne moteur 3.5 — D2-A du 2027-01-02.** Le moteur courant de `main` est
+**3.5.0** après le merge cloud #241 puis la resynchronisation broker. La ligne
+ci-dessus ne désigne ni une intégration ni un broker publié : leurs versions
+restent à arbitrer en préparation de release. Les documents de version sont
+classifiés `main` / release publiée avant réécriture, au plus tard dans la
+première PR de préparation de release suivant le merge broker D2-A et avant
+tout tag associé.
 
 ## 4. Conditions de non-casse
 
@@ -59,6 +68,18 @@ refusent un profil schéma 4 sans cette garde.
     activation production.
 12. Tout profil déclarant `optional` porte `requires_engine >=3.4.0` ; les
     moteurs antérieurs rejettent le profil.
+13. Le moteur 3.5.0 conserve la grammaire de `requires_engine` / `min_engine`,
+    la garde `optional >=3.4.0` et les profils YAML existants ; D2-A ne migre
+    aucun profil de production.
+14. D2-A change l’admission des exceptions et rend fail-closed une spec
+    `exceptions.*.firmware` invalide : c’est une erreur de compilation
+    intentionnelle. Une spec valide avec firmware device absent/malformed
+    reste une non-correspondance sans erreur. Matching, early returns et
+    `_apply_module_activations()` sont inchangés.
+15. La synchronisation suit cloud d’abord, merge, puis pin broker et parité des
+    fichiers partagés. Aucun numéro d’intégration/broker, tag ou changelog
+    n’est déduit du seul bump moteur ; les documents O4 sont traités en
+    préparation de release.
 
 ## 5. Ordre de release
 
@@ -89,6 +110,8 @@ Pins :
 | ------------------------------------- | ------------------------------------------------------ |
 | `test_schema4_requires_engine_guard`  | profil schéma 4 sans `requires_engine` → refus         |
 | `test_optional_module_schema4`        | module optionnel actif/inactif, garde `>=3.4.0`        |
+| `test_firmware_invalid_constraint_is_stable_and_fail_closed` | spec firmware invalide → erreur stable, `applied: false` |
+| `test_observe_and_ignore_admission`   | observe/ignore et `abilities=None` dans le chemin public Docker |
 | `test_old_engine_skips_schema4`       | moteur 2.8 + profil `>=3.0` → skip                     |
 | `test_catalog_schema_stays_2`         | catalogue M1–M3 en schéma 2                            |
 | `test_broker2_keeps_schema3_profiles` | broker 2.0 sert les profils schéma 3                   |

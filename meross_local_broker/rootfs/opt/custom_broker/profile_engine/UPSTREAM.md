@@ -1,7 +1,7 @@
 # Shared profile engine — provenance
 
 Source: `mazkagaz/meross-local-cloud`, `custom_components/meross_local_cloud/profiles/`.
-Pinned commit: `67dfa5659ae9be33de8056b17f631cbb7e32d8ed`.
+Pinned commit: `da60459e8db3c3317007e2a3ba10456dcf889735`.
 
 These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not edit them here; update the integration, then re-run the sync tool.
 
@@ -9,8 +9,8 @@ These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not e
 | --- | --- |
 | `builtin.py` | `afb9dbe410e678a80ba52499c60b2aa3e54e5e05bc8e73d016ee44d43fdfe4a1` |
 | `capabilities.py` | `c2109fa7cc9924a86a2702273d78f7af16250e575ee316cefe67a71efdd41566` |
-| `compiler.py` | `b5b92b3315d8068b15a246a796e5e10aa8af362f8b461f8df4b140eceaefbb18` |
-| `compiler_v4.py` | `a796de4e8c06b5dbbeabf6cf9f0dbacb21b34b4135c3ce20578d83df702381a6` |
+| `compiler.py` | `102325b82fcfaf4531e532868a5c13e6fd67aa1e400a830e571f70d623a6d195` |
+| `compiler_v4.py` | `cfd4120373b43a6a2456d29cfd0778c3a37bd9e409d7445daf6ba40dfac71a05` |
 | `entity_plan.py` | `b10765b5a9138f12455a72069368873187df0a583c212ef9f473649d4b94618c` |
 | `entity_modules.py` | `e9938310fda2b68498e153da07a0a897f2d0cfb8f6f1483ed8f8ed1ca97261e8` |
 | `energy_caps.py` | `659844df943cad9b22a26c1ee4a060c50531f265566c6a5bb5b9c1b43679a2a4` |
@@ -26,7 +26,7 @@ These files are copied byte-for-byte by `tools/sync_profile_engine.py`. Do not e
 | `thermostat_entity.py` | `d76fc5b4d62d0a4189cdfc2583f571c0d7a438c2bbfc8471f5675583a0057fe6` |
 | `garage_entity.py` | `fa7c5c8114cef3f9b763792b4e3d58c9af756a7db15483d5ec6a027a7e0f295d` |
 | `hub_entity.py` | `6bdc43ecd87d451947043af0a6d1110cae101a2c152179956c8300fb6d7cf79a` |
-| `constants.py` | `a13ae5e4c311d839511e0e026ef47da25378386169acdcb583c77d041df3997c` |
+| `constants.py` | `707cf37e41a74c9f3ee41c73de616ecbb5aeca7f5f9e315305c587401b3f7a37` |
 | `cover.py` | `d3e24972f5924f1841a05082c5773d390fbeeee1deb20cec78102d48ed11263c` |
 | `energy.py` | `63d56b7a6f9861f8ebc279446f52e8d0017741d455ce24781bbd8be3ac7e8908` |
 | `garage.py` | `be09ddba681d4d9b29047fb47f11c9f896842e2f541547b0b1c945f7412780eb` |

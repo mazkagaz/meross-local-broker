@@ -1,7 +1,8 @@
 # Spécification — schéma de profil 4
 
 - **Statut** : normatif à partir du moteur 3.0 ; modules optionnels spécifiés
-  le 2026-12-19, implémentation moteur 3.4.0.
+  le 2026-12-19, implémentation moteur 3.4.0 ; admission des exceptions et
+  grammaire firmware précisées en moteur **3.5.0** (D2-A, 2027-01-02).
 - **Remplace** : le schéma 3 pour les nouveaux profils. Le schéma 3 reste
   compilable en mode legacy jusqu’à M4.
 - **Schéma JSON** : [`docs/schemas/profile-v4.schema.json`](../schemas/profile-v4.schema.json).
@@ -243,17 +244,27 @@ modules:
 - le mécanisme reste piloté par le fait set effectif : lorsque les abilities
   sont connues, les candidats sont filtrés par `requires_abilities` sur le
   **fait set effectif après exceptions signées** (groupe `electricity` :
-  `Appliance.Control.Electricity` / `ElectricityX`), ainsi que par les
-  sélections explicites via `observed_caps` / `exceptions.activate` prévues
-  par le compilateur ; le module optionnel est actif selon le résultat de
-  cette sélection, pas selon une condition universelle de présence des
-  abilities initiales ;
+  `Appliance.Control.Electricity` / `ElectricityX`), par les vetos
+  `ignored_namespaces` / `ignored_abilities` et par `observed_caps`. Depuis
+  D2-A, `observed_caps` est alimenté uniquement par un `namespaces.observe`
+  valide et matché, portant un `activate` textuel hors namespace ignoré ;
+  les records `abilities.add` / `ignore`, même avec `activate`, n’en sont plus
+  une source. Le module optionnel est actif selon le résultat de cette
+  sélection, pas selon une condition universelle de présence des abilities
+  initiales ;
 - `enabled: false` sur le seul candidat d’un groupe rend le groupe sans
   sélection, donc le module inactif ; ce comportement est documenté ;
-- **les erreurs de configuration restent bloquantes même si le module serait
-  inactif** : `select` inconnu, égalité de priorité, namespace ignoré requis,
-  options invalides, quirk malformé ; le skip porte sur l’activation, jamais
-  sur la validation du profil.
+- **les erreurs de configuration restent bloquantes lorsque leur contrôle est
+  effectivement atteint, même si le module optionnel est déjà ou devient
+  inactif** : `select` inconnu, égalité de priorité, options invalides ou quirk
+  malformé selon le chemin ; namespace ignoré requis et ability explicitement
+  ignorée requise pour toute candidate évaluée. Une candidate refusée à
+  l’admission ne reçoit pas les contrôles suivants. Une simple absence sans
+  ignore explicite reste silencieuse ; une candidate non résolue, exclue par
+  `enabled` / `select` ou non atteinte par un early return ne reçoit aucune
+  évaluation ajoutée. Dans le chemin groupé, l’admission précède la validation
+  des options ; les différences des compositions directes sur les options,
+  priorités et early returns restent un suivi ouvert.
 
 Justification du cas « abilities inconnues » : cohérence avec la sélection
 optimiste des capabilities pour que le lint valide le contrat complet du module.
@@ -269,14 +280,15 @@ Note d’implémentation actuelle : `ProfileCompiler.compile` conserve `None` et
 utilise une clé de cache distincte de celle de `[]`. `abilities_unknown` vaut
 `abilities is None`. Dans le compilateur legacy, `None` et `[]` filtrent avec un
 ensemble de faits vide, mais seul `None` renseigne le flag unknown ; les
-`requires` legacy restent appliqués. En schéma 4, `None` court-circuite seulement
-les filtres d’admission basés sur `observed_caps` et/ou `requires_abilities`
-dans `_candidate_capability`, `_module_capabilities` et `_select_capability` ;
-les `requires` legacy sur l’effectif restent appliqués. `unknown` ne modifie pas
-les autres contrôles existants, sans prétendre que chaque chemin les implémente
-tous. Cette divergence v3/v4 doit être couverte par les tests de parité
-concernés ; elle ne crée pas un état `abilities_partial` et ne devient pas un
-`allow_unknown_abilities` implicite.
+`requires` legacy restent appliqués. En schéma 4, `None` court-circuite les
+filtres d’admission basés sur `observed_caps` et/ou `requires_abilities` dans
+`_candidate_capability`, `_module_capabilities` et `_select_capability`, y
+compris le veto `abilities.ignore` basé sur `requires_abilities`. Il ne
+court-circuite ni les vetos `ignored_namespaces` ni les `requires` legacy sur
+l’effectif. Les contrôles de sélection, options et priorités peuvent encore
+différer entre chemins direct et groupé. Cette divergence v3/v4 doit être
+couverte par les tests de parité concernés ; elle ne crée pas un état
+`abilities_partial` et ne devient pas un `allow_unknown_abilities` implicite.
 
 Abilities non consommées (statu quo, décision PROF-2 du 2026-12-20) : les
 abilities annoncées par l’appareil et non consommées par le profil sont
@@ -322,6 +334,32 @@ reste optionnelle au niveau entité (champ absent de la capability sélectionné
   l’ajout modifie `effective_abilities` et le record d’exception, tandis que le
   brut caller reste figé avant exceptions.
 
+### Admission D2-A — moteur 3.5.0
+
+- `ignored_abilities` contient les cibles de tous les `abilities.ignore`
+  matchés, présentes ou non dans le brut ; l’ordre `add` puis `ignore` est
+  conservé. Pour une capability résolue effectivement évaluée, l’admission
+  applique : veto d’un namespace ignoré requis avec erreur, y compris en
+  `unknown` ; acceptation optimiste en `unknown` ; veto d’une ability requise
+  explicitement ignorée avec erreur lorsque les abilities sont connues ;
+  acceptation d’une capability observée ; sinon acceptation si toutes les
+  `requires_abilities` sont effectives ;
+- les catégories stables sont
+  `"<capability>: ignored namespace '<namespace>' is required"` et
+  `"<capability>: explicitly ignored ability '<ability>' is required"`.
+  L’erreur ability-ignore vaut pour toute candidate évaluée, même non gagnante
+  ou dans un module optionnel déjà/devient inactif. Les early returns sont
+  inchangés et aucune passe exhaustive n’est ajoutée : les candidates
+  effectivement évaluées et `compiled.errors` peuvent donc différer selon les
+  formes et les ordres. Seul le prédicat d’admission direct/groupé est unifié ;
+- D2-A ne change ni le matching, ni `_apply_module_activations()`, ni les
+  politiques cloud/broker face à `compiled.errors`. Restent ouverts : records
+  V2 D2-B et alignement `ACT-03-R2`, durcissement JSON/redaction D4, rejet
+  technique des `subdevices[].exceptions`, arbitrage produit `unknown` ×
+  `abilities.ignore`, options/priorités des compositions directes et
+  agrégation des erreurs/early returns. Aucun nouvel usage production de
+  `activate:` n’est autorisé par D2-A.
+
 `exception.applied` commence comme résultat du filtrage firmware. Pour les
 enregistrements `activate` de module traités par `_apply_module_activations()`,
 les activations de capabilities sont ignorées et une validation ultérieure du
@@ -339,9 +377,10 @@ broker et n’exporte pas le brut d’un descripteur non matché, toujours diff�
 pour un cadrage sécurité/spécification séparé. Les exceptions ne deviennent pas
 un substitut à `allow_unknown_abilities`, qui reste différé.
 
-### Garde de compatibilité
+### Garde de compatibilité — modules optionnels 3.4.0
 
-- `ENGINE_VERSION` passe de 3.3.0 à **3.4.0** ;
+- `ENGINE_VERSION` passe de 3.3.0 à **3.4.0** pour les modules optionnels ;
+  D2-A porte ensuite le moteur de **3.4.0 à 3.5.0** sans changer cette garde ;
 - tout profil utilisant `optional` porte `requires_engine: ">=3.4.0"` ; les
   moteurs 3.3 rejettent le profil au contrôle `requires_engine` existant ;
 - **validation explicite de `optional` dans `compile_profile_v4`** : le
@@ -569,7 +608,11 @@ Règles :
 - le module hub possède la découverte ;
 - le template possède ses identités ;
 - un sous-appareil sans template reste `unknown` et ne crée aucune entité ;
-- les capabilities sont les mêmes que pour un appareil autonome.
+- les capabilities sont les mêmes que pour un appareil autonome ;
+- les `subdevices[].exceptions` sont acceptés par le schéma JSON mais ne sont
+  pas compilés aujourd’hui. Leur **rejet technique** fait l’objet d’un suivi
+  obligatoire séparé ; D2-A n’autorise aucun nouvel usage production de ces
+  exceptions et ne les présente pas comme un mécanisme actif.
 
 ## 11. Validation
 
