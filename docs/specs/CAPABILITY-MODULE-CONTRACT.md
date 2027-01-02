@@ -109,8 +109,11 @@ runtime: energy_runtime@1
 - la liste `entities` est un sous-ensemble déclaré (`ACT-02`) ;
 - une entité optionnelle absente est un no-op tracé ; une entité non
   optionnelle absente est une erreur (`ACT-02-R2`, `ACT-02-R3`) ;
-- un module non déclaré produit une erreur ; un module déclaré mais inactif
-  produit un no-op tracé (`ACT-03`) ;
+- un module non déclaré produit une erreur (`ACT-03-R1`) ;
+- **contradiction ouverte `ACT-03-R2`** : le no-op tracé historique pour un
+  module déclaré mais inactif contredit l’erreur produite par
+  l’implémentation actuelle. D2-A ne le résout pas ; l’alignement est reporté
+  à D2-B et aucun nouvel usage production de `activate:` n’est autorisé ;
 - l’activation est enregistrée dans la provenance des exceptions (`ACT-04`).
 
 ## 3. Manifeste de capability
@@ -165,23 +168,33 @@ contract:
 
 ## 4. Composition et résolution
 
-Pour chaque groupe exclusif :
+Pour chaque groupe exclusif, la précédence D2-A est :
 
 1. collecter les candidats déclarés par le module ;
-2. filtrer par abilities et exceptions ;
-3. appliquer `enabled: false` du profil ;
-4. appliquer `select` du profil : il force le candidat et doit appartenir au
-   groupe ;
-5. trier les candidats restants par priorité :
-   - priorité de la capability ;
-   - priorité du module ;
-   - priorité du profil ;
-6. le plus haut gagne ;
-7. une égalité de priorité est une erreur.
+2. appliquer `enabled` / `select` du profil : une candidate exclue à cette
+   étape n’atteint pas l’admission ; `select` doit appartenir au groupe ;
+3. résoudre les candidates dans le registre ;
+4. appliquer l’admission commune : veto d’un namespace ignoré requis, acceptation
+   optimiste en `unknown`, veto d’une ability requise explicitement ignorée
+   lorsque les abilities sont connues, acceptation via `observed_caps`, puis
+   vérification des `requires_abilities` effectives ;
+5. valider les options de la candidate admise ;
+6. trier les candidats restants par priorité : capability, module, puis profil ;
+7. le plus haut gagne ; une égalité de priorité est une erreur.
 
 `select` gagne sur la priorité. `priority` ne sert qu’au choix automatique.
-Un profil ne peut pas composer directement une capability : il déclare un
-module et paramètre ses choix.
+Une candidate refusée à l’admission ne reçoit pas les contrôles suivants.
+L’erreur ability-ignore est émise pour toute candidate effectivement évaluée,
+même non gagnante ou dans un module optionnel déjà/devient inactif ; une
+candidate non résolue, exclue ou non atteinte par un early return ne reçoit
+aucune évaluation ajoutée.
+
+Cette précédence unifie le **prédicat d’admission** direct/groupé, pas les
+algorithmes complets de sélection ni l’agrégation de `compiled.errors`. Les
+early returns et les différences des compositions directes sur `enabled`,
+`select`, options et priorités restent un suivi ouvert. Un profil ne peut pas
+composer directement une capability : il déclare un module et paramètre ses
+choix.
 
 ## 5. Options
 
